@@ -54,13 +54,34 @@ class PreferencesWindow(Adw.PreferencesWindow):
         self.add(self._options_page())
         self.add(self._expert_page())
 
+    def _row_text(self, row, getter):
+        """What a row shows, falling back to the stored value."""
+        row = getattr(self, row, None)
+        if row is not None:
+            try:
+                return (row.get_text() or '').strip()
+            except Exception:             # noqa: BLE001
+                pass
+        return (getter() or '').strip()
+
     def _check_ssh(self, _btn=None):
-        """Probe the SSH destination from the values on screen."""
+        """Probe the SSH destination from the values on screen.
+
+        The docstring used to be a lie: it read the configuration. An
+        Adw.EntryRow only writes on 'apply' (Enter, or the apply icon), so
+        server, user and remote path just typed are on screen and nowhere
+        else, and the test reported on a destination the user is not looking
+        at: a green "all set" for the old server while the new one is
+        wrong, or a failure for a host that was already corrected. The port
+        is the exception, a SpinButton that saves on value-changed.
+        """
         try:
-            host = self.cfg.sshHost() or ''
-            port = self.cfg.sshPort() or 22
-            user = self.cfg.sshUser() or ''
-            path = self.cfg.sshSnapshotsPath() or ''
+            host = self._row_text('ssh_host_row', self.cfg.sshHost)
+            user = self._row_text('ssh_user_row', self.cfg.sshUser)
+            path = self._row_text('ssh_path_row', self.cfg.sshSnapshotsPath)
+            spin = getattr(self, 'ssh_port_spin', None)
+            port = (spin.get_value_as_int() if spin is not None
+                    else self.cfg.sshPort() or 22)
         except Exception as exc:          # noqa: BLE001
             self._show_ssh_result(
                 False, _('No se pudo leer la configuración: {error}').format(
@@ -200,8 +221,11 @@ class PreferencesWindow(Adw.PreferencesWindow):
 
         # SSH
         self.ssh_group = Adw.PreferencesGroup(title='SSH')
-        self._entry_row(self.ssh_group, _('Servidor'),
-                        self.cfg.sshHost, self.cfg.setSshHost)
+        # Kept so the connection test can read what is on screen: see
+        # _ssh_values_on_screen().
+        self.ssh_host_row = self._entry_row(
+            self.ssh_group, _('Servidor'),
+            self.cfg.sshHost, self.cfg.setSshHost)
         port_row = Adw.ActionRow(title=_('Puerto'))
         port_spin = Gtk.SpinButton(adjustment=Gtk.Adjustment(
             value=22, lower=1, upper=65535, step_increment=1),
@@ -213,11 +237,14 @@ class PreferencesWindow(Adw.PreferencesWindow):
         port_spin.connect('value-changed', lambda r: (
             self.cfg.setSshPort(str(r.get_value_as_int())), self._save()))
         port_row.add_suffix(port_spin)
+        self.ssh_port_spin = port_spin
         self.ssh_group.add(port_row)
-        self._entry_row(self.ssh_group, _('Usuario'),
-                        self.cfg.sshUser, self.cfg.setSshUser)
-        self._entry_row(self.ssh_group, _('Ruta remota'),
-                        self.cfg.sshSnapshotsPath, self.cfg.setSshSnapshotsPath)
+        self.ssh_user_row = self._entry_row(
+            self.ssh_group, _('Usuario'),
+            self.cfg.sshUser, self.cfg.setSshUser)
+        self.ssh_path_row = self._entry_row(
+            self.ssh_group, _('Ruta remota'),
+            self.cfg.sshSnapshotsPath, self.cfg.setSshSnapshotsPath)
         self._entry_row(self.ssh_group, _('Clave privada'),
                         self.cfg.sshPrivateKeyFile, self.cfg.setSshPrivateKeyFile)
 
