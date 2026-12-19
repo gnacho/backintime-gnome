@@ -1,0 +1,56 @@
+name: Tests
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+
+# A second push to the same branch makes the previous run pointless.
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    # The suite drives the real Back In Time core through config.Config, and
+    # the supported one is the package this repository ships against, so the
+    # job runs on Arch like the packaging workflow does.
+    container: archlinux:latest
+
+    steps:
+      - name: Install the toolchain and the GTK stack
+        run: |
+          pacman -Sy --noconfirm --needed base-devel git python python-gobject \
+            gtk4 libadwaita xorg-server-xvfb rsync openssh gocryptfs
+
+      - uses: actions/checkout@v7
+
+      - name: Prepare an unprivileged builder
+        run: |
+          useradd --create-home builder
+          chown --recursive builder:builder "$GITHUB_WORKSPACE"
+
+      # The core is not in the official repositories, and the distribution
+      # package carries a patch upstream v2.0.0-rc2 does not have:
+      # _remove_old_snapshots_date() also compares against bitbase.TimeUnit,
+      # without which the engine never removes a snapshot at all. Building the
+      # same package keeps CI on the version users actually run.
+      - name: Build and install the Back In Time core
+        run: |
+          runuser -u builder -- git clone --depth 1 \
+            https://aur.archlinux.org/backintime-cli-2.0.git /tmp/bit-core
+          cd /tmp/bit-core
+          runuser -u builder -- makepkg --syncdeps --noconfirm
+          pacman -U --noconfirm ./*.pkg.tar.zst
+
+      - name: Show what is under test
+        run: |
+          python --version
+          pacman -Q backintime-cli-2.0 gtk4 libadwaita python-gobject
+          test -f /usr/share/backintime/common/config.py
+
+      # GTK needs a display: the suite builds real windows and dialogs.
+      - name: Run the regression suite
+        run: runuser -u builder -- xvfb-run -a python tests/run_checks.py
