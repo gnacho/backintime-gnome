@@ -807,6 +807,11 @@ class Backend:
         local mode: pw_id 1 is the SSH key passphrase and pw_id 2 is the
         encryption password (``config.py`` SNAPSHOT_MODES, and
         ``get_encryption_password`` which reads pw_id 2 for this mode).
+
+        ``key_file`` tells the two cases apart: None leaves the profile's
+        key alone, an empty string removes it. The dialog prefills the
+        saved key, so without that difference emptying the field left the
+        old key in place while the user believed it was taken out.
         """
         import core_events
         from .encryption import (destination_is_empty_or_initialized,
@@ -898,7 +903,8 @@ class Backend:
             self.cfg.setSshPort(port)
             self.cfg.setSshUser(user)
             self.cfg.setSshSnapshotsPath(remote_path)
-            if key_file:
+            if key_file is not None:
+                # Empty means "take it out", not "say nothing". See #202.
                 self.cfg.setSshPrivateKeyFile(str(key_file))
             self.cfg.setPasswordSave(False, mode=mode)
             self.cfg.setPasswordUseCache(False, mode=mode)
@@ -974,8 +980,12 @@ class Backend:
                 self.cfg.setSshPort(str(previous_port or 22))
                 self.cfg.setSshUser(previous_user or '')
                 self.cfg.setSshSnapshotsPath(previous_remote or '')
-                if isinstance(previous_key, str):
-                    self.cfg.setSshPrivateKeyFile(previous_key)
+                # Same as the dialog: a PosixPath, or None when the
+                # profile had no key. The old isinstance(..., str) never
+                # held, so a failed attempt kept the key it had written
+                # while everything else went back (#210).
+                if previous_key is not None:
+                    self.cfg.setSshPrivateKeyFile(str(previous_key))
                 self.set_destination_path(previous_path or '')
                 self.cfg.setPasswordSave(previous_save, mode=previous_mode)
                 self.cfg.setPasswordUseCache(

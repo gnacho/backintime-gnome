@@ -196,9 +196,12 @@ class EncryptionSetupDialog(Adw.Window):
                 self.ssh_entries['path'].set_text(
                     self.backend.cfg.sshSnapshotsPath())
                 self.ssh_port.set_value(int(self.backend.cfg.sshPort() or 22))
+                # The core answers a PosixPath here, or None when there
+                # is no key, so the old isinstance(..., str) was never
+                # true and the field was always left empty (#210).
                 stored_key = self.backend.cfg.sshPrivateKeyFile()
-                if isinstance(stored_key, str):
-                    self.ssh_entries['key'].set_text(stored_key)
+                if stored_key is not None:
+                    self.ssh_entries['key'].set_text(str(stored_key))
             except Exception:             # noqa: BLE001
                 pass
         root.append(self.ssh_box)
@@ -371,7 +374,11 @@ class EncryptionSetupDialog(Adw.Window):
     def _setup_remote(self, values, password, remember=True):
         self.backend.setup_ssh_gocryptfs(
             values['host'], values['port'], values['user'], values['path'],
-            password, key_file=values['key'] or None,
+            # The field itself, empty included: the dialog prefills the
+            # saved key, so an empty field is the user removing it. With
+            # `or None` the setting survived and the profile kept a key
+            # the user had just deleted (#202).
+            password, key_file=values['key'],
             save_in_keyring=remember and bool(getattr(
                 _backend.tools, 'KEYRING_SUPPORTED', False)),
             use_ram_cache=remember)
