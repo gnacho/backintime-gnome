@@ -525,7 +525,11 @@ class SettingsSheet(Adw.Window):
 
             entry.connect('activate', apply)
             focus = Gtk.EventControllerFocus()
-            focus.connect('leave', lambda _c, e=entry: apply(e))
+            # fn=apply, not the bare name: the loop rebinds it, so the
+            # lambda used to call the last field's closure. Every blur
+            # wrote its text into the remote path and skipped the port
+            # validation, which lives in the port field's own closure.
+            focus.connect('leave', lambda _c, e=entry, fn=apply: fn(e))
             entry.add_controller(focus)
             box.append(ui.row(title, suffix=entry))
         return expander
