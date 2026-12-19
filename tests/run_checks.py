@@ -1,9 +1,20 @@
 """Run the encryption suites and compile the application package."""
+import os
 import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+
+# The assertions are written against the source language. tests/helpers.py
+# pins it, but several suites import bitgnome.window (and with it
+# bitgnome.i18n, which resolves its catalogue at import time) before they
+# import helpers, so the language ended up being whatever the machine's
+# locale said. Under a C locale language() answers 'en', the English
+# catalogue loads, and three suites fail for that reason alone. Pinning it
+# here does not depend on import order. tests/test_i18n.py sets and
+# restores the variable itself, so it is unaffected.
+ENV = dict(os.environ, BACKINTIME_GNOME_LANG='es')
 CHECKS = [
     [sys.executable, 'tests/test_cron_status.py'],
     [sys.executable, 'tests/test_destination.py'],
@@ -36,7 +47,7 @@ CHECKS = [
 ]
 
 for command in CHECKS:
-    result = subprocess.run(command, cwd=ROOT)
+    result = subprocess.run(command, cwd=ROOT, env=ENV)
     if result.returncode:
         raise SystemExit(result.returncode)
 
