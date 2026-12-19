@@ -212,6 +212,20 @@ RETENTION_UNITS = (
 RETENTION_SUPPORTED = ('DAY', 'WEEK', 'YEAR')
 
 
+def ssh_host_is_safe(host):
+    """Whether this can be handed to ssh as a host and mean a host.
+
+    The '--' separator is in place at every call site, but it only works
+    for tools that honour it. Refusing the shape here does not depend on
+    any of them: a leading '-' is the injection, and whitespace cannot be
+    part of a hostname anyway.
+    """
+    host = (host or '').strip()
+    if not host or host.startswith('-'):
+        return False
+    return not any(ch.isspace() for ch in host)
+
+
 def custom_hours_are_valid(text):
     """Whether this is something the hour field of a crontab accepts.
 
@@ -841,7 +855,9 @@ class Backend:
             return [], _('Falta ssh-keyscan en este equipo')
         try:
             out = subprocess.run(
-                [binary, '-T', '8', '-p', str(port or 22), host],
+                # Same separator as the ssh probe: without it ssh-keyscan
+                # answers "unknown option -- r" for a host like '-raro'.
+                [binary, '-T', '8', '-p', str(port or 22), '--', host],
                 capture_output=True, text=True, timeout=20)
         except subprocess.TimeoutExpired:
             return [], _('El servidor {host} no responde').format(host=host)
@@ -932,6 +948,10 @@ class Backend:
         path = (path or '').strip()
         if not host:
             return False, _('Escribe el servidor SSH')
+        if not ssh_host_is_safe(host):
+            return False, _('«{host}» no es un nombre de servidor válido: '
+                            'no puede empezar por «-» ni llevar espacios'
+                            ).format(host=host)
         if not path:
             return False, _('Escribe la ruta remota de las copias')
         if shutil.which('sshfs') is None:
@@ -963,7 +983,11 @@ class Backend:
         argv = ['ssh', '-p', str(port or 22), '-o', 'BatchMode=yes',
                 '-o', 'ConnectTimeout=8',
                 '-o', 'StrictHostKeyChecking=yes',
-                target, command]
+                # Without the separator a host starting with '-' is parsed
+                # as an option: measured, `ssh ... '-oProxyCommand=...' true`
+                # runs the proxy command, while with '--' ssh answers
+                # "hostname contains invalid characters".
+                '--', target, command]
         try:
             out = subprocess.run(argv, capture_output=True, text=True,
                                  timeout=25)
