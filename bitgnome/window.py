@@ -1090,6 +1090,24 @@ class MainWindow(Adw.ApplicationWindow):
                 self.tl_sub.set_text(
                     _('punto {index} de {total}').format(
                         index=self.index + 1, total=len(self.chrono)))
+            else:
+                # snapshot_label() answers None for a snapshot whose name
+                # cannot be parsed, and for any failure reading it. Without
+                # this branch the header kept the date of the point shown
+                # before, so the window offered to restore one moment while
+                # naming another one.
+                name = getattr(sid, 'displayName', None) or ''
+                self.title_sub.set_text(_('Viajando en el tiempo'))
+                self.section_title.set_text(_('Así se veían tus carpetas'))
+                self.section_hint.set_text(
+                    _('Lo que cambió después lleva etiqueta'))
+                self.date_big.set_text(_('Fecha desconocida'))
+                self.date_rel.set_text(
+                    _('No se pudo leer la fecha de este punto'))
+                self.tl_label.set_text(str(name) or _('Punto sin fecha'))
+                self.tl_sub.set_text(
+                    _('punto {index} de {total}').format(
+                        index=self.index + 1, total=len(self.chrono)))
         else:
             self.title_sub.set_text(_('Copias de seguridad'))
             self.section_title.set_text(_('Tus carpetas protegidas'))

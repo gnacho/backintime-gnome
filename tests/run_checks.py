@@ -41,6 +41,7 @@ CHECKS = [
     [sys.executable, 'tests/test_dialogs.py'],
     [sys.executable, 'tests/test_prefs_groups.py'],
     [sys.executable, 'tests/test_search_work.py'],
+    [sys.executable, 'tests/test_unknown_date.py'],
     [sys.executable, 'tests/test_theme.py'],
     [sys.executable, 'tests/test_wizard_dismiss.py'],
     [sys.executable, 'tests/test_encryption_async.py'],
