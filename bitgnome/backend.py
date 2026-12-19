@@ -1262,14 +1262,22 @@ class Backend:
         return text.strip() or exc.__class__.__name__
 
     def free_space(self):
+        """Free and total bytes of the destination, or (None, None).
+
+        This used to import diskusage.get_free_space and never call it, so
+        the only thing the import did was turn an ImportError (a core
+        without that module) into a silent (None, None) through the
+        except below, even though statvfs needs nothing from the core.
+        """
         try:
-            from diskusage import get_free_space
             p = self.destination_path()
             if p and os.path.isdir(p):
                 usage = os.statvfs(p)
-                return usage.f_bavail * usage.f_frsize, usage.f_blocks * usage.f_frsize
-        except Exception:                 # noqa: BLE001
-            pass
+                return (usage.f_bavail * usage.f_frsize,
+                        usage.f_blocks * usage.f_frsize)
+        except OSError as exc:
+            # An unreachable mount point is the normal case here, not a bug.
+            logger.debug(f'Could not read the free space: {exc}')
         return None, None
 
 

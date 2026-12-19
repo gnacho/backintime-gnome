@@ -32,6 +32,8 @@ class PreferencesWindow(Adw.PreferencesWindow):
                          default_width=820, default_height=640)
         self.backend = app.backend
         self.cfg = app.backend.cfg
+        # How many rows each group actually got: see _add_if_filled().
+        self._group_rows = {}
         from bitgnome import ui as _ui
         _ui.apply_theme(self)
 
@@ -631,7 +633,7 @@ class PreferencesWindow(Adw.PreferencesWindow):
         notif = Adw.PreferencesGroup(title=_('Notificaciones'))
         self._maybe_switch(notif, _('Notificar errores y avisos'), '',
                            'notify', 'setNotify')
-        page.add(notif)
+        self._add_if_filled(page, notif)
 
         perf = Adw.PreferencesGroup(title=_('Rendimiento'))
         self._maybe_switch(perf, _('Ejecutar cron con nice -n19'),
@@ -640,7 +642,7 @@ class PreferencesWindow(Adw.PreferencesWindow):
         self._maybe_switch(perf, _('Ejecutar cron con ionice -c2 -n7'),
                            _('Menor prioridad de E/S'),
                            'ioniceOnCron', 'setIoniceOnCron')
-        page.add(perf)
+        self._add_if_filled(page, perf)
 
         rest = Adw.PreferencesGroup(title=_('Restauración y archivos'))
         self._maybe_switch(rest, _('Copia de seguridad antes de restaurar'),
@@ -658,7 +660,7 @@ class PreferencesWindow(Adw.PreferencesWindow):
                            'preserveAcl', 'setPreserveAcl')
         self._maybe_switch(rest, _('Preservar atributos extendidos (xattr)'), '',
                            'preserveXattr', 'setPreserveXattr')
-        page.add(rest)
+        self._add_if_filled(page, rest)
         return page
 
     def _maybe_switch(self, group, title, subtitle, getter, setter):
@@ -666,8 +668,22 @@ class PreferencesWindow(Adw.PreferencesWindow):
         get = getattr(self.cfg, getter, None)
         set_ = getattr(self.cfg, setter, None)
         if not callable(get) or not callable(set_):
-            return
+            return False
         self._switch_row(group, title, subtitle, get, set_)
+        self._group_rows[group] = self._group_rows.get(group, 0) + 1
+        return True
+
+    def _add_if_filled(self, page, group):
+        """Add ``group`` only when _maybe_switch() kept at least one row.
+
+        The 2.0 core dropped fullRsync entirely (no fullRsync, no
+        setFullRsync, no fullRsyncWithChecksum), so both rows of the "rsync"
+        group were dropped and the group was added anyway: the advanced page
+        showed a heading with nothing under it, which reads as a broken
+        dialog rather than as an option this core does not have.
+        """
+        if self._group_rows.get(group):
+            page.add(group)
 
     # -------------------------------------------------------------- expert
     def _expert_page(self):
@@ -681,7 +697,7 @@ class PreferencesWindow(Adw.PreferencesWindow):
         self._maybe_switch(rsync_group, _('Sumas de comprobación en rsync completo'),
                            '', 'fullRsyncWithChecksum',
                            'setFullRsyncWithChecksum')
-        page.add(rsync_group)
+        self._add_if_filled(page, rsync_group)
 
         ssh_group = Adw.PreferencesGroup(title='SSH')
         self._maybe_switch(ssh_group, _('Comprobar comandos en el remoto'), '',
@@ -693,7 +709,7 @@ class PreferencesWindow(Adw.PreferencesWindow):
                            'passwordSave', 'setPasswordSave')
         self._maybe_switch(ssh_group, _('Usar caché de contraseña'), '',
                            'passwordUseCache', 'setPasswordUseCache')
-        page.add(ssh_group)
+        self._add_if_filled(page, ssh_group)
 
         log_group = Adw.PreferencesGroup(title=_('Registro y cron'))
         self._maybe_switch(log_group, _('Redirigir stdout a /dev/null en cron'), '',
@@ -702,5 +718,5 @@ class PreferencesWindow(Adw.PreferencesWindow):
                            'redirectStderrInCron', 'setRedirectStderrInCron')
         self._maybe_switch(log_group, _('No copiar con batería'), '',
                            'noSnapshotOnBattery', 'setNoSnapshotOnBattery')
-        page.add(log_group)
+        self._add_if_filled(page, log_group)
         return page
