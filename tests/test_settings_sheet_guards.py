@@ -96,6 +96,10 @@ class SettingsSheetGuardTests(unittest.TestCase):
     def test_a_refusal_is_shown_and_not_swallowed(self):
         self.sheet._change_destination(None)
         failing = Path(self.home.name, 'no-escribible')
+        # The folder exists and is outside the include list, so the refusal
+        # comes from the setter: the destination itself is now checked for
+        # existence and write access first.
+        failing.mkdir()
 
         def refuse(_path):
             raise RuntimeError('destino de solo lectura')

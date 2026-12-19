@@ -636,25 +636,47 @@ class PreferencesWindow(Adw.PreferencesWindow):
         dialog.add_response('ok', _('Entendido'))
         dialog.present()
 
-    def _refuse_destination_change(self):
-        self._destination_problem(
-            _('Este perfil está cifrado. Crea un perfil nuevo para no '
-              'ocultar las copias que ya tiene.'))
+    def _restore_destination_entry(self):
+        """Put the entry back on the destination that is actually stored."""
         try:
             self.path_entry.set_text(self.cfg.snapshotsPath())
         except Exception:  # noqa: BLE001
             pass
 
-    def _set_destination(self, path):
-        """Write the destination, telling the user when it does not stick."""
+    def _refuse_destination_change(self):
+        self._destination_problem(
+            _('Este perfil está cifrado. Crea un perfil nuevo para no '
+              'ocultar las copias que ya tiene.'))
+        self._restore_destination_entry()
+
+    def _set_destination(self, path, confirmed=False):
+        """Write the destination, telling the user when it does not stick.
+
+        Both ways in (Enter in the entry and the folder chooser) land here,
+        and both reach it only for a plain local profile, so the folder can
+        be checked as a local one.
+        """
+        if not confirmed:
+            problem = _backend.destination_write_problem(path)
+            if problem:
+                self._destination_problem(problem)
+                self._restore_destination_entry()
+                return False
+            source = _backend.destination_inside_include(
+                path, self._includes())
+            if source is not None:
+                ui.confirm(self, _('El destino está dentro de la copia'),
+                           ui.destination_warning(path, source),
+                           _('Usarla igualmente'),
+                           lambda: self._set_destination(path,
+                                                         confirmed=True),
+                           on_cancel=self._restore_destination_entry)
+                return False
         try:
             self.backend.set_destination_path(path)
         except Exception as exc:  # noqa: BLE001
             self._destination_problem(str(exc))
-            try:
-                self.path_entry.set_text(self.cfg.snapshotsPath())
-            except Exception:  # noqa: BLE001
-                pass
+            self._restore_destination_entry()
             return False
         return self._save()
 
@@ -704,16 +726,18 @@ class PreferencesWindow(Adw.PreferencesWindow):
         group.add(add_row)
         return page
 
+    def _includes(self):
+        try:
+            return list(self.cfg.include())
+        except Exception:  # noqa: BLE001
+            return []
+
     def _fill_include(self):
         # remove previous list rows (all but the last "add" row is rebuilt)
         for row in list(self._include_rows if hasattr(self, '_include_rows') else []):
             self.include_group.remove(row)
         self._include_rows = []
-        try:
-            entries = self.cfg.include()
-        except Exception:  # noqa: BLE001
-            entries = []
-        for path, ftype in entries:
+        for path, ftype in self._includes():
             row = Adw.ActionRow(
                 title=path,
                 subtitle=_('carpeta') if ftype == 0 else _('archivo'))
@@ -736,10 +760,7 @@ class PreferencesWindow(Adw.PreferencesWindow):
                 return
             path = f.get_path()
             ftype = 0 if action == Gtk.FileChooserAction.SELECT_FOLDER else 1
-            try:
-                entries = list(self.cfg.include())
-            except Exception:  # noqa: BLE001
-                entries = []
+            entries = self._includes()
             entries, added = _backend.with_include(entries, path, ftype)
             if not added:
                 # Already listed: nothing to write, and the row the user is

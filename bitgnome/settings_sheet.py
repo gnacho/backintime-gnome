@@ -156,10 +156,7 @@ class SettingsSheet(Adw.Window):
     def _fill_folders(self):
         while child := self.folders_box.get_first_child():
             self.folders_box.remove(child)
-        try:
-            entries = list(self.cfg.include())
-        except Exception:  # noqa: BLE001
-            entries = []
+        entries = self._includes()
         for path, ftype in entries:
             name = os.path.basename(path.rstrip('/')) or path
             self.folders_box.insert(
@@ -171,10 +168,7 @@ class SettingsSheet(Adw.Window):
 
     def _add_include(self, _btn):
         def on_path(path):
-            try:
-                entries = list(self.cfg.include())
-            except Exception:  # noqa: BLE001
-                entries = []
+            entries = self._includes()
             entries, added = _backend.with_include(entries, path, 0)
             if not added:
                 self._show_error(_('Esa carpeta ya está en la lista'))
@@ -320,18 +314,17 @@ class SettingsSheet(Adw.Window):
         if self.on_change:
             self.on_change(reload=True)
 
+    def _includes(self):
+        try:
+            return list(self.cfg.include())
+        except Exception:  # noqa: BLE001
+            return []
+
     def _change_destination(self, _btn):
         if self._parent_busy():
             return
 
-        def on_path(path):
-            # The folder chooser is asynchronous: a scheduled copy, or one
-            # the user started from the window, can begin while it is open.
-            # Checking only before opening it meant the new destination was
-            # written mid-copy and the window refused the reload afterwards,
-            # leaving the engine on one destination and the list on another.
-            if self._parent_busy():
-                return
+        def write(path):
             try:
                 self.backend.set_destination_path(path)
                 self._save(notify=False)
@@ -345,6 +338,28 @@ class SettingsSheet(Adw.Window):
                 self._show_error(
                     _('No se pudo cambiar el destino: {error}').format(
                         error=exc))
+
+        def on_path(path):
+            # The folder chooser is asynchronous: a scheduled copy, or one
+            # the user started from the window, can begin while it is open.
+            # Checking only before opening it meant the new destination was
+            # written mid-copy and the window refused the reload afterwards,
+            # leaving the engine on one destination and the list on another.
+            if self._parent_busy():
+                return
+            problem = _backend.destination_write_problem(path)
+            if problem:
+                self._show_error(problem)
+                return
+            source = _backend.destination_inside_include(
+                path, self._includes())
+            if source is not None:
+                ui.confirm(self, _('El destino está dentro de la copia'),
+                           ui.destination_warning(path, source),
+                           _('Usarla igualmente'),
+                           lambda: write(path))
+                return
+            write(path)
 
         ui.choose_folder(self, _('Elegir carpeta de destino'), on_path)
 

@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.3.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 15:54+0100\n"
+"POT-Creation-Date: 2026-12-19 16:12+0100\n"
 "PO-Revision-Date: 2026-11-14 09:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: English\n"
@@ -347,6 +347,19 @@ msgstr "The backup was created, but the engine failed at the end{detail}"
 msgid "La copia falló{detail}"
 msgstr "The backup failed{detail}"
 
+#: bitgnome/backend.py bitgnome/dialogs.py
+msgid "Elige una carpeta de destino"
+msgstr "Choose a destination folder"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "La carpeta de destino no existe: {folder}"
+msgstr "The destination folder does not exist: {folder}"
+
+#: bitgnome/backend.py
+msgid "No se puede escribir en la carpeta de destino"
+msgstr "The destination folder cannot be written to"
+
 #: bitgnome/dialogs.py
 #, python-brace-format
 msgid "Restaurar «{name}»"
@@ -401,14 +414,10 @@ msgstr "Delete files that are not in the snapshot"
 msgid "Peligroso: borra archivos posteriores a la copia"
 msgstr "Dangerous: deletes files newer than the backup"
 
-#: bitgnome/dialogs.py bitgnome/encryption.py bitgnome/prefs.py
+#: bitgnome/dialogs.py bitgnome/encryption.py bitgnome/prefs.py bitgnome/ui.py
 #: bitgnome/window.py bitgnome/wizard.py
 msgid "Cancelar"
 msgstr "Cancel"
-
-#: bitgnome/dialogs.py
-msgid "Elige una carpeta de destino"
-msgstr "Choose a destination folder"
 
 #: bitgnome/dialogs.py
 #, python-brace-format
@@ -1023,6 +1032,14 @@ msgid ""
 msgstr ""
 "This profile is encrypted. Create a new profile so the backups it already "
 "has are not hidden."
+
+#: bitgnome/prefs.py bitgnome/settings_sheet.py bitgnome/wizard.py
+msgid "El destino está dentro de la copia"
+msgstr "The destination is inside the backup"
+
+#: bitgnome/prefs.py bitgnome/settings_sheet.py bitgnome/wizard.py
+msgid "Usarla igualmente"
+msgstr "Use it anyway"
 
 #: bitgnome/prefs.py bitgnome/settings_sheet.py
 msgid "Elegir carpeta de destino"
@@ -1764,6 +1781,19 @@ msgstr "Remove"
 #, python-brace-format
 msgid "Quitar {label}"
 msgstr "Remove {label}"
+
+#: bitgnome/ui.py
+#, python-brace-format
+msgid ""
+"Vas a guardar las copias dentro de «{folder}», una de las carpetas que "
+"respaldas. Las copias y los originales acabarán en el mismo disco, y una "
+"restauración las devolverá dentro de sí mismas. Mejor elige una carpeta "
+"fuera, o en otro disco."
+msgstr ""
+"You are about to keep the backups inside «{folder}», one of the folders you "
+"back up. The copies and the originals will end up on the same disk, and a "
+"restore will put them back inside themselves. Better choose a folder "
+"outside, or on another disk."
 
 #: bitgnome/window.py
 msgid "No hay cron instalado"
@@ -2798,6 +2828,15 @@ msgstr "Choose at least one folder"
 #: bitgnome/wizard.py
 msgid "Elige un destino para las copias"
 msgstr "Choose a destination for the backups"
+
+#: bitgnome/wizard.py
+#, python-brace-format
+msgid ""
+"El destino está dentro de «{folder}», que vas a respaldar. Elige una carpeta "
+"fuera, o vuelve a elegirla para confirmar."
+msgstr ""
+"The destination is inside «{folder}», which you are about to back up. Choose "
+"a folder outside it, or pick it again to confirm."
 
 #: bitgnome/wizard.py
 msgid "Elige una carpeta nueva o vacía para cifrar"

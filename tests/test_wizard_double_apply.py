@@ -48,7 +48,12 @@ class WizardDoubleApplyTests(unittest.TestCase):
         self.wizard._render()
         find_widget_by_label(self.wizard.card, 'Cifrar la copia').set_active(
             True)
-        self.wizard.folders = {'/tmp'}
+        # A real folder that does not contain the destination: '/tmp' did,
+        # because the isolated home lives there, and the wizard now refuses
+        # a destination inside a folder it is about to back up.
+        source = Path(self.home.name) / 'datos'
+        source.mkdir()
+        self.wizard.folders = {str(source)}
         self.wizard.destination = str(Path(self.home.name) / 'cifrado')
         self.wizard.password_entry.set_text('secreto')
         self.wizard.password_confirm.set_text('secreto')

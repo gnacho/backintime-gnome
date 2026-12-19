@@ -1664,6 +1664,62 @@ def cron_line_runs_profile(line, profile_id):
     return found is None
 
 
+def destination_inside_include(path, includes):
+    """The include the destination sits inside, or ``None``.
+
+    No destination chooser checked this, so the backups could be put inside
+    the very tree being backed up. It does not recurse for ever, because the
+    core passes ``--exclude`` for its own snapshot path, but every snapshot
+    then lives inside the folder it protects: losing the disk loses both
+    copies at once, and the first restore puts the store back inside itself.
+
+    Compared on real paths so a symlinked home or a trailing slash does not
+    hide the overlap. Includes of type 1 are files, which nothing can sit
+    inside, so they are skipped.
+    """
+    if not path:
+        return None
+    try:
+        target = os.path.realpath(path)
+    except OSError:
+        return None
+    for entry in includes or ():
+        if isinstance(entry, (tuple, list)):
+            source = entry[0] if entry else None
+            ftype = entry[1] if len(entry) > 1 else 0
+        else:
+            source, ftype = entry, 0
+        if not source or ftype == 1:
+            continue
+        try:
+            folder = os.path.realpath(source)
+        except OSError:
+            continue
+        if target == folder or target.startswith(folder.rstrip('/') + os.sep):
+            return source
+    return None
+
+
+def destination_write_problem(path):
+    """``''`` when the destination can be written to, the reason when not.
+
+    Only the encrypted path ran a write probe, so a read-only or absent
+    destination was accepted in silence and surfaced as a failed backup
+    hours later. The folder is not created here: a typo must be reported,
+    not turned into a new empty directory.
+    """
+    if not path:
+        return _('Elige una carpeta de destino')
+    if not os.path.isdir(path):
+        return _('La carpeta de destino no existe: {folder}').format(
+            folder=path)
+    from .encryption import write_probe
+    ok, message = write_probe(path)
+    if ok:
+        return ''
+    return message or _('No se puede escribir en la carpeta de destino')
+
+
 def with_include(entries, path, ftype=0):
     """``entries`` plus ``(path, ftype)``, and whether it was added.
 

@@ -62,9 +62,13 @@ class PrefsDestinationTests(unittest.TestCase):
         window = self.prefs('local')
         self.assertTrue(window.path_entry.get_editable())
         self.assertTrue(window.choose_button.get_sensitive())
-        window.path_entry.set_text('/tmp/destino-local')
+        # A real folder outside the include list: the destination is now
+        # checked for existence and write access before it is written.
+        destination = Path(self.home.name, 'destino-local')
+        destination.mkdir()
+        window.path_entry.set_text(str(destination))
         window.path_entry.emit('activate')
-        self.assertEqual(self.calls, ['/tmp/destino-local'])
+        self.assertEqual(self.calls, [str(destination)])
 
     def test_a_failed_write_is_reported_and_not_left_in_the_entry(self):
         def refuse(_path):
@@ -72,8 +76,12 @@ class PrefsDestinationTests(unittest.TestCase):
 
         window = self.prefs('local')
         self.backend.set_destination_path = refuse
-        window.path_entry.set_text('/tmp/no-existe')
-        self.assertFalse(window._set_destination('/tmp/no-existe'))
+        # The folder exists, so the failure comes from the setter, which is
+        # what this test is about.
+        destination = Path(self.home.name, 'destino-que-falla')
+        destination.mkdir()
+        window.path_entry.set_text(str(destination))
+        self.assertFalse(window._set_destination(str(destination)))
         self.assertEqual(window.path_entry.get_text(),
                          self.backend.cfg.snapshotsPath())
 

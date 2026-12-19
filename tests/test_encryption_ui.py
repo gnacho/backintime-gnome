@@ -33,6 +33,12 @@ class EncryptionUiTests(unittest.TestCase):
         self.wizard.step = 3
         self.wizard._render()
 
+    def source(self):
+        """A folder to back up that does not contain the destination."""
+        folder = Path(self.home.name, 'datos')
+        folder.mkdir(exist_ok=True)
+        return str(folder)
+
     def test_destination_offers_an_encryption_choice(self):
         texts = ' '.join(widget_texts(self.wizard.card)).lower()
         self.assertIn('cifrar', texts)
@@ -49,7 +55,10 @@ class EncryptionUiTests(unittest.TestCase):
     def test_mismatched_passwords_stop_apply(self):
         toggle = find_widget_by_label(self.wizard.card, 'Cifrar la copia')
         toggle.set_active(True)
-        self.wizard.folders = {'/tmp'}
+        # A real folder that does not contain the destination: '/tmp'
+        # did, because the isolated home lives there, and the wizard
+        # now refuses a destination inside a backed up folder.
+        self.wizard.folders = {self.source()}
         self.wizard.destination = self.home.name + '/destination'
         self.wizard.password_entry.set_text('first-secret')
         self.wizard.password_confirm.set_text('different-secret')
@@ -73,7 +82,10 @@ class EncryptionUiTests(unittest.TestCase):
     def test_wizard_applies_the_guided_encrypted_profile(self):
         toggle = find_widget_by_label(self.wizard.card, 'Cifrar la copia')
         toggle.set_active(True)
-        self.wizard.folders = {'/tmp'}
+        # A real folder that does not contain the destination: '/tmp'
+        # did, because the isolated home lives there, and the wizard
+        # now refuses a destination inside a backed up folder.
+        self.wizard.folders = {self.source()}
         self.wizard.destination = self.home.name + '/new-encrypted'
         self.wizard.password_entry.set_text('same-secret')
         self.wizard.password_confirm.set_text('same-secret')
@@ -94,7 +106,10 @@ class EncryptionUiTests(unittest.TestCase):
     def test_profile_with_snapshots_is_not_silently_switched_to_encryption(self):
         toggle = find_widget_by_label(self.wizard.card, 'Cifrar la copia')
         toggle.set_active(True)
-        self.wizard.folders = {'/tmp'}
+        # A real folder that does not contain the destination: '/tmp'
+        # did, because the isolated home lives there, and the wizard
+        # now refuses a destination inside a backed up folder.
+        self.wizard.folders = {self.source()}
         self.wizard.destination = self.home.name + '/new-encrypted'
         self.wizard.password_entry.set_text('same-secret')
         self.wizard.password_confirm.set_text('same-secret')
@@ -116,7 +131,10 @@ class EncryptionUiTests(unittest.TestCase):
         destination = self.home.name + '/existing'
         os.mkdir(destination)
         Path(destination, 'snapshot').write_text('keep me')
-        self.wizard.folders = {'/tmp'}
+        # A real folder that does not contain the destination: '/tmp'
+        # did, because the isolated home lives there, and the wizard
+        # now refuses a destination inside a backed up folder.
+        self.wizard.folders = {self.source()}
         self.wizard.destination = destination
         self.wizard.password_entry.set_text('same-secret')
         self.wizard.password_confirm.set_text('same-secret')

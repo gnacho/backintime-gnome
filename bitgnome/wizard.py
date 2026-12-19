@@ -79,6 +79,10 @@ class FirstRunWizard(Adw.Window):
         self.extra_dirs = []
         self.frequency = 'day'
         self.destination = ''
+        # The destination the user was warned about and kept anyway. Cleared
+        # whenever the folder list changes, because the warning was about
+        # that list.
+        self.destination_confirmed = ''
         self.encrypt = False
         self.password = ''
         self.password_confirm_value = ''
@@ -245,12 +249,14 @@ class FirstRunWizard(Adw.Window):
             self.folders.add(path)
         else:
             self.folders.discard(path)
+        self.destination_confirmed = ''
 
     def _choose_folder(self, _btn):
         def on_path(path):
             if path not in self.extra_dirs and path not in self.folders:
                 self.extra_dirs.append(path)
             self.folders.add(path)
+            self.destination_confirmed = ''
             self._render()
 
         ui.choose_folder(self, _('Añadir a la copia'), on_path)
@@ -364,12 +370,34 @@ class FirstRunWizard(Adw.Window):
             box.append(remember_note)
         self.card.append(box)
 
+    def _folder_entries(self):
+        """The include list as it stands in the wizard, newest shape first."""
+        return [(path, 0) for path in self.folders]
+
     def _choose_destination(self, btn):
-        def on_path(path):
+        def accept(path, confirmed=False):
             self.destination = path
+            if confirmed:
+                self.destination_confirmed = path
             btn.set_label(path)
             self.destination_note.set_text(
                 _('Destino actual: {folder}').format(folder=path))
+
+        def on_path(path):
+            problem = _backend.destination_write_problem(path)
+            if problem:
+                # Said here and not three hours later as a failed backup.
+                self.destination_note.set_text(problem)
+                return
+            source = _backend.destination_inside_include(
+                path, self._folder_entries())
+            if source is not None:
+                ui.confirm(self, _('El destino está dentro de la copia'),
+                           ui.destination_warning(path, source),
+                           _('Usarla igualmente'),
+                           lambda: accept(path, confirmed=True))
+                return
+            accept(path)
 
         ui.choose_folder(self, _('Carpeta de destino'), on_path)
 
@@ -456,6 +484,19 @@ class FirstRunWizard(Adw.Window):
         if self._destination_editable() and not self.destination:
             self._toast(_('Elige un destino para las copias'))
             return False
+        if self._destination_editable() and self.destination:
+            # Checked again here and not only at the chooser: the folder
+            # list can be changed after the destination was picked by going
+            # back a step, and that is exactly the case nobody notices.
+            source = _backend.destination_inside_include(
+                self.destination, self._folder_entries())
+            if source is not None and \
+                    self.destination_confirmed != self.destination:
+                self._toast(
+                    _('El destino está dentro de «{folder}», que vas a '
+                      'respaldar. Elige una carpeta fuera, o vuelve a '
+                      'elegirla para confirmar.').format(folder=source))
+                return False
         if self.encrypt:
             if not destination_is_empty_or_initialized(self.destination):
                 self._toast(

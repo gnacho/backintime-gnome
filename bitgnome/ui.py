@@ -192,6 +192,44 @@ def segmented(options, current, on_change):
     return box
 
 
+def confirm(parent, heading, body, label, on_confirm, on_cancel=None):
+    """Ask before accepting something the user probably did not mean.
+
+    Shared so the three destination choosers warn with the same words
+    instead of each one inventing its own, or none of them warning at all.
+    """
+    dialog = Adw.MessageDialog(transient_for=parent, modal=True,
+                               heading=heading, body=body)
+    dialog.add_response('cancel', _('Cancelar'))
+    dialog.add_response('confirm', label)
+    dialog.set_response_appearance('confirm',
+                                   Adw.ResponseAppearance.DESTRUCTIVE)
+    dialog.set_default_response('cancel')
+    dialog.set_close_response('cancel')
+
+    def on_response(dlg, response):
+        dlg.close()
+        if response == 'confirm':
+            on_confirm()
+        elif on_cancel is not None:
+            # Saying no has to put the screen back: leaving the entry on a
+            # path that was refused shows a setting that was never written.
+            on_cancel()
+
+    dialog.connect('response', on_response)
+    dialog.present()
+    return dialog
+
+
+def destination_warning(path, source):
+    """The words used when the destination sits inside a backed up folder."""
+    return (_('Vas a guardar las copias dentro de «{folder}», una de las '
+              'carpetas que respaldas. Las copias y los originales acabarán '
+              'en el mismo disco, y una restauración las devolverá dentro de '
+              'sí mismas. Mejor elige una carpeta fuera, o en otro disco.')
+            .format(folder=source))
+
+
 def choose_folder(parent, title, on_path):
     """Native folder chooser; calls on_path(path) on accept."""
     dialog = Gtk.FileChooserNative(title=title, transient_for=parent,
