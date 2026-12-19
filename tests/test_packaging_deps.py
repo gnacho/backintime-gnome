@@ -1,0 +1,151 @@
+"""Every package definition has to declare what the app needs (#236).
+
+The timeline and the progress ring are ``Gtk.DrawingArea`` widgets with
+draw functions, so they receive a ``cairo.Context`` and need the pycairo
+bridge. No packaging system installs it on its own: on Arch
+``python-cairo`` is merely an *optdepend* of ``python-gobject``, and on
+Debian ``python3-gi`` does not pull ``python3-gi-cairo`` either.
+Measured in a clean Arch container with exactly what the PKGBUILD used
+to declare::
+
+    python-cairo installed by that:
+      NO
+    --- draw func with only the declared dependencies:
+    TypeError: Couldn't find foreign struct converter for 'cairo.Context'
+    --- same thing after installing python-cairo:
+    draw func got: Context
+
+What makes this worth a test rather than a one-line fix is how it hides:
+the app starts, the window opens, the file list works, and the timeline
+the whole interface is built around is simply blank, with the error
+going to a terminal nobody is reading. It went unnoticed here because
+this machine has ``python-cairo`` installed as an optdepend of something
+else, which is the trap: satisfied by accident on the developer's
+machine.
+
+So this checks the package definitions as text, which is the only place
+all three can be checked at once and the only thing that catches a
+fourth one being added.
+"""
+import re
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+# path -> (what it must say for the Cairo bridge, for the engine)
+DEFINITIONS = {
+    'packaging/aur/PKGBUILD': ('python-cairo', 'backintime-cli'),
+    'packaging/deb/control.in': ('python3-gi-cairo', 'backintime-common'),
+    'packaging/rpm/backintime-gnome.spec.in': ('python3-cairo',
+                                               'backintime-common'),
+}
+
+# Where the launcher and the backend look, which is what the layout of
+# every package has to agree with.
+LAUNCHER_PATHS = ('/usr/lib/backintime-gnome', '/usr/share/backintime-gnome')
+
+
+def read(relative):
+    path = ROOT / relative
+    return path.read_text(encoding='utf-8') if path.is_file() else None
+
+
+def declared_lines(text):
+    """Dependency lines only, so a mention in a comment does not count."""
+    kept = []
+    for line in text.splitlines():
+        stripped = line.strip()
+        if not stripped or stripped.startswith('#'):
+            continue
+        kept.append(stripped)
+    return '\n'.join(kept)
+
+
+class PackageDefinitionTests(unittest.TestCase):
+    def test_every_definition_exists(self):
+        """The floor: a missing file would make the rest pass vacuously."""
+        missing = [name for name in DEFINITIONS if read(name) is None]
+        self.assertEqual(
+            missing, [],
+            f'these package definitions are not in the tree, so nothing '
+            f'below is being checked for them: {missing}')
+
+    def test_the_cairo_bridge_is_a_hard_dependency(self):
+        offenders = []
+        for name, (bridge, _engine) in DEFINITIONS.items():
+            text = read(name)
+            if text is None:
+                continue
+            if bridge not in declared_lines(text):
+                offenders.append(f'{name} does not require {bridge}')
+        self.assertEqual(
+            offenders, [],
+            f'the timeline and the progress ring would be blank: {offenders}')
+
+    def test_the_engine_is_a_hard_dependency(self):
+        """Without Back In Time's own core there is nothing to drive."""
+        offenders = []
+        for name, (_bridge, engine) in DEFINITIONS.items():
+            text = read(name)
+            if text is None:
+                continue
+            if engine not in declared_lines(text):
+                offenders.append(f'{name} does not require {engine}')
+        self.assertEqual(offenders, [], f'{offenders}')
+
+    def test_the_launcher_knows_both_install_layouts(self):
+        """Arch installs under /usr/lib, the deb and the rpm under /usr/share.
+
+        The launcher is what has to find the code in either place, so if a
+        package moves it somewhere the launcher does not look, the command
+        installs fine and then cannot import anything.
+        """
+        launcher = read('backintime-gnome')
+        self.assertIsNotNone(launcher, 'the launcher script is missing')
+        for path in LAUNCHER_PATHS:
+            self.assertIn(
+                path, launcher,
+                f'the launcher does not look in {path}, which one of the '
+                f'packages installs into')
+
+    def test_the_packages_install_where_the_launcher_looks(self):
+        definitions = {
+            'packaging/aur/PKGBUILD': '/usr/lib/$pkgname',
+            'packaging/deb/build.sh': '/usr/share/$pkg',
+            'packaging/rpm/backintime-gnome.spec.in': '%{_datadir}/%{name}',
+        }
+        for name, expected in definitions.items():
+            text = read(name)
+            self.assertIsNotNone(text, f'{name} is missing')
+            self.assertIn(
+                expected, text,
+                f'{name} no longer installs the code into {expected}, so the '
+                f'launcher would not find it')
+
+    def test_the_verifier_checks_the_bridge_and_not_just_the_start(self):
+        """Starting is not evidence: the failure is silent and the app runs.
+
+        The first .deb built reported the Cairo error four times in a run
+        that installed cleanly and opened a window, so the verifier has to
+        read the output rather than count windows.
+        """
+        verifier = read('packaging/verify.sh')
+        self.assertIsNotNone(verifier, 'packaging/verify.sh is missing')
+        self.assertIn(
+            'foreign struct converter', verifier,
+            'the verifier does not look for the Cairo failure, so it would '
+            'pass a package whose timeline never paints')
+        self.assertTrue(
+            re.search(r'xwininfo|mapped a window', verifier),
+            'the verifier does not check that a window is actually mapped')
+
+
+if __name__ == '__main__':
+    result = unittest.main(exit=False)
+    if result.result.wasSuccessful():
+        print('PACKAGING_DEPS_TESTS_PASSED')
+    else:
+        raise SystemExit(1)

@@ -11,7 +11,10 @@ license=(GPL-2.0-or-later)
 optdepends=('backintime: udev-based schedules with Back In Time 1.6.x'
             'cronie: cron-based automatic backups'
             'gocryptfs: encrypted profiles with Back In Time 2.0')
-depends=(backintime-cli gtk4 libadwaita python-gobject)
+# python-cairo is only an optdepend of python-gobject, and the timeline
+# and the progress ring are DrawingAreas that get a cairo.Context: without
+# it they stay blank, with the error going to a terminal nobody reads.
+depends=(backintime-cli gtk4 libadwaita python-gobject python-cairo)
 makedepends=(gettext)
 source=("$pkgname-$pkgver.tar.gz::$url/archive/$_commit.tar.gz")
 sha256sums=('3806881c037f85fae5831980e8e84db4fcfcf62f038518789a1861b3fd0c16a4')

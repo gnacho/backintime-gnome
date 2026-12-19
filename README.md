@@ -27,7 +27,34 @@ from older versions. Gocryptfs profiles need the `gocryptfs` binary installed.
 - GTK 4.8+ and libadwaita 1.2+ (`gir1.2-gtk-4.0`, `libadwaita-1-0`, `gir1.2-adw-1`)
 - `backintime-common` installed (recommended), or a checkout of the repo
 
-## Install (Arch Linux)
+## Install
+
+Each release carries one package per distribution, built and installed in a
+clean container of that distribution before being published: the dependencies
+are resolved by its own package manager and the app is started under Xvfb, so
+what is attached to a release has been installed at least once by something
+other than the author's machine.
+
+### Debian and Ubuntu
+
+```bash
+sudo apt install ./backintime-gnome_0.5.2-1_all.deb
+```
+
+`apt` pulls in the engine (`backintime-common`) and the GTK stack. Debian 13
+ships Back In Time 1.5.5, whose engine has no gocryptfs support, so the guided
+encrypted setup cannot be used there; everything else works.
+
+### Fedora
+
+```bash
+sudo dnf install ./backintime-gnome-0.5.2-1.fc*.noarch.rpm
+```
+
+Fedora ships Back In Time 1.7.0 as `backintime-common`, which `dnf` installs
+along with it.
+
+### Arch Linux
 
 The frontend package lives in `packaging/aur` and depends on `backintime-cli`,
 which provides the `common/` engine without the Qt6 interface. Three ways to get

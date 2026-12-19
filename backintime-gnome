@@ -4,7 +4,11 @@ import os
 import sys
 
 _here = os.path.dirname(os.path.abspath(__file__))
-for _base in (_here, '/usr/lib/backintime-gnome'):
+# /usr/lib is where the Arch package puts it; /usr/share is where the deb
+# and the rpm do, because both distributions keep architecture-independent
+# code there.
+for _base in (_here, '/usr/lib/backintime-gnome',
+              '/usr/share/backintime-gnome'):
     if os.path.isdir(os.path.join(_base, 'bitgnome')):
         sys.path.insert(0, _base)
         break

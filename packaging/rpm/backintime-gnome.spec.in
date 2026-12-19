@@ -1,0 +1,97 @@
+Name:           backintime-gnome
+Version:        @VERSION@
+Release:        @RELEASE@%{?dist}
+Summary:        Native GNOME frontend for Back In Time
+
+License:        GPL-2.0-or-later
+URL:            https://github.com/gnacho/backintime-gnome
+Source0:        %{name}-%{version}.tar.gz
+BuildArch:      noarch
+
+BuildRequires:  gettext
+BuildRequires:  libappstream-glib
+BuildRequires:  desktop-file-utils
+
+Requires:       python3 >= 3.9
+Requires:       python3-gobject
+# Asked for by name rather than left to python3-gobject: the timeline and
+# the progress ring need the pycairo bridge, and without it they stay
+# blank instead of failing.
+Requires:       python3-cairo
+Requires:       gtk4 >= 4.6
+Requires:       libadwaita >= 1.1
+Requires:       backintime-common
+Recommends:     cronie
+Suggests:       gocryptfs
+
+%description
+A GTK4 and libadwaita front end for Back In Time, the rsync-based backup
+tool. It drives Back In Time's own engine rather than replacing it: the
+same profiles, the same snapshots, the same scheduling.
+
+Browsing a backup is presented as travelling in time: pick a point on the
+timeline and the file list shows how the folders looked then, with what
+changed afterwards marked. Restoring can go back to the original place or
+to another folder, with the existing files kept as .backup copies.
+
+Encrypted profiles can be set up from the app, locally or on a remote host
+over SSH, and scheduled backups are installed through cron.
+
+%prep
+# A real tarball unpacked by autosetup, rather than sources copied into
+# the build directory: rpm 4.20 builds in a subdirectory of its own and
+# anything placed by hand lands beside it instead of in it.
+# (No macro names in comments here: rpm expands them, and a commented-out
+# autosetup runs just as happily as an uncommented one.)
+%autosetup
+
+%build
+for catalogue in po/*.po; do
+    lang=$(basename "$catalogue" .po)
+    mkdir -p "locale/$lang/LC_MESSAGES"
+    msgfmt --check --output-file="locale/$lang/LC_MESSAGES/%{name}.mo" \
+        "$catalogue"
+done
+
+%install
+# /usr/share and not /usr/lib: the package is noarch and so is the code.
+install -d %{buildroot}%{_datadir}/%{name}
+cp -a bitgnome %{buildroot}%{_datadir}/%{name}/
+find %{buildroot}%{_datadir}/%{name} -name __pycache__ -prune -exec rm -rf {} +
+
+install -Dm755 backintime-gnome %{buildroot}%{_bindir}/%{name}
+install -Dm644 com.github.bitteam.BackInTimeGNOME.desktop \
+    %{buildroot}%{_datadir}/applications/com.github.bitteam.BackInTimeGNOME.desktop
+install -Dm644 com.github.bitteam.BackInTimeGNOME.metainfo.xml \
+    %{buildroot}%{_metainfodir}/com.github.bitteam.BackInTimeGNOME.metainfo.xml
+install -Dm644 icons/rewind.svg \
+    %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/rewind.svg
+install -Dm644 icons/rewind-128.png \
+    %{buildroot}%{_datadir}/icons/hicolor/128x128/apps/rewind.png
+
+for catalogue in locale/*/LC_MESSAGES/%{name}.mo; do
+    lang=$(echo "$catalogue" | cut -d/ -f2)
+    install -Dm644 "$catalogue" \
+        %{buildroot}%{_datadir}/locale/$lang/LC_MESSAGES/%{name}.mo
+done
+
+%check
+desktop-file-validate \
+    %{buildroot}%{_datadir}/applications/com.github.bitteam.BackInTimeGNOME.desktop
+appstream-util validate-relax --nonet \
+    %{buildroot}%{_metainfodir}/com.github.bitteam.BackInTimeGNOME.metainfo.xml
+
+%files
+%license LICENSE
+%doc README.md
+%{_bindir}/%{name}
+%{_datadir}/%{name}/
+%{_datadir}/applications/com.github.bitteam.BackInTimeGNOME.desktop
+%{_metainfodir}/com.github.bitteam.BackInTimeGNOME.metainfo.xml
+%{_datadir}/icons/hicolor/scalable/apps/rewind.svg
+%{_datadir}/icons/hicolor/128x128/apps/rewind.png
+%{_datadir}/locale/*/LC_MESSAGES/%{name}.mo
+
+%changelog
+* @DATE@ gnacho <hnacho@proton.me> - @VERSION@-@RELEASE@
+- Release @VERSION@. See the GitHub release notes.

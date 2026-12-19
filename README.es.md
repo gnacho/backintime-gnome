@@ -28,7 +28,34 @@ Gocryptfs necesitan el binario `gocryptfs` instalado.
 - GTK 4.8+ y libadwaita 1.2+ (`gir1.2-gtk-4.0`, `libadwaita-1-0`, `gir1.2-adw-1`)
 - `backintime-common` instalado (recomendado) o una copia del repositorio
 
-## Instalación (Arch Linux)
+## Instalación
+
+Cada versión publica un paquete por distribución, construido e instalado en un
+contenedor limpio de esa misma distribución antes de publicarse: las
+dependencias las resuelve su propio gestor de paquetes y la aplicación se
+arranca bajo Xvfb, así que lo que cuelga de una release lo ha instalado al menos
+una vez algo que no es el equipo del autor.
+
+### Debian y Ubuntu
+
+```bash
+sudo apt install ./backintime-gnome_0.5.2-1_all.deb
+```
+
+`apt` se trae el motor (`backintime-common`) y la pila de GTK. Debian 13 viene
+con Back In Time 1.5.5, cuyo motor no sabe nada de gocryptfs, así que allí no se
+puede usar el alta guiada de cifrado; lo demás funciona igual.
+
+### Fedora
+
+```bash
+sudo dnf install ./backintime-gnome-0.5.2-1.fc*.noarch.rpm
+```
+
+Fedora trae Back In Time 1.7.0 como `backintime-common`, y `dnf` lo instala con
+el paquete.
+
+### Arch Linux
 
 El paquete de la interfaz vive en `packaging/aur` y depende de `backintime-cli`,
 que aporta el motor `common/` sin la interfaz Qt6. Hay tres formas de conseguir
