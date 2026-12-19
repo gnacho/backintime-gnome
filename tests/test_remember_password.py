@@ -16,6 +16,7 @@ after a failed setup the password stayed in the core's in-memory store even
 though the profile had been rolled back.
 """
 import sys
+import threading
 import unittest
 from pathlib import Path
 
@@ -29,7 +30,7 @@ from gi.repository import Adw, Gtk  # noqa: E402
 
 from bitgnome.encryption import EncryptionSetupDialog  # noqa: E402
 
-from helpers import TestApp, isolated_home  # noqa: E402
+from helpers import TestApp, isolated_home, pump_until  # noqa: E402
 
 
 def find_widget(widget, predicate):
@@ -86,14 +87,51 @@ class EncryptionDialogTests(unittest.TestCase):
         # A backup tool with no password at hand cannot run unattended.
         self.assertTrue(the_remember_check(self.dialog).get_active())
 
+    def _apply(self):
+        """Go through the button, not through _setup().
+
+        _setup() runs on a worker thread, so the choice has to be read
+        before that and handed over; calling it directly would not notice
+        if it went back to touching the widget from the thread.
+        """
+        destination = Path(self.home.name, 'cifrado')
+        destination.mkdir(parents=True, exist_ok=True)
+        self.dialog.destination = str(destination)
+        self.dialog.password_entry.set_text('secreta')
+        self.dialog.password_confirm.set_text('secreta')
+        find_widget(
+            self.dialog, lambda w: isinstance(w, Gtk.Button)
+            and w.get_label() == 'Activar cifrado').emit('clicked')
+        self.assertTrue(pump_until(lambda: bool(self.calls)),
+                        'the setup was never reached')
+
+    def test_the_choice_is_read_on_the_main_thread(self):
+        # GTK4 is not thread-safe, and _setup() runs on a Worker. Reading
+        # the check from there happened to work, but it lost the race it
+        # used to win: the backend call arrived after the click returned.
+        check = the_remember_check(self.dialog)
+        threads = []
+        original = check.get_active
+
+        def recording_get_active():
+            threads.append(threading.current_thread())
+            return original()
+
+        check.get_active = recording_get_active
+        self._apply()
+        self.assertTrue(threads, 'the choice was never read at all')
+        self.assertEqual(
+            [t for t in threads if t is not threading.main_thread()], [],
+            'a GTK widget was read from a worker thread')
+
     def test_the_default_still_asks_for_both_stores(self):
-        self.dialog._setup('/destino', 'secreta')
+        self._apply()
         self.assertEqual(len(self.calls), 1)
         self.assertTrue(self.calls[0]['use_ram_cache'])
 
     def test_declining_keeps_the_password_out_of_both_stores(self):
         the_remember_check(self.dialog).set_active(False)
-        self.dialog._setup('/destino', 'secreta')
+        self._apply()
         self.assertEqual(len(self.calls), 1)
         self.assertFalse(
             self.calls[0]['use_ram_cache'],

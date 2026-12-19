@@ -210,6 +210,10 @@ class EncryptionUiTests(unittest.TestCase):
         dialog.password_entry.set_text('')
         dialog.password_confirm.set_text('')
         find_widget_by_label(dialog, 'Activar cifrado').emit('clicked')
+        # The setup runs on a worker, so asserting straight after the click
+        # only passed while the thread happened to win the race.
+        self.assertTrue(pump_until(lambda: bool(calls)),
+                        'the setup was never reached')
         self.assertEqual(calls, [('/tmp/encrypted', '')])
 
     def test_settings_button_opens_guided_encryption_dialog(self):

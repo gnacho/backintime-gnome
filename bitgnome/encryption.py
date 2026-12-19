@@ -217,12 +217,15 @@ class EncryptionSetupDialog(Adw.Window):
         self._working = True
         self.apply_button.set_sensitive(False)
         self.error_label.set_text(_('Preparando el cifrado…'))
-        Worker(lambda: self._setup(destination, password),
+        # Read on this thread: _setup runs on a worker, and touching a widget
+        # from there is not allowed. It also made the first call to the
+        # backend arrive late enough to look like it never happened.
+        remember = self.remember_check.get_active()
+        Worker(lambda: self._setup(destination, password, remember),
                lambda result, error: self._apply_done(
                    destination, result, error))
 
-    def _setup(self, destination, password):
-        remember = self.remember_check.get_active()
+    def _setup(self, destination, password, remember=True):
         self.backend.setup_local_gocryptfs(
             destination, password,
             save_in_keyring=remember and bool(getattr(
