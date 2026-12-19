@@ -259,6 +259,39 @@ def ask_name(parent, heading, body, value, label, on_name):
     return dialog
 
 
+def ask_host_key(parent, host, fingerprints, on_trust):
+    """Show a server's fingerprint and write it only if the user says yes.
+
+    Shared by the SSH probe in preferences and the guided encrypted setup:
+    the same decision, asked in the same words, so there is one answer to
+    audit and one string in the catalogue. Before this existed the probe
+    passed ``StrictHostKeyChecking=accept-new``, which took the decision
+    silently in favour of whoever answered the first connection.
+    """
+    dialog = Adw.MessageDialog(
+        transient_for=parent, modal=True,
+        heading=_('¿Confiar en {host}?').format(host=host),
+        body=_('Compara esta huella con la del servidor antes de '
+               'aceptarla. Si no coincide, alguien puede estar '
+               'suplantándolo.\n\n{prints}').format(
+                   prints='\n'.join(fingerprints or [])))
+    dialog.add_response('cancel', _('Cancelar'))
+    dialog.add_response('trust', _('Confiar'))
+    dialog.set_response_appearance('trust',
+                                   Adw.ResponseAppearance.DESTRUCTIVE)
+    dialog.set_default_response('cancel')
+    dialog.set_close_response('cancel')
+
+    def answered(dlg, response):
+        dlg.close()
+        if response == 'trust':
+            on_trust()
+
+    dialog.connect('response', answered)
+    dialog.present()
+    return dialog
+
+
 def destination_warning(path, source):
     """The words used when the destination sits inside a backed up folder."""
     return (_('Vas a guardar las copias dentro de «{folder}», una de las '

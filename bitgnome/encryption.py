@@ -100,7 +100,7 @@ def write_probe(path):
 
 class EncryptionSetupDialog(Adw.Window):
 
-    def __init__(self, parent, on_done=None):
+    def __init__(self, parent, on_done=None, remote=None):
         super().__init__(transient_for=parent, modal=True,
                          title=_('Cifrar copia'), default_width=520,
                          default_height=480)
@@ -125,6 +125,32 @@ class EncryptionSetupDialog(Adw.Window):
         title.set_wrap(True)
         root.append(title)
 
+        # Where the encrypted store lives. Only offered when the loaded core
+        # has the mode: 1.6.x has no ssh_gocryptfs, and an app that offers a
+        # destination the core cannot write is worse than one that does not.
+        self.remote_supported = (
+            'ssh_gocryptfs' in _backend.snapshot_modes()[0]
+            and (not self.existing or 'ssh' in mode))
+        self.remote = Gtk.Switch(valign=Gtk.Align.CENTER)
+        # ``remote`` is what the caller asked for (the mode picked in the
+        # list); without it the switch follows the profile, so choosing
+        # "SSH encrypted" from the modes would open the dialog on the local
+        # side and make the user flip it again.
+        self.remote.set_active('ssh' in mode if remote is None
+                               else bool(remote))
+        if self.remote_supported:
+            self.remote.connect('notify::active', self._kind_changed)
+            ui.a11y(self.remote, _('Guardar en un servidor por SSH'))
+            # An existing store cannot change sides: moving it would leave
+            # the snapshots it already holds behind. The switch still shows
+            # which side it is on, it just cannot be flipped.
+            self.remote.set_sensitive(not self.existing)
+            root.append(ui.row(
+                _('Guardar en un servidor'),
+                _('Las copias viajan cifradas y se guardan cifradas en el '
+                  'servidor; se descifran solo en este equipo.'),
+                self.remote))
+
         self.destination_button = Gtk.Button(
             label=self.destination or _('Elegir destino…'))
         self.destination_button.add_css_class('rw-choice')
@@ -132,8 +158,43 @@ class EncryptionSetupDialog(Adw.Window):
         self.destination_button.connect('clicked', self._choose_destination)
         destination_hint = (_('Destino cifrado actual') if self.existing
                             else _('Usa una carpeta nueva o vacía'))
-        root.append(ui.row(_('Destino'), destination_hint,
-                           self.destination_button))
+        self.destination_row = ui.row(_('Destino'), destination_hint,
+                                      self.destination_button)
+        root.append(self.destination_row)
+
+        self.ssh_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL,
+                               spacing=8)
+        self.ssh_entries = {}
+        for key, label, placeholder in (
+                ('host', _('Servidor'), _('ejemplo.com o 192.168.1.10')),
+                ('user', _('Usuario'), _('usuario del servidor')),
+                ('path', _('Carpeta remota'), '/home/usuario/copias'),
+                ('key', _('Clave privada (opcional)'),
+                 _('~/.ssh/id_ed25519'))):
+            entry = Gtk.Entry(hexpand=True, placeholder_text=placeholder)
+            ui.a11y(entry, label)
+            self.ssh_entries[key] = entry
+            self.ssh_box.append(ui.row(label, '', entry))
+        self.ssh_port = Gtk.SpinButton.new_with_range(1, 65535, 1)
+        self.ssh_port.set_value(22)
+        ui.a11y(self.ssh_port, _('Puerto'))
+        self.ssh_box.append(ui.row(_('Puerto'), '', self.ssh_port))
+        # Prefill from the profile: an 'ssh' profile being encrypted keeps
+        # the server it already backs up to.
+        if 'ssh' in mode:
+            try:
+                self.ssh_entries['host'].set_text(self.backend.cfg.sshHost())
+                self.ssh_entries['user'].set_text(self.backend.cfg.sshUser())
+                self.ssh_entries['path'].set_text(
+                    self.backend.cfg.sshSnapshotsPath())
+                self.ssh_port.set_value(int(self.backend.cfg.sshPort() or 22))
+                stored_key = self.backend.cfg.sshPrivateKeyFile()
+                if isinstance(stored_key, str):
+                    self.ssh_entries['key'].set_text(stored_key)
+            except Exception:             # noqa: BLE001
+                pass
+        root.append(self.ssh_box)
+        self._kind_changed()
 
         password_title = (_('Contraseña (vacía para conservar la actual)')
                           if self.existing else _('Contraseña'))
@@ -187,6 +248,17 @@ class EncryptionSetupDialog(Adw.Window):
         self.cancel_button = cancel
         self._working = False
 
+    def remote_wanted(self):
+        return bool(self.remote_supported and self.remote.get_active())
+
+    def _kind_changed(self, *_args):
+        """Show the fields of the destination that is actually being set."""
+        remote = self.remote_wanted()
+        self.ssh_box.set_visible(remote)
+        # The folder chooser browses this machine: on a remote destination
+        # it would offer a path that means nothing on the server.
+        self.destination_row.set_visible(not remote)
+
     def _choose_destination(self, _btn):
         def selected(path):
             self.destination = path
@@ -194,7 +266,76 @@ class EncryptionSetupDialog(Adw.Window):
 
         ui.choose_folder(self, _('Elegir destino cifrado'), selected)
 
+    def ssh_values(self):
+        """What is typed in the SSH fields, trimmed."""
+        values = {key: entry.get_text().strip()
+                  for key, entry in self.ssh_entries.items()}
+        values['port'] = str(self.ssh_port.get_value_as_int())
+        return values
+
+    def _apply_remote(self):
+        """Check the server, trust it if asked, then set the profile up."""
+        values = self.ssh_values()
+        password = self.password_entry.get_text()
+        problem = self.backend.ssh_setup_problem(
+            values['host'], values['port'], values['user'], values['path'])
+        if problem:
+            self.error_label.set_text(problem)
+            return
+        if not password and not self.existing:
+            self.error_label.set_text(
+                _('Escribe una contraseña para el cifrado'))
+            return
+        if password != self.password_confirm.get_text():
+            self.error_label.set_text(_('Las contraseñas no coinciden'))
+            return
+        # An unknown host makes every later step fail with a message about
+        # host keys, in the middle of a worker. Ask here, where the
+        # fingerprint can be compared, and never accept it silently.
+        known = self.backend.ssh_host_is_known(values['host'],
+                                               values['port'])
+        if known is False:
+            lines, error = self.backend.ssh_host_keys(values['host'],
+                                                      values['port'])
+            if error:
+                self.error_label.set_text(error)
+                return
+            prints = self.backend.ssh_key_fingerprints(lines)
+
+            def trusted():
+                ok, message = self.backend.trust_ssh_host(
+                    values['host'], values['port'], lines)
+                if not ok:
+                    self.error_label.set_text(message)
+                    return
+                self._apply_remote()
+
+            self.error_label.set_text(_('Servidor desconocido'))
+            ui.ask_host_key(self, values['host'], prints, trusted)
+            return
+        if self._working:
+            return
+        self._working = True
+        self.apply_button.set_sensitive(False)
+        self.error_label.set_text(_('Comprobando el servidor…'))
+        remember = self.remember_check.get_active()
+        Worker(lambda: self._setup_remote(values, password, remember),
+               lambda result, error: self._apply_done(
+                   values['path'], result, error))
+
+    def _setup_remote(self, values, password, remember=True):
+        self.backend.setup_ssh_gocryptfs(
+            values['host'], values['port'], values['user'], values['path'],
+            password, key_file=values['key'] or None,
+            save_in_keyring=remember and bool(getattr(
+                _backend.tools, 'KEYRING_SUPPORTED', False)),
+            use_ram_cache=remember)
+        return True
+
     def _apply(self, _btn=None):
+        if self.remote_wanted():
+            self._apply_remote()
+            return
         destination = self.destination
         password = self.password_entry.get_text()
         if not destination_is_empty_or_initialized(destination):

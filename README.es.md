@@ -176,13 +176,19 @@ planteamiento es **Rewind**; el paquete y el repositorio conservan el nombre
   la app está abierta, así que navegar un punto en el tiempo funciona; el perfil
   seleccionado se recuerda entre reinicios en
   `~/.config/backintime-gnome/state.ini`.
-- **Cifrado local guiado**: el asistente y la hoja de ajustes pueden crear un
-  perfil Gocryptfs local con el núcleo 2.0. La app valida la contraseña,
-  inicializa el destino con el gestor de montajes de Back In Time, comprueba la
-  ruta descifrada de las instantáneas y solo entonces persiste el perfil. Las
-  contraseñas no pasan nunca a la configuración ni a los registros de Rewind. Se
-  aceptan destinos Gocryptfs ya existentes y se rechaza un directorio no vacío
-  sin `gocryptfs.conf`.
+- **Cifrado guiado, local o por SSH**: el asistente y la hoja de ajustes pueden
+  crear un perfil Gocryptfs con el núcleo 2.0, en una carpeta de este equipo o
+  en un servidor remoto. La app valida la contraseña, inicializa el destino con
+  el gestor de montajes de Back In Time, comprueba la ruta descifrada de las
+  instantáneas y solo entonces persiste el perfil. Las contraseñas no pasan
+  nunca a la configuración ni a los registros de Rewind. Se aceptan destinos
+  Gocryptfs ya existentes y se rechaza un directorio no vacío sin
+  `gocryptfs.conf`. Con un destino remoto la carpeta se inspecciona por SSH
+  *antes* de escribir nada, así que una carpeta ocupada se rechaza con palabras
+  en vez de escribir medio perfil y deshacerlo; un servidor desconocido detiene
+  el flujo y enseña su huella para compararla, y nada se acepta en nombre del
+  usuario. Si el alta falla, el modo, el destino, los campos del servidor y la
+  contraseña guardada quedan como estaban.
 - **Hoja de ajustes**: carpetas vigiladas, frecuencia, avisos de fallo, destino,
   cifrado y retención arriba; exclusiones, SSH, borrado inteligente, sumas de
   comprobación, ACL, atributos extendidos, nivel de registro y perfiles plegados
@@ -194,8 +200,8 @@ planteamiento es **Rewind**; el paquete y el repositorio conservan el nombre
   núcleo lo vuelve a poner con su nombre por defecto cada vez que lee la
   configuración. Borrar un perfil elimina su configuración y deja sus
   instantáneas en el disco, y la confirmación lo dice antes y después. Al elegir
-  allí un modo cifrado local se abre el mismo flujo guiado en vez de guardar el
-  modo sin credenciales.
+  allí un modo cifrado, local o SSH, se abre el mismo flujo guiado en vez de
+  guardar el modo sin credenciales.
 - **Asistente de primer arranque**: carpetas, frecuencia, destino, resumen y la
   primera copia con progreso en vivo.
 - El tema claro/oscuro sigue al escritorio en modo presente; el modo tiempo es

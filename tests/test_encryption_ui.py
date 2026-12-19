@@ -176,13 +176,18 @@ class EncryptionUiTests(unittest.TestCase):
         self.assertIsNotNone(dialog)
         self.assertTrue(dialog.get_visible())
 
-    def test_settings_ssh_encrypted_profile_points_to_profile_manager(self):
+    def test_settings_lets_an_ssh_encrypted_profile_be_configured(self):
+        """It used to send the user to the profile manager instead (#29).
+
+        The guided setup now covers ssh_gocryptfs, so the button opens it
+        rather than being greyed out with an explanation.
+        """
         self.app.backend.profile_mode = lambda: 'ssh_gocryptfs'
         self.app.backend.profile_summary = lambda: (
             'ssh_gocryptfs', '/remote/encrypted')
         settings = SettingsSheet(self.app)
         button = find_widget_by_label(settings.body, 'Configurar cifrado…')
-        self.assertFalse(button.get_sensitive())
+        self.assertTrue(button.get_sensitive())
         self.assertIn('ssh',
                       ' '.join(widget_texts(settings.body)).lower())
 

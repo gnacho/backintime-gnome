@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.3.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 16:58+0100\n"
+"POT-Creation-Date: 2026-12-19 17:36+0100\n"
 "PO-Revision-Date: 2026-11-14 09:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: English\n"
@@ -142,9 +142,99 @@ msgstr ""
 msgid "Es el único perfil que queda"
 msgstr "It is the only profile left"
 
+#: bitgnome/backend.py
+msgid "Escribe un servidor válido: sin espacios y sin empezar por «-»"
+msgstr "Enter a valid server: no spaces, and not starting with \"-\""
+
+#: bitgnome/backend.py
+msgid "El puerto tiene que ser un número entre 1 y 65535"
+msgstr "The port has to be a number between 1 and 65535"
+
+#: bitgnome/backend.py
+msgid "Escribe el usuario del servidor"
+msgstr "Enter the server user name"
+
+#: bitgnome/backend.py
+msgid "El usuario no puede llevar espacios"
+msgstr "The user name cannot contain spaces"
+
+#: bitgnome/backend.py
+msgid ""
+"La ruta remota tiene que ser absoluta (empezar por «/») y no puede llevar "
+"comillas, «$», «\\» ni saltos de línea"
+msgstr ""
+"The remote path has to be absolute (start with \"/\") and cannot contain "
+"quotes, \"$\", \"\\\\\" or line breaks"
+
+#: bitgnome/backend.py
+msgid "Falta ssh en este equipo"
+msgstr "ssh is missing on this computer"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "No se pudo consultar el servidor: {error}"
+msgstr "Could not ask the server: {error}"
+
 #: bitgnome/backend.py bitgnome/window.py
 msgid "Núcleo no disponible"
 msgstr "Core not available"
+
+#: bitgnome/backend.py
+msgid "Este núcleo de Back In Time no admite SSH cifrado con Gocryptfs"
+msgstr "This Back In Time core does not support encrypted SSH with Gocryptfs"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "Falta {tool} en este equipo"
+msgstr "{tool} is missing on this computer"
+
+#: bitgnome/backend.py
+msgid ""
+"Este perfil ya usa otro cifrado. Crea un perfil nuevo para el destino remoto."
+msgstr ""
+"This profile already uses another kind of encryption. Create a new profile "
+"for the remote destination."
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid ""
+"No se puede leer el destino actual del perfil: {error}. Comprueba el destino "
+"antes de activar el cifrado."
+msgstr ""
+"The profile's current destination cannot be read: {error}. Check the "
+"destination before turning encryption on."
+
+#: bitgnome/backend.py
+msgid ""
+"El perfil actual ya tiene copias. Crea un perfil nuevo para no ocultar las "
+"instantáneas sin cifrar."
+msgstr ""
+"The current profile already has backups. Create a new profile so the "
+"unencrypted snapshots are not hidden."
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid ""
+"La carpeta remota «{path}» tiene ficheros y no es un destino Gocryptfs: no "
+"lleva «gocryptfs.conf». Elige una carpeta vacía o la de un destino cifrado "
+"que ya exista."
+msgstr ""
+"The remote folder \"{path}\" has files in it and is not a Gocryptfs "
+"destination: there is no \"gocryptfs.conf\". Choose an empty folder, or the "
+"one of an encrypted destination that already exists."
+
+#: bitgnome/backend.py bitgnome/encryption.py bitgnome/wizard.py
+msgid "Escribe una contraseña para el cifrado"
+msgstr "Type a password for encryption"
+
+#: bitgnome/backend.py
+msgid "La carpeta remota tiene ficheros y no es un destino Gocryptfs válido"
+msgstr ""
+"The remote folder has files in it and is not a valid Gocryptfs destination"
+
+#: bitgnome/backend.py
+msgid "Destino no válido"
+msgstr "Invalid destination"
 
 #: bitgnome/backend.py
 msgid "El alta guiada solo está disponible para perfiles locales"
@@ -167,14 +257,6 @@ msgstr ""
 "The profile's current destination cannot be read: {error}. Connect and mount "
 "the destination disk before turning encryption on."
 
-#: bitgnome/backend.py
-msgid ""
-"El perfil actual ya tiene copias. Crea un perfil nuevo para no ocultar las "
-"instantáneas sin cifrar."
-msgstr ""
-"The current profile already has backups. Create a new profile so the "
-"unencrypted snapshots are not hidden."
-
 #: bitgnome/backend.py bitgnome/encryption.py
 msgid "Elige una carpeta nueva o vacía, o un destino Gocryptfs ya inicializado"
 msgstr ""
@@ -185,10 +267,6 @@ msgstr ""
 msgid "Gocryptfs no está instalado"
 msgstr "Gocryptfs is not installed"
 
-#: bitgnome/backend.py bitgnome/encryption.py bitgnome/wizard.py
-msgid "Escribe una contraseña para el cifrado"
-msgstr "Type a password for encryption"
-
 #: bitgnome/backend.py
 #, python-brace-format
 msgid ""
@@ -197,10 +275,6 @@ msgid ""
 msgstr ""
 "The folder holding the destination does not exist: {path}. If it is on an "
 "external disk, connect it and check that it is mounted before carrying on."
-
-#: bitgnome/backend.py
-msgid "Destino no válido"
-msgstr "Invalid destination"
 
 #: bitgnome/backend.py bitgnome/settings_sheet.py bitgnome/wizard.py
 msgid "sin configurar"
@@ -460,8 +534,8 @@ msgstr "Delete files that are not in the snapshot"
 msgid "Peligroso: borra archivos posteriores a la copia"
 msgstr "Dangerous: deletes files newer than the backup"
 
-#: bitgnome/dialogs.py bitgnome/encryption.py bitgnome/prefs.py bitgnome/ui.py
-#: bitgnome/window.py bitgnome/wizard.py
+#: bitgnome/dialogs.py bitgnome/encryption.py bitgnome/ui.py bitgnome/window.py
+#: bitgnome/wizard.py
 msgid "Cancelar"
 msgstr "Cancel"
 
@@ -772,6 +846,22 @@ msgid "Protege tus copias con una contraseña"
 msgstr "Protect your backups with a password"
 
 #: bitgnome/encryption.py
+msgid "Guardar en un servidor por SSH"
+msgstr "Store on a server over SSH"
+
+#: bitgnome/encryption.py
+msgid "Guardar en un servidor"
+msgstr "Store on a server"
+
+#: bitgnome/encryption.py
+msgid ""
+"Las copias viajan cifradas y se guardan cifradas en el servidor; se "
+"descifran solo en este equipo."
+msgstr ""
+"The backups travel encrypted and are stored encrypted on the server; they "
+"are only decrypted on this computer."
+
+#: bitgnome/encryption.py
 msgid "Elegir destino…"
 msgstr "Choose destination…"
 
@@ -782,6 +872,38 @@ msgstr "Current encrypted destination"
 #: bitgnome/encryption.py
 msgid "Usa una carpeta nueva o vacía"
 msgstr "Use a new or empty folder"
+
+#: bitgnome/encryption.py bitgnome/prefs.py bitgnome/settings_sheet.py
+msgid "Servidor"
+msgstr "Server"
+
+#: bitgnome/encryption.py
+msgid "ejemplo.com o 192.168.1.10"
+msgstr "example.com or 192.168.1.10"
+
+#: bitgnome/encryption.py bitgnome/prefs.py bitgnome/settings_sheet.py
+msgid "Usuario"
+msgstr "User"
+
+#: bitgnome/encryption.py
+msgid "usuario del servidor"
+msgstr "server user name"
+
+#: bitgnome/encryption.py
+msgid "Carpeta remota"
+msgstr "Remote folder"
+
+#: bitgnome/encryption.py
+msgid "Clave privada (opcional)"
+msgstr "Private key (optional)"
+
+#: bitgnome/encryption.py
+msgid "~/.ssh/id_ed25519"
+msgstr "~/.ssh/id_ed25519"
+
+#: bitgnome/encryption.py bitgnome/prefs.py bitgnome/settings_sheet.py
+msgid "Puerto"
+msgstr "Port"
 
 #: bitgnome/encryption.py
 msgid "Contraseña (vacía para conservar la actual)"
@@ -832,6 +954,14 @@ msgstr "Choose encrypted destination"
 msgid "Las contraseñas no coinciden"
 msgstr "The passwords do not match"
 
+#: bitgnome/encryption.py bitgnome/prefs.py
+msgid "Servidor desconocido"
+msgstr "Unknown server"
+
+#: bitgnome/encryption.py
+msgid "Comprobando el servidor…"
+msgstr "Checking the server…"
+
 #: bitgnome/encryption.py bitgnome/wizard.py
 msgid "Preparando el cifrado…"
 msgstr "Preparing encryption…"
@@ -867,34 +997,8 @@ msgid "Todo listo"
 msgstr "All set"
 
 #: bitgnome/prefs.py
-msgid "Servidor desconocido"
-msgstr "Unknown server"
-
-#: bitgnome/prefs.py
 msgid "Hay un problema"
 msgstr "There is a problem"
-
-#: bitgnome/prefs.py
-#, python-brace-format
-msgid "¿Confiar en {host}?"
-msgstr "Trust {host}?"
-
-#: bitgnome/prefs.py
-#, python-brace-format
-msgid ""
-"Compara esta huella con la del servidor antes de aceptarla. Si no coincide, "
-"alguien puede estar suplantándolo.\n"
-"\n"
-"{prints}"
-msgstr ""
-"Compare this fingerprint with the server's before accepting it. If it does "
-"not match, someone may be impersonating it.\n"
-"\n"
-"{prints}"
-
-#: bitgnome/prefs.py
-msgid "Confiar"
-msgstr "Trust"
 
 #: bitgnome/prefs.py bitgnome/settings_sheet.py bitgnome/wizard.py
 msgid "No se pudo guardar la configuración"
@@ -1045,18 +1149,6 @@ msgid "Escribe una ruta o usa «Cambiar…»"
 msgstr "Type a path or use \"Change…\""
 
 #: bitgnome/prefs.py bitgnome/settings_sheet.py
-msgid "Servidor"
-msgstr "Server"
-
-#: bitgnome/prefs.py bitgnome/settings_sheet.py
-msgid "Puerto"
-msgstr "Port"
-
-#: bitgnome/prefs.py bitgnome/settings_sheet.py
-msgid "Usuario"
-msgstr "User"
-
-#: bitgnome/prefs.py bitgnome/settings_sheet.py
 msgid "Ruta remota"
 msgstr "Remote path"
 
@@ -1157,9 +1249,8 @@ msgid "Escribe horas de 0 a 23 separadas por comas, o */N"
 msgstr "Type hours from 0 to 23 separated by commas, or */N"
 
 #: bitgnome/prefs.py
-#, python-brace-format
-msgid "Cifrado {kind}"
-msgstr "{kind} encryption"
+msgid "Cifrado EncFS"
+msgstr "EncFS encryption"
 
 #: bitgnome/prefs.py
 msgid ""
@@ -1662,13 +1753,12 @@ msgid "Cifrar copia…"
 msgstr "Encrypt backup…"
 
 #: bitgnome/settings_sheet.py
-msgid "EncFS legado"
-msgstr "legacy EncFS"
+msgid "Cifrado Gocryptfs en un servidor por SSH"
+msgstr "Gocryptfs encryption on a server over SSH"
 
 #: bitgnome/settings_sheet.py
-#, python-brace-format
-msgid "Cifrado {kind}; usa Gestionar perfiles"
-msgstr "{kind} encryption, use Manage profiles"
+msgid "Cifrado EncFS legado; usa Gestionar perfiles"
+msgstr "Legacy EncFS encryption; use Manage profiles"
 
 #: bitgnome/settings_sheet.py bitgnome/wizard.py
 msgid "Cifrado"
@@ -1930,6 +2020,28 @@ msgstr "Remove"
 #, python-brace-format
 msgid "Quitar {label}"
 msgstr "Remove {label}"
+
+#: bitgnome/ui.py
+#, python-brace-format
+msgid "¿Confiar en {host}?"
+msgstr "Trust {host}?"
+
+#: bitgnome/ui.py
+#, python-brace-format
+msgid ""
+"Compara esta huella con la del servidor antes de aceptarla. Si no coincide, "
+"alguien puede estar suplantándolo.\n"
+"\n"
+"{prints}"
+msgstr ""
+"Compare this fingerprint with the server's before accepting it. If it does "
+"not match, someone may be impersonating it.\n"
+"\n"
+"{prints}"
+
+#: bitgnome/ui.py
+msgid "Confiar"
+msgstr "Trust"
 
 #: bitgnome/ui.py
 #, python-brace-format
@@ -3066,6 +3178,13 @@ msgstr "The first backup is still running"
 #: bitgnome/wizard.py
 msgid "Si cierras ahora, la copia se quedará a medias."
 msgstr "If you close now, the backup will be left half done."
+
+#, python-brace-format
+#~ msgid "Cifrado {kind}"
+#~ msgstr "{kind} encryption"
+
+#~ msgid "EncFS legado"
+#~ msgstr "legacy EncFS"
 
 #~ msgid "Restauración iniciada…"
 #~ msgstr "Restore started…"

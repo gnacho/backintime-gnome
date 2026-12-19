@@ -181,6 +181,46 @@ class ReadmeTests(unittest.TestCase):
         self.assertIn('a percentage with the estimated time', self.english)
         self.assertIn('un porcentaje con el tiempo estimado', self.spanish)
 
+    def test_the_encryption_bullet_matches_what_can_be_set_up(self):
+        """It said "local encryption" while SSH was turned away (#29).
+
+        Tied to the call that creates the remote profile, in both
+        directions: dropping the feature has to take the sentence with it,
+        and adding it has to update the prose.
+        """
+        if 'setup_ssh_gocryptfs' not in source('backend.py'):
+            self.assertIn('Guided local encryption', self.english)
+            self.assertIn('Cifrado local guiado', self.spanish)
+            return
+        self.assertIn('Guided encryption, local or over SSH', self.english)
+        self.assertIn('Cifrado guiado, local o por SSH', self.spanish)
+        self.assertNotIn('Guided local encryption', self.english)
+        self.assertNotIn('Cifrado local guiado', self.spanish)
+
+    def test_the_remote_folder_is_really_inspected_first(self):
+        """"before anything is written" is an order, so measure the order.
+
+        The probe has to run before the first config write, not after:
+        that is the whole difference with letting the core refuse an
+        occupied cipher directory and then rolling the profile back.
+        """
+        body = source('backend.py')
+        if 'setup_ssh_gocryptfs' not in body:
+            self.skipTest('there is no remote setup to describe')
+        start = body.index('def setup_ssh_gocryptfs')
+        end = body.index('def setup_local_gocryptfs', start)
+        flow = body[start:end]
+        self.assertIn('remote_cipher_state', flow)
+        self.assertLess(flow.index('remote_cipher_state'),
+                        flow.index('setSnapshotsMode'),
+                        'the remote folder is inspected after the config has '
+                        'already been changed, so the README claim about '
+                        'checking it first is wrong')
+        self.assertIn('inspected over SSH *before* anything is written',
+                      self.english)
+        self.assertIn('se inspecciona por SSH *antes* de escribir nada',
+                      self.spanish)
+
     def test_the_app_still_detects_that_cutoff(self):
         retention = source('retention.py')
         self.assertIn('engine_inert', retention)

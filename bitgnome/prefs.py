@@ -134,23 +134,8 @@ class PreferencesWindow(Adw.PreferencesWindow):
         if not pending:
             return
         prints = pending.get('fingerprints') or pending.get('lines') or []
-        dialog = Adw.MessageDialog(
-            transient_for=self, modal=True,
-            heading=_('¿Confiar en {host}?').format(host=pending['host']),
-            body=_('Compara esta huella con la del servidor antes de '
-                   'aceptarla. Si no coincide, alguien puede estar '
-                   'suplantándolo.\n\n{prints}').format(
-                       prints='\n'.join(prints)))
-        dialog.add_response('cancel', _('Cancelar'))
-        dialog.add_response('trust', _('Confiar'))
-        dialog.set_response_appearance('trust',
-                                       Adw.ResponseAppearance.DESTRUCTIVE)
-        dialog.set_default_response('cancel')
-        dialog.set_close_response('cancel')
 
-        def answered(_dlg, response):
-            if response != 'trust':
-                return
+        def trusted():
             ok, message = self.backend.trust_ssh_host(
                 pending['host'], pending['port'], pending.get('lines'))
             self._show_ssh_result(ok, message)
@@ -159,8 +144,7 @@ class PreferencesWindow(Adw.PreferencesWindow):
                 # nothing about rsync or the remote path.
                 self._check_ssh()
 
-        dialog.connect('response', answered)
-        dialog.present()
+        return ui.ask_host_key(self, pending['host'], prints, trusted)
 
     def _save(self):
         try:
@@ -776,19 +760,24 @@ class PreferencesWindow(Adw.PreferencesWindow):
             return
         mode = self._modes[selected]
         current = self.backend.profile_mode()
-        if mode != current and mode == 'local_gocryptfs':
+        if mode != current and mode in ('local_gocryptfs', 'ssh_gocryptfs'):
             row.set_selected(self._mode_index(current))
             from .encryption import EncryptionSetupDialog
+            # The mode is not written here: an encrypted profile needs a
+            # destination, a password and a working mount, and the dialog is
+            # what checks all three before touching the config.
             self.encryption_dialog = EncryptionSetupDialog(
-                self, on_done=self._encryption_applied)
+                self, on_done=self._encryption_applied,
+                remote=(mode == 'ssh_gocryptfs'))
             self.encryption_dialog.present()
             return
         if mode != current and ('gocryptfs' in mode or 'encfs' in mode):
+            # Only EncFS can get here now, and only on a 1.x core: 2.0
+            # deletes those profiles at startup.
             row.set_selected(self._mode_index(current))
-            kind = 'SSH' if 'ssh' in mode else 'EncFS'
             dialog = Adw.MessageDialog(
                 transient_for=self, modal=True,
-                heading=_('Cifrado {kind}').format(kind=kind),
+                heading=_('Cifrado EncFS'),
                 body=_('Este modo necesita un flujo guiado que todavía no está '
                        'disponible. Usa Gestionar perfiles con un perfil '
                        'existente o crea uno nuevo antes de cambiar el modo.'))

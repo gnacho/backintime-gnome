@@ -36,6 +36,9 @@ config = None
 snapshots = None
 snapshotlog = None
 mount = None
+# 2.0 only: 1.6.x has no setup validator, and the SSH guided setup checks
+# for it instead of assuming it.
+sshsetupvalidator = None
 tools = None
 logger = None
 bitbase = None
@@ -74,7 +77,7 @@ def _locate_common():
     """Find and import Back In Time's ``common`` package."""
     global _LOCATED, _IMPORT_ERROR
     global config, snapshots, snapshotlog, mount, tools, logger, bitbase
-    global bitbase_module
+    global bitbase_module, sshsetupvalidator
 
     if _LOCATED:
         return
@@ -114,6 +117,12 @@ def _locate_common():
         import logger as _logger          # noqa: F401
         config, snapshots, snapshotlog = _config, _snapshots, _snapshotlog
         mount, tools, logger = _mount, _tools, _logger
+        try:
+            import sshsetupvalidator as _sshvalidator
+        except ImportError:
+            sshsetupvalidator = None      # 1.6.x
+        else:
+            sshsetupvalidator = _sshvalidator
         try:
             import bitbase as _bitbase
         except ImportError:
@@ -226,6 +235,36 @@ def ssh_host_is_safe(host):
     if not host or host.startswith('-'):
         return False
     return not any(ch.isspace() for ch in host)
+
+
+def remote_path_is_safe(path):
+    """Whether this can be embedded in a remote shell command as a path.
+
+    The probe below runs through ``sh -c`` on the far side, because there is
+    no other way to ask a remote host whether a directory is empty. ssh
+    joins its arguments into one string, so the path cannot be passed out
+    of band: it is quoted, and anything that could end the quoting or start
+    a substitution is refused here instead.
+    """
+    path = (path or '').strip()
+    if not path or not path.startswith('/'):
+        return False
+    return not any(ch in path for ch in '\'"`$\\\n\r')
+
+
+def ssh_port_is_valid(port):
+    try:
+        number = int(str(port).strip())
+    except (TypeError, ValueError):
+        return False
+    return 1 <= number <= 65535
+
+
+# What the far side of the probe can answer about the cipher directory.
+CIPHER_MISSING = 'missing'
+CIPHER_EMPTY = 'empty'
+CIPHER_INITIALIZED = 'initialized'
+CIPHER_OCCUPIED = 'occupied'
 
 
 def custom_hours_are_valid(text):
@@ -612,6 +651,291 @@ class Backend:
         except Exception:                 # noqa: BLE001
             return False
         return True
+
+    @staticmethod
+    def ssh_setup_problem(host, port, user, remote_path):
+        """What is wrong with the SSH destination, in words, or None.
+
+        Checked before anything is written, so a typo never leaves the
+        profile declaring a destination that was never reachable.
+        """
+        if not ssh_host_is_safe(host):
+            return _('Escribe un servidor válido: sin espacios y sin empezar '
+                     'por «-»')
+        if not ssh_port_is_valid(port):
+            return _('El puerto tiene que ser un número entre 1 y 65535')
+        if not (user or '').strip():
+            return _('Escribe el usuario del servidor')
+        if any(ch.isspace() for ch in (user or '')):
+            return _('El usuario no puede llevar espacios')
+        if not remote_path_is_safe(remote_path):
+            return _('La ruta remota tiene que ser absoluta (empezar por «/») '
+                     'y no puede llevar comillas, «$», «\\» ni saltos de '
+                     'línea')
+        return None
+
+    def remote_cipher_state(self, host, port, user, remote_path,
+                            key_file=None, timeout=25):
+        """Ask the remote host about the cipher directory, before touching it.
+
+        Returns ``(state, error)``. The state is one of ``missing``,
+        ``empty``, ``initialized`` or ``occupied``, and ``error`` is a
+        sentence when the host could not be asked at all.
+
+        The core already refuses to initialize a cipher directory that is
+        not empty (``mount/_encryptors.py``,
+        ``_ensure_cipher_dir_empty_for_init``), so this is not the safety
+        net: it is what lets the app say so in plain words *before* writing
+        the profile, instead of rolling a half written one back.
+        """
+        problem = self.ssh_setup_problem(host, port, user, remote_path)
+        if problem:
+            return None, problem
+        binary = shutil.which('ssh')
+        if binary is None:
+            return None, _('Falta ssh en este equipo')
+        # Double quotes for the path and single quotes for the wrapper, which
+        # is why remote_path_is_safe() refuses both kinds plus $ and the
+        # backslash: the path cannot end either quoting.
+        script = (
+            f'd="{remote_path.strip()}"; '
+            'if [ ! -d "$d" ]; then echo __MISSING__; '
+            'elif [ -f "$d/gocryptfs.conf" ]; then echo __INITIALIZED__; '
+            'elif [ -z "$(ls -A "$d" 2>/dev/null)" ]; then echo __EMPTY__; '
+            'else echo __OCCUPIED__; fi')
+        # Explicitly /bin/sh: ssh runs the account's *login* shell, which is
+        # not necessarily POSIX. Measured against a throwaway sshd whose
+        # account uses fish, where the bare script answered with a syntax
+        # error and a column of '^~~~~' instead of a state.
+        script = "/bin/sh -c '" + script + "'"
+        command = [binary, '-p', str(int(str(port).strip())),
+                   '-o', 'BatchMode=yes',
+                   '-o', 'ConnectTimeout=10',
+                   # The same file trust_ssh_host() writes to: ssh would
+                   # otherwise read the passwd home and refuse a host the
+                   # app has just been told to trust (#190).
+                   '-o', f'UserKnownHostsFile={self.known_hosts_path()}']
+        if key_file:
+            command += ['-o', 'IdentitiesOnly=yes', '-i', str(key_file)]
+        command += [f'{user.strip()}@{host.strip()}', '--', script]
+        try:
+            done = subprocess.run(command, capture_output=True, text=True,
+                                  timeout=timeout, check=False)
+        except (OSError, subprocess.SubprocessError) as exc:
+            return None, _('No se pudo consultar el servidor: {error}').format(
+                error=exc)
+        out = (done.stdout or '')
+        for token, state in (('__INITIALIZED__', CIPHER_INITIALIZED),
+                             ('__OCCUPIED__', CIPHER_OCCUPIED),
+                             ('__EMPTY__', CIPHER_EMPTY),
+                             ('__MISSING__', CIPHER_MISSING)):
+            if token in out:
+                return state, None
+        detail = (done.stderr or '').strip().splitlines()
+        return None, self._explain_ssh_failure(
+            detail[-1] if detail else '', host, user, port)
+
+    def setup_ssh_gocryptfs(self, host, port, user, remote_path, password,
+                            key_file=None, save_in_keyring=False,
+                            use_ram_cache=True):
+        """Set up an encrypted profile on a remote host, or change nothing.
+
+        The same shape as setup_local_gocryptfs(), with the two differences
+        the mode brings: the destination is reached over sshfs before
+        Gocryptfs mounts on top of it (``mount/__init__.py``, the only mode
+        with an intermediate mount), and there are two passwords. For
+        ``ssh_gocryptfs`` the core numbers them the other way round from the
+        local mode: pw_id 1 is the SSH key passphrase and pw_id 2 is the
+        encryption password (``config.py`` SNAPSHOT_MODES, and
+        ``get_encryption_password`` which reads pw_id 2 for this mode).
+        """
+        import core_events
+        from .encryption import (destination_is_empty_or_initialized,
+                                 device_problem_text)
+
+        if self.cfg is None:
+            raise RuntimeError(self.error or _('Núcleo no disponible'))
+        if 'ssh_gocryptfs' not in snapshot_modes()[0]:
+            raise RuntimeError(
+                _('Este núcleo de Back In Time no admite SSH cifrado con '
+                  'Gocryptfs'))
+        problem = self.ssh_setup_problem(host, port, user, remote_path)
+        if problem:
+            raise RuntimeError(problem)
+        for tool in ('gocryptfs', 'sshfs', 'ssh'):
+            if shutil.which(tool) is None:
+                raise RuntimeError(
+                    _('Falta {tool} en este equipo').format(tool=tool))
+
+        host = host.strip()
+        user = user.strip()
+        remote_path = remote_path.strip()
+        port = str(int(str(port).strip()))
+        previous_mode = self.profile_mode()
+        if previous_mode not in ('local', 'ssh', 'ssh_gocryptfs'):
+            raise RuntimeError(
+                _('Este perfil ya usa otro cifrado. Crea un perfil nuevo '
+                  'para el destino remoto.'))
+        if previous_mode != 'ssh_gocryptfs':
+            # Same reason as the local flow: with the destination
+            # unreachable list_snapshots() answers [] and the guard never
+            # fires, so the profile would quietly stop pointing at the
+            # snapshots it already has.
+            try:
+                existing = self.list_snapshots_strict()
+            except Exception as exc:  # noqa: BLE001
+                raise RuntimeError(
+                    _('No se puede leer el destino actual del perfil: '
+                      '{error}. Comprueba el destino antes de activar el '
+                      'cifrado.').format(error=exc)) from exc
+            if existing:
+                raise RuntimeError(
+                    _('El perfil actual ya tiene copias. Crea un perfil nuevo '
+                      'para no ocultar las instantáneas sin cifrar.'))
+
+        # Ask the far side *before* writing anything. The core would refuse
+        # to initialize an occupied directory anyway, but only after the
+        # profile has been rewritten and mounted, which then has to be
+        # rolled back.
+        state, probe_error = self.remote_cipher_state(
+            host, port, user, remote_path, key_file)
+        if probe_error:
+            raise RuntimeError(probe_error)
+        if state == CIPHER_OCCUPIED:
+            raise RuntimeError(
+                _('La carpeta remota «{path}» tiene ficheros y no es un '
+                  'destino Gocryptfs: no lleva «gocryptfs.conf». Elige una '
+                  'carpeta vacía o la de un destino cifrado que ya '
+                  'exista.').format(path=remote_path))
+        if state == CIPHER_INITIALIZED and previous_mode != 'ssh_gocryptfs':
+            logger.debug('Reusing an existing remote gocryptfs store')
+
+        previous_save = self.cfg.passwordSave()
+        previous_cache = self.cfg.passwordUseCache()
+        previous_path = self.destination_path()
+        previous_host = self.cfg.sshHost()
+        previous_port = self.cfg.sshPort()
+        previous_user = self.cfg.sshUser()
+        # Restored by hand, not through set_destination_path(): that one
+        # writes the path of whatever mode is current, so coming back to a
+        # local profile would leave the remote path pointing at a server
+        # the profile no longer uses.
+        previous_remote = self.cfg.sshSnapshotsPath()
+        previous_key = self.cfg.sshPrivateKeyFile()
+        previous_password = None
+        if previous_mode == 'ssh_gocryptfs' and not password:
+            previous_password = self.cfg.get_encryption_password()
+            password = previous_password
+        if not password:
+            raise RuntimeError(_('Escribe una contraseña para el cifrado'))
+
+        mode = 'ssh_gocryptfs'
+        manager = None
+        try:
+            self.release_mount()
+            self._snapshots = None
+            self.cfg.setSnapshotsMode(mode)
+            self.cfg.setSshHost(host)
+            self.cfg.setSshPort(port)
+            self.cfg.setSshUser(user)
+            self.cfg.setSshSnapshotsPath(remote_path)
+            if key_file:
+                self.cfg.setSshPrivateKeyFile(str(key_file))
+            self.cfg.setPasswordSave(False, mode=mode)
+            self.cfg.setPasswordUseCache(False, mode=mode)
+            # pw_id 2, not 1: for this mode the first password is the key
+            # passphrase, which ssh-agent handles, and the second is the one
+            # Gocryptfs needs.
+            self.cfg.setPassword(password, mode=mode, pw_id=2)
+
+            manager = mount.MountManager.create(self.cfg)
+            validator = getattr(sshsetupvalidator, 'SSHSetupValidator', None)
+            if validator is not None:
+                # Connectivity, sshfs, known_hosts, the agent, the remote
+                # directory and the rsync/hardlink checks, all with their
+                # own gui_msg. Running it first means the failures the user
+                # can actually fix are reported before any mount is tried.
+                #
+                # The last group is skipped on a non-default port: the core
+                # builds those rsync commands without --rsh, so they always
+                # go to port 22 and the setup dies with "Could not write
+                # files to the remote host using rsync" plus "connect to
+                # host ... port 22: Connection refused", after everything
+                # else has already passed on the right port. The real
+                # backup is fine, it gets --rsh from cfg.sshCommand()
+                # (tools.py). See #192.
+                restore_checks = None
+                if port != '22' and self.cfg.sshCheckCommands():
+                    restore_checks = True
+                    self.cfg.setSshCheckCommands(False)
+                try:
+                    validator(manager).run()
+                finally:
+                    if restore_checks:
+                        self.cfg.setSshCheckCommands(True)
+            errors = []
+
+            def collect_error(message):
+                errors.append(str(message))
+
+            core_events.event_error.register(collect_error)
+            try:
+                manager.mount()
+                # The cipher directory is reachable now, so the same check
+                # the local flow does on the destination applies here, on
+                # the sshfs mount the store lives in.
+                cipher = getattr(manager.encryptor, 'cipher_path', None)
+                if cipher is not None and not \
+                        destination_is_empty_or_initialized(str(cipher)):
+                    raise RuntimeError(
+                        _('La carpeta remota tiene ficheros y no es un '
+                          'destino Gocryptfs válido'))
+                valid = tools.validate_and_prepare_snapshots_path(
+                    path=manager.path,
+                    host_user_profile=self.cfg.hostUserProfile(),
+                    mode=mode,
+                    copy_links=self.cfg.copyLinks(),
+                    error_event=core_events.event_error,
+                )
+            finally:
+                core_events.event_error.deregister(collect_error)
+            if not valid:
+                detail = errors[-1] if errors else _('Destino no válido')
+                raise RuntimeError(detail)
+
+            self.cfg.setPasswordSave(save_in_keyring, mode=mode)
+            self.cfg.setPasswordUseCache(use_ram_cache, mode=mode)
+            self.cfg.setPassword(password, mode=mode, pw_id=2)
+            self.cfg.save()
+        except Exception as exc:
+            try:
+                self.forget_password(mode=mode)
+                self.cfg.setSnapshotsMode(previous_mode)
+                self.cfg.setSshHost(previous_host or '')
+                self.cfg.setSshPort(str(previous_port or 22))
+                self.cfg.setSshUser(previous_user or '')
+                self.cfg.setSshSnapshotsPath(previous_remote or '')
+                if isinstance(previous_key, str):
+                    self.cfg.setSshPrivateKeyFile(previous_key)
+                self.set_destination_path(previous_path or '')
+                self.cfg.setPasswordSave(previous_save, mode=previous_mode)
+                self.cfg.setPasswordUseCache(
+                    previous_cache, mode=previous_mode)
+                if previous_password:
+                    self.cfg.setPassword(
+                        previous_password, mode=previous_mode, pw_id=2)
+            except Exception as restore_error:  # noqa: BLE001
+                logger.debug(f'Could not restore profile: {restore_error}')
+            self._snapshots = None
+            self.release_mount()
+            message = getattr(exc, 'gui_msg', None) or str(exc)
+            raise RuntimeError(device_problem_text(message)) from exc
+        finally:
+            if manager is not None:
+                try:
+                    self.unmount_manager(manager)
+                except Exception as exc:  # noqa: BLE001
+                    logger.debug(f'Could not unmount setup destination: {exc}')
 
     def setup_local_gocryptfs(self, destination, password,
                               save_in_keyring=False, use_ram_cache=True):
@@ -1403,26 +1727,58 @@ class Backend:
         logger.debug(f'Unmounted with fallback binary: {binary}')
         return True
 
+    @staticmethod
+    def manager_layers(manager):
+        """Every mount a manager owns, outermost first.
+
+        ``ssh_gocryptfs`` is the only mode with two: Gocryptfs on top of an
+        sshfs mount (``mount/__init__.py``). ``manager.path`` is just the
+        decrypted view, so checking only that one left the sshfs layer
+        mounted after every setup, measured against a throwaway server:
+        the core unmounts Gocryptfs and then calls fusermount on the sshfs
+        directory before the Gocryptfs process has let go of it, gets
+        "Device or resource busy", and ignores the return code.
+        """
+        layers = []
+        for owner in (manager, getattr(manager, 'backend', None)):
+            path = getattr(owner, 'path', None)
+            if path is not None and str(path) not in [str(p) for p in layers]:
+                layers.append(path)
+        return layers
+
     @classmethod
     def unmount_manager(cls, manager):
         """Unmount a core manager, including the FUSE3-only Arch layout."""
-        path = getattr(manager, 'path', None)
+        layers = cls.manager_layers(manager)
         try:
             manager.umount()
-        except Exception as original:      # noqa: BLE001
-            if path is None or not cls._still_mounted(path):
+        except Exception:                  # noqa: BLE001
+            stuck = [layer for layer in layers if cls._still_mounted(layer)]
+            # Nothing is mounted, so the failure was not about a mount that
+            # refused to go: it is the caller's to see.
+            if not stuck or not cls._clear_layers(stuck):
                 raise
-            if cls._fusermount(path) or cls._fusermount(path, lazy=True):
-                return
-            raise original
+            return
         # SSHBackend.umount() ignores the return code of its helper, so a
         # failed unmount never surfaces as an exception: check the mount
-        # point instead of trusting the call.
-        if path is not None and cls._still_mounted(path):
-            if cls._fusermount(path) or cls._fusermount(path, lazy=True):
-                return
+        # points instead of trusting the call.
+        stuck = [layer for layer in layers if cls._still_mounted(layer)]
+        if stuck and not cls._clear_layers(stuck):
             raise RuntimeError(
-                _('El destino sigue montado en {path}').format(path=path))
+                _('El destino sigue montado en {path}').format(
+                    path=stuck[0]))
+
+    @classmethod
+    def _clear_layers(cls, layers):
+        """Unmount what is still mounted, outermost first. True when clean."""
+        remaining = []
+        for layer in layers:
+            if not cls._still_mounted(layer):
+                continue
+            if cls._fusermount(layer) or cls._fusermount(layer, lazy=True):
+                continue
+            remaining.append(layer)
+        return not remaining
 
     def release_mount(self, timeout=None):
         """Drop the persistent mount. True when it is really gone.

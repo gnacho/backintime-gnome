@@ -295,11 +295,14 @@ class SettingsSheet(Adw.Window):
         encrypt = Gtk.Button(label=encrypt_label)
         encrypt.add_css_class('rw-soft')
         encrypt.connect('clicked', self._open_encryption_setup)
-        if encrypted and ('encfs' in mode or 'ssh' in mode):
+        if encrypted and 'ssh' in mode:
+            encrypt_subtitle = _('Cifrado Gocryptfs en un servidor por SSH')
+        if encrypted and 'encfs' in mode:
+            # EncFS has no guided flow and never will: the 2.0 core deletes
+            # those profiles at startup, so this can only be a 1.x core.
             encrypt.set_sensitive(False)
-            kind = 'SSH' if 'ssh' in mode else _('EncFS legado')
-            encrypt_subtitle = _('Cifrado {kind}; usa Gestionar perfiles').format(
-                kind=kind)
+            encrypt_subtitle = _('Cifrado EncFS legado; usa Gestionar '
+                                 'perfiles')
         self.body.append(ui.row(_('Cifrado'), encrypt_subtitle, encrypt))
 
     def _open_encryption_setup(self, _btn):
