@@ -133,6 +133,21 @@ class ReadmeTests(unittest.TestCase):
         self.assertIn('date(1, 1, 1)', computed,
                       'the core no longer falls back to 1/1/1')
 
+    # ------------------------------------------------------- roadmap
+    def test_the_roadmap_does_not_promise_what_is_already_there(self):
+        """An implemented roadmap entry is an out of date claim too.
+
+        Both files listed "a real progress bar during restore" as pending
+        while the restore grew one, which tells a reader looking for the
+        feature that it is not there.
+        """
+        window = source('window.py')
+        if 'clear_restore_progress' not in window:
+            self.skipTest('the restore still has no progress')
+        self.assertNotIn('Real progress bar during restore', self.english)
+        self.assertNotIn('Barra de progreso real durante la restauración',
+                         self.spanish)
+
     def test_the_app_still_detects_that_cutoff(self):
         retention = source('retention.py')
         self.assertIn('engine_inert', retention)

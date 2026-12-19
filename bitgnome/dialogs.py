@@ -12,6 +12,84 @@ from bitgnome import ui as _ui  # noqa: E402
 from bitgnome.i18n import _, ngettext  # noqa: E402
 
 
+class ProgressDialog(Adw.Window):
+    """What a long operation shows while it runs: stage, stop, background.
+
+    The backup had this and the restore had nothing but a toast, even
+    though the restore is the one that *writes over the user's files*. The
+    shell is the same for both, so it lives here once; what differs stays
+    with the caller, which owns the timers and knows what stopping costs.
+
+    Not modal and closing it does not stop the work: both operations keep
+    running in the background on purpose.
+    """
+
+    def __init__(self, parent, title, stage, stop_label, note=None):
+        super().__init__(transient_for=parent, modal=False, title=title,
+                         default_width=440, resizable=False)
+        _ui.apply_theme(self)
+
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        box.set_margin_top(24)
+        box.set_margin_bottom(20)
+        box.set_margin_start(24)
+        box.set_margin_end(24)
+
+        self.spinner = Gtk.Spinner(spinning=True, width_request=32,
+                                   height_request=32,
+                                   halign=Gtk.Align.CENTER)
+        box.append(self.spinner)
+
+        self.stage = Gtk.Label(label=stage)
+        self.stage.set_wrap(True)
+        self.stage.set_max_width_chars(52)
+        box.append(self.stage)
+
+        # Hidden until there is a real percentage: an empty bar reads as a
+        # copy that is not advancing.
+        self.bar = Gtk.ProgressBar(show_text=True, visible=False)
+        box.append(self.bar)
+
+        if note:
+            self.note = Gtk.Label(label=note)
+            self.note.set_wrap(True)
+            self.note.set_max_width_chars(52)
+            self.note.add_css_class('dim-label')
+            self.note.add_css_class('caption')
+            box.append(self.note)
+
+        buttons = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER)
+        self.stop_btn = Gtk.Button(label=stop_label)
+        self.stop_btn.add_css_class('rw-danger')
+        self.background_btn = Gtk.Button(label=_('Seguir en segundo plano'))
+        self.background_btn.add_css_class('rw-soft')
+        buttons.append(self.stop_btn)
+        buttons.append(self.background_btn)
+        box.append(buttons)
+        self.set_content(box)
+
+        # The names the window and its tests already use.
+        self.bit_stop_btn = self.stop_btn
+        self.bit_background_btn = self.background_btn
+
+    def set_stage(self, text):
+        self.stage.set_text(text)
+
+    def set_percent(self, percent, detail=''):
+        """Show the bar, or leave it hidden when there is no number."""
+        if percent is None:
+            return
+        self.bar.set_fraction(max(0, min(100, percent)) / 100)
+        self.bar.set_text(detail or f'{percent}%')
+        self.bar.set_visible(True)
+
+    def stopping(self, text):
+        """Said once: the buttons go dead and the spinner keeps turning."""
+        self.set_stage(text)
+        self.stop_btn.set_sensitive(False)
+        self.background_btn.set_sensitive(False)
+
+
 class RestoreDialog(Adw.Window):
     """Options dialog for restoring paths from a snapshot."""
 

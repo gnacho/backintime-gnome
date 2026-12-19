@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.3.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 16:12+0100\n"
+"POT-Creation-Date: 2026-12-19 16:39+0100\n"
 "PO-Revision-Date: 2026-11-14 09:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: English\n"
@@ -359,6 +359,10 @@ msgstr "The destination folder does not exist: {folder}"
 #: bitgnome/backend.py
 msgid "No se puede escribir en la carpeta de destino"
 msgstr "The destination folder cannot be written to"
+
+#: bitgnome/dialogs.py
+msgid "Seguir en segundo plano"
+msgstr "Continue in the background"
 
 #: bitgnome/dialogs.py
 #, python-brace-format
@@ -2369,10 +2373,6 @@ msgstr "Starting rsync…"
 msgid "Parar la copia"
 msgstr "Stop the backup"
 
-#: bitgnome/window.py
-msgid "Seguir en segundo plano"
-msgstr "Continue in the background"
-
 #: bitgnome/window.py bitgnome/wizard.py
 msgid "Deteniendo la copia…"
 msgstr "Stopping the backup…"
@@ -2458,12 +2458,29 @@ msgid "Selecciona un archivo o carpeta"
 msgstr "Select a file or folder"
 
 #: bitgnome/window.py
-msgid "Restauración iniciada…"
-msgstr "Restore started…"
-
-#: bitgnome/window.py
 msgid "restauración"
 msgstr "restore"
+
+#: bitgnome/window.py
+msgid "Restaurando"
+msgstr "Restoring"
+
+#: bitgnome/window.py
+msgid "Parar la restauración"
+msgstr "Stop the restore"
+
+#: bitgnome/window.py
+msgid "Si la paras, los archivos que ya se hayan escrito se quedan como están."
+msgstr "If you stop it, the files already written stay as they are."
+
+#: bitgnome/window.py
+msgid "Deteniendo la restauración…"
+msgstr "Stopping the restore…"
+
+#: bitgnome/window.py
+msgid "La restauración sigue en segundo plano. Te aviso al terminar"
+msgstr ""
+"The restore keeps running in the background. I will tell you when it finishes"
 
 #: bitgnome/window.py
 #, python-brace-format
@@ -2471,12 +2488,16 @@ msgid "Error al restaurar: {error}"
 msgstr "Restore error: {error}"
 
 #: bitgnome/window.py
-msgid "Restaurado"
-msgstr "Restored"
+msgid "Restauración detenida. Los archivos ya restaurados se quedan como están"
+msgstr "Restore stopped. The files already restored stay as they are"
 
 #: bitgnome/window.py
 msgid "Ver registro"
 msgstr "See log"
+
+#: bitgnome/window.py
+msgid "Restaurado"
+msgstr "Restored"
 
 #: bitgnome/window.py
 msgid "dejar de copiar una carpeta"
@@ -2900,3 +2921,6 @@ msgstr "The first backup is still running"
 #: bitgnome/wizard.py
 msgid "Si cierras ahora, la copia se quedará a medias."
 msgstr "If you close now, the backup will be left half done."
+
+#~ msgid "Restauración iniciada…"
+#~ msgstr "Restore started…"

@@ -144,7 +144,10 @@ that layout is **Rewind**; the package and the repository keep the
   and quit, or cancel the close. Ctrl+S.
 - **Restore**: dialog with original location or another folder, `.backup.YYYYMMDD`
   copy, `--update` and removal of new files; calls the real
-  `Snapshots.restore()`. Ctrl+R.
+  `Snapshots.restore()`. While it runs it shows the file rsync is on and, when
+  rsync reports it, a percentage with the estimated time; it can be stopped or
+  left running in the background. Stopping keeps whatever was already written,
+  and the app says so before and after. Ctrl+R.
 - **Delete snapshot**: destructive confirmation + `Snapshots.remove()`.
 - **Log**: viewer for `takesnapshot_N.log` with Info/Warning/Error filter.
 - **Compare**: built-in unified diff between the file in the snapshot and the
@@ -201,7 +204,6 @@ Spanish interface: `capturas/es/`, used by [README.es.md](README.es.md).
 ## Roadmap
 
 - Diff view with a configurable external tool (`meld`).
-- Real progress bar during restore.
 - Meson/Flatpak packaging.
 
 ## Notes

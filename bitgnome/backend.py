@@ -11,6 +11,7 @@ mount manager). The differences are detected at runtime.
 import configparser
 import contextlib
 import inspect
+import json
 import os
 import re
 import shutil
@@ -1574,11 +1575,88 @@ class Backend:
             return None
 
     def restore(self, sid, paths, restore_to='', delete=False,
-                backup=True, only_new=False):
+                backup=True, only_new=False, callback=None):
+        """Restore ``paths`` from ``sid``, reporting progress if asked to.
+
+        ``callback`` is the core's own progress channel and was never
+        passed, so a restore said nothing at all while it ran. The core
+        calls it from two places with different arities: ``restoreCallback``
+        with one argument and ``tools.Execute`` with ``(line, user_data)``,
+        so whatever is handed in has to take the second one as optional.
+        """
         sn = snapshots.Snapshots(self.cfg)
         with self.mounted():
-            sn.restore(sid, paths, restore_to=restore_to, delete=delete,
-                       backup=backup, only_new=only_new)
+            sn.restore(sid, paths, callback=callback, restore_to=restore_to,
+                       delete=delete, backup=backup, only_new=only_new)
+
+    def restore_progress(self):
+        """What rsync reports while restoring: percent, speed and eta.
+
+        A restore does not write ``takeSnapshotMessage()``, so the status
+        card's channel is empty here. It does write the progress file:
+        ``rsyncPrefix()`` adds ``--info=progress2`` when rsync supports it
+        and ``filterRsyncProgress()`` parses those lines into
+        ``worker<N>.progress``. That file is the only place a percentage
+        exists, and it is shared with backups, which is harmless because
+        only one rsync of a profile runs at a time.
+
+        Returns None when there is nothing to show yet, which includes the
+        1.6.x core: it stores the same information in another format, and a
+        wrong number is worse than a spinner with no number.
+        """
+        if self.cfg is None:
+            return None
+        try:
+            path = self.cfg.takeSnapshotProgressFile()
+            with open(path, encoding='utf-8') as fh:
+                raw = fh.read()
+        except Exception:                 # noqa: BLE001
+            return None
+        if not raw.strip():
+            # The core truncates it rather than removing it: see #2260 of
+            # Back In Time, which is why its own load() checks for empty.
+            return None
+        try:
+            data = json.loads(raw)
+        except ValueError:
+            return None
+        if not isinstance(data, dict):
+            return None
+        percent = data.get('percent')
+        if not isinstance(percent, int) or not 0 <= percent <= 100:
+            return None
+        return {'percent': percent,
+                'speed': str(data.get('speed') or ''),
+                'eta': str(data.get('eta') or ''),
+                'sent': str(data.get('sent') or '')}
+
+    def clear_restore_progress(self):
+        """Empty the progress file before an operation starts.
+
+        Otherwise the first poll of a restore shows the percentage left
+        over from the previous one, which looks like a restore that began
+        at 87%.
+        """
+        if self.cfg is None:
+            return False
+        try:
+            with open(self.cfg.takeSnapshotProgressFile(), 'w',
+                      encoding='utf-8') as fh:
+                fh.write('')
+        except Exception:                 # noqa: BLE001
+            return False
+        return True
+
+    def stop_restore(self, sig=None):
+        """Stop the rsync of a restore. Not as clean as stopping a backup.
+
+        Same mechanism as stop_snapshot(), and deliberately a different
+        name: a stopped backup is tidied up by the core, which removes the
+        incomplete snapshot, while a stopped restore leaves whatever rsync
+        had already written in place, including the ``.backup.YYYYMMDD``
+        copies it made of the files it had reached. Callers have to say so.
+        """
+        return self.stop_snapshot(sig)
 
     def snapshot_log(self):
         """Yield log lines for the current profile.

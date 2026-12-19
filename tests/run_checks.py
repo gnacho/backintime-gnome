@@ -22,6 +22,7 @@ CHECKS = [
     [sys.executable, 'tests/test_metainfo.py'],
     [sys.executable, 'tests/test_readme_claims.py'],
     [sys.executable, 'tests/test_file_dialog.py'],
+    [sys.executable, 'tests/test_restore_progress.py'],
     [sys.executable, 'tests/test_cron_status.py'],
     [sys.executable, 'tests/test_cron_profile.py'],
     [sys.executable, 'tests/test_schedule_controls.py'],

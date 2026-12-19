@@ -150,7 +150,10 @@ planteamiento es **Rewind**; el paquete y el repositorio conservan el nombre
   y salir, o cancelar el cierre. Ctrl+S.
 - **Restaurar**: diálogo con ubicación original u otra carpeta, copia
   `.backup.AAAAMMDD`, `--update` y borrado de archivos nuevos. Llama al
-  `Snapshots.restore()` real. Ctrl+R.
+  `Snapshots.restore()` real. Mientras corre muestra el archivo en el que va
+  rsync y, cuando rsync lo informa, un porcentaje con el tiempo estimado; se
+  puede parar o dejar en segundo plano. Al pararla se queda lo que ya estuviera
+  escrito, y la app lo dice antes y después. Ctrl+R.
 - **Borrar instantánea**: confirmación destructiva + `Snapshots.remove()`.
 - **Registro**: visor de `takesnapshot_N.log` con filtro de Info, Aviso y Error.
 - **Comparar**: diff unificado integrado entre el archivo de la instantánea y el
@@ -205,7 +208,6 @@ planteamiento es **Rewind**; el paquete y el repositorio conservan el nombre
 ## Hoja de ruta
 
 - Vista de diff con herramienta externa configurable (`meld`).
-- Barra de progreso real durante la restauración.
 - Empaquetado Meson/Flatpak.
 
 ## Notas

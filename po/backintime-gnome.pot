@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.4.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 16:12+0100\n"
+"POT-Creation-Date: 2026-12-19 16:39+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -340,6 +340,10 @@ msgstr ""
 
 #: bitgnome/backend.py
 msgid "No se puede escribir en la carpeta de destino"
+msgstr ""
+
+#: bitgnome/dialogs.py
+msgid "Seguir en segundo plano"
 msgstr ""
 
 #: bitgnome/dialogs.py
@@ -2253,10 +2257,6 @@ msgstr ""
 msgid "Parar la copia"
 msgstr ""
 
-#: bitgnome/window.py
-msgid "Seguir en segundo plano"
-msgstr ""
-
 #: bitgnome/window.py bitgnome/wizard.py
 msgid "Deteniendo la copia…"
 msgstr ""
@@ -2341,11 +2341,27 @@ msgid "Selecciona un archivo o carpeta"
 msgstr ""
 
 #: bitgnome/window.py
-msgid "Restauración iniciada…"
+msgid "restauración"
 msgstr ""
 
 #: bitgnome/window.py
-msgid "restauración"
+msgid "Restaurando"
+msgstr ""
+
+#: bitgnome/window.py
+msgid "Parar la restauración"
+msgstr ""
+
+#: bitgnome/window.py
+msgid "Si la paras, los archivos que ya se hayan escrito se quedan como están."
+msgstr ""
+
+#: bitgnome/window.py
+msgid "Deteniendo la restauración…"
+msgstr ""
+
+#: bitgnome/window.py
+msgid "La restauración sigue en segundo plano. Te aviso al terminar"
 msgstr ""
 
 #: bitgnome/window.py
@@ -2354,11 +2370,15 @@ msgid "Error al restaurar: {error}"
 msgstr ""
 
 #: bitgnome/window.py
-msgid "Restaurado"
+msgid "Restauración detenida. Los archivos ya restaurados se quedan como están"
 msgstr ""
 
 #: bitgnome/window.py
 msgid "Ver registro"
+msgstr ""
+
+#: bitgnome/window.py
+msgid "Restaurado"
 msgstr ""
 
 #: bitgnome/window.py

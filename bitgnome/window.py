@@ -1816,31 +1816,12 @@ class MainWindow(Adw.ApplicationWindow):
         self.snap_btn.set_label(_('Copiando…'))
         self.title_sub.set_text(_('Creando copia…'))
 
-        dialog = Adw.Window(transient_for=self, modal=False,
-                            title=_('Tomando instantánea'),
-                            default_width=440, resizable=False)
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
-        box.set_margin_top(24)
-        box.set_margin_bottom(20)
-        box.set_margin_start(24)
-        box.set_margin_end(24)
-        spinner = Gtk.Spinner(spinning=True, width_request=32,
-                              height_request=32, halign=Gtk.Align.CENTER)
-        box.append(spinner)
-        stage = Gtk.Label(label=_('Iniciando rsync…'))
-        stage.set_wrap(True)
-        stage.set_max_width_chars(52)
-        box.append(stage)
-
-        buttons = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER)
-        stop_btn = Gtk.Button(label=_('Parar la copia'))
-        stop_btn.add_css_class('rw-danger')
-        background_btn = Gtk.Button(label=_('Seguir en segundo plano'))
-        background_btn.add_css_class('rw-soft')
-        buttons.append(stop_btn)
-        buttons.append(background_btn)
-        box.append(buttons)
-        dialog.set_content(box)
+        from bitgnome.dialogs import ProgressDialog
+        dialog = ProgressDialog(self, _('Tomando instantánea'),
+                                _('Iniciando rsync…'), _('Parar la copia'))
+        stage = dialog.stage
+        stop_btn = dialog.stop_btn
+        background_btn = dialog.background_btn
         dialog.present()
         self._snapshot_dialog = dialog
 
@@ -1915,8 +1896,7 @@ class MainWindow(Adw.ApplicationWindow):
 
         dialog.connect('close-request', on_close)
         self._request_stop = stop_clicked
-        dialog.bit_stop_btn = stop_btn
-        dialog.bit_background_btn = background_btn
+
 
         def poll():
             if state['background'] or state['stopped']:
@@ -2173,19 +2153,146 @@ class MainWindow(Adw.ApplicationWindow):
 
     def _on_restore_confirmed(self, sid, rel, restore_to, delete, backup,
                               only_new):
-        self.toast(_('Restauración iniciada…'))
+        """Restore with the progress and the stop the backup already had.
+
+        It used to be a toast and nothing else: no stage, no percentage and
+        no way to stop, on the one operation that writes over the user's
+        own files. Stopping is not as clean as stopping a backup, so the
+        dialog says what it leaves behind before the button is pressed.
+        """
         self._op_started(_('restauración'))
+        # Otherwise the first poll shows the percentage left over from the
+        # previous rsync, which reads as a restore that began at 87%.
+        self.backend.clear_restore_progress()
+
+        from bitgnome.dialogs import ProgressDialog
+        dialog = ProgressDialog(
+            self, _('Restaurando'), _('Iniciando rsync…'),
+            _('Parar la restauración'),
+            note=_('Si la paras, los archivos que ya se hayan escrito se '
+                   'quedan como están.'))
+        dialog.present()
+        self._restore_dialog = dialog
+
+        state = {'stopped': False, 'background': False, 'attempts': 0,
+                 'finished': False, 'sources': set()}
+
+        def arm(delay, fn, seconds=False):
+            """A timer that belongs to THIS restore and dies with it.
+
+            Same reason as in take_snapshot(): a stop timer that outlives
+            its operation reaches the next rsync and kills that one.
+            """
+            holder = {}
+
+            def run():
+                state['sources'].discard(holder.get('id'))
+                return fn()
+
+            holder['id'] = (GLib.timeout_add_seconds(delay, run) if seconds
+                            else GLib.timeout_add(delay, run))
+            state['sources'].add(holder['id'])
+            return holder['id']
+
+        def escalate():
+            if state['finished'] or not state['stopped']:
+                return False
+            import signal
+            self.backend.stop_restore(signal.SIGKILL)
+            return False
+
+        def attempt_stop():
+            if state['finished'] or not state['stopped']:
+                return False
+            pids = self.backend.stop_restore()
+            if not pids and state['attempts'] < 4:
+                state['attempts'] += 1
+                arm(1000, attempt_stop)
+            return False
+
+        def stop_clicked(*_args):
+            if state['stopped']:
+                return
+            state['stopped'] = True
+            dialog.stopping(_('Deteniendo la restauración…'))
+            attempt_stop()
+            arm(6, escalate, seconds=True)
+
+        def to_background(*_args):
+            state['background'] = True
+            dialog.close()
+            self.toast(_('La restauración sigue en segundo plano. Te aviso '
+                         'al terminar'))
+
+        state['closing'] = False
+        dialog.stop_btn.connect('clicked', stop_clicked)
+        dialog.background_btn.connect('clicked', to_background)
+
+        def on_close(*_args):
+            if state['closing']:
+                return False
+            if not state['background']:
+                state['background'] = True
+                self.toast(_('La restauración sigue en segundo plano. Te '
+                             'aviso al terminar'))
+            return False
+
+        dialog.connect('close-request', on_close)
+
+        def poll():
+            if state['finished'] or state['background'] or state['stopped']:
+                return False
+            reported = self.backend.restore_progress()
+            if reported:
+                detail = f"{reported['percent']}%"
+                if reported['eta']:
+                    detail += '  ' + reported['eta']
+                dialog.set_percent(reported['percent'], detail)
+            return True
+
+        arm(400, poll)
+
+        def report(message, _user_data=None):
+            """Show an rsync line. Runs on the worker thread.
+
+            The core calls this from two places with different arities, and
+            the first thing it sends is the whole rsync command line, which
+            is useless here and hundreds of characters long.
+            """
+            text = (message or '').strip()
+            if not text or text.startswith(('rsync', 'nocache')):
+                return
+
+            def show():
+                if not state['finished'] and not state['stopped']:
+                    dialog.set_stage(text[-140:])
+                return False
+
+            GLib.idle_add(show)
 
         def work():
             self.backend.restore(sid, rel, restore_to=restore_to,
                                  delete=delete, backup=backup,
-                                 only_new=only_new)
+                                 only_new=only_new, callback=report)
 
         def done(_result, error):
+            state['finished'] = True
+            for source in list(state['sources']):
+                GLib.source_remove(source)
+            state['sources'].clear()
             self._op_finished()
+            state['closing'] = True
+            dialog.close()
+            self._restore_dialog = None
             if error:
                 self.toast(_('Error al restaurar: {error}').format(
                     error=error))
+            elif state['stopped']:
+                # Honest about what a stopped restore leaves behind: the
+                # core does not undo the files rsync already wrote.
+                self.toast(_('Restauración detenida. Los archivos ya '
+                             'restaurados se quedan como están'),
+                           _('Ver registro'), self.show_log)
             else:
                 self.toast(_('Restaurado'), _('Ver registro'), self.show_log)
 
