@@ -92,12 +92,25 @@ class RestoreDialog(Adw.Window):
         btns = Gtk.Box(spacing=8, halign=Gtk.Align.END)
         cancel = Gtk.Button(label=_('Cancelar'))
         cancel.connect('clicked', lambda *_: self.close())
-        ok = Gtk.Button(label=_('Restaurar'))
-        ok.add_css_class('suggested-action')
-        ok.connect('clicked', self._confirm)
+        self.ok_btn = Gtk.Button(label=_('Restaurar'))
+        self.ok_btn.connect('clicked', self._confirm)
         btns.append(cancel)
-        btns.append(ok)
+        btns.append(self.ok_btn)
         box.append(btns)
+        # The switch turns the restore into rsync --delete over the original
+        # location, which removes everything created since the snapshot. The
+        # button has to look like what it does; the rest of the app already
+        # does this (wizard.py uses ResponseAppearance.DESTRUCTIVE).
+        self.sw_delete.connect('notify::active',
+                               lambda *_a: self._update_ok_appearance())
+        self._update_ok_appearance()
+
+    def _update_ok_appearance(self):
+        destructive = self.sw_delete.get_active()
+        self.ok_btn.remove_css_class(
+            'suggested-action' if destructive else 'destructive-action')
+        self.ok_btn.add_css_class(
+            'destructive-action' if destructive else 'suggested-action')
 
     def _switch_row(self, group, title, subtitle, active):
         row = Adw.ActionRow(title=title, subtitle=subtitle)
@@ -117,6 +130,45 @@ class RestoreDialog(Adw.Window):
                     _('Elige una carpeta de destino'))
                 return
             self.other_entry.remove_css_class('error')
+        if self.sw_delete.get_active():
+            # Everything else here is recoverable; this one is not. Asking
+            # once, in the same dialog that offers the switch, was not
+            # asking: the switch can be flipped and the button pressed
+            # without ever reading its subtitle.
+            self._ask_before_deleting(restore_to)
+            return
+        self._do_restore(restore_to)
+
+    def _ask_before_deleting(self, restore_to):
+        where = restore_to or (self.rel if self.rel.startswith('/')
+                               else '/' + self.rel)
+        body = _('Se borrará de {where} todo lo que no esté en la '
+                 'instantánea, incluido lo que hayas creado después de la '
+                 'copia. Esto no se puede deshacer.').format(where=where)
+        if not self.sw_backup.get_active():
+            body += '\n\n' + _('Además has desactivado la copia de '
+                               'seguridad de los archivos existentes, así '
+                               'que no quedará ningún archivo .backup.')
+        dialog = Adw.MessageDialog(
+            transient_for=self, modal=True,
+            heading=_('¿Borrar los archivos que no están en la '
+                      'instantánea?'),
+            body=body)
+        dialog.add_response('cancel', _('Cancelar'))
+        dialog.add_response('restore', _('Restaurar y borrar'))
+        dialog.set_response_appearance('restore',
+                                       Adw.ResponseAppearance.DESTRUCTIVE)
+        dialog.set_default_response('cancel')
+        dialog.set_close_response('cancel')
+        dialog.connect(
+            'response',
+            lambda _dlg, response: (self._do_restore(restore_to)
+                                    if response == 'restore' else None))
+        # Kept so a test can answer it; nothing else reads it.
+        self._delete_confirmation = dialog
+        dialog.present()
+
+    def _do_restore(self, restore_to):
         if self.on_confirm:
             self.on_confirm(self.sid, self.rel, restore_to,
                             self.sw_delete.get_active(),
