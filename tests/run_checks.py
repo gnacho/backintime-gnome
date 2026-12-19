@@ -10,6 +10,7 @@ CHECKS = [
     [sys.executable, 'tests/test_prefs_destination.py'],
     [sys.executable, 'tests/test_guards.py'],
     [sys.executable, 'tests/test_stop_timers.py'],
+    [sys.executable, 'tests/test_main_thread_work.py'],
     [sys.executable, 'tests/test_retention_state.py'],
     [sys.executable, 'tests/test_retention_space.py'],
     [sys.executable, 'tests/test_password.py'],

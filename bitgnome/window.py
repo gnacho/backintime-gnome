@@ -167,6 +167,11 @@ class MainWindow(Adw.ApplicationWindow):
         self._delta_cache = {}
         self._delta_pending = set()
         self._delta_token = 0
+        self._reload_token = 0        # the reload whose result may land
+        self._disk_free = None        # last measured, refreshed off-thread
+        self._disk_total = None
+        self._disk_checked = 0.0
+        self._disk_worker = False
         self._pending_index = None
         self._seek_source = None
         self._search_source = None
@@ -785,12 +790,37 @@ class MainWindow(Adw.ApplicationWindow):
         self._prepare_profile()
 
     # ------------------------------------------------------------ snapshots
-    def reload_snapshots(self):
+    def reload_snapshots(self, sids=None):
+        """Reload the snapshot list without blocking the interface.
+
+        ``list_snapshots()`` enters ``with self.mounted()`` and can spawn a
+        gocryptfs or sshfs mount, so running it from a signal handler froze
+        the window for seconds, or indefinitely with an unreachable remote
+        destination. A caller holding a fresh list (the backup handler
+        already asked for one) passes it in instead of paying for a second
+        walk of the same tree.
+        """
         self._delta_cache = {}
         self._delta_pending = set()
         self._delta_token += 1
+        if sids is not None:
+            self._apply_snapshots(sids)
+            return
+        self._reload_token += 1
+        token = self._reload_token
+
+        def done(result, error):
+            if token != self._reload_token:
+                return False    # a newer reload already owns the view
+            self._apply_snapshots([] if error else (result or []))
+            return False
+
+        Worker(self.backend.list_snapshots, done)
+
+    def _apply_snapshots(self, sids):
+        """Put a freshly read list on screen. Main thread only."""
         current = self._current_sid()
-        self.sids = self.backend.list_snapshots()
+        self.sids = sids
         self.chrono = list(reversed(self.sids))
         if current is not None:
             anchor = None
@@ -1051,15 +1081,50 @@ class MainWindow(Adw.ApplicationWindow):
 
     # ---------------------------------------------------------------- hero
     def _disk_usage(self):
-        path = self.backend.destination_path()
-        if path and os.path.isdir(path):
+        """The last measured free/total space, never measured from here.
+
+        ``os.statvfs`` (and ``os.path.isdir`` before it) hangs indefinitely
+        on a dead sshfs mount, and this is reached from ``_update_hero`` on
+        the main thread, so the measurement happens in a worker and the hero
+        paints the previous answer until a new one arrives.
+        """
+        self._refresh_disk_usage()
+        return self._disk_free, self._disk_total
+
+    def _refresh_disk_usage(self):
+        import time
+        if self._disk_worker:
+            return
+        now = time.monotonic()
+        if self._disk_checked and now - self._disk_checked < 30:
+            return
+        self._disk_worker = True
+
+        def work():
+            # Even asking for the path goes through the config, and the
+            # isdir() below is already a syscall on a possibly dead mount.
+            path = self.backend.destination_path()
+            if not path or not os.path.isdir(path):
+                return None, None
             try:
                 usage = os.statvfs(path)
-                return (usage.f_bavail * usage.f_frsize,
-                        usage.f_blocks * usage.f_frsize)
             except OSError:
-                pass
-        return None, None
+                return None, None
+            return (usage.f_bavail * usage.f_frsize,
+                    usage.f_blocks * usage.f_frsize)
+
+        def done(result, error):
+            self._disk_worker = False
+            self._disk_checked = time.monotonic()
+            if error or result is None:
+                return False
+            if tuple(result) != (self._disk_free, self._disk_total):
+                self._disk_free, self._disk_total = result
+                # The 30 s window above keeps this from looping.
+                self._update_hero()
+            return False
+
+        Worker(work, done)
 
     def _update_hero(self):
         count = len(self.chrono)
@@ -1249,21 +1314,16 @@ class MainWindow(Adw.ApplicationWindow):
             return None
 
     def _deltas(self, entry_count=0):
-        """Cached badges for the current point and folder.
+        """Cached badges for the current point and folder, never computed.
 
-        A big folder is left to ``_schedule_deltas``: computing it here ran on
-        the UI thread and made the worker unreachable, because the result was
-        cached before the worker could be asked for it.
+        Every folder is left to ``_schedule_deltas``: a small one still cost
+        two ``os.scandir`` plus a ``stat`` per entry, possibly over sshfs, on
+        the UI thread on every single navigation.
         """
         key = self._delta_key()
         if key is None:
             return set(), set()
-        cached = self._delta_cache.get(key)
-        if cached is not None:
-            return cached
-        if entry_count >= 600:
-            return set(), set()
-        return self._compute_deltas()
+        return self._delta_cache.get(key) or (set(), set())
 
     def _compute_deltas(self):
         """Names that changed or disappeared after the selected snapshot."""
@@ -1298,17 +1358,16 @@ class MainWindow(Adw.ApplicationWindow):
                     changed.add(name)
             except OSError:
                 pass
-        key = self._delta_key()
-        if key is not None:
-            self._delta_cache[key] = (changed, gone)
+        # The cache is written by the callback, on the main thread: this
+        # runs in a worker and used to mutate it from there.
         return changed, gone
 
     def _schedule_deltas(self, entries):
-        """Scan a big folder in a worker instead of blocking the UI."""
+        """Scan the folder in a worker instead of blocking the UI."""
         key = self._delta_key()
         if key is None or key in self._delta_cache or not entries:
             return
-        if len(entries) < 600 or key in self._delta_pending:
+        if key in self._delta_pending:
             return
         token = self._delta_token
         self._delta_pending.add(key)
@@ -1819,38 +1878,61 @@ class MainWindow(Adw.ApplicationWindow):
             if self._close_dialog is not None:
                 self._close_dialog.destroy()
                 self._close_dialog = None
-            fresh = self.backend.list_snapshots()
-            created = len(fresh) > self._snapshots_before_take
-            if state['stopped'] and created:
-                # rsync returns 20 on SIGTERM and the core keeps the partial
-                # snapshot marked as failed. Discard it: the user asked to stop.
-                newest = fresh[0]
-                if getattr(newest, 'failed', False):
-                    try:
-                        self.backend.delete_snapshot(newest)
-                        created = False
-                    except Exception as exc:  # noqa: BLE001
-                        self.toast(
-                            _('No se pudo descartar la copia parcial: {error}')
-                            .format(error=exc))
-            if state['stopped'] and not created:
-                self.toast(_('Copia detenida. No se guardó nada'))
-            elif state['stopped'] and created:
-                self.toast(_('La copia terminó antes de poder detenerla'))
-            elif error:
-                self.toast(_('Error en la instantánea: {error}').format(
-                    error=error))
-            elif error_message:
-                # The backend already writes a full sentence and knows whether
-                # the snapshot exists or not.
-                self.toast(error_message)
-            else:
-                self.toast(_('Punto en el tiempo creado'), _('Ver ahora'),
-                           lambda: self.set_snapshot(None))
-            self.reload_snapshots()
-            self._schedule_retention(force=True)
-            if self._quit_when_done:
-                GLib.idle_add(self._close_now)
+            def after():
+                """Read the result of the backup, off the main thread.
+
+                list_snapshots() walks the destination (and may mount it)
+                and delete_snapshot() removes a whole tree: both used to run
+                here, in the callback, freezing the window right when the
+                user was watching the copy finish.
+                """
+                fresh = self.backend.list_snapshots()
+                created = len(fresh) > self._snapshots_before_take
+                discard_error = None
+                if state['stopped'] and created:
+                    # rsync returns 20 on SIGTERM and the core keeps the
+                    # partial snapshot marked as failed. Discard it: the
+                    # user asked to stop.
+                    newest = fresh[0]
+                    if getattr(newest, 'failed', False):
+                        try:
+                            self.backend.delete_snapshot(newest)
+                            created = False
+                            fresh = self.backend.list_snapshots()
+                        except Exception as exc:  # noqa: BLE001
+                            discard_error = exc
+                return fresh, created, discard_error
+
+            def after_done(result, read_error):
+                fresh, created, discard_error = (
+                    result if result is not None else (None, False, read_error))
+                if discard_error is not None:
+                    self.toast(
+                        _('No se pudo descartar la copia parcial: {error}')
+                        .format(error=discard_error))
+                if state['stopped'] and not created:
+                    self.toast(_('Copia detenida. No se guardó nada'))
+                elif state['stopped'] and created:
+                    self.toast(_('La copia terminó antes de poder detenerla'))
+                elif error:
+                    self.toast(_('Error en la instantánea: {error}').format(
+                        error=error))
+                elif error_message:
+                    # The backend already writes a full sentence and knows
+                    # whether the snapshot exists or not.
+                    self.toast(error_message)
+                else:
+                    self.toast(_('Punto en el tiempo creado'), _('Ver ahora'),
+                               lambda: self.set_snapshot(None))
+                # The list was already read in the worker: a second walk of
+                # the same tree bought nothing.
+                self.reload_snapshots(fresh)
+                self._schedule_retention(force=True)
+                if self._quit_when_done:
+                    GLib.idle_add(self._close_now)
+                return False
+
+            Worker(after, after_done)
 
         Worker(self.backend.take_snapshot, done)
 
