@@ -36,21 +36,40 @@ class BackInTimeApp(Adw.Application):
         self._add_action('diff', lambda *_: self._win('show_diff'))
 
     def _quit(self, *_):
-        win = self.get_active_window()
+        # Quitting has to close the main window even when a dialog holds the
+        # focus: closing the dialog is not what Ctrl+Q was asked to do.
+        win = self.main_window()
         if win is not None:
             win.close()
         else:
             self.quit()
 
+    def main_window(self):
+        """The main window, not whichever dialog happens to have focus.
+
+        Every dialog here is an Adw.Window of its own (the settings sheet,
+        the wizard, restore, log, diff, retention, password), so while one
+        is open get_active_window() returns the dialog, which has none of
+        the methods the actions below call. Without focus it returns None,
+        and menu actions would do nothing at all.
+        """
+        from bitgnome.window import MainWindow
+        active = self.get_active_window()
+        if isinstance(active, MainWindow):
+            return active
+        for win in self.get_windows():
+            if isinstance(win, MainWindow):
+                return win
+        return None
+
     def _win(self, method, *args):
-        win = self.get_active_window()
-        if win is None:
-            # Without focus get_active_window() is None and menu actions
-            # would silently do nothing.
-            windows = self.get_windows()
-            win = windows[0] if windows else None
-        if win:
-            getattr(win, method)(*args)
+        win = self.main_window()
+        handler = getattr(win, method, None)
+        if handler is None:
+            # Better a shortcut that does nothing than an AttributeError
+            # raised inside a GAction handler, where nothing catches it.
+            return
+        handler(*args)
 
     def _add_action(self, name, callback, shortcuts=None):
         action = Gio.SimpleAction.new(name, None)
@@ -61,22 +80,17 @@ class BackInTimeApp(Adw.Application):
 
     def do_activate(self):
         from bitgnome.window import MainWindow
-        # get_active_window() is None without focus, and a second launch
-        # (another `rewind`, or `rewind --first-run`) used to create a second
-        # main window instead of presenting the one already open.
-        win = self.get_active_window()
-        if win is None:
-            windows = self.get_windows()
-            win = windows[0] if windows else MainWindow(self)
+        # A second launch (another `rewind`, or `rewind --first-run`) has to
+        # present the main window already open instead of creating another
+        # one, and has to find it even when a dialog has the focus.
+        win = self.main_window() or MainWindow(self)
         win.present()
 
     def do_command_line(self, command_line):
         args = command_line.get_arguments() or []
         self.activate()
         if '--first-run' in args:
-            win = self.get_active_window()
-            if win is not None:
-                win.open_wizard()
+            self._win('open_wizard')
         return 0
 
     def _preferences(self, *_):
