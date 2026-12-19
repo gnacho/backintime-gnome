@@ -316,21 +316,37 @@ class EncryptionSetupDialog(Adw.Window):
                    values, password, remember, result, error))
 
     def _probe_host(self, values):
-        """Ask whether the host is known and, if not, what it offers.
+        """Ask what the server is and what the folder already holds.
 
-        Runs on a worker. Returns (known, lines, fingerprints, problem);
-        the fingerprints are computed here too, because they come from the
+        Runs on a worker, and answers a dict so a new question can be
+        added without every caller unpacking one more element. The
+        fingerprints are computed here too, because they come from the
         same keyscan output and the dialog needs them to ask.
         """
-        known = self.backend.ssh_host_is_known(values['host'],
-                                               values['port'])
-        if known is not False:
-            return known, None, None, None
-        lines, problem = self.backend.ssh_host_keys(values['host'],
-                                                    values['port'])
-        if problem:
-            return known, None, None, problem
-        return known, lines, self.backend.ssh_key_fingerprints(lines), None
+        probe = {'known': None, 'lines': None, 'prints': None,
+                 'problem': None, 'cipher': None}
+        probe['known'] = self.backend.ssh_host_is_known(values['host'],
+                                                        values['port'])
+        if probe['known'] is False:
+            lines, problem = self.backend.ssh_host_keys(values['host'],
+                                                        values['port'])
+            if problem:
+                probe['problem'] = problem
+                return probe
+            probe['lines'] = lines
+            probe['prints'] = self.backend.ssh_key_fingerprints(lines)
+            return probe
+        # The host can be talked to, so ask what is in the folder. The
+        # setup asks again before writing anything, and this costs one
+        # more connection, but it is the only way to say it to the user:
+        # the setup runs on a worker, where no dialog can be opened.
+        state, _problem = self.backend.remote_cipher_state(
+            values['host'], values['port'], values['user'], values['path'],
+            values['key'] or None)
+        # A probe error is not reported here on purpose: the setup makes
+        # the same call and turns it into its own message.
+        probe['cipher'] = state
+        return probe
 
     def _host_checked(self, values, password, remember, result, error):
         """Trust the host or start the setup, back on the GTK loop."""
@@ -340,13 +356,15 @@ class EncryptionSetupDialog(Adw.Window):
             self.error_label.set_text(
                 str(error) if error else _('No se pudo comprobar el servidor'))
             return
-        known, lines, prints, problem = result
+        known = result['known']
+        problem = result['problem']
         if problem:
             self._working = False
             self.apply_button.set_sensitive(True)
             self.error_label.set_text(problem)
             return
         if known is False:
+            lines, prints = result['lines'], result['prints']
             # An unknown host makes every later step fail with a message
             # about host keys, in the middle of a worker. Ask here, where
             # the fingerprint can be compared, and never accept it
@@ -366,6 +384,30 @@ class EncryptionSetupDialog(Adw.Window):
             self.error_label.set_text(_('Servidor desconocido'))
             ui.ask_host_key(self, values['host'], prints, trusted)
             return
+        initialized = getattr(_backend, 'CIPHER_INITIALIZED', 'initialized')
+        if result['cipher'] == initialized and \
+                self.backend.profile_mode() != 'ssh_gocryptfs':
+            # The folder already holds a store, so the setup will reuse it
+            # and the password has to be *that* store's. Said before the
+            # mount, because an unmatched password fails with a message
+            # about the mount and never mentions the password.
+            self._working = False
+            self.apply_button.set_sensitive(True)
+            self.error_label.set_text('')
+            ui.confirm(
+                self, _('La carpeta ya tiene un almacén cifrado'),
+                _('«{path}» ya contiene un almacén Gocryptfs. Se usará el '
+                  'que ya está, así que la contraseña tiene que ser la de '
+                  'ese almacén, no una nueva.').format(path=values['path']),
+                _('Usar ese almacén'),
+                lambda: self._start_remote_setup(values, password, remember))
+            return
+        self._start_remote_setup(values, password, remember)
+
+    def _start_remote_setup(self, values, password, remember):
+        """Hand the profile over to the backend, on a worker."""
+        self._working = True
+        self.apply_button.set_sensitive(False)
         self.error_label.set_text(_('Preparando el cifrado…'))
         Worker(lambda: self._setup_remote(values, password, remember),
                lambda result, error: self._apply_done(

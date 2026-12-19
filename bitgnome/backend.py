@@ -895,6 +895,7 @@ class Backend:
 
         mode = 'ssh_gocryptfs'
         manager = None
+        initialized_here = False
         try:
             self.release_mount()
             self._snapshots = None
@@ -940,6 +941,15 @@ class Backend:
             core_events.event_error.register(collect_error)
             try:
                 manager.mount()
+                if state == CIPHER_EMPTY:
+                    # MountManager.mount() runs
+                    # `if not is_initialized(): initialize()`
+                    # (core mount/__init__.py), which writes gocryptfs.conf
+                    # on the server. The rollback restores this machine,
+                    # but nothing on the far side, so a user who retries
+                    # finds a store that was not there before and has to
+                    # be told why.
+                    initialized_here = True
                 # The cipher directory is reachable now, so the same check
                 # the local flow does on the destination applies here, on
                 # the sshfs mount the store lives in.
@@ -998,6 +1008,12 @@ class Backend:
             self._snapshots = None
             self.release_mount()
             message = getattr(exc, 'gui_msg', None) or str(exc)
+            if initialized_here:
+                message = _(
+                    '{error} El almacén cifrado quedó creado en «{path}» '
+                    'del servidor: este equipo se ha dejado como estaba, '
+                    'pero la carpeta remota ya no está vacía.').format(
+                        error=message, path=remote_path)
             raise RuntimeError(device_problem_text(message)) from exc
         finally:
             if manager is not None:

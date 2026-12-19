@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.5.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 20:25+0100\n"
+"POT-Creation-Date: 2026-12-19 20:46+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -232,6 +232,13 @@ msgstr ""
 
 #: bitgnome/backend.py
 msgid "Destino no válido"
+msgstr ""
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid ""
+"{error} El almacén cifrado quedó creado en «{path}» del servidor: este "
+"equipo se ha dejado como estaba, pero la carpeta remota ya no está vacía."
 msgstr ""
 
 #: bitgnome/backend.py
@@ -893,6 +900,21 @@ msgstr ""
 
 #: bitgnome/encryption.py bitgnome/prefs.py
 msgid "Servidor desconocido"
+msgstr ""
+
+#: bitgnome/encryption.py
+msgid "La carpeta ya tiene un almacén cifrado"
+msgstr ""
+
+#: bitgnome/encryption.py
+#, python-brace-format
+msgid ""
+"«{path}» ya contiene un almacén Gocryptfs. Se usará el que ya está, así que "
+"la contraseña tiene que ser la de ese almacén, no una nueva."
+msgstr ""
+
+#: bitgnome/encryption.py
+msgid "Usar ese almacén"
 msgstr ""
 
 #: bitgnome/encryption.py bitgnome/wizard.py

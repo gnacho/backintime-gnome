@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.3.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 20:25+0100\n"
+"POT-Creation-Date: 2026-12-19 20:46+0100\n"
 "PO-Revision-Date: 2026-11-14 09:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: English\n"
@@ -243,6 +243,15 @@ msgstr ""
 #: bitgnome/backend.py
 msgid "Destino no válido"
 msgstr "Invalid destination"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid ""
+"{error} El almacén cifrado quedó creado en «{path}» del servidor: este "
+"equipo se ha dejado como estaba, pero la carpeta remota ya no está vacía."
+msgstr ""
+"{error} The encrypted store was created in \"{path}\" on the server: this "
+"machine was left as it was, but the remote folder is no longer empty."
 
 #: bitgnome/backend.py
 msgid "El alta guiada solo está disponible para perfiles locales"
@@ -973,6 +982,23 @@ msgstr "Could not check the server"
 #: bitgnome/encryption.py bitgnome/prefs.py
 msgid "Servidor desconocido"
 msgstr "Unknown server"
+
+#: bitgnome/encryption.py
+msgid "La carpeta ya tiene un almacén cifrado"
+msgstr "That folder already holds an encrypted store"
+
+#: bitgnome/encryption.py
+#, python-brace-format
+msgid ""
+"«{path}» ya contiene un almacén Gocryptfs. Se usará el que ya está, así que "
+"la contraseña tiene que ser la de ese almacén, no una nueva."
+msgstr ""
+"\"{path}\" already contains a Gocryptfs store. The one that is there will be "
+"used, so the password has to be that store's, not a new one."
+
+#: bitgnome/encryption.py
+msgid "Usar ese almacén"
+msgstr "Use that store"
 
 #: bitgnome/encryption.py bitgnome/wizard.py
 msgid "Preparando el cifrado…"
