@@ -1,5 +1,6 @@
 """Small widget helpers shared by the window, the settings sheet and the wizard."""
 import datetime
+import weakref
 
 import gi
 
@@ -142,18 +143,38 @@ def apply_theme(window):
     off the ``rw-dark`` class. Doing it only on the main window left the
     settings sheet, the profile manager and every dialog painted light over
     dark libadwaita widgets.
+
+    The callback holds the window weakly on purpose. It is connected to the
+    *global* style manager, which outlives every window, so a strong
+    reference there kept each window alive for the whole session: the
+    manager held the window, the window was never finalised, GTK never
+    emitted ``destroy``, and the handler was never disconnected, a cleanup
+    that depended on the very thing it prevented.
     """
     manager = Adw.StyleManager.get_default()
+    reference = weakref.ref(window)
 
     def sync(*_args):
+        target = reference()
+        if target is None:
+            return
         if manager.get_dark():
-            window.add_css_class('rw-dark')
+            target.add_css_class('rw-dark')
         else:
-            window.remove_css_class('rw-dark')
+            target.remove_css_class('rw-dark')
 
     sync()
     handler = manager.connect('notify::dark', sync)
-    window.connect('destroy', lambda *_: manager.disconnect(handler))
+
+    def forget(*_args):
+        if manager.handler_is_connected(handler):
+            manager.disconnect(handler)
+
+    # Both ends: 'destroy' for the usual case, and the finaliser for a window
+    # that is dropped without it, so the manager is never left holding a
+    # handler for a window that is gone.
+    window.connect('destroy', forget)
+    weakref.finalize(window, forget)
     window._theme_handler = handler
     return window
 
