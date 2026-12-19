@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-FileCopyrightText: © 2026 gnacho -->
+<!-- SPDX-License-Identifier: CC0-1.0 -->
+<component type="desktop-application">
+  <id>com.github.bitteam.BackInTimeGNOME</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-2.0-or-later</project_license>
+
+  <name>Back In Time (GNOME)</name>
+  <summary>Browse and restore rsync backups from a GNOME interface</summary>
+
+  <developer id="io.github.gnacho">
+    <name>gnacho</name>
+  </developer>
+
+  <description>
+    <p>
+      A native GNOME frontend for Back In Time, the rsync based backup tool. It
+      does not reimplement the engine: it drives the same core the Qt client
+      does, so profiles, snapshots and schedules are shared between both.
+    </p>
+    <p>
+      The window answers two questions: whether everything is protected right
+      now, and what the files looked like at any point in the past. A timeline
+      walks the points in time, the browser marks what changed or disappeared,
+      and a restore can go back to the original place or to another folder.
+    </p>
+    <p>Features:</p>
+    <ul>
+      <li>Guided setup for a first backup, including encrypted destinations</li>
+      <li>Points in time with change badges, search and file comparison</li>
+      <li>Backups to a local disk, to another machine over SSH, or encrypted</li>
+      <li>Scheduled copies through the core, with a report of what retention
+          would remove before it does</li>
+      <li>Interface in Spanish and English</li>
+    </ul>
+  </description>
+
+  <launchable type="desktop-id">com.github.bitteam.BackInTimeGNOME.desktop</launchable>
+
+  <url type="homepage">https://github.com/gnacho/backintime-gnome</url>
+  <url type="bugtracker">https://github.com/gnacho/backintime-gnome/issues</url>
+  <url type="vcs-browser">https://github.com/gnacho/backintime-gnome</url>
+
+  <screenshots>
+    <screenshot type="default">
+      <caption>The present: status of the last and next backup</caption>
+      <image>https://raw.githubusercontent.com/gnacho/backintime-gnome/master/capturas/en/main-window.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Time mode: visiting a point in the past</caption>
+      <image>https://raw.githubusercontent.com/gnacho/backintime-gnome/master/capturas/en/time-travel.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Search across a whole point in time</caption>
+      <image>https://raw.githubusercontent.com/gnacho/backintime-gnome/master/capturas/en/search.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Settings: folders, schedule, destination and retention</caption>
+      <image>https://raw.githubusercontent.com/gnacho/backintime-gnome/master/capturas/en/settings.png</image>
+    </screenshot>
+  </screenshots>
+
+  <categories>
+    <category>Utility</category>
+    <category>Archiving</category>
+  </categories>
+
+  <keywords>
+    <keyword>backup</keyword>
+    <keyword>snapshot</keyword>
+    <keyword>rsync</keyword>
+    <keyword>restore</keyword>
+  </keywords>
+
+  <provides>
+    <binary>backintime-gnome</binary>
+  </provides>
+
+  <content_rating type="oars-1.1"/>
+
+  <releases>
+    <release version="0.4.0" date="2026-11-19">
+      <description>
+        <p>A translated interface: Spanish and English, chosen by the session
+           locale.</p>
+      </description>
+    </release>
+    <release version="0.3.10" date="2026-11-13">
+      <description>
+        <p>Honest copy results: a partial or failed snapshot is reported as
+           such instead of as a success.</p>
+      </description>
+    </release>
+    <release version="0.3.9" date="2026-11-13">
+      <description>
+        <p>An SSH destination is checked before it is saved.</p>
+      </description>
+    </release>
+  </releases>
+</component>
