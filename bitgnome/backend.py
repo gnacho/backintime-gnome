@@ -445,6 +445,31 @@ class Backend:
         else:
             self.cfg.set_snapshots_path(path)
 
+    def gocryptfs_path(self):
+        """The destination stored for the encrypted mode, whatever the mode.
+
+        Read without switching profiles or modes, so the guided setup can
+        put it back after a failure: set_destination_path() writes the
+        setting of the *current* mode, which by then is the restored one.
+        """
+        getter = getattr(self.cfg, 'localGocryptfsPath', None)
+        if getter is None:
+            return None
+        try:
+            return getter(self.current_profile())
+        except Exception:                 # noqa: BLE001
+            return None
+
+    def set_gocryptfs_path(self, path):
+        setter = getattr(self.cfg, 'setLocalGocryptfsPath', None)
+        if setter is None:
+            return False
+        try:
+            setter(path, self.current_profile())
+        except Exception:                 # noqa: BLE001
+            return False
+        return True
+
     def setup_local_gocryptfs(self, destination, password,
                               save_in_keyring=False, use_ram_cache=True):
         """Initialize and validate a local Gocryptfs profile safely.
@@ -495,6 +520,7 @@ class Backend:
 
         previous_save = self.cfg.passwordSave()
         previous_cache = self.cfg.passwordUseCache()
+        previous_gocryptfs_path = self.gocryptfs_path()
         previous_password = None
         if previous_mode == 'local_gocryptfs' and not password:
             previous_password = self.cfg.get_encryption_password()
@@ -562,6 +588,13 @@ class Backend:
                 self.forget_password(mode=mode)
                 self.cfg.setSnapshotsMode(previous_mode)
                 self.set_destination_path(previous_path or '')
+                # set_destination_path() writes the setting of the mode
+                # just restored, so with a 'local' profile the gocryptfs
+                # path kept the destination the setup failed on: the
+                # profile declared an encrypted store that was never
+                # initialised, and any later save() froze it on disk.
+                if previous_gocryptfs_path is not None:
+                    self.set_gocryptfs_path(previous_gocryptfs_path)
                 self.cfg.setPasswordSave(previous_save, mode=previous_mode)
                 self.cfg.setPasswordUseCache(
                     previous_cache, mode=previous_mode)
