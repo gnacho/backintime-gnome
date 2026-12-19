@@ -55,14 +55,55 @@ class DesktopEntryTests(unittest.TestCase):
         self.assertNotIn('Comment[en]', self.entries)
 
     def test_the_file_still_validates(self):
+        self.assertEqual(self._validate(), '')
+
+    def test_there_are_no_hints_either(self):
+        """A hint is the tool saying the entry is wrong but survivable.
+
+        Categories= held System and Utility, both main categories, so some
+        menu implementations list the app twice:
+
+            hint: value "System;Utility;GTK;" for key "Categories" contains
+            more than one main category; application might appear more than
+            once in the application menu
+        """
+        self.assertEqual(self._hints(), '')
+
+    def test_only_one_main_category(self):
+        # Measured so the check does not depend on the current wording of
+        # the hint: these are the main categories of the menu spec.
+        main = {'AudioVideo', 'Audio', 'Video', 'Development', 'Education',
+                'Game', 'Graphics', 'Network', 'Office', 'Science',
+                'Settings', 'System', 'Utility'}
+        listed = [item for item in
+                  self.entries.get('Categories', '').split(';') if item]
+        self.assertEqual(
+            len([item for item in listed if item in main]), 1,
+            f'Categories={listed} does not carry exactly one main category')
+
+    def test_the_backup_category_is_declared(self):
+        # Archiving is the one category of the spec that means "a tool to
+        # archive or back up data", which is what this application is.
+        listed = self.entries.get('Categories', '').split(';')
+        self.assertIn('Archiving', listed)
+
+    def _run(self):
         tool = shutil.which('desktop-file-validate')
         if tool is None:
             self.skipTest('desktop-file-validate is not installed')
-        result = subprocess.run([tool, str(DESKTOP)], capture_output=True,
-                                text=True, check=False)
-        errors = [line for line in result.stdout.splitlines()
-                  if ': error:' in line or ': warning:' in line]
-        self.assertEqual(errors, [], result.stdout)
+        return subprocess.run([tool, str(DESKTOP)], capture_output=True,
+                              text=True, check=False,
+                              env={'LANG': 'C', 'PATH': '/usr/bin'})
+
+    def _validate(self):
+        result = self._run()
+        return '\n'.join(line for line in result.stdout.splitlines()
+                         if ': error:' in line or ': warning:' in line)
+
+    def _hints(self):
+        result = self._run()
+        return '\n'.join(line for line in result.stdout.splitlines()
+                         if ': hint:' in line)
 
 
 if __name__ == '__main__':

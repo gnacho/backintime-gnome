@@ -5,6 +5,6 @@ Comment[es]=Copias de seguridad con rsync - interfaz GTK4/libadwaita
 Exec=backintime-gnome
 Icon=rewind
 Type=Application
-Categories=System;Utility;GTK;
+Categories=Utility;Archiving;GTK;
 Keywords=backup;snapshot;rsync;
 StartupNotify=true
