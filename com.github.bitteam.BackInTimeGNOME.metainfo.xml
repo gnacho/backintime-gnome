@@ -80,6 +80,21 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="0.5.2" date="2026-12-19">
+      <description>
+        <p>Cancelling the guided encrypted setup no longer lets it finish out
+           of sight: closing the window while it works now says what will
+           happen, and waiting or leaving are both offered.</p>
+        <p>The encryption setup window follows the desktop theme like every
+           other window, instead of showing dark text on a dark background.</p>
+        <p>Text styled for the welcome assistant no longer leaks into other
+           windows, where it was close to unreadable on a light desktop.</p>
+        <p>Closed windows are released instead of being held until the app
+           quits.</p>
+        <p>The delete buttons in Preferences are announced properly by screen
+           readers, naming the folder or pattern they remove.</p>
+      </description>
+    </release>
     <release version="0.5.1" date="2026-12-19">
       <description>
         <p>The first backup on a machine that had never run Back In Time
