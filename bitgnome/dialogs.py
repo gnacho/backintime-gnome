@@ -312,6 +312,9 @@ class RetentionDialog(Adw.Window):
         super().__init__(transient_for=parent, modal=True, title=_('Retención'),
                          default_width=760, default_height=620)
         _ui.apply_theme(self)
+        # Kept for _buttons(), which every branch ends with, so the free
+        # space and inode rules are listed whichever way the report goes.
+        self._result = result
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         self.set_content(box)
         box.append(Adw.HeaderBar())
@@ -324,6 +327,27 @@ class RetentionDialog(Adw.Window):
         body.set_margin_start(18)
         body.set_margin_end(18)
         scroll.set_child(body)
+
+        if result.get('age_disabled'):
+            intro = Gtk.Label(
+                label=_('El borrado por antigüedad está desactivado, pero el '
+                        'motor sigue borrando instantáneas por su cuenta.'),
+                xalign=0, wrap=True)
+            intro.add_css_class('heading')
+            body.append(intro)
+            self._buttons(body, on_settings)
+            return
+
+        if not result.get('doomed') and not result.get('engine_inert') \
+                and result.get('complete', True):
+            intro = Gtk.Label(
+                label=_('Ninguna instantánea queda fuera de la retención por '
+                        'antigüedad ({label}).').format(label=result["label"]),
+                xalign=0, wrap=True)
+            intro.add_css_class('heading')
+            body.append(intro)
+            self._buttons(body, on_settings)
+            return
 
         if result.get('engine_inert'):
             if result.get('unsupported_unit'):
@@ -428,7 +452,33 @@ class RetentionDialog(Adw.Window):
         body.append(mine)
         self._buttons(body, on_settings)
 
+    def _space_rules(self, body):
+        """The rules the engine applies besides the age one.
+
+        Snapshots.freeSpace() also removes until there is enough free space
+        and enough free inodes, both on by default in the core, so a report
+        that only covers the age rule has to say so.
+        """
+        rules = (self._result or {}).get('space_rules') or []
+        if not rules:
+            return
+        title = Gtk.Label(xalign=0, wrap=True)
+        title.set_markup(_('<b>El motor borra además por estas reglas</b>'))
+        body.append(title)
+        for rule in rules:
+            item = Gtk.Label(label=f'• {rule["text"]}', xalign=0, wrap=True)
+            item.add_css_class('dim-label')
+            body.append(item)
+        note = Gtk.Label(xalign=0, wrap=True)
+        note.add_css_class('dim-label')
+        note.set_text(
+            _('Este informe solo analiza la regla de antigüedad: en la misma '
+              'pasada el motor puede borrar más instantáneas para liberar '
+              'espacio o inodos.'))
+        body.append(note)
+
     def _buttons(self, body, on_settings):
+        self._space_rules(body)
         buttons = Gtk.Box(spacing=8, halign=Gtk.Align.END)
         if on_settings is not None:
             settings_btn = Gtk.Button(label=_('Abrir ajustes'))

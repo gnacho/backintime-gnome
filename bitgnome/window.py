@@ -1594,6 +1594,11 @@ class MainWindow(Adw.ApplicationWindow):
                 self._retention_result = None
                 return False
             self._retention_result = result
+            if not result['doomed'] and not result.get('engine_inert') \
+                    and result.get('complete', True):
+                # Only the free space and inode rules apply: that belongs in
+                # the report when the user opens it, not in a toast.
+                return False
             signature = (result.get('engine_inert'), tuple(result['doomed']),
                          len(result['lost']), result['superseded'],
                          result.get('complete', True))
@@ -1644,7 +1649,7 @@ class MainWindow(Adw.ApplicationWindow):
             if token != self._retention_token:
                 return False
             if error or result is None:
-                self.toast(_('No hay instantáneas fuera de retención'))
+                self.toast(_('El motor no borrará ninguna instantánea'))
                 return False
             self._retention_result = result
             self._show_retention()

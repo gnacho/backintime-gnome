@@ -88,6 +88,61 @@ def state(cfg):
             'supported_units': sorted((_('días'), _('semanas'), _('años')))}
 
 
+SIZE_UNITS = {10: 'MiB', 20: 'GiB'}
+
+
+def space_rules(cfg):
+    """The removal rules the engine applies besides the age one.
+
+    ``Snapshots.freeSpace()`` runs four rules: older than X, smart remove,
+    remove until enough free space and remove until enough free inodes. The
+    core ships with ``min_free_space.enabled`` (1 GiB) and
+    ``min_free_inodes.enabled`` (2 %) **on**, verified on a clean config:
+    ``minFreeSpace() -> (True, 1, 20)``, ``minFreeInodesEnabled() -> True``.
+    This frontend never read them, so it told the user there was no
+    retention while the engine deleted the oldest snapshots as soon as the
+    destination ran low.
+    """
+    rules = []
+    try:
+        enabled, value, unit = cfg.minFreeSpace()
+        if enabled:
+            rules.append({
+                'kind': 'free_space',
+                'text': _('Borra las instantáneas más antiguas cuando el '
+                          'destino baja de {value} {unit} libres').format(
+                              value=value,
+                              unit=SIZE_UNITS.get(unit, str(unit))),
+            })
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        if cfg.minFreeInodesEnabled():
+            rules.append({
+                'kind': 'free_inodes',
+                'text': _('Borra las instantáneas más antiguas cuando quedan '
+                          'menos del {value} % de inodos libres').format(
+                              value=cfg.minFreeInodes()),
+            })
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        enabled, keep_all, per_day, per_week, per_month = cfg.smartRemove()
+        if enabled:
+            rules.append({
+                'kind': 'smart_remove',
+                'text': _('Borrado inteligente: conserva todas {keep_all} '
+                          'días, una al día {per_day} días, una por semana '
+                          '{per_week} semanas y una al mes {per_month} '
+                          'meses').format(
+                              keep_all=keep_all, per_day=per_day,
+                              per_week=per_week, per_month=per_month),
+            })
+    except Exception:  # noqa: BLE001
+        pass
+    return rules
+
+
 def plan(sids, cutoff, keep_named):
     """Snapshots the engine would remove, mirroring ``removeOldSnapshots``."""
     remaining = list(reversed(sids))
@@ -146,16 +201,29 @@ def _backup_root(sid):
 def audit(cfg, sids, budget=MAX_PATHS):
     """What the retention policy would remove and what would be lost.
 
-    ``sids`` newest first. Returns None when retention is off.
+    ``sids`` newest first. Returns None when there is nothing at all to
+    report: with the age rule off the engine still prunes by free space and
+    free inodes, so those rules are reported instead of claiming that
+    nothing is ever removed. The scan itself only models the age rule, and
+    the result says so.
     """
+    rules = space_rules(cfg)
     info = state(cfg)
-    if info is None or not sids:
+    if not sids:
         return None
+    if info is None:
+        if not rules:
+            return None
+        return {'age_disabled': True, 'engine_inert': False, 'label': '',
+                'cutoff': None, 'doomed': [], 'lost': [], 'superseded': 0,
+                'scanned': 0, 'complete': True, 'reason': None,
+                'space_rules': rules}
     if info['engine_inert']:
         return {'engine_inert': True, 'label': info['label'],
                 'unsupported_unit': info.get('unsupported_unit', False),
                 'cutoff': None, 'doomed': [], 'lost': [], 'superseded': 0,
-                'scanned': 0, 'complete': True, 'reason': None}
+                'scanned': 0, 'complete': True, 'reason': None,
+                'space_rules': rules}
 
     try:
         keep_named = bool(cfg.dontRemoveNamedSnapshots())
@@ -173,9 +241,15 @@ def audit(cfg, sids, budget=MAX_PATHS):
                 'unsupported_unit': info.get('unsupported_unit', False),
                 'label': info['label'], 'cutoff': info['cutoff'],
                 'doomed': [], 'lost': [], 'superseded': 0, 'scanned': 0,
-                'complete': False, 'reason': 'unreadable'}
+                'complete': False, 'reason': 'unreadable',
+                'space_rules': rules}
     if not doomed_sids:
-        return None
+        if not rules:
+            return None
+        return {'engine_inert': False, 'label': info['label'],
+                'cutoff': info['cutoff'], 'doomed': [], 'lost': [],
+                'superseded': 0, 'scanned': 0, 'complete': True,
+                'reason': None, 'space_rules': rules}
 
     survivor_paths, survivor_reason = _collect(survivors, budget)
     doomed_paths, doomed_reason = _collect(doomed_sids, budget)
@@ -200,4 +274,7 @@ def audit(cfg, sids, budget=MAX_PATHS):
         'scanned': len(doomed_paths),
         'complete': complete,
         'reason': reason,
+        # The scan models the age rule only: the engine may remove many more
+        # in the same pass to free space or inodes.
+        'space_rules': rules,
     }
