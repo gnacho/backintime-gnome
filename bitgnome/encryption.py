@@ -297,18 +297,60 @@ class EncryptionSetupDialog(Adw.Window):
         if password != self.password_confirm.get_text():
             self.error_label.set_text(_('Las contraseñas no coinciden'))
             return
-        # An unknown host makes every later step fail with a message about
-        # host keys, in the middle of a worker. Ask here, where the
-        # fingerprint can be compared, and never accept it silently.
+        if self._working:
+            return
+        # Everything above reads widgets and costs nothing. What follows
+        # talks to the network, so it goes to a worker: ssh-keyscan is run
+        # with -T 8 and a 20 s timeout, and measured at 8 s against a host
+        # that does not route. On the main thread that froze the window,
+        # and this very message never got painted.
+        self._working = True
+        self.apply_button.set_sensitive(False)
+        self.error_label.set_text(_('Comprobando el servidor…'))
+        remember = self.remember_check.get_active()
+        Worker(lambda: self._probe_host(values),
+               lambda result, error: self._host_checked(
+                   values, password, remember, result, error))
+
+    def _probe_host(self, values):
+        """Ask whether the host is known and, if not, what it offers.
+
+        Runs on a worker. Returns (known, lines, fingerprints, problem);
+        the fingerprints are computed here too, because they come from the
+        same keyscan output and the dialog needs them to ask.
+        """
         known = self.backend.ssh_host_is_known(values['host'],
                                                values['port'])
+        if known is not False:
+            return known, None, None, None
+        lines, problem = self.backend.ssh_host_keys(values['host'],
+                                                    values['port'])
+        if problem:
+            return known, None, None, problem
+        return known, lines, self.backend.ssh_key_fingerprints(lines), None
+
+    def _host_checked(self, values, password, remember, result, error):
+        """Trust the host or start the setup, back on the GTK loop."""
+        if error or result is None:
+            self._working = False
+            self.apply_button.set_sensitive(True)
+            self.error_label.set_text(
+                str(error) if error else _('No se pudo comprobar el servidor'))
+            return
+        known, lines, prints, problem = result
+        if problem:
+            self._working = False
+            self.apply_button.set_sensitive(True)
+            self.error_label.set_text(problem)
+            return
         if known is False:
-            lines, error = self.backend.ssh_host_keys(values['host'],
-                                                      values['port'])
-            if error:
-                self.error_label.set_text(error)
-                return
-            prints = self.backend.ssh_key_fingerprints(lines)
+            # An unknown host makes every later step fail with a message
+            # about host keys, in the middle of a worker. Ask here, where
+            # the fingerprint can be compared, and never accept it
+            # silently. The flow now belongs to the user, so the button
+            # goes live again and _apply_remote starts over once trusted.
+            self._working = False
+            self.apply_button.set_sensitive(True)
 
             def trusted():
                 ok, message = self.backend.trust_ssh_host(
@@ -321,12 +363,7 @@ class EncryptionSetupDialog(Adw.Window):
             self.error_label.set_text(_('Servidor desconocido'))
             ui.ask_host_key(self, values['host'], prints, trusted)
             return
-        if self._working:
-            return
-        self._working = True
-        self.apply_button.set_sensitive(False)
-        self.error_label.set_text(_('Comprobando el servidor…'))
-        remember = self.remember_check.get_active()
+        self.error_label.set_text(_('Preparando el cifrado…'))
         Worker(lambda: self._setup_remote(values, password, remember),
                lambda result, error: self._apply_done(
                    values['path'], result, error))

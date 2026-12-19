@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.3.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 20:14+0100\n"
+"POT-Creation-Date: 2026-12-19 20:25+0100\n"
 "PO-Revision-Date: 2026-11-14 09:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: English\n"
@@ -962,13 +962,17 @@ msgstr "Choose encrypted destination"
 msgid "Las contraseñas no coinciden"
 msgstr "The passwords do not match"
 
-#: bitgnome/encryption.py bitgnome/prefs.py
-msgid "Servidor desconocido"
-msgstr "Unknown server"
-
 #: bitgnome/encryption.py
 msgid "Comprobando el servidor…"
 msgstr "Checking the server…"
+
+#: bitgnome/encryption.py
+msgid "No se pudo comprobar el servidor"
+msgstr "Could not check the server"
+
+#: bitgnome/encryption.py bitgnome/prefs.py
+msgid "Servidor desconocido"
+msgstr "Unknown server"
 
 #: bitgnome/encryption.py bitgnome/wizard.py
 msgid "Preparando el cifrado…"
