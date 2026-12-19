@@ -907,6 +907,7 @@ class Backend:
             # Gocryptfs needs.
             self.cfg.setPassword(password, mode=mode, pw_id=2)
 
+            self.ensure_mount_root()
             manager = mount.MountManager.create(self.cfg)
             validator = getattr(sshsetupvalidator, 'SSHSetupValidator', None)
             if validator is not None:
@@ -1073,6 +1074,7 @@ class Backend:
             self.cfg.setPasswordUseCache(False, mode=mode)
             self.cfg.setPassword(password, mode=mode, pw_id=1)
 
+            self.ensure_mount_root()
             manager = mount.MountManager.create(self.cfg)
             manager.mount()
             errors = []
@@ -1622,6 +1624,41 @@ class Backend:
                if len(entry) > index and entry[index]]
         return ids
 
+    def ensure_mount_root(self):
+        """Create the directory the core locks its mounts in.
+
+        The core stopped creating it: ``tools.makeDirs(_LOCAL_MOUNT_ROOT)``
+        is commented out in ``config.py``, while ``_process_lock()`` writes
+        ``<mount_root>/<pid>.lock`` without creating the parent. It usually
+        works by accident, because the password cache does ``mkdir`` on a
+        folder inside it, and ``_ensure_password_cache()`` returns at once
+        when ``passwordUseCache()`` is false.
+
+        So on a home that never completed a backup, every mount made with
+        the cache off died with ``[Errno 2]`` and a path nobody
+        recognises. The guided encrypted setup turns the cache off itself
+        while it works, which is exactly where that error is least
+        welcome. Measured: fresh home, cache on -> mounts; cache off ->
+        FileNotFoundError. See #207.
+
+        Returns the path, or None when the core is not loaded.
+        """
+        from pathlib import Path
+
+        root = getattr(self.cfg, '_LOCAL_MOUNT_ROOT', None) if self.cfg \
+            else None
+        if not root:
+            return None
+        path = Path(str(root))
+        try:
+            path.mkdir(parents=True, exist_ok=True)
+        except OSError as exc:
+            # Not fatal here: the mount is about to fail with a better
+            # message than anything this could raise.
+            logger.debug(f'Could not create the mount root: {exc}')
+            return None
+        return path
+
     def forget_password(self, mode=None, pw_id=1):
         """Drop a password from the core's in-memory store.
 
@@ -1730,9 +1767,11 @@ class Backend:
             return False, self.destination_problem
         try:
             if str(self.profile_mode()) == 'local':
+                self.ensure_mount_root()
                 manager_cls.create(self.cfg).validate()
                 self.destination_problem = None
                 return True, None
+            self.ensure_mount_root()
             manager = manager_cls.create(self.cfg)
             manager.mount()
         except Exception as exc:          # noqa: BLE001
@@ -1895,6 +1934,7 @@ class Backend:
             yield None
             return
         with self._mount_lock:
+            self.ensure_mount_root()
             manager = manager_cls.create(self.cfg)
             manager.mount()
         try:
