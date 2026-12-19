@@ -918,29 +918,54 @@ button.rw-danger {
   margin-bottom: 10px;
 }
 
+/* These three were written for the wizard's dark gradient and the
+   encryption dialog borrowed them on an ordinary window, where
+   #f2eefc is white on white: 1.09 of contrast measured against
+   window_bg_color in the light scheme, 1.06 for the sub, which is also
+   what that dialog writes its errors in. The pale colours now only
+   apply inside .rw-wizard; everywhere else the text follows the
+   window. */
 .rw-wiz-title {
   font-family: "Serif";
   font-size: 30px;
   font-weight: 600;
+  color: @window_fg_color;
+}
+
+.rw-wizard .rw-wiz-title {
   color: #f2eefc;
 }
 
 .rw-wiz-sub {
   font-size: 13px;
-  color: rgba(242, 238, 252, 0.66);
+  color: alpha(@window_fg_color, 0.75);
   margin-top: 8px;
 }
 
+.rw-wizard .rw-wiz-sub {
+  color: rgba(242, 238, 252, 0.66);
+}
+
 .rw-choice {
-  background-color: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.13);
+  background-color: @card_bg_color;
+  border: 1px solid @borders;
   border-radius: 14px;
   padding: 14px 16px;
-  color: #f2eefc;
+  color: @window_fg_color;
   transition: all 160ms ease;
 }
 
+.rw-wizard .rw-choice {
+  background-color: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.13);
+  color: #f2eefc;
+}
+
 .rw-choice:hover {
+  background-color: alpha(@window_fg_color, 0.07);
+}
+
+.rw-wizard .rw-choice:hover {
   background-color: rgba(255, 255, 255, 0.10);
 }
 
@@ -956,6 +981,10 @@ button.rw-danger {
 
 .rw-choice-sub {
   font-size: 11px;
+  color: alpha(@window_fg_color, 0.7);
+}
+
+.rw-wizard .rw-choice-sub {
   color: rgba(242, 238, 252, 0.60);
 }
 
