@@ -175,15 +175,20 @@ class PreferencesWindow(Adw.PreferencesWindow):
         choose.connect('clicked', self._choose_snapshot_path)
         path_entry = self.path_entry
 
+        self.choose_button = choose
+
         def apply_path(_entry):
+            if not self._destination_editable():
+                self._refuse_destination_change()
+                return
             text = path_entry.get_text().strip()
             if not text:
+                # Silently dropping the text left the entry showing a value
+                # the config never got.
+                self._destination_problem(
+                    _('Escribe una ruta o usa «Cambiar…»'))
                 return
-            try:
-                self.backend.set_destination_path(text)
-                self._save()
-            except Exception:  # noqa: BLE001
-                pass
+            self._set_destination(text)
 
         path_entry.connect('activate', apply_path)
         path_row.add_suffix(self.path_entry)
@@ -308,8 +313,65 @@ class PreferencesWindow(Adw.PreferencesWindow):
         # keeps its own remote path.
         if getattr(self, 'path_row', None) is not None:
             self.path_row.set_visible(not ssh)
+        self._update_destination_editable(mode)
+
+    def _destination_editable(self):
+        """Only a plain local profile may be repointed from here.
+
+        setup_local_gocryptfs refuses it outright and the settings sheet
+        honours that by disabling its button: an encrypted profile moved to
+        a folder with no gocryptfs.conf, while the keyring still holds the
+        password of the previous destination, cannot be mounted at all and
+        hides the snapshots that were there.
+        """
+        return str(self.backend.profile_mode()) == 'local'
+
+    def _update_destination_editable(self, mode):
+        row = getattr(self, 'path_row', None)
+        if row is None:
+            return
+        editable = str(mode) == 'local'
+        self.path_entry.set_editable(editable)
+        if getattr(self, 'choose_button', None) is not None:
+            self.choose_button.set_sensitive(editable)
+        row.set_subtitle(
+            '' if editable else
+            _('El destino de un perfil cifrado no se cambia desde aquí: crea '
+              'un perfil nuevo para conservar las copias anteriores.'))
+
+    def _destination_problem(self, message):
+        dialog = Adw.MessageDialog(
+            transient_for=self, modal=True,
+            heading=_('No se pudo cambiar el destino'), body=message)
+        dialog.add_response('ok', _('Entendido'))
+        dialog.present()
+
+    def _refuse_destination_change(self):
+        self._destination_problem(
+            _('Este perfil está cifrado. Crea un perfil nuevo para no '
+              'ocultar las copias que ya tiene.'))
+        try:
+            self.path_entry.set_text(self.cfg.snapshotsPath())
+        except Exception:  # noqa: BLE001
+            pass
+
+    def _set_destination(self, path):
+        """Write the destination, telling the user when it does not stick."""
+        try:
+            self.backend.set_destination_path(path)
+        except Exception as exc:  # noqa: BLE001
+            self._destination_problem(str(exc))
+            try:
+                self.path_entry.set_text(self.cfg.snapshotsPath())
+            except Exception:  # noqa: BLE001
+                pass
+            return False
+        return self._save()
 
     def _choose_snapshot_path(self, *_args):
+        if not self._destination_editable():
+            self._refuse_destination_change()
+            return
         dlg = Gtk.FileChooserNative(title=_('Elegir carpeta de destino'),
                                     transient_for=self,
                                     action=Gtk.FileChooserAction.SELECT_FOLDER)
@@ -319,8 +381,9 @@ class PreferencesWindow(Adw.PreferencesWindow):
                 f = d.get_file()
                 if f:
                     self.path_entry.set_text(f.get_path())
-                    self.backend.set_destination_path(f.get_path())
-                    self._save()
+                    # A failure here used to be swallowed by the main loop,
+                    # leaving the entry showing a path that was never saved.
+                    self._set_destination(f.get_path())
 
         dlg.connect('response', on_response)
         dlg.show()

@@ -7,6 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CHECKS = [
     [sys.executable, 'tests/test_cron_status.py'],
     [sys.executable, 'tests/test_destination.py'],
+    [sys.executable, 'tests/test_prefs_destination.py'],
     [sys.executable, 'tests/test_guards.py'],
     [sys.executable, 'tests/test_stop_timers.py'],
     [sys.executable, 'tests/test_retention_state.py'],
