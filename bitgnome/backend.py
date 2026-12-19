@@ -1885,6 +1885,23 @@ class Backend:
                 layers.append(path)
         return layers
 
+    def take_unmount_error(self):
+        """The reason a destination was left mounted, once.
+
+        ``last_unmount_error`` was written in three places and read
+        nowhere outside the tests, so a destination that stayed mounted
+        was recorded and then kept to itself. For the user that is an
+        encrypted folder still mounted with nothing on screen saying so,
+        and on a removable disk an eject that will not go through.
+
+        Handed out once and cleared, because the screens that show it
+        are reached more than once and the same mount must not be
+        announced again after it has been dealt with (#213).
+        """
+        error = self.last_unmount_error
+        self.last_unmount_error = None
+        return error
+
     def unmount_after_setup(self, manager):
         """Let go of a setup's destination, and say so if it will not.
 

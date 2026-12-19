@@ -804,6 +804,14 @@ class PreferencesWindow(Adw.PreferencesWindow):
         self.mode_row.set_selected(
             self._mode_index(self.backend.profile_mode()))
         self.path_entry.set_text(destination)
+        # The setup mounts the destination to check it and lets go at the
+        # end. When it could not, that was a log line and nothing else,
+        # so the folder stayed mounted with no hint anywhere (#213).
+        stayed = self.backend.take_unmount_error()
+        if stayed:
+            self._profile_toast(
+                _('El cifrado quedó listo, pero el destino sigue montado: '
+                  '{reason}').format(reason=stayed))
         self._update_ssh_visibility(self.backend.profile_mode())
 
     def _update_ssh_visibility(self, mode):

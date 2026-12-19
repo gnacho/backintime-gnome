@@ -35,6 +35,7 @@ CHECKS = [
     [sys.executable, 'tests/test_remote_store_notice.py'],
     [sys.executable, 'tests/test_mountpoint_lock.py'],
     [sys.executable, 'tests/test_ssh_user_shape.py'],
+    [sys.executable, 'tests/test_unmount_notice.py'],
     [sys.executable, 'tests/test_cron_status.py'],
     [sys.executable, 'tests/test_cron_profile.py'],
     [sys.executable, 'tests/test_schedule_controls.py'],

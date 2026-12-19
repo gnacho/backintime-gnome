@@ -661,6 +661,14 @@ class MainWindow(Adw.ApplicationWindow):
             if not ok:
                 self.toast(_('No se pudo montar el destino: {message}')
                            .format(message=message))
+            # The profile that was left behind had to be unmounted first.
+            # When that failed the reason was only written down, never
+            # shown, so the previous destination stayed mounted with
+            # nothing on screen about it (#213).
+            stayed = self.backend.take_unmount_error()
+            if stayed:
+                self.toast(_('El destino anterior sigue montado: {reason}')
+                           .format(reason=stayed))
             self.reload_snapshots()
             self._schedule_retention()
             Worker(self.backend.apply_automation, self._automation_done)

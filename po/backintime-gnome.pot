@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.5.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 21:00+0100\n"
+"POT-Creation-Date: 2026-12-19 21:05+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1210,6 +1210,11 @@ msgid ""
 msgstr ""
 
 #: bitgnome/prefs.py
+#, python-brace-format
+msgid "El cifrado quedó listo, pero el destino sigue montado: {reason}"
+msgstr ""
+
+#: bitgnome/prefs.py
 msgid ""
 "El destino de un perfil cifrado no se cambia desde aquí: crea un perfil "
 "nuevo para conservar las copias anteriores."
@@ -2262,6 +2267,11 @@ msgstr ""
 #: bitgnome/window.py
 #, python-brace-format
 msgid "No se pudo montar el destino: {message}"
+msgstr ""
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "El destino anterior sigue montado: {reason}"
 msgstr ""
 
 #: bitgnome/window.py
