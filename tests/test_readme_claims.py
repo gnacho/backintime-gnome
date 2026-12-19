@@ -57,12 +57,19 @@ class ReadmeTests(unittest.TestCase):
         return (('README.md', self.english), ('README.es.md', self.spanish))
 
     # ------------------------------------------------- managing profiles
+    def _manages_profiles(self):
+        """Whether the preferences window really manages profiles.
+
+        Measured on the calls, not on the window's title, which has claimed
+        to manage them since the first version.
+        """
+        return (uses('create_profile', 'prefs.py')
+                and uses('rename_profile', 'prefs.py')
+                and uses('delete_profile', 'prefs.py'))
+
     def test_profile_management_is_not_promised(self):
-        implemented = (uses('addProfile', 'prefs.py')
-                       or uses('removeProfile', 'prefs.py')
-                       or uses('setProfileName', 'prefs.py'))
-        if implemented:
-            self.skipTest('profiles can be managed now: update this check')
+        if self._manages_profiles():
+            self.skipTest('profiles can be managed now')
         for name, body in self.both():
             self.assertNotIn(
                 'complete *Manage profiles*', body,
@@ -71,6 +78,19 @@ class ReadmeTests(unittest.TestCase):
             self.assertNotIn('completa de *Gestionar perfiles*', body, name)
 
     def test_the_window_says_what_it_does_with_profiles(self):
+        """The sentence has to follow the code in both directions.
+
+        It said "it does not create, rename or delete them", which was true
+        and had to stop being said the day it stopped being true. The check
+        is on the calls, so it flips on its own either way.
+        """
+        if self._manages_profiles():
+            self.assertNotIn('it does not create, rename or delete them',
+                             self.english)
+            self.assertNotIn('no los crea, renombra ni borra', self.spanish)
+            self.assertIn('create, rename and delete', self.english)
+            self.assertIn('crear, renombrar y borrar', self.spanish)
+            return
         self.assertIn('it does not create, rename or delete them',
                       self.english)
         self.assertIn('no los crea, renombra ni borra', self.spanish)

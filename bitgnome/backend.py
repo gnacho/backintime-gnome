@@ -13,6 +13,7 @@ import contextlib
 import inspect
 import json
 import os
+import pathlib
 import re
 import shutil
 import shlex
@@ -410,6 +411,147 @@ class Backend:
         self.cfg.setCurrentProfile(pid)
         self._snapshots = None
         self._remember_profile(pid)
+
+    # -- profile CRUD --------------------------------------------------
+    # The 2.0 core exposes addProfile() and nothing else: removeProfile()
+    # and setProfileName() are gone with configfile.py, and the one
+    # replacement it does ship, konfig.Profile.remove(), raises
+    # AttributeError: 'Konfig' object has no attribute 'keys' (measured on
+    # 2.0.0-rc2, konfig.py:206). So deleting and renaming are done through
+    # the raw config mapping the core hands out on purpose,
+    # Config.the_dict(), which is the ConfigParser section itself.
+    #
+    # Whatever is written that way, the name to id map Konfig caches does
+    # not see: profile_ids keeps listing a deleted profile and
+    # profile_names keeps reserving a name that was changed, so
+    # addProfile() then refuses a name nobody uses. Hence _reload_config()
+    # after every write.
+    PROFILE_NAME_MAX = 64
+
+    def _config_path(self):
+        """Where the core reads the config from, or None in 1.6.x."""
+        if bitbase is None:
+            return None
+        try:
+            return bitbase.context['--config']
+        except Exception:                 # noqa: BLE001
+            return None
+
+    def _reload_config(self):
+        """Re-read the config so the core's caches match the file."""
+        path = self._config_path()
+        if path is None:
+            return False
+        try:
+            import konfig
+            konfig.Konfig().load(pathlib.Path(path))
+        except Exception:                 # noqa: BLE001
+            return False
+        return True
+
+    def profile_name_problem(self, name, pid=None):
+        """Why ``name`` cannot be a profile name, or None.
+
+        Checked here and not in the dialog because the core answers a
+        duplicate with ValueError('Profile name need to be unique, but
+        "{name}" already exists.'), with the placeholder unformatted, which
+        is not a sentence to show anybody.
+        """
+        name = (name or '').strip()
+        if not name:
+            return _('Escribe un nombre para el perfil')
+        if len(name) > self.PROFILE_NAME_MAX:
+            return _('El nombre no puede pasar de {count} caracteres').format(
+                count=self.PROFILE_NAME_MAX)
+        if '\n' in name or '=' in name or '[' in name or ']' in name:
+            # The config is an INI file written by ConfigParser: a '=' or a
+            # newline in the value makes a file the core cannot read back.
+            return _('El nombre no puede llevar «=», «[», «]» ni saltos de '
+                     'línea')
+        for other, other_name in self.profiles():
+            if str(other) != str(pid) and other_name == name:
+                return _('Ya hay un perfil que se llama «{name}»').format(
+                    name=name)
+        return None
+
+    def create_profile(self, name):
+        """Create a profile and return its id. Does not switch to it."""
+        problem = self.profile_name_problem(name)
+        if problem:
+            raise ValueError(problem)
+        pid = self.cfg.addProfile(name.strip())
+        if pid is None:
+            raise ValueError(_('El núcleo no pudo crear el perfil'))
+        self.cfg.save()
+        self._reload_config()
+        return str(pid)
+
+    def rename_profile(self, pid, name):
+        """Rename a profile, including the one in use."""
+        problem = self.profile_name_problem(name, pid=pid)
+        if problem:
+            raise ValueError(problem)
+        name = name.strip()
+        setter = getattr(self.cfg, 'setProfileName', None)
+        if setter is not None:            # 1.6.x
+            setter(name, pid)
+        else:
+            # Profile.name is a read only property in 2.0; its __setitem__
+            # writes profile<N>.name, which is the same field the property
+            # reads.
+            self.cfg.get_profile(pid)['name'] = name
+        self.cfg.save()
+        self._reload_config()
+        return True
+
+    def delete_profile_problem(self, pid):
+        """Why ``pid`` cannot be deleted, or None.
+
+        Profile 1 is not deletable: Konfig.load() puts profile1.name back
+        with its default every time it reads the file (konfig.py:1426), so
+        deleting it only wipes its destination, includes and schedule and
+        hands back an empty profile with the same id. Measured.
+        """
+        pids = [str(p) for p, _name in self.profiles()]
+        if str(pid) not in pids:
+            return _('Ese perfil ya no existe')
+        if str(pid) == '1':
+            return _('El perfil principal no se puede borrar, el núcleo '
+                     'siempre lo recrea. Puedes renombrarlo.')
+        if len(pids) < 2:
+            return _('Es el único perfil que queda')
+        return None
+
+    def delete_profile(self, pid):
+        """Delete a profile. The snapshots it took stay on disk.
+
+        Nothing here touches the destination folder, which is the only
+        honest thing to do: the snapshots of other profiles can be hard
+        linked into the same tree, and the user asked to stop using a
+        profile, not to throw away their backups. The caller has to say so.
+        """
+        problem = self.delete_profile_problem(pid)
+        if problem:
+            raise ValueError(problem)
+        pid = str(pid)
+        if str(self.current_profile()) == pid:
+            # currentProfile() raises ValueError('Profile not found') the
+            # moment its profile is gone, so the switch has to happen
+            # first. Measured on 2.0.0-rc2.
+            fallback = next(str(p) for p, _name in self.profiles()
+                            if str(p) != pid)
+            self.set_current_profile(fallback)
+        remover = getattr(self.cfg, 'removeProfile', None)
+        if remover is not None:           # 1.6.x
+            remover(pid)
+        else:
+            raw = self.cfg.the_dict()
+            prefix = f'profile{pid}.'
+            for key in [k for k in list(raw.keys()) if k.startswith(prefix)]:
+                del raw[key]
+        self.cfg.save()
+        self._reload_config()
+        return True
 
     def _snapshots_obj(self):
         if self._snapshots is None:

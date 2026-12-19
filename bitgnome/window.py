@@ -771,6 +771,15 @@ class MainWindow(Adw.ApplicationWindow):
             return True
         return False
 
+    def profiles_changed(self):
+        """The profile list or the active profile moved: start over.
+
+        Same path a profile switch from the settings sheet takes, named so
+        the preferences window does not have to reach for a callback that
+        belongs to another dialog.
+        """
+        self._on_settings_changed(reload=True)
+
     def _on_settings_changed(self, reload=False, retention=False):
         self._refresh_cron()
         if retention:

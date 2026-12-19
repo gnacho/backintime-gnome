@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.3.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 16:39+0100\n"
+"POT-Creation-Date: 2026-12-19 16:52+0100\n"
 "PO-Revision-Date: 2026-11-14 09:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: English\n"
@@ -103,6 +103,44 @@ msgstr "years"
 #, python-brace-format
 msgid "Config no válida (exit {code})"
 msgstr "Invalid config (exit {code})"
+
+#: bitgnome/backend.py
+msgid "Escribe un nombre para el perfil"
+msgstr "Type a name for the profile"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "El nombre no puede pasar de {count} caracteres"
+msgstr "The name cannot be longer than {count} characters"
+
+#: bitgnome/backend.py
+msgid "El nombre no puede llevar «=», «[», «]» ni saltos de línea"
+msgstr "The name cannot contain \"=\", \"[\", \"]\" or line breaks"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "Ya hay un perfil que se llama «{name}»"
+msgstr "There is already a profile called \"{name}\""
+
+#: bitgnome/backend.py
+msgid "El núcleo no pudo crear el perfil"
+msgstr "The core could not create the profile"
+
+#: bitgnome/backend.py
+msgid "Ese perfil ya no existe"
+msgstr "That profile is gone"
+
+#: bitgnome/backend.py
+msgid ""
+"El perfil principal no se puede borrar, el núcleo siempre lo recrea. Puedes "
+"renombrarlo."
+msgstr ""
+"The main profile cannot be deleted, the core always recreates it. You can "
+"rename it."
+
+#: bitgnome/backend.py
+msgid "Es el único perfil que queda"
+msgstr "It is the only profile left"
 
 #: bitgnome/backend.py bitgnome/window.py
 msgid "Núcleo no disponible"
@@ -866,6 +904,117 @@ msgstr "The change is on screen but has not been saved: {error}"
 #: bitgnome/prefs.py bitgnome/window.py bitgnome/wizard.py
 msgid "Cerrar"
 msgstr "Close"
+
+#: bitgnome/prefs.py bitgnome/settings_sheet.py
+msgid "Perfiles"
+msgstr "Profiles"
+
+#: bitgnome/prefs.py
+msgid "Cada perfil guarda su propio destino, sus carpetas y su horario."
+msgstr "Each profile keeps its own destination, folders and schedule."
+
+#: bitgnome/prefs.py
+msgid "Añadir un perfil"
+msgstr "Add a profile"
+
+#: bitgnome/prefs.py
+msgid "Usar"
+msgstr "Use"
+
+#: bitgnome/prefs.py
+msgid "Renombrar"
+msgstr "Rename"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "Renombrar {name}"
+msgstr "Rename {name}"
+
+#: bitgnome/prefs.py
+msgid "Borrar"
+msgstr "Delete"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "Borrar {name}"
+msgstr "Delete {name}"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "No se pudo crear el perfil: {error}"
+msgstr "Could not create the profile: {error}"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "Perfil «{name}» creado. Pulsa «Usar» para configurarlo."
+msgstr "Profile \"{name}\" created. Press \"Use\" to set it up."
+
+#: bitgnome/prefs.py
+msgid ""
+"El perfil nuevo empieza sin destino ni carpetas: actívalo con «Usar» y "
+"configúralo."
+msgstr ""
+"The new profile starts with no destination and no folders: activate it with "
+"\"Use\" and set it up."
+
+#: bitgnome/prefs.py
+msgid "Crear"
+msgstr "Create"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "No se pudo renombrar: {error}"
+msgstr "Could not rename: {error}"
+
+#: bitgnome/prefs.py
+msgid "Renombrar el perfil"
+msgstr "Rename the profile"
+
+#: bitgnome/prefs.py
+msgid "Solo cambia el nombre: el destino y las copias se quedan como están."
+msgstr ""
+"Only the name changes: the destination and the backups stay as they are."
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "No se pudo cambiar de perfil: {error}"
+msgstr "Could not switch profile: {error}"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "No se pudo borrar el perfil: {error}"
+msgstr "Could not delete the profile: {error}"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "Perfil «{name}» borrado. Sus copias siguen en el disco."
+msgstr "Profile \"{name}\" deleted. Its backups are still on disk."
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "¿Borrar el perfil «{name}»?"
+msgstr "Delete the profile \"{name}\"?"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid ""
+"Se borra la configuración del perfil: destino, carpetas y horario. Las "
+"instantáneas que ya tomó NO se borran, se quedan en «{path}»; bórralas tú si "
+"no las quieres.\n"
+"\n"
+"El núcleo reutiliza los números de perfil, así que un perfil nuevo con el "
+"mismo destino puede acabar viendo estas copias como suyas."
+msgstr ""
+"The profile settings are deleted: destination, folders and schedule. The "
+"snapshots it already took are NOT deleted, they stay in \"{path}\"; delete "
+"them yourself if you do not want them.\n"
+"\n"
+"The core reuses profile numbers, so a new profile with the same destination "
+"can end up seeing these backups as its own."
+
+#: bitgnome/prefs.py
+msgid "Borrar el perfil"
+msgstr "Delete the profile"
 
 #: bitgnome/prefs.py
 msgid "Modo"
@@ -1670,10 +1819,6 @@ msgstr "Log level"
 #: bitgnome/settings_sheet.py
 msgid "Detalle del takesnapshot.log"
 msgstr "Detail in takesnapshot.log"
-
-#: bitgnome/settings_sheet.py
-msgid "Perfiles"
-msgstr "Profiles"
 
 #: bitgnome/settings_sheet.py
 msgid "Gestionar perfiles…"

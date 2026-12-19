@@ -32,6 +32,7 @@ class PreferencesWindow(Adw.PreferencesWindow):
         super().__init__(transient_for=app.get_active_window(), modal=True,
                          title=_('Gestionar perfiles'),
                          default_width=820, default_height=640)
+        self.app = app
         self.backend = app.backend
         self.cfg = app.backend.cfg
         # How many rows each group actually got: see _add_if_filled().
@@ -220,9 +221,217 @@ class PreferencesWindow(Adw.PreferencesWindow):
         return row
 
     # ------------------------------------------------------------- general
+    # ------------------------------------------------------- profiles
+    def _profiles_group(self):
+        """Create, rename, switch and delete profiles.
+
+        The window has been called "Gestionar perfiles" since the first
+        version and managed exactly none: it showed the settings of
+        whichever profile was active, and the only thing that could be done
+        to a profile anywhere in the app was switching to one that already
+        existed. A profile had to be created with the Qt interface or by
+        hand in the config file.
+        """
+        group = Adw.PreferencesGroup(
+            title=_('Perfiles'),
+            description=_('Cada perfil guarda su propio destino, sus '
+                          'carpetas y su horario.'))
+        add = Gtk.Button(icon_name='list-add-symbolic',
+                         valign=Gtk.Align.CENTER,
+                         tooltip_text=_('Añadir un perfil'))
+        add.add_css_class('flat')
+        ui.a11y(add, _('Añadir un perfil'))
+        add.connect('clicked', self._on_profile_add)
+        group.set_header_suffix(add)
+        self.profiles_group = group
+        self._fill_profiles(group)
+        return group
+
+    def _mode_label(self, mode):
+        """The label the mode combo uses, not the raw config value.
+
+        MODE_LABELS is the schedule, which is a different list: looking a
+        snapshot mode up in it returned the mode id unchanged, so the row
+        read "local · /mnt/copias" instead of naming the mode.
+        """
+        try:
+            return self._mode_labels[self._modes.index(mode)]
+        except (ValueError, IndexError):
+            return str(mode)
+
+    def _fill_profiles(self, group=None):
+        """(Re)build one row per profile, in place."""
+        group = group or getattr(self, 'profiles_group', None)
+        if group is None:
+            return
+        for row in getattr(self, '_profile_rows', []):
+            group.remove(row)
+        self._profile_rows = []
+
+        current = str(self.backend.current_profile())
+        profiles = self.backend.profiles()
+        for pid, name in profiles:
+            mode, path = self.backend.profile_summary(pid)
+            row = Adw.ActionRow(title=name,
+                                subtitle=f'{self._mode_label(mode)} · {path}')
+            if str(pid) == current:
+                row.add_prefix(Gtk.Image(icon_name='object-select-symbolic'))
+            else:
+                use = Gtk.Button(label=_('Usar'), valign=Gtk.Align.CENTER)
+                use.add_css_class('flat')
+                use.connect('clicked', self._on_profile_use, pid)
+                row.add_suffix(use)
+            rename = Gtk.Button(icon_name='document-edit-symbolic',
+                                valign=Gtk.Align.CENTER,
+                                tooltip_text=_('Renombrar'))
+            rename.add_css_class('flat')
+            ui.a11y(rename, _('Renombrar {name}').format(name=name))
+            rename.connect('clicked', self._on_profile_rename, pid, name)
+            row.add_suffix(rename)
+
+            delete = Gtk.Button(icon_name='user-trash-symbolic',
+                                valign=Gtk.Align.CENTER,
+                                tooltip_text=_('Borrar'))
+            delete.add_css_class('flat')
+            ui.a11y(delete, _('Borrar {name}').format(name=name))
+            problem = self.backend.delete_profile_problem(pid)
+            if problem:
+                # Insensitive with the reason in the tooltip, rather than a
+                # button that answers with an error when pressed.
+                delete.set_sensitive(False)
+                delete.set_tooltip_text(problem)
+            delete.connect('clicked', self._on_profile_delete, pid, name)
+            row.add_suffix(delete)
+
+            group.add(row)
+            self._profile_rows.append(row)
+            # The tests find the buttons of a profile through its row.
+            row.bit_pid = str(pid)
+            row.bit_rename_btn = rename
+            row.bit_delete_btn = delete
+
+    def _profiles_changed(self, reload=False):
+        """Refresh the list here and, if the active profile moved, the app."""
+        self._fill_profiles()
+        if not reload:
+            return
+        window = self.backend_window()
+        if window is not None:
+            window.profiles_changed()
+
+    def backend_window(self):
+        try:
+            return self.app.main_window()
+        except Exception:                 # noqa: BLE001
+            return None
+
+    def _profile_toast(self, text):
+        self.add_toast(Adw.Toast(title=text))
+
+    def _on_profile_add(self, *_args):
+        def accept(name):
+            try:
+                pid = self.backend.create_profile(name)
+            except ValueError as exc:
+                return str(exc)
+            except Exception as exc:      # noqa: BLE001
+                return _('No se pudo crear el perfil: {error}').format(
+                    error=exc)
+            self._profiles_changed()
+            self._profile_toast(
+                _('Perfil «{name}» creado. Pulsa «Usar» para configurarlo.')
+                .format(name=name.strip()))
+            del pid
+            return None
+
+        ui.ask_name(self, _('Añadir un perfil'),
+                    _('El perfil nuevo empieza sin destino ni carpetas: '
+                      'actívalo con «Usar» y configúralo.'),
+                    '', _('Crear'), accept)
+
+    def _on_profile_rename(self, _btn, pid, name):
+        def accept(new_name):
+            try:
+                self.backend.rename_profile(pid, new_name)
+            except ValueError as exc:
+                return str(exc)
+            except Exception as exc:      # noqa: BLE001
+                return _('No se pudo renombrar: {error}').format(error=exc)
+            # The header of the main window shows the profile name.
+            self._profiles_changed(
+                reload=str(pid) == str(self.backend.current_profile()))
+            return None
+
+        ui.ask_name(self, _('Renombrar el perfil'),
+                    _('Solo cambia el nombre: el destino y las copias se '
+                      'quedan como están.'),
+                    name, _('Renombrar'), accept)
+
+    def _on_profile_use(self, _btn, pid):
+        window = self.backend_window()
+        if window is not None and window.busy_reason():
+            self._profile_toast(window.busy_reason())
+            return
+        try:
+            self.backend.set_current_profile(pid)
+        except Exception as exc:          # noqa: BLE001
+            self._profile_toast(
+                _('No se pudo cambiar de perfil: {error}').format(error=exc))
+            return
+        if window is not None:
+            window.profiles_changed()
+        # Every other page of this window was built from the profile that
+        # was active when it opened, so leaving it on screen would show one
+        # profile's destination under another profile's name. It comes back
+        # rebuilt on the profile that is now active.
+        self.close()
+        self.app.activate_action('advanced-preferences', None)
+
+    def _on_profile_delete(self, _btn, pid, name):
+        problem = self.backend.delete_profile_problem(pid)
+        if problem:
+            self._profile_toast(problem)
+            return
+        window = self.backend_window()
+        if window is not None and window.busy_reason():
+            self._profile_toast(window.busy_reason())
+            return
+        mode, path = self.backend.profile_summary(pid)
+        del mode
+
+        def do_delete():
+            was_current = str(pid) == str(self.backend.current_profile())
+            try:
+                self.backend.delete_profile(pid)
+            except Exception as exc:      # noqa: BLE001
+                self._profile_toast(
+                    _('No se pudo borrar el perfil: {error}').format(
+                        error=exc))
+                return
+            self._profiles_changed(reload=was_current)
+            self._profile_toast(
+                _('Perfil «{name}» borrado. Sus copias siguen en el disco.')
+                .format(name=name))
+            if was_current:
+                # The rest of the window still describes the profile that
+                # no longer exists.
+                self.close()
+                self.app.activate_action('advanced-preferences', None)
+
+        ui.confirm(
+            self, _('¿Borrar el perfil «{name}»?').format(name=name),
+            _('Se borra la configuración del perfil: destino, carpetas y '
+              'horario. Las instantáneas que ya tomó NO se borran, se '
+              'quedan en «{path}»; bórralas tú si no las quieres.\n\n'
+              'El núcleo reutiliza los números de perfil, así que un perfil '
+              'nuevo con el mismo destino puede acabar viendo estas copias '
+              'como suyas.').format(path=path),
+            _('Borrar el perfil'), do_delete)
+
     def _general_page(self):
         page = Adw.PreferencesPage(title=_('General'),
                                    icon_name='emblem-system-symbolic')
+        page.add(self._profiles_group())
 
         mode_group = Adw.PreferencesGroup(title=_('Modo'))
         try:

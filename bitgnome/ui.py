@@ -221,6 +221,44 @@ def confirm(parent, heading, body, label, on_confirm, on_cancel=None):
     return dialog
 
 
+def ask_name(parent, heading, body, value, label, on_name):
+    """Ask for a name and hand it to ``on_name``; nothing happens on cancel.
+
+    ``on_name`` returns None when it accepted the name, or the sentence
+    saying why it did not, and then the dialog comes back with the text
+    still in it. Retyping a name because one character was wrong is the
+    kind of thing that makes people give up on renaming anything.
+    """
+    dialog = Adw.MessageDialog(transient_for=parent, modal=True,
+                               heading=heading, body=body)
+    entry = Gtk.Entry(hexpand=True)
+    entry.set_text(value or '')
+    entry.set_activates_default(True)
+    a11y(entry, heading)
+    dialog.set_extra_child(entry)
+    dialog.add_response('cancel', _('Cancelar'))
+    dialog.add_response('accept', label)
+    dialog.set_response_appearance('accept',
+                                   Adw.ResponseAppearance.SUGGESTED)
+    dialog.set_default_response('accept')
+    dialog.set_close_response('cancel')
+    # The tests reach the entry through the dialog they were handed.
+    dialog.bit_entry = entry
+
+    def on_response(dlg, response):
+        text = entry.get_text()
+        dlg.close()
+        if response != 'accept':
+            return
+        problem = on_name(text)
+        if problem:
+            ask_name(parent, heading, problem, text, label, on_name)
+
+    dialog.connect('response', on_response)
+    dialog.present()
+    return dialog
+
+
 def destination_warning(path, source):
     """The words used when the destination sits inside a backed up folder."""
     return (_('Vas a guardar las copias dentro de «{folder}», una de las '

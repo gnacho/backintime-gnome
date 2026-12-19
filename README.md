@@ -176,9 +176,11 @@ that layout is **Rewind**; the package and the repository keep the
   checksums, ACLs, extended attributes, log level and profiles folded into
   expanders (`rsyncOptions` and `bwlimit` are not exposed). The *Manage
   profiles* window (schedule with its own time, weekday or custom hours, udev,
-  SSH checks, autoremove and the expert switches) stays one click away; it
-  edits the profiles the core already knows, it does not create, rename or
-  delete them.
+  SSH checks, autoremove and the expert switches) stays one click away, and it
+  can create, rename and delete profiles as well as switch between them. The
+  main profile can only be renamed: the core puts it back with a default name
+  every time it reads the config. Deleting a profile removes its settings and
+  leaves its snapshots on disk, which the confirmation says before and after.
   Selecting a local encrypted mode there opens the same guided flow instead of
   saving the mode without credentials.
 - **First-run wizard**: folders, frequency, destination, summary and the first

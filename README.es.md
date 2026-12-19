@@ -186,9 +186,13 @@ planteamiento es **Rewind**; el paquete y el repositorio conservan el nombre
   en desplegables (`rsyncOptions` y `bwlimit` no se exponen). La ventana de
   *Gestionar perfiles* (programación con su hora, día de la semana u horas a
   medida, udev, comprobaciones de SSH, autoeliminar y los interruptores
-  avanzados) queda a un clic; edita los perfiles que ya conoce el núcleo, no los
-  crea, renombra ni borra. Al elegir allí un modo cifrado local se abre el mismo flujo guiado
-  en vez de guardar el modo sin credenciales.
+  avanzados) queda a un clic, y además de cambiar de perfil permite crear,
+  renombrar y borrar perfiles. El perfil principal solo se puede renombrar: el
+  núcleo lo vuelve a poner con su nombre por defecto cada vez que lee la
+  configuración. Borrar un perfil elimina su configuración y deja sus
+  instantáneas en el disco, y la confirmación lo dice antes y después. Al elegir
+  allí un modo cifrado local se abre el mismo flujo guiado en vez de guardar el
+  modo sin credenciales.
 - **Asistente de primer arranque**: carpetas, frecuencia, destino, resumen y la
   primera copia con progreso en vivo.
 - El tema claro/oscuro sigue al escritorio en modo presente; el modo tiempo es
