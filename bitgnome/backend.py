@@ -775,41 +775,78 @@ class Backend:
                                          rsync=values.get('rsync', 'rsync'),
                                          space=space, where=where)
 
+    def required_password_ids(self, mode=None):
+        """The pw_ids this mode declares, read from the core's own table.
+
+        SNAPSHOT_MODES is ``(mounttools, label, need_pw|lbl_pw_1,
+        need_2_pw|lbl_pw_2)``, so ``ssh_gocryptfs`` declares **two**: pw_id 1
+        is the SSH private key and pw_id 2 is the encryption password.
+        """
+        mode = str(self.profile_mode() if mode is None else mode)
+        table = getattr(self.cfg, 'SNAPSHOT_MODES', None) or {}
+        entry = table.get(mode)
+        if not entry:
+            return [2] if mode.startswith('ssh') else [1]
+        ids = [pw_id for index, pw_id in ((2, 1), (3, 2))
+               if len(entry) > index and entry[index]]
+        return ids
+
+    def _password_at_hand(self, mode, pw_id):
+        """True when the core can find this pw_id without asking."""
+        from password import Password
+        pid = self.cfg.currentProfile()
+        # Reuse the core's own container: the password set during this
+        # session lives in its in-memory db, not in a new instance.
+        pw = getattr(self.cfg, 'pw', None) or Password(self.cfg)
+        service = self.cfg.keyringServiceName(pid, mode, pw_id)
+        user = self.cfg.keyringUserName(pid)
+        if pw.db.get(f'{service}/{user}'):
+            return True
+        if self.cfg.passwordUseCache(pid) \
+                and pw.passwordFromCache(service, user):
+            return True
+        if self.cfg.passwordSave(pid) \
+                and pw.passwordFromKeyring(service, user):
+            return True
+        return False
+
+    def missing_password_ids(self):
+        """The pw_ids of this profile the core would have to ask for."""
+        mode = str(self.profile_mode())
+        if 'gocryptfs' not in mode and 'encfs' not in mode:
+            return []
+        try:
+            return [pw_id for pw_id in self.required_password_ids(mode)
+                    if not self._password_at_hand(mode, pw_id)]
+        except Exception:                 # noqa: BLE001
+            return []       # unknown: never block the mount on a guess
+
     def password_available(self):
-        """Whether an encrypted profile has its password at hand.
+        """Whether an encrypted profile has its passwords at hand.
 
         The core falls back to ``getpass`` (stdin) when nothing is in the
         cache or the keyring, which in a GTK app means a hung or failed
-        mount. This only looks, it never asks.
+        mount: ``tools.Alarm`` uses SIGALRM, so from a worker thread it
+        raises and from the main thread it freezes for up to 300 s. This
+        only looks, it never asks, and it looks at *every* password the
+        mode needs, not just the encryption one.
         """
-        mode = str(self.profile_mode())
-        if 'gocryptfs' not in mode and 'encfs' not in mode:
-            return True
-        try:
-            from password import Password
-            pw_id = 2 if mode.startswith('ssh') else 1
-            pid = self.cfg.currentProfile()
-            # Reuse the core's own container: the password set during this
-            # session lives in its in-memory db, not in a new instance.
-            pw = getattr(self.cfg, 'pw', None) or Password(self.cfg)
-            service = self.cfg.keyringServiceName(pid, mode, pw_id)
-            user = self.cfg.keyringUserName(pid)
-            if pw.db.get(f'{service}/{user}'):
-                return True
-            if self.cfg.passwordUseCache(pid) \
-                    and pw.passwordFromCache(service, user):
-                return True
-            if self.cfg.passwordSave(pid) \
-                    and pw.passwordFromKeyring(service, user):
-                return True
-        except Exception:                 # noqa: BLE001
-            return True     # unknown: never block the mount on a guess
-        return False
+        return not self.missing_password_ids()
 
-    def set_profile_password(self, password):
-        """Store the encryption password where the core will find it."""
+    def set_profile_password(self, password, pw_id=None):
+        """Store a password where the core will find it.
+
+        Without an explicit pw_id it fills the first one the profile is
+        missing, so an ssh_gocryptfs profile asking for its key passphrase
+        does not get it written over the encryption slot.
+        """
         mode = self.profile_mode()
-        pw_id = 2 if str(mode).startswith('ssh') else 1
+        if pw_id is None:
+            missing = self.missing_password_ids()
+            if missing:
+                pw_id = missing[0]
+            else:
+                pw_id = 2 if str(mode).startswith('ssh') else 1
         self.cfg.setPassword(password, mode=mode, pw_id=pw_id)
         self.cfg.save()
 
