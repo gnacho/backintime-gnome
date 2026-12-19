@@ -66,6 +66,7 @@ CHECKS = [
     [sys.executable, 'tests/test_i18n.py'],
     [sys.executable, 'tests/test_catalogue_fresh.py'],
     [sys.executable, 'tests/test_plurals.py'],
+    [sys.executable, 'tests/test_timeline_geometry.py'],
     [sys.executable, '-m', 'compileall', '-q', 'bitgnome'],
 ]
 

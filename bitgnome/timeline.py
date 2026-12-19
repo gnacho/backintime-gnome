@@ -165,10 +165,31 @@ class Timeline(Gtk.DrawingArea):
         cr.fill()
 
 
+# The rail ends at 1.0, which is "Now" (the live files, index None), so the
+# snapshots live in [0, NEWEST] and the newest one sits right next to it.
+NEWEST = 0.94
+
+
 def _position(i, n):
+    """Where the i-th snapshot sits on the rail, oldest first.
+
+    The denominator used to be n, so the newest point landed at
+    ((n-1)/n)**1.35 * 0.94: close enough to the end for a long history, but
+    with two snapshots the newest sat at 0.369 and with one at 0.0, on top
+    of the start of the rail, leaving 96 % of the control as a dead zone
+    that selected that same single point.
+
+    Dividing by n - 1 instead pins the newest at NEWEST for any count. On a
+    380 px rail that moves the newest point by about 1 px with 400
+    snapshots, 8 px with 60 and 40 px with 12, so the change is only
+    noticeable where it was wrong. The 1.35 exponent is kept: it is what
+    gives the recent snapshots more room than the old ones.
+    """
     if n <= 0:
         return 0.0
-    return (i / n) ** 1.35 * 0.94
+    if n == 1:
+        return NEWEST
+    return (i / (n - 1)) ** 1.35 * NEWEST
 
 
 def _linear_gradient(cr, x0, y0, x1, y1):
