@@ -92,7 +92,7 @@ class FirstRunWizard(Adw.Window):
         self._escalate_source = None
         self._closed_after_run = False
         self._pulse = None
-        self._snapshots_before = 0
+        self._newest_before = None
 
         root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
         root.add_css_class('rw-wizard')
@@ -556,7 +556,8 @@ class FirstRunWizard(Adw.Window):
             self._fail(
                 _('Ya hay otra copia en curso. Espera a que termine.'))
             return
-        self._snapshots_before = len(self.backend.list_snapshots())
+        self._newest_before = _backend.newest_snapshot_path(
+            self.backend.list_snapshots())
         self._running = True
         self.backend.busy_backup = True
         self.backend.busy_owner = 'wizard'
@@ -611,7 +612,8 @@ class FirstRunWizard(Adw.Window):
             self.backend.busy_owner = None
         stopped = getattr(self, '_stop_requested', False)
         fresh = self.backend.list_snapshots()
-        created = len(fresh) > self._snapshots_before
+        created = _backend.snapshot_was_created(
+            self._newest_before, fresh)
         if stopped and created:
             newest = fresh[0]
             if getattr(newest, 'failed', False):

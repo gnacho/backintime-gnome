@@ -25,7 +25,8 @@ gi.require_version('Adw', '1')
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango  # noqa: E402
 
 from bitgnome import ui  # noqa: E402
-from bitgnome.backend import Worker, format_size  # noqa: E402
+from bitgnome.backend import (Worker, format_size, newest_snapshot_path,
+                              snapshot_was_created)  # noqa: E402
 from bitgnome.i18n import _, ngettext  # noqa: E402
 from bitgnome.timeline import Timeline  # noqa: E402
 
@@ -1747,7 +1748,9 @@ class MainWindow(Adw.ApplicationWindow):
         self._snap_worker_running = True
         self.backend.busy_backup = True
         self.backend.busy_owner = 'window'
-        self._snapshots_before_take = len(self.chrono)
+        # The path of the newest point, not the count: see
+        # snapshot_was_created().
+        self._newest_before_take = newest_snapshot_path(self.chrono)
         self.snap_btn.set_sensitive(False)
         self.snap_btn.set_label(_('Copiando…'))
         self.title_sub.set_text(_('Creando copia…'))
@@ -1896,7 +1899,8 @@ class MainWindow(Adw.ApplicationWindow):
                 user was watching the copy finish.
                 """
                 fresh = self.backend.list_snapshots()
-                created = len(fresh) > self._snapshots_before_take
+                created = snapshot_was_created(
+                    self._newest_before_take, fresh)
                 discard_error = None
                 if state['stopped'] and created:
                     # rsync returns 20 on SIGTERM and the core keeps the
@@ -1916,10 +1920,12 @@ class MainWindow(Adw.ApplicationWindow):
                 fresh, created, discard_error = (
                     result if result is not None else (None, False, read_error))
                 if discard_error is not None:
+                    # The partial snapshot is still in the destination, so
+                    # "nothing was saved" would be a lie on top of a failure.
                     self.toast(
                         _('No se pudo descartar la copia parcial: {error}')
                         .format(error=discard_error))
-                if state['stopped'] and not created:
+                elif state['stopped'] and not created:
                     self.toast(_('Copia detenida. No se guardó nada'))
                 elif state['stopped'] and created:
                     self.toast(_('La copia terminó antes de poder detenerla'))

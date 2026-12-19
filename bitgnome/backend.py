@@ -1058,10 +1058,43 @@ class Backend:
         except Exception:                 # noqa: BLE001
             return None
 
+    def snapshot_created_since(self, before):
+        """Whether a new snapshot appeared since ``before``.
+
+        See ``newest_snapshot_path``: counting instead of comparing gets the
+        answer wrong whenever the count does not move, and the count does not
+        move when a snapshot was removed in the same pass (retention, free
+        space, or the user forgetting a point while the copy runs).
+        """
+        return snapshot_was_created(before, self.list_snapshots())
+
     def delete_snapshot(self, sid):
+        """Remove a snapshot, raising when the engine did not remove it.
+
+        ``Snapshots.remove()`` returns ``False`` when its rsync fails (and
+        only logs the return code), and a bare ``None`` for a RootSnapshot
+        or a sid that is not there. Every caller read "no exception" as
+        success, so a refused delete was announced as done: the window said
+        "point in time removed" and the discarded partial snapshot stayed in
+        the destination.
+        """
         sn = snapshots.Snapshots(self.cfg)
         with self.mounted():
-            sn.remove(sid)
+            removed = sn.remove(sid)
+            if removed:
+                return True
+            # None means it refused before trying. Already gone is the one
+            # harmless case: the caller wanted it absent and it is.
+            try:
+                still_there = bool(sid.exists())
+            except Exception:                 # noqa: BLE001
+                still_there = True
+            if removed is None and not still_there:
+                return True
+            raise RuntimeError(
+                _('El motor no pudo eliminar la instantánea. Revisa el '
+                  'registro: suele ser falta de permisos en el destino o '
+                  'un destino de solo lectura.'))
 
     # -- long operations (call from worker thread) ----------------------
     def take_snapshot(self):
@@ -1255,6 +1288,34 @@ class Worker:
 
         self.thread = threading.Thread(target=run, daemon=True)
         self.thread.start()
+
+
+def newest_snapshot_path(sids):
+    """The path of the newest snapshot in ``sids``, or None when empty.
+
+    ``sids`` is newest first, the order ``list_snapshots()`` returns.
+    """
+    for sid in sids or ():
+        try:
+            return sid.path()
+        except Exception:                     # noqa: BLE001
+            return None
+    return None
+
+
+def snapshot_was_created(before, after):
+    """Whether ``after`` starts with a snapshot that ``before`` was not.
+
+    Deciding this by counting (``len(after) > count_before``) is wrong in
+    both directions: a copy that succeeds while retention removes an old
+    point leaves the count unchanged, so a real snapshot is reported as
+    "nothing was saved" and, worse, a *failed* partial snapshot then escapes
+    the discard that was supposed to remove it.
+    """
+    newest = newest_snapshot_path(after)
+    if newest is None:
+        return False
+    return before is None or newest != before
 
 
 def format_size(n):
