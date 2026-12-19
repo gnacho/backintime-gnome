@@ -954,7 +954,11 @@ class Backend:
                 path = self.destination_path(pid)
             else:
                 path = self._clean_path(self.cfg.sshSnapshotsPath(pid))
-            return mode, path or 'sin configurar'
+            # Marked, like the same words in settings_sheet.py and
+            # wizard.py: Spanish is the source language, so a bare literal
+            # stays Spanish in the English interface, and every profile
+            # without a destination shows this one.
+            return mode, path or _('sin configurar')
         except Exception:                 # noqa: BLE001
             return '?', '?'
 

@@ -14,6 +14,7 @@ So what is checked here is the one thing the other three cannot see: that
 po/backintime-gnome.pot is reproducible from bitgnome/, and that every
 string in it has English text.
 """
+import ast
 import re
 import shutil
 import subprocess
@@ -112,6 +113,75 @@ class CoverageTests(unittest.TestCase):
         text = (result.stderr + result.stdout).strip()
         self.assertNotIn('untranslated', text, text)
         self.assertNotIn('fuzzy', text, text)
+
+
+class BareLiteralTests(unittest.TestCase):
+    """A string marked for translation somewhere must not be bare elsewhere.
+
+    Nothing the other checks do can see this one: the string *is* in the
+    template and *is* translated, because another file wraps it in _().
+    The copy that is not wrapped reads Spanish in an English session, and
+    nothing complains, because Spanish is the source language.
+
+    backend.profile_summary() returned 'sin configurar' as a bare literal
+    while settings_sheet.py and wizard.py marked the same three words
+    three times, and that fallback is what every profile with no
+    destination shows.
+
+    The comparison is on the parsed tree and not on the text: a grep counts
+    docstrings, comments and the continuation lines of a multi-line _()
+    call, which is seven false positives for one real hit, measured.
+    """
+
+    MARKERS = {'_', 'ngettext', 'N_', 'gettext'}
+
+    def bare_strings(self, path):
+        """Translatable-looking literals that nothing marks, with lines."""
+        tree = ast.parse(path.read_text(encoding='utf-8'))
+        skip = set()
+        for node in ast.walk(tree):
+            # Docstrings are not interface text.
+            if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef,
+                                 ast.AsyncFunctionDef)):
+                body = getattr(node, 'body', None)
+                if body and isinstance(body[0], ast.Expr) \
+                        and isinstance(body[0].value, ast.Constant) \
+                        and isinstance(body[0].value.value, str):
+                    skip.add(id(body[0].value))
+            # Everything inside a _() call is marked, including the pieces
+            # of an implicitly concatenated one.
+            if isinstance(node, ast.Call) \
+                    and isinstance(node.func, ast.Name) \
+                    and node.func.id in self.MARKERS:
+                for child in ast.walk(node):
+                    if isinstance(child, ast.Constant) \
+                            and isinstance(child.value, str):
+                        skip.add(id(child))
+        found = []
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.Constant) \
+                    or not isinstance(node.value, str):
+                continue
+            if id(node) in skip:
+                continue
+            found.append((node.lineno, node.value))
+        return found
+
+    def test_no_translated_string_is_also_a_bare_literal(self):
+        catalogue = msgids(POT)
+        # The template escapes what Python does not.
+        catalogue = {text.replace('\\n', '\n').replace('\\"', '"')
+                     for text in catalogue}
+        offenders = []
+        for path in sorted((ROOT / 'bitgnome').glob('*.py')):
+            for lineno, text in self.bare_strings(path):
+                if text in catalogue:
+                    offenders.append(f'{path.name}:{lineno}: {text!r}')
+        self.assertEqual(
+            offenders, [],
+            'these strings are translated elsewhere and left bare here, so '
+            'they stay Spanish in an English session: '
+            + ', '.join(offenders))
 
 
 class ScriptTests(unittest.TestCase):

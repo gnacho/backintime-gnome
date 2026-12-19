@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.3.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 16:52+0100\n"
+"POT-Creation-Date: 2026-12-19 16:58+0100\n"
 "PO-Revision-Date: 2026-11-14 09:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: English\n"
@@ -201,6 +201,10 @@ msgstr ""
 #: bitgnome/backend.py
 msgid "Destino no válido"
 msgstr "Invalid destination"
+
+#: bitgnome/backend.py bitgnome/settings_sheet.py bitgnome/wizard.py
+msgid "sin configurar"
+msgstr "not set"
 
 #: bitgnome/backend.py
 #, python-brace-format
@@ -1629,10 +1633,6 @@ msgstr "Ready: cron is active"
 #: bitgnome/settings_sheet.py
 msgid "Dónde"
 msgstr "Where"
-
-#: bitgnome/settings_sheet.py bitgnome/wizard.py
-msgid "sin configurar"
-msgstr "not set"
 
 #: bitgnome/settings_sheet.py
 #, python-brace-format
