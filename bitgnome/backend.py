@@ -197,6 +197,22 @@ def _list_snapshots_needs_mount_path():
     return 'mounted_path' in params
 
 
+class ProbeResult(tuple):
+    """``(ok, message)`` that can also say the host key is unknown.
+
+    A plain tuple so every existing ``ok, message = result`` keeps working,
+    with ``unknown_host`` carrying the server, the port and the fingerprints
+    the user has to compare before anything is written to known_hosts.
+    """
+
+    # No __slots__: Python refuses a nonempty one on a tuple subtype.
+
+    def __new__(cls, ok, message, unknown_host=None):
+        self = super().__new__(cls, (ok, message))
+        self.unknown_host = unknown_host
+        return self
+
+
 class Backend:
     """Holds the Config instance and serialises long operations.
 
@@ -685,6 +701,142 @@ class Backend:
         except Exception:                 # noqa: BLE001
             return '?', '?'
 
+    @staticmethod
+    def _explain_ssh_failure(detail, host, target, port):
+        """Turn what ssh said into something the user can act on.
+
+        Shared with the known_hosts step: a server that cannot be reached
+        has to be reported as unreachable, not as "it is not in
+        known_hosts", which is true but not the problem.
+        """
+        lowered = str(detail or '').lower()
+        if 'permission denied' in lowered or 'publickey' in lowered:
+            return _('La llave SSH no ha sido aceptada por {target}. '
+                     'Añádela al usuario remoto.').format(target=target)
+        if ('host key verification failed' in lowered
+                or 'remote host identification has changed' in lowered):
+            # Deliberately no offer to trust it from here: either the stored
+            # key no longer matches, which is what a man in the middle looks
+            # like after the first connection, or ssh and this check
+            # disagree about known_hosts.
+            return _('La clave de {host} no coincide con la guardada en '
+                     'known_hosts. Compruébalo antes de seguir: así se ve '
+                     'un servidor suplantado.').format(host=host)
+        if 'could not resolve' in lowered or 'name or service not known' in lowered:
+            return _('No se puede resolver el nombre {host}').format(host=host)
+        if ('connection refused' in lowered or 'timed out' in lowered
+                or 'no route to host' in lowered
+                or 'connection timed out' in lowered):
+            return _('No se puede conectar a {target} en el puerto {port}'
+                     ).format(target=target, port=port or 22)
+        return _('La comprobación falló: {detail}').format(detail=detail)
+
+    @staticmethod
+    def ssh_host_is_known(host, port=22):
+        """Whether known_hosts already holds a key for this server.
+
+        None when it cannot be told apart (no ssh-keygen, or it failed),
+        so the caller can fall back instead of refusing a destination for
+        a reason that is not the user's fault.
+
+        Both spellings are asked for, because ssh writes ``host`` for port
+        22 and ``[host]:port`` for anything else; the core looks for the
+        same two (sshsetupvalidator._check_known_hosts).
+        """
+        host = (host or '').strip()
+        if not host:
+            return False
+        binary = shutil.which('ssh-keygen')
+        if binary is None:
+            return None
+        for name in (host, f'[{host}]:{port or 22}'):
+            try:
+                out = subprocess.run([binary, '-F', name],
+                                     capture_output=True, text=True,
+                                     timeout=10)
+            except Exception:             # noqa: BLE001
+                return None
+            if out.returncode == 0 and out.stdout.strip():
+                return True
+        return False
+
+    @staticmethod
+    def ssh_host_keys(host, port=22):
+        """The keys the server is offering right now, as known_hosts lines.
+
+        Returns (lines, error). The lines are what trust_ssh_host() would
+        write, and what ssh_key_fingerprints() turns into something a
+        person can compare against the server.
+        """
+        host = (host or '').strip()
+        binary = shutil.which('ssh-keyscan')
+        if binary is None:
+            return [], _('Falta ssh-keyscan en este equipo')
+        try:
+            out = subprocess.run(
+                [binary, '-T', '8', '-p', str(port or 22), host],
+                capture_output=True, text=True, timeout=20)
+        except subprocess.TimeoutExpired:
+            return [], _('El servidor {host} no responde').format(host=host)
+        except OSError as exc:
+            return [], _('No se pudo lanzar ssh-keyscan: {error}').format(
+                error=exc)
+        lines = [line for line in (out.stdout or '').splitlines()
+                 if line.strip() and not line.startswith('#')]
+        if not lines:
+            detail = (out.stderr or '').strip().splitlines()
+            return [], (detail[-1] if detail
+                        else _('El servidor no ofreció ninguna clave'))
+        return lines, None
+
+    @staticmethod
+    def ssh_key_fingerprints(lines):
+        """Human-comparable fingerprints for known_hosts ``lines``."""
+        binary = shutil.which('ssh-keygen')
+        if binary is None or not lines:
+            return []
+        try:
+            out = subprocess.run([binary, '-l', '-f', '-'],
+                                 input='\n'.join(lines) + '\n',
+                                 capture_output=True, text=True, timeout=10)
+        except Exception:                 # noqa: BLE001
+            return []
+        return [line.strip() for line in (out.stdout or '').splitlines()
+                if line.strip()]
+
+    def trust_ssh_host(self, host, port=22, lines=None):
+        """Write the server's keys into known_hosts, on purpose.
+
+        Only ever called after the user has seen the fingerprint and said
+        yes: that is the whole difference with the StrictHostKeyChecking=
+        accept-new this used to pass, which pinned the key of whoever
+        answered the first connection without showing anything.
+        """
+        if lines is None:
+            lines, error = self.ssh_host_keys(host, port)
+            if error:
+                return False, error
+        if not lines:
+            return False, _('No hay ninguna clave que guardar')
+        path = os.path.expanduser('~/.ssh/known_hosts')
+        try:
+            os.makedirs(os.path.dirname(path), mode=0o700, exist_ok=True)
+            existing = ''
+            if os.path.exists(path):
+                with open(path, encoding='utf-8', errors='replace') as handle:
+                    existing = handle.read()
+            missing = [line for line in lines if line not in existing]
+            if missing:
+                prefix = '' if (not existing or existing.endswith('\n')) else '\n'
+                with open(path, 'a', encoding='utf-8') as handle:
+                    handle.write(prefix + '\n'.join(missing) + '\n')
+            os.chmod(path, 0o600)
+        except OSError as exc:
+            return False, _('No se pudo escribir en known_hosts: {error}'
+                            ).format(error=exc)
+        return True, _('Clave de {host} guardada en known_hosts').format(
+            host=host)
+
     SSH_REMOTE_CHECK = (
         'rsync="MISSING"; command -v rsync >/dev/null 2>&1 && '
         'rsync=$(rsync --version 2>/dev/null | head -1); '
@@ -719,10 +871,31 @@ class Backend:
             return False, _('Falta sshfs en este equipo: instálalo para usar '
                             'destinos SSH')
         target = f'{user}@{host}' if user else host
+        # This used to pass StrictHostKeyChecking=accept-new, which pinned
+        # the key of whoever answered the first connection into known_hosts
+        # with nothing shown, and sshfs then trusted it for every copy. The
+        # core deliberately refuses an unknown host and asks the user
+        # (sshsetupvalidator._check_known_hosts); pre-trusting it here
+        # defeated that guard. Now the probe refuses too, shows the
+        # fingerprint, and only trust_ssh_host() writes, on a click.
+        if self.ssh_host_is_known(host, port) is False:
+            lines, error = self.ssh_host_keys(host, port)
+            if error:
+                return ProbeResult(
+                    False, self._explain_ssh_failure(error, host, target,
+                                                     port))
+            prints = self.ssh_key_fingerprints(lines) or lines
+            return ProbeResult(
+                False,
+                _('{host} no está en known_hosts todavía. Comprueba que esta '
+                  'huella es la del servidor y confía en él para seguir: '
+                  '{prints}').format(host=host, prints=' · '.join(prints)),
+                {'host': host, 'port': port or 22, 'lines': lines,
+                 'fingerprints': prints})
         command = self.SSH_REMOTE_CHECK.format(path=shlex.quote(path))
         argv = ['ssh', '-p', str(port or 22), '-o', 'BatchMode=yes',
                 '-o', 'ConnectTimeout=8',
-                '-o', 'StrictHostKeyChecking=accept-new',
+                '-o', 'StrictHostKeyChecking=yes',
                 target, command]
         try:
             out = subprocess.run(argv, capture_output=True, text=True,
@@ -739,21 +912,8 @@ class Backend:
             key, _sep, value = line.partition('=')
             values[key.strip()] = value.strip()
         if out.returncode != 0 or 'state' not in values:
-            lowered = detail.lower()
-            if 'permission denied' in lowered or 'publickey' in lowered:
-                return False, (_('La llave SSH no ha sido aceptada por '
-                                 '{target}. Añádela al usuario remoto.')
-                               .format(target=target))
-            if 'could not resolve' in lowered:
-                return False, _('No se puede resolver el nombre {host}'
-                                ).format(host=host)
-            if ('connection refused' in lowered or 'timed out' in lowered
-                    or 'no route to host' in lowered):
-                return False, (_('No se puede conectar a {target} en el '
-                                 'puerto {port}')
-                               .format(target=target, port=port or 22))
-            return False, _('La comprobación falló: {detail}').format(
-                detail=detail or out.returncode)
+            return False, self._explain_ssh_failure(
+                detail or out.returncode, host, target, port)
         state = values.get('state', '')
         if state == 'dir-readonly':
             return False, _('La ruta {path} existe pero no se puede escribir'

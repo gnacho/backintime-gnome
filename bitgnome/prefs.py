@@ -98,18 +98,65 @@ class PreferencesWindow(Adw.PreferencesWindow):
                         error=error))
                 return False
             ok, message = result
-            self._show_ssh_result(ok, message)
+            self._show_ssh_result(ok, message,
+                                  getattr(result, 'unknown_host', None))
             return False
 
         _backend.Worker(lambda: self.backend.check_ssh_destination(
             host, port, user, path), done)
 
-    def _show_ssh_result(self, ok, message):
+    def _show_ssh_result(self, ok, message, unknown_host=None):
+        self._pending_host_key = unknown_host
+        button = getattr(self, 'ssh_trust_btn', None)
+        if button is not None:
+            button.set_visible(unknown_host is not None)
         if self.ssh_result is None:
             return
         self.ssh_result.set_visible(True)
-        self.ssh_result.set_title(_('Todo listo') if ok else _('Hay un problema'))
+        self.ssh_result.set_title(
+            _('Todo listo') if ok
+            else (_('Servidor desconocido') if unknown_host is not None
+                  else _('Hay un problema')))
         self.ssh_result.set_subtitle(message)
+
+    def _offer_host_key(self, _btn=None):
+        """Show the fingerprint and write it only if the user says yes.
+
+        The probe used to pass StrictHostKeyChecking=accept-new, so this
+        decision was taken silently on the user's behalf, in favour of
+        whoever answered the first connection.
+        """
+        pending = getattr(self, '_pending_host_key', None)
+        if not pending:
+            return
+        prints = pending.get('fingerprints') or pending.get('lines') or []
+        dialog = Adw.MessageDialog(
+            transient_for=self, modal=True,
+            heading=_('¿Confiar en {host}?').format(host=pending['host']),
+            body=_('Compara esta huella con la del servidor antes de '
+                   'aceptarla. Si no coincide, alguien puede estar '
+                   'suplantándolo.\n\n{prints}').format(
+                       prints='\n'.join(prints)))
+        dialog.add_response('cancel', _('Cancelar'))
+        dialog.add_response('trust', _('Confiar'))
+        dialog.set_response_appearance('trust',
+                                       Adw.ResponseAppearance.DESTRUCTIVE)
+        dialog.set_default_response('cancel')
+        dialog.set_close_response('cancel')
+
+        def answered(_dlg, response):
+            if response != 'trust':
+                return
+            ok, message = self.backend.trust_ssh_host(
+                pending['host'], pending['port'], pending.get('lines'))
+            self._show_ssh_result(ok, message)
+            if ok:
+                # The destination still has to be probed: a known key says
+                # nothing about rsync or the remote path.
+                self._check_ssh()
+
+        dialog.connect('response', answered)
+        dialog.present()
 
     def _save(self):
         try:
@@ -259,6 +306,14 @@ class PreferencesWindow(Adw.PreferencesWindow):
         self.ssh_group.add(check_row)
         self.ssh_result = Adw.ActionRow(title='', visible=False)
         self.ssh_result.set_activatable(False)
+        # Only shown when the probe comes back saying the host is not in
+        # known_hosts: the key is never written without this click.
+        self.ssh_trust_btn = Gtk.Button(label=_('Confiar en el servidor…'))
+        self.ssh_trust_btn.add_css_class('rw-soft')
+        self.ssh_trust_btn.set_valign(Gtk.Align.CENTER)
+        self.ssh_trust_btn.set_visible(False)
+        self.ssh_trust_btn.connect('clicked', self._offer_host_key)
+        self.ssh_result.add_suffix(self.ssh_trust_btn)
         self.ssh_group.add(self.ssh_result)
         page.add(self.ssh_group)
         self._update_ssh_visibility(current_mode)

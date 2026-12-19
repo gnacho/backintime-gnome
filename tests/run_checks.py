@@ -34,6 +34,7 @@ CHECKS = [
     [sys.executable, 'tests/test_password_dialog.py'],
     [sys.executable, 'tests/test_password_slots.py'],
     [sys.executable, 'tests/test_ssh_check.py'],
+    [sys.executable, 'tests/test_ssh_host_key.py'],
     [sys.executable, 'tests/test_prefs_ssh_test.py'],
     [sys.executable, 'tests/test_ssh_fields.py'],
     [sys.executable, 'tests/test_unmount.py'],
