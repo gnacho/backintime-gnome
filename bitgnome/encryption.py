@@ -11,6 +11,7 @@ from gi.repository import Adw, Gtk
 
 from . import backend as _backend
 from . import ui
+from .backend import Worker
 from bitgnome.i18n import _
 
 
@@ -165,6 +166,9 @@ class EncryptionSetupDialog(Adw.Window):
         apply.connect('clicked', self._apply)
         actions.append(apply)
         root.append(actions)
+        self.apply_button = apply
+        self.cancel_button = cancel
+        self._working = False
 
     def _choose_destination(self, _btn):
         def selected(path):
@@ -188,15 +192,34 @@ class EncryptionSetupDialog(Adw.Window):
         if password != self.password_confirm.get_text():
             self.error_label.set_text(_('Las contraseñas no coinciden'))
             return
-        try:
-            self.backend.setup_local_gocryptfs(
-                destination, password,
-                save_in_keyring=bool(getattr(
-                    _backend.tools, 'KEYRING_SUPPORTED', False)),
-                use_ram_cache=True)
-        except Exception as exc:  # noqa: BLE001
-            self.error_label.set_text(str(exc))
+        if self._working:
             return
+        # gocryptfs -init plus a FUSE mount, an fsync on the destination and
+        # a password lookup that can fall through to getpass: measured at
+        # 1.7 s in the wizard, which is why it runs in a worker there too.
+        self._working = True
+        self.apply_button.set_sensitive(False)
+        self.error_label.set_text(_('Preparando el cifrado…'))
+        Worker(lambda: self._setup(destination, password),
+               lambda result, error: self._apply_done(
+                   destination, result, error))
+
+    def _setup(self, destination, password):
+        self.backend.setup_local_gocryptfs(
+            destination, password,
+            save_in_keyring=bool(getattr(
+                _backend.tools, 'KEYRING_SUPPORTED', False)),
+            use_ram_cache=True)
+        return True
+
+    def _apply_done(self, destination, result, error):
+        self._working = False
+        self.apply_button.set_sensitive(True)
+        if error or not result:
+            self.error_label.set_text(
+                str(error) if error else _('No se pudo preparar el cifrado'))
+            return
+        self.error_label.set_text('')
         if self.on_done is not None:
             self.on_done(destination)
         self.close()

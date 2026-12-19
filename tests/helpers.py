@@ -1,6 +1,7 @@
 """Shared helpers for isolated GTK tests using the real Back In Time backend."""
 import os
 import tempfile
+import time
 
 # The assertions below are written against the source language, so the suite
 # pins it instead of depending on the locale the machine happens to use.
@@ -9,9 +10,24 @@ os.environ['BACKINTIME_GNOME_LANG'] = 'es'
 import gi  # noqa: E402
 
 gi.require_version('Adw', '1')
-from gi.repository import Adw
+from gi.repository import Adw, GLib
 
 from bitgnome.backend import Backend
+
+
+def pump_until(predicate, limit=5):
+    """Run the GTK loop until ``predicate`` holds. True when it did.
+
+    Work that used to freeze the window now goes through ``Worker``, so the
+    result lands in a ``GLib.idle_add`` callback that only runs while the
+    main loop is turning.
+    """
+    context = GLib.MainContext.default()
+    deadline = time.monotonic() + limit
+    while not predicate() and time.monotonic() < deadline:
+        context.iteration(False)
+        time.sleep(0.01)
+    return predicate()
 
 
 class TestApp:

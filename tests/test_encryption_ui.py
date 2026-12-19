@@ -12,7 +12,8 @@ from bitgnome.wizard import FirstRunWizard
 
 from unittest import mock
 
-from helpers import TestApp, find_widget_by_label, isolated_home, widget_texts
+from helpers import (TestApp, find_widget_by_label, isolated_home, pump_until,
+                     widget_texts)
 
 
 def inline_worker(fn, done):
@@ -253,6 +254,9 @@ class EncryptionUiTests(unittest.TestCase):
 
         self.app.backend.setup_local_gocryptfs = setup
         find_widget_by_label(dialog, 'Activar cifrado').emit('clicked')
+        # The setup runs in a worker now, so the dialog closes from the
+        # callback, not from the click handler.
+        self.assertTrue(pump_until(lambda: not dialog.get_visible()))
         self.assertEqual(len(calls), 1)
         self.assertEqual(calls[0][0], dialog.destination)
         self.assertEqual(calls[0][1], 'same-secret')
