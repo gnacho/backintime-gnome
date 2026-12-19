@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.4.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 15:32+0100\n"
+"POT-Creation-Date: 2026-12-19 15:54+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1467,6 +1467,14 @@ msgid "Conservar copias durante"
 msgstr ""
 
 #: bitgnome/settings_sheet.py
+msgid "El motor instalado no ofrece unidades de conservación"
+msgstr ""
+
+#: bitgnome/settings_sheet.py
+msgid "No se pudo cambiar la conservación"
+msgstr ""
+
+#: bitgnome/settings_sheet.py
 msgid "Excluir archivos o patrones"
 msgstr ""
 
@@ -1568,6 +1576,10 @@ msgstr ""
 
 #: bitgnome/settings_sheet.py
 msgid "Gestionar perfiles…"
+msgstr ""
+
+#: bitgnome/settings_sheet.py
+msgid "No se pudo cambiar de perfil"
 msgstr ""
 
 #: bitgnome/ui.py

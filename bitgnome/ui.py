@@ -159,7 +159,13 @@ def apply_theme(window):
 
 
 def segmented(options, current, on_change):
-    """Pill segment control. ``options`` is [(value, label), ...]."""
+    """Pill segment control. ``options`` is [(value, label), ...].
+
+    The returned box carries ``select_value(value)``, which moves the
+    selection without calling ``on_change``. A handler that could not
+    apply what was clicked needs it: otherwise the control keeps showing a
+    setting that was never written.
+    """
     box = Gtk.Box(spacing=2)
     box.add_css_class('rw-seg')
     buttons = {}
@@ -181,6 +187,8 @@ def segmented(options, current, on_change):
         buttons[value] = btn
     select(current, notify=False)
     box.set_halign(Gtk.Align.END)
+    # Kept on the wrapper, so whoever stores the box can undo a selection.
+    box.select_value = lambda value: select(value, notify=False)
     return box
 
 

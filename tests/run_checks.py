@@ -28,6 +28,7 @@ CHECKS = [
     [sys.executable, 'tests/test_guards.py'],
     [sys.executable, 'tests/test_profile_switch_mount.py'],
     [sys.executable, 'tests/test_settings_sheet_guards.py'],
+    [sys.executable, 'tests/test_settings_sheet_feedback.py'],
     [sys.executable, 'tests/test_delete_and_created.py'],
     [sys.executable, 'tests/test_app_actions.py'],
     [sys.executable, 'tests/test_snapshot_name.py'],

@@ -366,6 +366,9 @@ class SettingsSheet(Adw.Window):
         options = [('2w', _('2 semanas')), ('1y', _('1 año')),
                    ('2y', _('2 años')), ('forever', _('Siempre'))]
         control = ui.segmented(options, current, self._on_retention_changed)
+        # Kept so a change that could not be written can be undone on screen.
+        self._retention_control = control
+        self._retention_key = current
         subtitle = _('Las más antiguas se eliminan solas para hacer hueco')
         if current == 'custom':
             subtitle = _('Ahora: {count} {unit}').format(
@@ -380,8 +383,27 @@ class SettingsSheet(Adw.Window):
         except Exception:  # noqa: BLE001
             return (False, 0, None)
 
+    def _revert_retention(self, message):
+        """Undo the selection on screen and say why it did not apply.
+
+        The control marks what was clicked before the handler runs, so
+        swallowing the failure left the sheet claiming a retention that was
+        never written: the next time the sheet opens the old value is back,
+        with nothing having said so.
+        """
+        control = getattr(self, '_retention_control', None)
+        previous = getattr(self, '_retention_key', None)
+        select = getattr(control, 'select_value', None)
+        if select is not None and previous is not None:
+            select(previous)
+        self._show_error(message)
+
     def _on_retention_changed(self, key):
         units = getattr(_backend.bitbase_module, 'TimeUnit', None)
+        if units is None:
+            self._revert_retention(
+                _('El motor instalado no ofrece unidades de conservación'))
+            return
         try:
             if key == 'forever':
                 self.cfg.setRemoveOldSnapshots(False, 0, units.YEAR)
@@ -392,10 +414,12 @@ class SettingsSheet(Adw.Window):
             else:
                 self.cfg.setRemoveOldSnapshots(True, 2, units.YEAR)
             self._save(notify=False)
-            if self.on_change:
-                self.on_change(retention=True)
         except Exception:  # noqa: BLE001
-            pass
+            self._revert_retention(_('No se pudo cambiar la conservación'))
+            return
+        self._retention_key = key
+        if self.on_change:
+            self.on_change(retention=True)
 
     # ------------------------------------------------------------- advanced
     def _build_advanced(self):
@@ -508,6 +532,11 @@ class SettingsSheet(Adw.Window):
 
             def apply(e, set_=setter, get=getter, port=is_port):
                 text = e.get_text().strip()
+                # 'leave' fires on every focus change, so tabbing through
+                # the four fields used to write the configuration four
+                # times over with the same values.
+                if text == str(_safe(get) or '').strip():
+                    return
                 if port:
                     if not text.isdigit() or not 1 <= int(text) <= 65535:
                         e.set_text(str(_safe(get) or '22'))
@@ -615,8 +644,12 @@ class SettingsSheet(Adw.Window):
     def _profiles_expander(self):
         expander, box = self._expander(_('Perfiles'))
         current = self.backend.current_profile()
+        # Kept so a click that changed nothing can be undone on screen.
+        self._profile_buttons = {}
+        self._profile_current = current
         for pid, name in self.backend.profiles():
             btn = Gtk.ToggleButton(label=name)
+            self._profile_buttons[pid] = btn
             btn.add_css_class('rw-soft')
             btn.set_active(pid == current)
             btn.connect('clicked', self._on_profile_chosen, pid)
@@ -629,13 +662,31 @@ class SettingsSheet(Adw.Window):
         box.append(manage)
         return expander
 
+    def _restore_profile_buttons(self):
+        """Mark the profile that is actually active.
+
+        The button marks itself the moment it is clicked, so returning
+        early left the list pointing at a profile the engine never switched
+        to: the sheet and the window disagreed until it was reopened.
+        set_active() emits 'toggled' and not 'clicked', so this does not
+        re-enter the handler.
+        """
+        buttons = getattr(self, '_profile_buttons', None) or {}
+        active = getattr(self, '_profile_current', None)
+        for pid, btn in buttons.items():
+            btn.set_active(pid == active)
+
     def _on_profile_chosen(self, _btn, pid):
-        if self._parent_busy():
+        if self._parent_busy():     # says why through _show_error
+            self._restore_profile_buttons()
             return
         try:
             self.backend.set_current_profile(pid)
         except Exception:  # noqa: BLE001
+            self._restore_profile_buttons()
+            self._show_error(_('No se pudo cambiar de perfil'))
             return
+        self._profile_current = pid
         if self.on_change:
             self.on_change(reload=True)
         self.close()

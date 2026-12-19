@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.3.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 15:32+0100\n"
+"POT-Creation-Date: 2026-12-19 15:54+0100\n"
 "PO-Revision-Date: 2026-11-14 09:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: English\n"
@@ -1547,6 +1547,14 @@ msgid "Conservar copias durante"
 msgstr "Keep backups for"
 
 #: bitgnome/settings_sheet.py
+msgid "El motor instalado no ofrece unidades de conservación"
+msgstr "The installed engine offers no retention units"
+
+#: bitgnome/settings_sheet.py
+msgid "No se pudo cambiar la conservación"
+msgstr "The retention could not be changed"
+
+#: bitgnome/settings_sheet.py
 msgid "Excluir archivos o patrones"
 msgstr "Exclude files or patterns"
 
@@ -1649,6 +1657,10 @@ msgstr "Profiles"
 #: bitgnome/settings_sheet.py
 msgid "Gestionar perfiles…"
 msgstr "Manage profiles…"
+
+#: bitgnome/settings_sheet.py
+msgid "No se pudo cambiar de perfil"
+msgstr "Could not switch profile"
 
 #: bitgnome/ui.py
 msgid "enero"
