@@ -86,6 +86,7 @@ class FirstRunWizard(Adw.Window):
         self._stop_requested = False
         self._stop_attempts = 0
         self._applied = False
+        self._applying = False        # the encrypted setup is in its worker
         self._frequency_ready = False
         self._closing = False
         self._escalate_source = None
@@ -403,6 +404,10 @@ class FirstRunWizard(Adw.Window):
         next_btn = Gtk.Button(label=labels[min(self.step, 4)])
         next_btn.add_css_class('rw-primary')
         next_btn.connect('clicked', lambda *_: self._go(self.step + 1))
+        # The encrypted setup runs in a worker and leaves this screen up, so
+        # the button has to say no while it works.
+        next_btn.set_sensitive(not self._applying)
+        self.next_button = next_btn
         nav.append(next_btn)
 
         self.card.append(nav)
@@ -419,6 +424,12 @@ class FirstRunWizard(Adw.Window):
 
     # -------------------------------------------------------------- finish
     def _apply(self):
+        if self._applying or self._applied:
+            # The encrypted branch leaves the summary up while its worker
+            # runs, so a second click used to pass every validation again
+            # and start a second setSnapshotsMode/save()/MountManager.mount()
+            # on the same destination.
+            return False
         if not self.folders:
             self._toast(_('Elige al menos una carpeta'))
             return False
@@ -442,6 +453,9 @@ class FirstRunWizard(Adw.Window):
             # loop it froze the wizard with a modal dialog open.
             self._apply_password = self.password_entry.get_text()
             self._toast(_('Preparando el cifrado…'))
+            self._applying = True
+            if getattr(self, 'next_button', None) is not None:
+                self.next_button.set_sensitive(False)
             Worker(self._apply_encrypted, self._apply_done)
             return True
         try:
@@ -493,9 +507,12 @@ class FirstRunWizard(Adw.Window):
         return True
 
     def _apply_done(self, result, error):
+        self._applying = False
         if error or not result:
             self._toast(_('No se pudo preparar el cifrado: {error}').format(
                 error=error or _('sin detalle')))
+            if getattr(self, 'next_button', None) is not None:
+                self.next_button.set_sensitive(True)
             return False
         self._applied = True
         Worker(self.backend.apply_automation, lambda *_: None)
