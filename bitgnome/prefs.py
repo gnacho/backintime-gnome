@@ -952,7 +952,12 @@ class PreferencesWindow(Adw.PreferencesWindow):
                 title=path,
                 subtitle=_('carpeta') if ftype == 0 else _('archivo'))
             rm = Gtk.Button(icon_name='user-trash-symbolic',
-                            valign=Gtk.Align.CENTER, has_frame=False)
+                            valign=Gtk.Align.CENTER, has_frame=False,
+                            tooltip_text=_('Quitar de la copia'))
+            # Named one by one on purpose: a profile with eight folders
+            # has eight identical buttons in a column, each removing a
+            # different one.
+            ui.a11y(rm, _('Quitar «{path}» de la copia').format(path=path))
             rm.connect('clicked', self._remove_include, path, ftype)
             row.add_suffix(rm)
             self.include_group.add(row)
@@ -1031,7 +1036,10 @@ class PreferencesWindow(Adw.PreferencesWindow):
         for pattern in entries:
             row = Adw.ActionRow(title=pattern)
             rm = Gtk.Button(icon_name='user-trash-symbolic',
-                            valign=Gtk.Align.CENTER, has_frame=False)
+                            valign=Gtk.Align.CENTER, has_frame=False,
+                            tooltip_text=_('Quitar esta exclusión'))
+            ui.a11y(rm, _('Quitar la exclusión «{pattern}»').format(
+                pattern=pattern))
             rm.connect('clicked', self._remove_exclude, pattern)
             row.add_suffix(rm)
             self.exclude_group.add(row)

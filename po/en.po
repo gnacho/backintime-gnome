@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.3.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 21:56+0100\n"
+"POT-Creation-Date: 2026-12-19 22:31+0100\n"
 "PO-Revision-Date: 2026-11-14 09:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: English\n"
@@ -1394,6 +1394,15 @@ msgstr "folder"
 msgid "archivo"
 msgstr "file"
 
+#: bitgnome/prefs.py
+msgid "Quitar de la copia"
+msgstr "Remove from the backup"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "Quitar «{path}» de la copia"
+msgstr "Remove “{path}” from the backup"
+
 #: bitgnome/prefs.py bitgnome/settings_sheet.py bitgnome/wizard.py
 msgid "Añadir a la copia"
 msgstr "Add to backup"
@@ -1421,6 +1430,15 @@ msgstr "By size"
 #: bitgnome/prefs.py
 msgid "Excluir archivos mayores de"
 msgstr "Exclude files larger than"
+
+#: bitgnome/prefs.py
+msgid "Quitar esta exclusión"
+msgstr "Remove this exclusion"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "Quitar la exclusión «{pattern}»"
+msgstr "Remove the “{pattern}” exclusion"
 
 #: bitgnome/prefs.py
 msgid "Autoeliminar"

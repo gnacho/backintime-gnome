@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.5.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 21:56+0100\n"
+"POT-Creation-Date: 2026-12-19 22:31+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1293,6 +1293,15 @@ msgstr ""
 msgid "archivo"
 msgstr ""
 
+#: bitgnome/prefs.py
+msgid "Quitar de la copia"
+msgstr ""
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "Quitar «{path}» de la copia"
+msgstr ""
+
 #: bitgnome/prefs.py bitgnome/settings_sheet.py bitgnome/wizard.py
 msgid "Añadir a la copia"
 msgstr ""
@@ -1319,6 +1328,15 @@ msgstr ""
 
 #: bitgnome/prefs.py
 msgid "Excluir archivos mayores de"
+msgstr ""
+
+#: bitgnome/prefs.py
+msgid "Quitar esta exclusión"
+msgstr ""
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "Quitar la exclusión «{pattern}»"
 msgstr ""
 
 #: bitgnome/prefs.py

@@ -41,6 +41,7 @@ CHECKS = [
     [sys.executable, 'tests/test_theme_handler_leak.py'],
     [sys.executable, 'tests/test_cancel_during_setup.py'],
     [sys.executable, 'tests/test_screenshot_tooling.py'],
+    [sys.executable, 'tests/test_preferences_a11y.py'],
     [sys.executable, 'tests/test_cron_status.py'],
     [sys.executable, 'tests/test_cron_profile.py'],
     [sys.executable, 'tests/test_schedule_controls.py'],
