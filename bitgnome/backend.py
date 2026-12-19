@@ -23,6 +23,11 @@ from bitgnome.i18n import _
 _LOCATED = False
 _IMPORT_ERROR = None
 
+# Seconds for one fusermount call and for the whole release_mount(), which
+# runs on the GTK thread while the window is closing.
+UNMOUNT_TIMEOUT = 10
+RELEASE_TIMEOUT = 20
+
 # BiT modules, populated by _locate_common()
 config = None
 snapshots = None
@@ -209,6 +214,7 @@ class Backend:
         self.last_automation_error = None
         self._snapshots = None        # cached: Snapshots() costs ~260 ms
         self._mount_manager = None    # persistent mount for the app lifetime
+        self.last_unmount_error = None    # why the mount is still there
         self.destination_problem = None   # user facing text when unreachable
         if not available():
             self.error = _IMPORT_ERROR
@@ -839,34 +845,102 @@ class Backend:
         return True, None
 
     @staticmethod
-    def unmount_manager(manager):
+    def _still_mounted(path):
+        """True when the path is a live mount point, False when unsure."""
+        from pathlib import Path
+        try:
+            return bool(tools.is_mounted(Path(path)))
+        except Exception:                 # noqa: BLE001
+            return False
+
+    @classmethod
+    def _fusermount(cls, path, lazy=False):
+        """Unmount with fusermount, bounded in time. True when it worked.
+
+        ``fusermount3 -u`` blocks for as long as the FUSE daemon takes to
+        answer, which on a wedged mount (sshfs with the server gone,
+        gocryptfs over a yanked disk) is forever, so it gets a timeout and
+        then a lazy detach.
+        """
+        binary = shutil.which('fusermount3') or shutil.which('fusermount')
+        if binary is None:
+            return False
+        args = [binary, '-uz' if lazy else '-u', str(path)]
+        try:
+            result = subprocess.run(
+                args, capture_output=True, text=True, check=False,
+                timeout=UNMOUNT_TIMEOUT)
+        except (subprocess.TimeoutExpired, OSError) as exc:
+            logger.warning(f'Could not unmount {path} with {binary}: {exc}')
+            return False
+        if result.returncode != 0:
+            logger.warning(
+                f'{binary} returned {result.returncode} for {path}: '
+                f'{(result.stderr or "").strip()}')
+            return False
+        logger.debug(f'Unmounted with fallback binary: {binary}')
+        return True
+
+    @classmethod
+    def unmount_manager(cls, manager):
         """Unmount a core manager, including the FUSE3-only Arch layout."""
+        path = getattr(manager, 'path', None)
         try:
             manager.umount()
-            return
         except Exception as original:      # noqa: BLE001
-            path = getattr(manager, 'path', None)
-            if path is None or not tools.is_mounted(path):
+            if path is None or not cls._still_mounted(path):
                 raise
-            binary = shutil.which('fusermount3') or shutil.which('fusermount')
-            if binary is None:
-                raise
-            result = subprocess.run(
-                [binary, '-u', str(path)], capture_output=True, text=True,
-                check=False)
-            if result.returncode != 0:
-                raise original
-            logger.debug(f'Unmounted with fallback binary: {binary}')
+            if cls._fusermount(path) or cls._fusermount(path, lazy=True):
+                return
+            raise original
+        # SSHBackend.umount() ignores the return code of its helper, so a
+        # failed unmount never surfaces as an exception: check the mount
+        # point instead of trusting the call.
+        if path is not None and cls._still_mounted(path):
+            if cls._fusermount(path) or cls._fusermount(path, lazy=True):
+                return
+            raise RuntimeError(
+                _('El destino sigue montado en {path}').format(path=path))
 
-    def release_mount(self):
-        if self._mount_manager is None:
-            return
-        try:
-            self.unmount_manager(self._mount_manager)
-        except Exception:                 # noqa: BLE001
-            pass
-        finally:
-            self._mount_manager = None
+    def release_mount(self, timeout=None):
+        """Drop the persistent mount. True when it is really gone.
+
+        The unmount runs in a helper thread because the core's own umount
+        has no timeout either, and this is called from the GTK thread while
+        the window is closing. The manager is kept when the unmount failed:
+        claiming there is no mount while the decrypted view of the backups
+        is still readable is worse than reporting the failure.
+        """
+        manager = self._mount_manager
+        if manager is None:
+            return True
+        if timeout is None:
+            timeout = RELEASE_TIMEOUT
+        outcome = []
+
+        def work():
+            try:
+                self.unmount_manager(manager)
+                outcome.append(None)
+            except BaseException as exc:  # noqa: BLE001
+                outcome.append(exc)
+
+        thread = threading.Thread(target=work, daemon=True)
+        thread.start()
+        thread.join(timeout)
+        if thread.is_alive():
+            self.last_unmount_error = _(
+                'El destino no respondió al desmontarlo y sigue montado.')
+            logger.warning(f'Timed out unmounting {manager.path}')
+            return False
+        error = outcome[0] if outcome else None
+        if error is not None:
+            self.last_unmount_error = str(error)
+            logger.warning(f'Could not unmount the destination: {error}')
+            return False
+        self.last_unmount_error = None
+        self._mount_manager = None
+        return True
 
     @contextlib.contextmanager
     def mounted(self):
