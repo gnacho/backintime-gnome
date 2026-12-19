@@ -150,7 +150,15 @@ def plan(sids, cutoff, keep_named):
     while len(remaining) > 1:
         sid = remaining[0]
         date = _sid_date(sid)
-        if date is None or date >= cutoff:
+        if date is None:
+            # An unreadable date used to end the plan, because it shared a
+            # branch with "recent enough". The list is oldest first, so one
+            # odd snapshot truncated everything behind it and the report
+            # understated the removals. It is not claimed as doomed either:
+            # with no date there is nothing to compare with the cutoff.
+            kept.append(remaining.pop(0))
+            continue
+        if date >= cutoff:
             break
         if keep_named and _sid_name(sid):
             kept.append(remaining.pop(0))

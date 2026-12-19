@@ -36,6 +36,7 @@ CHECKS = [
     [sys.executable, 'tests/test_main_thread_work.py'],
     [sys.executable, 'tests/test_delta_cache.py'],
     [sys.executable, 'tests/test_retention_state.py'],
+    [sys.executable, 'tests/test_retention_unreadable_date.py'],
     [sys.executable, 'tests/test_retention_units.py'],
     [sys.executable, 'tests/test_retention_space.py'],
     [sys.executable, 'tests/test_password.py'],
