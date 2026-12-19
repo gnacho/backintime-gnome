@@ -237,6 +237,27 @@ def ssh_host_is_safe(host):
     return not any(ch.isspace() for ch in host)
 
 
+def ssh_user_is_safe(user):
+    """Whether this can be handed to ssh as a user name and mean a user.
+
+    The host already refuses a leading '-' (see above) and the user name
+    did not, even though both end up in the same positional argument,
+    ``f'{user}@{host}'``. A name like ``-oProxyCommand=...`` turns that
+    element into an option.
+
+    Measured as not exploitable with the argument order used here: ssh
+    ends up with no host at all, takes the remote command as the host
+    name, refuses it in ssh_valid_hostname and dies before connecting, so
+    the ProxyCommand never runs. What the user got instead was ssh's
+    "hostname contains invalid characters", which explains nothing about
+    the field they typed in.
+    """
+    user = (user or '').strip()
+    if not user or user.startswith('-'):
+        return False
+    return not any(ch.isspace() for ch in user)
+
+
 def remote_path_is_safe(path):
     """Whether this can be embedded in a remote shell command as a path.
 
@@ -725,8 +746,9 @@ class Backend:
             return _('El puerto tiene que ser un número entre 1 y 65535')
         if not (user or '').strip():
             return _('Escribe el usuario del servidor')
-        if any(ch.isspace() for ch in (user or '')):
-            return _('El usuario no puede llevar espacios')
+        if not ssh_user_is_safe(user):
+            return _('Escribe un usuario válido: sin espacios y sin empezar '
+                     'por «-»')
         if not remote_path_is_safe(remote_path):
             return _('La ruta remota tiene que ser absoluta (empezar por «/») '
                      'y no puede llevar comillas, «$», «\\» ni saltos de '
