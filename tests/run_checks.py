@@ -8,6 +8,7 @@ CHECKS = [
     [sys.executable, 'tests/test_cron_status.py'],
     [sys.executable, 'tests/test_destination.py'],
     [sys.executable, 'tests/test_guards.py'],
+    [sys.executable, 'tests/test_stop_timers.py'],
     [sys.executable, 'tests/test_retention_state.py'],
     [sys.executable, 'tests/test_password.py'],
     [sys.executable, 'tests/test_ssh_check.py'],

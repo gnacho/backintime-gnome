@@ -1678,21 +1678,43 @@ class MainWindow(Adw.ApplicationWindow):
         dialog.present()
         self._snapshot_dialog = dialog
 
-        state = {'stopped': False, 'background': False, 'attempts': 0}
+        state = {'stopped': False, 'background': False, 'attempts': 0,
+                 'finished': False, 'sources': set()}
+
+        def arm(delay, callback, seconds=False):
+            """Arm a timer that belongs to THIS snapshot.
+
+            The stop timers used to gate on self._snap_worker_running, which
+            is window global, and their source ids were never kept. Starting
+            a new copy within six seconds of a stop made the old escalate()
+            send SIGKILL to the new rsync, so the second backup died on its
+            own. done() now cancels every timer it armed.
+            """
+            holder = {}
+
+            def run():
+                state['sources'].discard(holder.get('id'))
+                return callback()
+
+            holder['id'] = (GLib.timeout_add_seconds(delay, run) if seconds
+                            else GLib.timeout_add(delay, run))
+            state['sources'].add(holder['id'])
+            return holder['id']
 
         def escalate():
-            if self._snap_worker_running and state['stopped']:
-                import signal
-                self.backend.stop_snapshot(signal.SIGKILL)
+            if state['finished'] or not state['stopped']:
+                return False
+            import signal
+            self.backend.stop_snapshot(signal.SIGKILL)
             return False
 
         def attempt_stop():
-            if not state['stopped'] or not self._snap_worker_running:
+            if state['finished'] or not state['stopped']:
                 return False
             pids = self.backend.stop_snapshot()
             if not pids and state['attempts'] < 4:
                 state['attempts'] += 1
-                GLib.timeout_add(1000, attempt_stop)
+                arm(1000, attempt_stop)
             return False
 
         def stop_clicked(*_args):
@@ -1703,7 +1725,7 @@ class MainWindow(Adw.ApplicationWindow):
             stop_btn.set_sensitive(False)
             background_btn.set_sensitive(False)
             attempt_stop()
-            GLib.timeout_add_seconds(6, escalate)
+            arm(6, escalate, seconds=True)
 
         def to_background(*_args):
             state['background'] = True
@@ -1742,6 +1764,12 @@ class MainWindow(Adw.ApplicationWindow):
         self._snap_poll_source = GLib.timeout_add(400, poll)
 
         def done(error_message, error):
+            # This snapshot is over: no timer of its own may outlive it and
+            # reach the next rsync.
+            state['finished'] = True
+            for source in list(state['sources']):
+                GLib.source_remove(source)
+            state['sources'].clear()
             self._snap_worker_running = False
             if self.backend.busy_owner == 'window':
                 self.backend.busy_backup = False
