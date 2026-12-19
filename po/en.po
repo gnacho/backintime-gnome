@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.3.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 21:05+0100\n"
+"POT-Creation-Date: 2026-12-19 21:56+0100\n"
 "PO-Revision-Date: 2026-11-14 09:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: English\n"
@@ -962,6 +962,28 @@ msgstr ""
 #: bitgnome/encryption.py
 msgid "Activar cifrado"
 msgstr "Turn on encryption"
+
+#: bitgnome/encryption.py
+msgid "El cifrado ya se está preparando"
+msgstr "The encryption is already being set up"
+
+#: bitgnome/encryption.py
+msgid ""
+"Cerrar ahora no lo deshace: el almacén cifrado se está creando y el perfil "
+"se va a quedar cifrado igualmente. Si cierras, lo hará sin que veas el "
+"resultado."
+msgstr ""
+"Closing now does not undo it: the encrypted store is being created and the "
+"profile is going to end up encrypted anyway. Close and it will finish "
+"without you seeing the result."
+
+#: bitgnome/encryption.py
+msgid "Seguir esperando"
+msgstr "Keep waiting"
+
+#: bitgnome/encryption.py
+msgid "Cerrar igualmente"
+msgstr "Close anyway"
 
 #: bitgnome/encryption.py
 msgid "Elegir destino cifrado"

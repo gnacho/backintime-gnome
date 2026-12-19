@@ -109,6 +109,12 @@ class EncryptionSetupDialog(Adw.Window):
         # libadwaita paints it dark, which left Cancel at 2.95 of contrast
         # on a dark desktop.
         ui.apply_theme(self)
+        # Cancel used to close the window while the setup carried on writing
+        # the profile, so the button cancelled nothing. See
+        # _on_close_request(): the work cannot be torn in half, so the
+        # dialog says so instead of pretending.
+        self._abandoned = False
+        self.connect('close-request', self._on_close_request)
         self.backend = parent.backend
         self.on_done = on_done
         mode = self.backend.profile_mode()
@@ -263,6 +269,43 @@ class EncryptionSetupDialog(Adw.Window):
         self.apply_button = apply
         self.cancel_button = cancel
         self._working = False
+
+    def _on_close_request(self, *_args):
+        """Stop Cancel from closing a setup that is already writing.
+
+        The work behind Apply creates a Gocryptfs store on the destination,
+        writes the password to the keyring and rewrites the profile's mode.
+        None of that can be stopped half way, and the worker thread carried
+        on after the window was gone, so pressing Cancel set up the
+        encryption anyway with nothing left on screen to say so.
+
+        Closing is still allowed, because an sshfs mount can take a while
+        and trapping the user in a modal window would be worse. What is not
+        allowed is doing it silently.
+        """
+        if not self._working or self._abandoned:
+            return False
+        dialog = Adw.MessageDialog(
+            transient_for=self, modal=True,
+            heading=_('El cifrado ya se está preparando'),
+            body=_('Cerrar ahora no lo deshace: el almacén cifrado se está '
+                   'creando y el perfil se va a quedar cifrado igualmente. '
+                   'Si cierras, lo hará sin que veas el resultado.'))
+        dialog.add_response('wait', _('Seguir esperando'))
+        dialog.add_response('close', _('Cerrar igualmente'))
+        dialog.set_response_appearance('close',
+                                       Adw.ResponseAppearance.DESTRUCTIVE)
+        dialog.set_close_response('wait')
+
+        def on_response(_dialog, response):
+            if response != 'close':
+                return
+            self._abandoned = True
+            self.close()
+
+        dialog.connect('response', on_response)
+        dialog.present()
+        return True
 
     def remote_wanted(self):
         return bool(self.remote_supported and self.remote.get_active())
