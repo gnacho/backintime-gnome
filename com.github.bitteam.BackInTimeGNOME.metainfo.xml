@@ -80,6 +80,16 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="0.5.0" date="2026-12-19">
+      <description>
+        <p>Encrypted profiles can be set up from the app, in a folder on this
+           machine or on a remote host over SSH.</p>
+        <p>Profiles can be created, renamed and deleted without leaving the
+           app.</p>
+        <p>A restore shows its progress and can be stopped, and a backup shows
+           the percentage with the estimated time left.</p>
+      </description>
+    </release>
     <release version="0.4.0" date="2026-11-19">
       <description>
         <p>A translated interface: Spanish and English, chosen by the session
