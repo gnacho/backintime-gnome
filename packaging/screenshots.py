@@ -72,17 +72,55 @@ def wait_for(predicate, timeout=20.0):
     return False
 
 
+def node_of(widget, width, height):
+    paintable = Gtk.WidgetPaintable.new(widget)
+    snapshot = Gtk.Snapshot.new()
+    paintable.snapshot(snapshot, width, height)
+    return snapshot.to_node()
+
+
+def wake_up(widget):
+    """Hide and show the window so it produces frames again.
+
+    A window that has stopped snapshotting does not start again on its
+    own: to_node() keeps returning None, and neither pumping the loop
+    nor queue_draw() changes that. Hiding and showing it does, and that
+    is the whole reason this exists::
+
+        visible      : False
+        old render() : False
+        new render() : True   (64426 bytes written)
+
+    It also brings back layout, which matters because a view switched to
+    while the window was in that state is never allocated: a search list
+    was measured visible and mapped at 0x0 with a row in it.
+
+    This is a retry rather than something done before every capture: on
+    a healthy run the window paints on the first try, and hiding and
+    showing it would only cost a second and a half a shot.
+    """
+    window = widget.get_root()
+    if window is None or not isinstance(window, Gtk.Window):
+        return
+    window.set_visible(False)
+    pump(0.4)
+    window.set_visible(True)
+    pump(1.2)
+
+
 def render(widget, path, size, tries=4):
     width, height = size
-    node = None
-    for _attempt in range(tries):
-        paintable = Gtk.WidgetPaintable.new(widget)
-        snapshot = Gtk.Snapshot.new()
-        paintable.snapshot(snapshot, width, height)
-        node = snapshot.to_node()
+    node = node_of(widget, width, height)
+    for attempt in range(tries):
         if node is not None:
             break
-        pump(0.5)
+        # Alternate: another pump is worth trying for a window that is
+        # merely slow, and wake_up() for one that has stopped drawing.
+        if attempt % 2:
+            wake_up(widget)
+        else:
+            pump(0.5)
+        node = node_of(widget, width, height)
     if node is None:
         print('nothing to paint in', path, file=sys.stderr)
         return False
