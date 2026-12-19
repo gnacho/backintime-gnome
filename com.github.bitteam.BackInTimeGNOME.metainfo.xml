@@ -80,6 +80,22 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="0.5.1" date="2026-12-19">
+      <description>
+        <p>The first backup on a machine that had never run Back In Time
+           failed with a file-not-found error. The folder the engine locks
+           its mounts in is now created before mounting.</p>
+        <p>A destination another process is using is left alone instead of
+           being unmounted from under it, which could interrupt a scheduled
+           backup.</p>
+        <p>The guided encrypted setup over SSH no longer freezes while it
+           checks the server, says when the remote folder already holds an
+           encrypted store, and shows the private key the profile uses so
+           it can be changed or removed.</p>
+        <p>A destination that could not be unmounted is now reported
+           instead of being written only to the log.</p>
+      </description>
+    </release>
     <release version="0.5.0" date="2026-12-19">
       <description>
         <p>Encrypted profiles can be set up from the app, in a folder on this
