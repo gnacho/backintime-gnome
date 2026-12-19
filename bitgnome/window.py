@@ -183,6 +183,8 @@ class MainWindow(Adw.ApplicationWindow):
         self._retention_token = 0
         self._playing = False
         self._play_source = None
+        # Set while playback skips the search: see _refresh_search().
+        self._search_stale = False
 
         self._load_css()
         self._build_ui()
@@ -876,16 +878,34 @@ class MainWindow(Adw.ApplicationWindow):
             self.set_snapshot(target)
 
     def _refresh_search(self):
-        """Keep the results in sync with the point being shown."""
+        """Keep the results in sync with the point being shown.
+
+        This used to run the search right away, and it is reached from
+        set_snapshot(), which play calls every 650 ms and the timeline
+        slider calls on every flush. Each call starts a walk of the
+        destination (200 results, depth 8) in a worker, and the search token
+        only discards the *painting*, never the work, so the walks piled up
+        over a destination that may well be remote.
+
+        Playback skips the search altogether and the results are refreshed
+        once when it stops: repainting the list 1.5 times a second was not
+        something anyone could read anyway.
+        """
         text = self.search.get_text().strip()
         if len(text) < 2:
+            return
+        if self._playing:
+            self._search_stale = True
             return
         self._search_token += 1
         token = self._search_token
         if self._search_source is not None:
             GLib.source_remove(self._search_source)
             self._search_source = None
-        self._run_search(text, token)
+        # Same coalescing window as typing: a burst of snapshot changes
+        # ends in one walk, not one per change.
+        self._search_source = GLib.timeout_add(
+            250, lambda: (self._run_search(text, token), False)[1])
 
     def _on_search_changed(self, *_):
         text = self.search.get_text().strip()
@@ -1439,6 +1459,9 @@ class MainWindow(Adw.ApplicationWindow):
         if not btn.get_active():
             return
         self.view = view
+        # The rows about to be replaced are not the ones the selection was
+        # made on.
+        self.selected = None
         self.render_files()
 
     def render_files(self):
@@ -1460,6 +1483,15 @@ class MainWindow(Adw.ApplicationWindow):
 
         query = self.search.get_text().strip().lower()
         if len(query) >= 2:
+            # A search owns the list: _show_results() paints it, always as a
+            # list, over the whole profile. Navigating with the crumbs or
+            # toggling the view used to repaint the crumbs and return here,
+            # so the window claimed to be somewhere else while showing the
+            # previous results, and self.selected still pointed at rows from
+            # the old path, which is what Restore would have acted on.
+            self.selected = None
+            self._update_actionbar()
+            self._refresh_search()
             return
         if query:
             entries = [e for e in entries if query in e['name'].lower()]
@@ -2307,11 +2339,17 @@ class MainWindow(Adw.ApplicationWindow):
         return True
 
     def _stop_play(self):
+        was_playing = self._playing
         self._playing = False
         if self._play_source is not None:
             GLib.source_remove(self._play_source)
             self._play_source = None
         self.play_btn.set_icon_name('media-playback-start-symbolic')
+        if was_playing and self._search_stale:
+            # The results belong to the point playback started from, so they
+            # are brought up to date now that it stopped.
+            self._search_stale = False
+            self._refresh_search()
 
     # --------------------------------------------------------------- error
     def _show_backend_error(self, error):
