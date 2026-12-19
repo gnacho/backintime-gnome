@@ -360,6 +360,17 @@ class Backend:
             return None
 
     def set_current_profile(self, pid):
+        """Switch profile, leaving nothing of the old one behind.
+
+        setCurrentProfile() changes a process-wide singleton, but
+        _mount_manager still pointed at the previous profile's mount, so
+        ensure_mounted() returned early and mounted() answered the wrong
+        path. SID freezes its path at construction from that path while
+        _construct_path_workaround uses the new profile, so the SIDs would
+        mix an old root with a new subpath. The only caller happened to
+        release the mount itself right after; the invariant belongs here.
+        """
+        self.release_mount()
         self.cfg.setCurrentProfile(pid)
         self._snapshots = None
         self._remember_profile(pid)
