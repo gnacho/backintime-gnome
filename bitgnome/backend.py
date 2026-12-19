@@ -214,6 +214,10 @@ class Backend:
         self.last_automation_error = None
         self._snapshots = None        # cached: Snapshots() costs ~260 ms
         self._mount_manager = None    # persistent mount for the app lifetime
+        # Mounting and unmounting happen from workers, and the window can
+        # ask for a profile twice (a password accepted while startup is
+        # still mounting), so the attribute needs exclusion of its own.
+        self._mount_lock = threading.RLock()
         self.last_unmount_error = None    # why the mount is still there
         self.destination_problem = None   # user facing text when unreachable
         if not available():
@@ -795,7 +799,15 @@ class Backend:
         profile needs no mount, but the destination still has to exist,
         otherwise the window claims "no copies yet" over a disk that is
         simply unplugged.
+
+        Serialised with release_mount(): two overlapping preparations used
+        to mount twice and leave _mount_manager pointing at an already
+        unmounted manager ("transport endpoint is not connected").
         """
+        with self._mount_lock:
+            return self._ensure_mounted_locked()
+
+    def _ensure_mounted_locked(self):
         if self.cfg is None:
             return True, None
         manager_cls = getattr(mount, 'MountManager', None) if mount else None
@@ -889,6 +901,10 @@ class Backend:
         claiming there is no mount while the decrypted view of the backups
         is still readable is worse than reporting the failure.
         """
+        with self._mount_lock:
+            return self._release_mount_locked(timeout)
+
+    def _release_mount_locked(self, timeout):
         manager = self._mount_manager
         if manager is None:
             return True
@@ -927,15 +943,20 @@ class Backend:
         When the app holds a persistent mount, reuse it instead of
         mounting and unmounting around every call.
         """
-        if self._mount_manager is not None:
-            yield self._mount_manager.path
+        # Read the manager once, under the lock: a preparation running in
+        # another worker swaps this attribute while readers walk the tree.
+        with self._mount_lock:
+            held = self._mount_manager
+        if held is not None:
+            yield held.path
             return
         manager_cls = getattr(mount, 'MountManager', None) if mount else None
         if manager_cls is None:
             yield None
             return
-        manager = manager_cls.create(self.cfg)
-        manager.mount()
+        with self._mount_lock:
+            manager = manager_cls.create(self.cfg)
+            manager.mount()
         try:
             yield manager.path
         finally:

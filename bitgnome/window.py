@@ -162,6 +162,8 @@ class MainWindow(Adw.ApplicationWindow):
         self._closing_after_foreign_stop = False
         self._busy_ops = 0
         self._busy_label = ''
+        self._preparing = False       # a profile preparation is in flight
+        self._prepare_again = False   # and another one was asked for
         self._delta_cache = {}
         self._delta_pending = set()
         self._delta_token = 0
@@ -624,12 +626,28 @@ class MainWindow(Adw.ApplicationWindow):
         if not self.backend.password_available():
             self._ask_password()
             return
+        if self._preparing:
+            # Two overlapping preparations (switching profile twice, or a
+            # password accepted while startup is still mounting) used to
+            # run release_mount() + ensure_mounted() against each other and
+            # leave the mount manager pointing at an unmounted manager,
+            # while the consumers of done() walked a tree being unmounted.
+            self._prepare_again = True
+            return
+        self._preparing = True
 
         def work():
             self.backend.release_mount()
             return self.backend.ensure_mounted()
 
         def done(result, error):
+            self._preparing = False
+            if self._prepare_again:
+                # Whatever changed while we were mounting wins; its own
+                # run will reload the snapshots and the rest.
+                self._prepare_again = False
+                self._prepare_profile()
+                return False
             ok, message = result if result else (False, str(error))
             if not ok:
                 self.toast(_('No se pudo montar el destino: {message}')
