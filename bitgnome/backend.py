@@ -597,6 +597,31 @@ class Backend:
             self._snapshots = snapshots.Snapshots(self.cfg)
         return self._snapshots
 
+    @staticmethod
+    def encryption_side_problem(current_mode, wanted_mode):
+        """Say why an encrypted profile cannot be moved to the other side.
+
+        An initialised store cannot change sides: the snapshots it holds
+        live inside it, so turning a local encrypted profile into a remote
+        one, or the other way round, would leave them behind. The dialog
+        already refuses to flip its switch for an existing store
+        (``encryption.py``), but the mode list is a second way in, and
+        going through it used to open a dialog that could not do what was
+        asked and then report success.
+
+        Returns the sentence to show, or None when the change is fine.
+        """
+        current, wanted = str(current_mode), str(wanted_mode)
+        encrypted = 'gocryptfs' in current or 'encfs' in current
+        if not encrypted:
+            return None
+        if ('ssh' in current) == ('ssh' in wanted):
+            return None
+        return _('Este perfil ya usa otro cifrado. Crea un perfil nuevo '
+                 'para el destino remoto.') if 'ssh' in wanted else _(
+            'Este perfil guarda las copias cifradas en un servidor. Crea un '
+            'perfil nuevo para cifrarlas en este equipo.')
+
     def profile_mode(self):
         try:
             return str(self.cfg.snapshotsMode())

@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.3.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 17:36+0100\n"
+"POT-Creation-Date: 2026-12-19 20:14+0100\n"
 "PO-Revision-Date: 2026-11-14 09:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: English\n"
@@ -143,6 +143,21 @@ msgid "Es el único perfil que queda"
 msgstr "It is the only profile left"
 
 #: bitgnome/backend.py
+msgid ""
+"Este perfil ya usa otro cifrado. Crea un perfil nuevo para el destino remoto."
+msgstr ""
+"This profile already uses another kind of encryption. Create a new profile "
+"for the remote destination."
+
+#: bitgnome/backend.py
+msgid ""
+"Este perfil guarda las copias cifradas en un servidor. Crea un perfil nuevo "
+"para cifrarlas en este equipo."
+msgstr ""
+"This profile keeps its backups encrypted on a server. Create a new profile "
+"to encrypt them on this computer."
+
+#: bitgnome/backend.py
 msgid "Escribe un servidor válido: sin espacios y sin empezar por «-»"
 msgstr "Enter a valid server: no spaces, and not starting with \"-\""
 
@@ -187,13 +202,6 @@ msgstr "This Back In Time core does not support encrypted SSH with Gocryptfs"
 #, python-brace-format
 msgid "Falta {tool} en este equipo"
 msgstr "{tool} is missing on this computer"
-
-#: bitgnome/backend.py
-msgid ""
-"Este perfil ya usa otro cifrado. Crea un perfil nuevo para el destino remoto."
-msgstr ""
-"This profile already uses another kind of encryption. Create a new profile "
-"for the remote destination."
 
 #: bitgnome/backend.py
 #, python-brace-format
@@ -1247,6 +1255,10 @@ msgstr "Repeat unit"
 #: bitgnome/prefs.py
 msgid "Escribe horas de 0 a 23 separadas por comas, o */N"
 msgstr "Type hours from 0 to 23 separated by commas, or */N"
+
+#: bitgnome/prefs.py
+msgid "Cambiar el cifrado de sitio"
+msgstr "Moving the encryption"
 
 #: bitgnome/prefs.py
 msgid "Cifrado EncFS"

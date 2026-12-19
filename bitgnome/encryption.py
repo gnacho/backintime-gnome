@@ -108,6 +108,14 @@ class EncryptionSetupDialog(Adw.Window):
         self.on_done = on_done
         mode = self.backend.profile_mode()
         self.existing = 'gocryptfs' in mode or 'encfs' in mode
+        # Which side the caller asked for, kept so _apply can refuse a side
+        # the switch cannot even show. Without it, opening the dialog with
+        # remote=True on a local encrypted profile fell through to the
+        # local branch and reported a success for a side change that never
+        # happened.
+        self.side_problem = None if remote is None else (
+            _backend.Backend.encryption_side_problem(
+                mode, 'ssh_gocryptfs' if remote else 'local_gocryptfs'))
         # Start from the current destination so the user does not have to
         # browse to a /run/media/<uuid>/ path by hand. It is still validated:
         # an encrypted profile needs an empty or already initialised folder.
@@ -333,6 +341,9 @@ class EncryptionSetupDialog(Adw.Window):
         return True
 
     def _apply(self, _btn=None):
+        if self.side_problem:
+            self.error_label.set_text(self.side_problem)
+            return
         if self.remote_wanted():
             self._apply_remote()
             return

@@ -6,9 +6,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: backintime-gnome 0.4.0\n"
+"Project-Id-Version: backintime-gnome 0.5.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 17:36+0100\n"
+"POT-Creation-Date: 2026-12-19 20:14+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -147,6 +147,17 @@ msgid "Es el único perfil que queda"
 msgstr ""
 
 #: bitgnome/backend.py
+msgid ""
+"Este perfil ya usa otro cifrado. Crea un perfil nuevo para el destino remoto."
+msgstr ""
+
+#: bitgnome/backend.py
+msgid ""
+"Este perfil guarda las copias cifradas en un servidor. Crea un perfil nuevo "
+"para cifrarlas en este equipo."
+msgstr ""
+
+#: bitgnome/backend.py
 msgid "Escribe un servidor válido: sin espacios y sin empezar por «-»"
 msgstr ""
 
@@ -188,11 +199,6 @@ msgstr ""
 #: bitgnome/backend.py
 #, python-brace-format
 msgid "Falta {tool} en este equipo"
-msgstr ""
-
-#: bitgnome/backend.py
-msgid ""
-"Este perfil ya usa otro cifrado. Crea un perfil nuevo para el destino remoto."
 msgstr ""
 
 #: bitgnome/backend.py
@@ -1160,6 +1166,10 @@ msgstr ""
 
 #: bitgnome/prefs.py
 msgid "Escribe horas de 0 a 23 separadas por comas, o */N"
+msgstr ""
+
+#: bitgnome/prefs.py
+msgid "Cambiar el cifrado de sitio"
 msgstr ""
 
 #: bitgnome/prefs.py

@@ -762,6 +762,18 @@ class PreferencesWindow(Adw.PreferencesWindow):
         current = self.backend.profile_mode()
         if mode != current and mode in ('local_gocryptfs', 'ssh_gocryptfs'):
             row.set_selected(self._mode_index(current))
+            # An encrypted profile cannot change sides. Said here, because
+            # the dialog cannot offer the switch for an existing store and
+            # opening it anyway left the user applying the side they did
+            # not ask for.
+            problem = _backend.Backend.encryption_side_problem(current, mode)
+            if problem:
+                dialog = Adw.MessageDialog(
+                    transient_for=self, modal=True,
+                    heading=_('Cambiar el cifrado de sitio'), body=problem)
+                dialog.add_response('close', _('Cerrar'))
+                dialog.present()
+                return
             from .encryption import EncryptionSetupDialog
             # The mode is not written here: an encrypted profile needs a
             # destination, a password and a working mount, and the dialog is
