@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.4.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 15:26+0100\n"
+"POT-Creation-Date: 2026-12-19 15:32+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -538,14 +538,20 @@ msgstr ""
 
 #: bitgnome/dialogs.py
 msgid ""
+"{count} instantánea anterior al {cutoff:%d/%m/%Y} (retención: {label}) se "
+"eliminará en la próxima copia."
+msgid_plural ""
 "{count} instantáneas anteriores al {cutoff:%d/%m/%Y} (retención: {label}) se "
 "eliminarán en la próxima copia."
-msgstr ""
+msgstr[0] ""
+msgstr[1] ""
 
 #: bitgnome/dialogs.py
 #, python-brace-format
-msgid "<b>Solo existen ahí: {n} archivos</b>"
-msgstr ""
+msgid "<b>Solo existe ahí: {n} archivo</b>"
+msgid_plural "<b>Solo existen ahí: {n} archivos</b>"
+msgstr[0] ""
+msgstr[1] ""
 
 #: bitgnome/dialogs.py
 msgid ""
@@ -598,8 +604,12 @@ msgstr ""
 #, python-brace-format
 msgid ""
 "\n"
-"… y {n} más"
-msgstr ""
+"… y {n} archivo más"
+msgid_plural ""
+"\n"
+"… y {n} archivos más"
+msgstr[0] ""
+msgstr[1] ""
 
 #: bitgnome/dialogs.py
 msgid "Desbloquear el perfil cifrado"

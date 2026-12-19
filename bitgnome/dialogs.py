@@ -9,7 +9,7 @@ gi.require_version('Adw', '1')
 from gi.repository import Adw, Gtk  # noqa: E402
 
 from bitgnome import ui as _ui  # noqa: E402
-from bitgnome.i18n import _  # noqa: E402
+from bitgnome.i18n import _, ngettext  # noqa: E402
 
 
 class RestoreDialog(Adw.Window):
@@ -465,11 +465,13 @@ class RetentionDialog(Adw.Window):
         cutoff = result['cutoff']
         count = len(result['doomed'])
         intro = Gtk.Label(
-            label=_(
+            label=ngettext(
+                '{count} instantánea anterior al {cutoff:%d/%m/%Y} '
+                '(retención: {label}) se eliminará en la próxima copia.',
                 '{count} instantáneas anteriores al {cutoff:%d/%m/%Y} '
-                '(retención: {label}) se eliminarán en la próxima '
-                'copia.').format(count=count, cutoff=cutoff,
-                                 label=result["label"]),
+                '(retención: {label}) se eliminarán en la próxima copia.',
+                count).format(count=count, cutoff=cutoff,
+                              label=result["label"]),
             xalign=0, wrap=True)
         intro.add_css_class('heading')
         body.append(intro)
@@ -478,7 +480,9 @@ class RetentionDialog(Adw.Window):
         complete = result.get('complete', True)
         title = Gtk.Label(xalign=0, wrap=True)
         title.set_markup(
-            _('<b>Solo existen ahí: {n} archivos</b>').format(n=len(lost)))
+            ngettext('<b>Solo existe ahí: {n} archivo</b>',
+                     '<b>Solo existen ahí: {n} archivos</b>',
+                     len(lost)).format(n=len(lost)))
         body.append(title)
         if not complete:
             warn = Gtk.Label(xalign=0, wrap=True)
@@ -560,7 +564,14 @@ class RetentionDialog(Adw.Window):
     def _path_list(paths, limit=300):
         text = '\n'.join('/' + path for path in paths[:limit])
         if len(paths) > limit:
-            text += _('\n… y {n} más').format(n=len(paths) - limit)
+            extra = len(paths) - limit
+            # The only caller lists lost files, so the noun is not guesswork:
+            # "… y {n} más" had no plural to get wrong in Spanish or English,
+            # which is exactly why naming the thing is worth more here than a
+            # pair of identical forms.
+            text += ngettext('\n… y {n} archivo más',
+                             '\n… y {n} archivos más',
+                             extra).format(n=extra)
         return _text_view(text)
 
 
