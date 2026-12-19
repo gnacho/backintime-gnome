@@ -1325,21 +1325,25 @@ class MainWindow(Adw.ApplicationWindow):
             return set(), set()
         return self._delta_cache.get(key) or (set(), set())
 
-    def _compute_deltas(self):
-        """Names that changed or disappeared after the selected snapshot."""
-        sid = self._current_sid()
-        if sid is None or not self.rel:
+    def _compute_deltas(self, sid, newer, rel):
+        """Names that changed or disappeared after a given snapshot.
+
+        The point and folder are arguments, not reads of ``self``: this runs
+        in a worker, and a timeline move or a navigation while a big folder
+        was being scanned used to make it compare folder A against the
+        "newer" directory of folder B.
+        """
+        if sid is None or not rel:
             return set(), set()
-        newer = self._newer_sid()
         try:
             cur_entries = {e.name: e for e in os.scandir(
-                self._sid_path(sid, self.rel))}
+                self._sid_path(sid, rel))}
         except OSError:
             return set(), set()
         if newer is None:
-            new_dir = '/' + self.rel
+            new_dir = '/' + rel
         else:
-            new_dir = self._sid_path(newer, self.rel)
+            new_dir = self._sid_path(newer, rel)
         try:
             new_entries = {e.name: e for e in os.scandir(new_dir)}
         except OSError:
@@ -1370,10 +1374,15 @@ class MainWindow(Adw.ApplicationWindow):
         if key in self._delta_pending:
             return
         token = self._delta_token
+        # Freeze what the walk is about before it starts: the badges say
+        # something about the user's data and can drive a restore.
+        sid = self._current_sid()
+        newer = self._newer_sid()
+        rel = self.rel
         self._delta_pending.add(key)
 
         def work():
-            return self._compute_deltas()
+            return self._compute_deltas(sid, newer, rel)
 
         def done(result, error):
             self._delta_pending.discard(key)
