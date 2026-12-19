@@ -32,7 +32,7 @@ jobs:
         run: |
           pacman -Sy --noconfirm --needed base-devel git python python-gobject \
             gtk4 libadwaita xorg-server-xvfb gocryptfs fuse3 cronie \
-            asciidoctor man-db pandoc \
+            asciidoctor man-db pandoc gettext \
             openssh python-dbus python-keyring python-packaging rsync sshfs
 
       - uses: actions/checkout@v7

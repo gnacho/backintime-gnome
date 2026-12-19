@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.3.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-13 18:09+0100\n"
+"POT-Creation-Date: 2026-12-19 15:26+0100\n"
 "PO-Revision-Date: 2026-11-14 09:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: English\n"
@@ -77,6 +77,28 @@ msgstr "Encrypted local (gocryptfs)"
 msgid "SSH cifrado (gocryptfs)"
 msgstr "Encrypted SSH (gocryptfs)"
 
+#: bitgnome/backend.py bitgnome/prefs.py
+msgid "horas"
+msgstr "hours"
+
+#: bitgnome/backend.py bitgnome/prefs.py bitgnome/retention.py
+#: bitgnome/settings_sheet.py
+msgid "días"
+msgstr "days"
+
+#: bitgnome/backend.py bitgnome/prefs.py bitgnome/retention.py
+#: bitgnome/settings_sheet.py
+msgid "semanas"
+msgstr "weeks"
+
+#: bitgnome/backend.py bitgnome/prefs.py bitgnome/settings_sheet.py
+msgid "meses"
+msgstr "months"
+
+#: bitgnome/backend.py bitgnome/retention.py
+msgid "años"
+msgstr "years"
+
 #: bitgnome/backend.py
 #, python-brace-format
 msgid "Config no válida (exit {code})"
@@ -97,6 +119,15 @@ msgid ""
 msgstr ""
 "Do not change the destination of an encrypted profile from here. Create a "
 "new profile to keep the previous backups."
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid ""
+"No se puede leer el destino actual del perfil: {error}. Conecta y monta el "
+"disco de destino antes de activar el cifrado."
+msgstr ""
+"The profile's current destination cannot be read: {error}. Connect and mount "
+"the destination disk before turning encryption on."
 
 #: bitgnome/backend.py
 msgid ""
@@ -121,36 +152,32 @@ msgid "Escribe una contraseña para el cifrado"
 msgstr "Type a password for encryption"
 
 #: bitgnome/backend.py
+#, python-brace-format
+msgid ""
+"La carpeta que contiene el destino no existe: {path}. Si está en un disco "
+"externo, conéctalo y comprueba que está montado antes de continuar."
+msgstr ""
+"The folder holding the destination does not exist: {path}. If it is on an "
+"external disk, connect it and check that it is mounted before carrying on."
+
+#: bitgnome/backend.py
 msgid "Destino no válido"
 msgstr "Invalid destination"
-
-#: bitgnome/backend.py
-msgid "Escribe el servidor SSH"
-msgstr "Enter the SSH server"
-
-#: bitgnome/backend.py
-msgid "Escribe la ruta remota de las copias"
-msgstr "Enter the remote path for the backups"
-
-#: bitgnome/backend.py
-msgid "Falta sshfs en este equipo: instálalo para usar destinos SSH"
-msgstr "sshfs is missing on this machine: install it to use SSH destinations"
-
-#: bitgnome/backend.py
-#, python-brace-format
-msgid "El servidor {target} no responde en 25 segundos"
-msgstr "The server {target} does not answer within 25 seconds"
-
-#: bitgnome/backend.py
-#, python-brace-format
-msgid "No se pudo lanzar ssh: {error}"
-msgstr "Could not run ssh: {error}"
 
 #: bitgnome/backend.py
 #, python-brace-format
 msgid ""
 "La llave SSH no ha sido aceptada por {target}. Añádela al usuario remoto."
 msgstr "The SSH key was not accepted by {target}. Add it to the remote user."
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid ""
+"La clave de {host} no coincide con la guardada en known_hosts. Compruébalo "
+"antes de seguir: así se ve un servidor suplantado."
+msgstr ""
+"The key offered by {host} does not match the one stored in known_hosts. "
+"Check it before carrying on: this is what an impersonated server looks like."
 
 #: bitgnome/backend.py
 #, python-brace-format
@@ -166,6 +193,78 @@ msgstr "Cannot connect to {target} on port {port}"
 #, python-brace-format
 msgid "La comprobación falló: {detail}"
 msgstr "The check failed: {detail}"
+
+#: bitgnome/backend.py
+msgid "Falta ssh-keyscan en este equipo"
+msgstr "ssh-keyscan is missing on this computer"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "El servidor {host} no responde"
+msgstr "The server {host} does not answer"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "No se pudo lanzar ssh-keyscan: {error}"
+msgstr "Could not run ssh-keyscan: {error}"
+
+#: bitgnome/backend.py
+msgid "El servidor no ofreció ninguna clave"
+msgstr "The server offered no key"
+
+#: bitgnome/backend.py
+msgid "No hay ninguna clave que guardar"
+msgstr "There is no key to save"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "No se pudo escribir en known_hosts: {error}"
+msgstr "Could not write to known_hosts: {error}"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "Clave de {host} guardada en known_hosts"
+msgstr "The key of {host} was saved in known_hosts"
+
+#: bitgnome/backend.py
+msgid "Escribe el servidor SSH"
+msgstr "Enter the SSH server"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid ""
+"«{host}» no es un nombre de servidor válido: no puede empezar por «-» ni "
+"llevar espacios"
+msgstr ""
+"\"{host}\" is not a valid server name: it cannot start with \"-\" or contain "
+"spaces"
+
+#: bitgnome/backend.py
+msgid "Escribe la ruta remota de las copias"
+msgstr "Enter the remote path for the backups"
+
+#: bitgnome/backend.py
+msgid "Falta sshfs en este equipo: instálalo para usar destinos SSH"
+msgstr "sshfs is missing on this machine: install it to use SSH destinations"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid ""
+"{host} no está en known_hosts todavía. Comprueba que esta huella es la del "
+"servidor y confía en él para seguir: {prints}"
+msgstr ""
+"{host} is not in known_hosts yet. Check that this fingerprint is the "
+"server's and trust it to carry on: {prints}"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "El servidor {target} no responde en 25 segundos"
+msgstr "The server {target} does not answer within 25 seconds"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "No se pudo lanzar ssh: {error}"
+msgstr "Could not run ssh: {error}"
 
 #: bitgnome/backend.py
 #, python-brace-format
@@ -206,6 +305,37 @@ msgid ""
 "copias."
 msgstr ""
 "The encrypted profile needs its password: unlock it to read the backups."
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "El destino sigue montado en {path}"
+msgstr "The destination is still mounted at {path}"
+
+#: bitgnome/backend.py
+msgid "El destino no respondió al desmontarlo y sigue montado."
+msgstr ""
+"The destination did not answer while being unmounted and is still mounted."
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "No se pudo guardar el nombre: {error}"
+msgstr "Could not save the name: {error}"
+
+#: bitgnome/backend.py
+msgid ""
+"El motor no guardó el nombre. Suele ser un destino de solo lectura o sin "
+"permisos de escritura."
+msgstr ""
+"The engine did not save the name. This is usually a read-only destination, "
+"or one with no write permission."
+
+#: bitgnome/backend.py
+msgid ""
+"El motor no pudo eliminar la instantánea. Revisa el registro: suele ser "
+"falta de permisos en el destino o un destino de solo lectura."
+msgstr ""
+"The engine could not delete the snapshot. Check the log: this is usually "
+"missing permissions on the destination, or a read-only destination."
 
 #: bitgnome/backend.py
 #, python-brace-format
@@ -271,14 +401,39 @@ msgstr "Delete files that are not in the snapshot"
 msgid "Peligroso: borra archivos posteriores a la copia"
 msgstr "Dangerous: deletes files newer than the backup"
 
-#: bitgnome/dialogs.py bitgnome/encryption.py bitgnome/window.py
-#: bitgnome/wizard.py
+#: bitgnome/dialogs.py bitgnome/encryption.py bitgnome/prefs.py
+#: bitgnome/window.py bitgnome/wizard.py
 msgid "Cancelar"
 msgstr "Cancel"
 
 #: bitgnome/dialogs.py
 msgid "Elige una carpeta de destino"
 msgstr "Choose a destination folder"
+
+#: bitgnome/dialogs.py
+#, python-brace-format
+msgid ""
+"Se borrará de {where} todo lo que no esté en la instantánea, incluido lo que "
+"hayas creado después de la copia. Esto no se puede deshacer."
+msgstr ""
+"Everything in {where} that is not in the snapshot will be deleted, including "
+"whatever you created after the backup. This cannot be undone."
+
+#: bitgnome/dialogs.py
+msgid ""
+"Además has desactivado la copia de seguridad de los archivos existentes, así "
+"que no quedará ningún archivo .backup."
+msgstr ""
+"You have also turned off backing up the existing files, so no .backup file "
+"will be left behind."
+
+#: bitgnome/dialogs.py
+msgid "¿Borrar los archivos que no están en la instantánea?"
+msgstr "Delete the files that are not in the snapshot?"
+
+#: bitgnome/dialogs.py
+msgid "Restaurar y borrar"
+msgstr "Restore and delete"
 
 #: bitgnome/dialogs.py
 msgid "Registro de instantáneas"
@@ -350,6 +505,20 @@ msgstr "No differences with the previous snapshot."
 #: bitgnome/dialogs.py
 msgid "Retención"
 msgstr "Retention"
+
+#: bitgnome/dialogs.py
+msgid ""
+"El borrado por antigüedad está desactivado, pero el motor sigue borrando "
+"instantáneas por su cuenta."
+msgstr ""
+"Removal by age is turned off, but the engine still deletes snapshots on its "
+"own."
+
+#: bitgnome/dialogs.py
+#, python-brace-format
+msgid ""
+"Ninguna instantánea queda fuera de la retención por antigüedad ({label})."
+msgstr "No snapshot falls outside the age retention ({label})."
 
 #: bitgnome/dialogs.py
 #, python-brace-format
@@ -453,10 +622,22 @@ msgid "Con versión en una instantánea que se conserva: <b>{n}</b>"
 msgstr "With a version in a snapshot that is kept: <b>{n}</b>"
 
 #: bitgnome/dialogs.py
+msgid "<b>El motor borra además por estas reglas</b>"
+msgstr "<b>The engine also deletes by these rules</b>"
+
+#: bitgnome/dialogs.py
+msgid ""
+"Este informe solo analiza la regla de antigüedad: en la misma pasada el "
+"motor puede borrar más instantáneas para liberar espacio o inodos."
+msgstr ""
+"This report only covers the age rule: in the same pass the engine may delete "
+"more snapshots to free space or inodes."
+
+#: bitgnome/dialogs.py
 msgid "Abrir ajustes"
 msgstr "Open settings"
 
-#: bitgnome/dialogs.py
+#: bitgnome/dialogs.py bitgnome/prefs.py
 msgid "Entendido"
 msgstr "Got it"
 
@@ -556,6 +737,20 @@ msgid ""
 msgstr ""
 "Keep the password somewhere safe: without it you cannot restore your backups."
 
+#: bitgnome/encryption.py bitgnome/wizard.py
+msgid "Recordar la contraseña en este equipo"
+msgstr "Remember the password on this computer"
+
+#: bitgnome/encryption.py bitgnome/wizard.py
+msgid ""
+"Se guarda en el llavero y en el proceso de contraseñas de Back In Time. Si "
+"lo desactivas tendrás que escribirla en cada copia, y las copias programadas "
+"no podrán ejecutarse solas."
+msgstr ""
+"It is kept in the keyring and in Back In Time's password process. If you "
+"turn this off you will have to type it for every backup, and scheduled "
+"backups will not be able to run on their own."
+
 #: bitgnome/encryption.py
 msgid "Activar cifrado"
 msgstr "Turn on encryption"
@@ -567,6 +762,14 @@ msgstr "Choose encrypted destination"
 #: bitgnome/encryption.py bitgnome/wizard.py
 msgid "Las contraseñas no coinciden"
 msgstr "The passwords do not match"
+
+#: bitgnome/encryption.py bitgnome/wizard.py
+msgid "Preparando el cifrado…"
+msgstr "Preparing encryption…"
+
+#: bitgnome/encryption.py
+msgid "No se pudo preparar el cifrado"
+msgstr "Could not prepare encryption"
 
 #: bitgnome/prefs.py bitgnome/window.py
 msgid "Gestionar perfiles"
@@ -595,8 +798,34 @@ msgid "Todo listo"
 msgstr "All set"
 
 #: bitgnome/prefs.py
+msgid "Servidor desconocido"
+msgstr "Unknown server"
+
+#: bitgnome/prefs.py
 msgid "Hay un problema"
 msgstr "There is a problem"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "¿Confiar en {host}?"
+msgstr "Trust {host}?"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid ""
+"Compara esta huella con la del servidor antes de aceptarla. Si no coincide, "
+"alguien puede estar suplantándolo.\n"
+"\n"
+"{prints}"
+msgstr ""
+"Compare this fingerprint with the server's before accepting it. If it does "
+"not match, someone may be impersonating it.\n"
+"\n"
+"{prints}"
+
+#: bitgnome/prefs.py
+msgid "Confiar"
+msgstr "Trust"
 
 #: bitgnome/prefs.py bitgnome/settings_sheet.py bitgnome/wizard.py
 msgid "No se pudo guardar la configuración"
@@ -631,6 +860,10 @@ msgstr "Store snapshots in"
 msgid "Cambiar…"
 msgstr "Change…"
 
+#: bitgnome/prefs.py
+msgid "Escribe una ruta o usa «Cambiar…»"
+msgstr "Type a path or use \"Change…\""
+
 #: bitgnome/prefs.py bitgnome/settings_sheet.py
 msgid "Servidor"
 msgstr "Server"
@@ -664,6 +897,10 @@ msgid "Probar"
 msgstr "Test"
 
 #: bitgnome/prefs.py
+msgid "Confiar en el servidor…"
+msgstr "Trust the server…"
+
+#: bitgnome/prefs.py
 msgid "Programación"
 msgstr "Schedule"
 
@@ -674,6 +911,70 @@ msgstr "Schedule snapshots"
 #: bitgnome/prefs.py
 msgid "Entrada de cron gestionada por Back In Time"
 msgstr "cron entry managed by Back In Time"
+
+#: bitgnome/prefs.py
+msgid "Hora"
+msgstr "Hour"
+
+#: bitgnome/prefs.py
+msgid "Minuto"
+msgstr "Minute"
+
+#: bitgnome/prefs.py
+msgid "Día de la semana"
+msgstr "Day of the week"
+
+#: bitgnome/prefs.py bitgnome/ui.py
+msgid "lunes"
+msgstr "Monday"
+
+#: bitgnome/prefs.py bitgnome/ui.py
+msgid "martes"
+msgstr "Tuesday"
+
+#: bitgnome/prefs.py bitgnome/ui.py
+msgid "miércoles"
+msgstr "Wednesday"
+
+#: bitgnome/prefs.py bitgnome/ui.py
+msgid "jueves"
+msgstr "Thursday"
+
+#: bitgnome/prefs.py bitgnome/ui.py
+msgid "viernes"
+msgstr "Friday"
+
+#: bitgnome/prefs.py bitgnome/ui.py
+msgid "sábado"
+msgstr "Saturday"
+
+#: bitgnome/prefs.py bitgnome/ui.py
+msgid "domingo"
+msgstr "Sunday"
+
+#: bitgnome/prefs.py
+msgid "Día del mes"
+msgstr "Day of the month"
+
+#: bitgnome/prefs.py
+msgid "Horas (ej. 8,12,18)"
+msgstr "Hours (e.g. 8,12,18)"
+
+#: bitgnome/prefs.py
+msgid "Repetir cada"
+msgstr "Repeat every"
+
+#: bitgnome/prefs.py
+msgid "Periodo de repetición"
+msgstr "Repeat interval"
+
+#: bitgnome/prefs.py
+msgid "Unidad de repetición"
+msgstr "Repeat unit"
+
+#: bitgnome/prefs.py
+msgid "Escribe horas de 0 a 23 separadas por comas, o */N"
+msgstr "Type hours from 0 to 23 separated by commas, or */N"
 
 #: bitgnome/prefs.py
 #, python-brace-format
@@ -688,6 +989,26 @@ msgid ""
 msgstr ""
 "This mode needs a guided flow that is not available yet. Use Manage profiles "
 "with an existing profile or create a new one before changing the mode."
+
+#: bitgnome/prefs.py
+msgid ""
+"El destino de un perfil cifrado no se cambia desde aquí: crea un perfil "
+"nuevo para conservar las copias anteriores."
+msgstr ""
+"The destination of an encrypted profile is not changed from here: create a "
+"new profile to keep the previous backups."
+
+#: bitgnome/prefs.py
+msgid "No se pudo cambiar el destino"
+msgstr "Could not change the destination"
+
+#: bitgnome/prefs.py
+msgid ""
+"Este perfil está cifrado. Crea un perfil nuevo para no ocultar las copias "
+"que ya tiene."
+msgstr ""
+"This profile is encrypted. Create a new profile so the backups it already "
+"has are not hidden."
 
 #: bitgnome/prefs.py bitgnome/settings_sheet.py
 msgid "Elegir carpeta de destino"
@@ -765,17 +1086,14 @@ msgstr "Age"
 msgid "Eliminar instantáneas más antiguas de"
 msgstr "Delete snapshots older than"
 
-#: bitgnome/prefs.py bitgnome/retention.py bitgnome/settings_sheet.py
-msgid "días"
-msgstr "days"
-
-#: bitgnome/prefs.py bitgnome/retention.py bitgnome/settings_sheet.py
-msgid "semanas"
-msgstr "weeks"
-
-#: bitgnome/prefs.py bitgnome/retention.py bitgnome/settings_sheet.py
-msgid "años"
-msgstr "years"
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid ""
+"Este perfil usa {unit} y el motor no borra con esa unidad: no se eliminará "
+"nada hasta que elijas días, semanas o años."
+msgstr ""
+"This profile uses {unit} and the engine does not remove by that unit: "
+"nothing will be deleted until you choose days, weeks or years."
 
 #: bitgnome/prefs.py
 msgid "Eliminación inteligente"
@@ -952,6 +1270,32 @@ msgid_plural "{n} días"
 msgstr[0] "{n} day"
 msgstr[1] "{n} days"
 
+#: bitgnome/retention.py
+#, python-brace-format
+msgid ""
+"Borra las instantáneas más antiguas cuando el destino baja de {value} {unit} "
+"libres"
+msgstr ""
+"Deletes the oldest snapshots when the destination drops below {value} {unit} "
+"free"
+
+#: bitgnome/retention.py
+#, python-brace-format
+msgid ""
+"Borra las instantáneas más antiguas cuando quedan menos del {value} % de "
+"inodos libres"
+msgstr ""
+"Deletes the oldest snapshots when less than {value} % of the inodes are free"
+
+#: bitgnome/retention.py
+#, python-brace-format
+msgid ""
+"Borrado inteligente: conserva todas {keep_all} días, una al día {per_day} "
+"días, una por semana {per_week} semanas y una al mes {per_month} meses"
+msgstr ""
+"Smart removal: keeps them all for {keep_all} days, one a day for {per_day} "
+"days, one a week for {per_week} weeks and one a month for {per_month} months"
+
 #: bitgnome/settings_sheet.py
 msgid "Manual"
 msgstr "Manual"
@@ -1021,14 +1365,6 @@ msgid "Cada año"
 msgstr "Every year"
 
 #: bitgnome/settings_sheet.py
-msgid "horas"
-msgstr "hours"
-
-#: bitgnome/settings_sheet.py
-msgid "meses"
-msgstr "months"
-
-#: bitgnome/settings_sheet.py
 msgid "Cerrar ajustes"
 msgstr "Close settings"
 
@@ -1044,6 +1380,10 @@ msgstr "What gets backed up"
 #: bitgnome/settings_sheet.py
 msgid "+ Añadir carpeta"
 msgstr "+ Add folder"
+
+#: bitgnome/settings_sheet.py
+msgid "Esa carpeta ya está en la lista"
+msgstr "That folder is already in the list"
 
 #: bitgnome/settings_sheet.py
 msgid "Cada cuánto"
@@ -1150,6 +1490,11 @@ msgstr "{kind} encryption, use Manage profiles"
 msgid "Cifrado"
 msgstr "Encryption"
 
+#: bitgnome/settings_sheet.py
+#, python-brace-format
+msgid "No se pudo cambiar el destino: {error}"
+msgstr "Could not change the destination: {error}"
+
 #: bitgnome/settings_sheet.py bitgnome/wizard.py
 msgid "Conservación"
 msgstr "Retention"
@@ -1198,6 +1543,10 @@ msgstr "*/node_modules, *.tmp…"
 #: bitgnome/settings_sheet.py
 msgid "Añadir"
 msgstr "Add"
+
+#: bitgnome/settings_sheet.py
+msgid "Ese patrón ya está en la lista"
+msgstr "That pattern is already in the list"
 
 #: bitgnome/settings_sheet.py
 msgid "Sin exclusiones"
@@ -1334,34 +1683,6 @@ msgstr "November"
 #: bitgnome/ui.py
 msgid "diciembre"
 msgstr "December"
-
-#: bitgnome/ui.py
-msgid "lunes"
-msgstr "Monday"
-
-#: bitgnome/ui.py
-msgid "martes"
-msgstr "Tuesday"
-
-#: bitgnome/ui.py
-msgid "miércoles"
-msgstr "Wednesday"
-
-#: bitgnome/ui.py
-msgid "jueves"
-msgstr "Thursday"
-
-#: bitgnome/ui.py
-msgid "viernes"
-msgstr "Friday"
-
-#: bitgnome/ui.py
-msgid "sábado"
-msgstr "Saturday"
-
-#: bitgnome/ui.py
-msgid "domingo"
-msgstr "Sunday"
 
 #: bitgnome/ui.py
 #, python-brace-format
@@ -1626,6 +1947,10 @@ msgid "Comparar con la anterior"
 msgstr "Compare with the previous one"
 
 #: bitgnome/window.py
+msgid "Nombrar esta instantánea…"
+msgstr "Name this snapshot…"
+
+#: bitgnome/window.py
 msgid "Eliminar esta instantánea"
 msgstr "Delete this snapshot"
 
@@ -1719,6 +2044,14 @@ msgid "No se pudo montar el destino: {message}"
 msgstr "Could not mount the destination: {message}"
 
 #: bitgnome/window.py
+msgid ""
+"El perfil cifrado sigue bloqueado. Vuelve a intentarlo cuando quieras ver "
+"las copias"
+msgstr ""
+"The encrypted profile is still locked. Try again when you want to see the "
+"backups"
+
+#: bitgnome/window.py
 #, python-brace-format
 msgid "No se pudo guardar la contraseña: {error}"
 msgstr "Could not save the password: {error}"
@@ -1791,9 +2124,16 @@ msgid "{day} · {time}"
 msgstr "{day} · {time}"
 
 #: bitgnome/window.py
-#, python-brace-format
-msgid "punto {index} de {total}"
-msgstr "point {index} of {total}"
+msgid "Fecha desconocida"
+msgstr "Unknown date"
+
+#: bitgnome/window.py
+msgid "No se pudo leer la fecha de este punto"
+msgstr "The date of this point could not be read"
+
+#: bitgnome/window.py
+msgid "Punto sin fecha"
+msgstr "Point with no date"
 
 #: bitgnome/window.py
 msgid "Creando copia…"
@@ -1851,6 +2191,16 @@ msgstr "Destination · <b>{name}</b>"
 #: bitgnome/window.py
 msgid "Destino · sin configurar"
 msgstr "Destination · not configured"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "punto {index} de {total}"
+msgstr "point {index} of {total}"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "{text} · protegido: «{name}»"
+msgstr "{text} · protected: \"{name}\""
 
 #: bitgnome/window.py
 msgid "sin fecha"
@@ -1930,6 +2280,10 @@ msgstr "{count} snapshots outside retention: {lost} files exist only there"
 #: bitgnome/window.py
 msgid "Todavía no hay instantáneas"
 msgstr "There are no snapshots yet"
+
+#: bitgnome/window.py
+msgid "El motor no borrará ninguna instantánea"
+msgstr "The engine will not delete any snapshot"
 
 #: bitgnome/window.py
 msgid "No hay instantáneas fuera de retención"
@@ -2069,6 +2423,10 @@ msgid "Ver registro"
 msgstr "See log"
 
 #: bitgnome/window.py
+msgid "dejar de copiar una carpeta"
+msgstr "stop backing up a folder"
+
+#: bitgnome/window.py
 msgid "No se pudo guardar el cambio"
 msgstr "Could not save the change"
 
@@ -2106,20 +2464,74 @@ msgid "«{name}» dejará de copiarse"
 msgstr "\"{name}\" will stop being backed up"
 
 #: bitgnome/window.py
+msgid "volver a copiar una carpeta"
+msgstr "back up a folder again"
+
+#: bitgnome/window.py
 msgid "Vuelve a estar protegida"
 msgstr "It is protected again"
+
+#: bitgnome/window.py
+msgid "volver a copiar un archivo"
+msgstr "back up a file again"
 
 #: bitgnome/window.py
 msgid "Sigue protegido"
 msgstr "It stays protected"
 
 #: bitgnome/window.py
-msgid "borrar una instantánea"
-msgstr "delete a snapshot"
+msgid "nombrar una instantánea"
+msgstr "name a snapshot"
 
 #: bitgnome/window.py
 msgid "Elige un punto en el tiempo primero"
 msgstr "Pick a point in time first"
+
+#: bitgnome/window.py
+msgid "Nombrar este punto en el tiempo"
+msgstr "Name this point in time"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid ""
+"Un punto con nombre no se elimina automáticamente por antigüedad. Deja el "
+"nombre vacío para quitarle la protección.\n"
+"\n"
+"Instantánea del {label}."
+msgstr ""
+"A named point is not removed automatically by age. Leave the name empty to "
+"drop the protection.\n"
+"\n"
+"Snapshot from {label}."
+
+#: bitgnome/window.py
+msgid "Nombre de la instantánea"
+msgstr "Snapshot name"
+
+#: bitgnome/window.py
+msgid "Guardar"
+msgstr "Save"
+
+#: bitgnome/window.py
+msgid "nombrado"
+msgstr "naming"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Error al nombrar: {error}"
+msgstr "Naming error: {error}"
+
+#: bitgnome/window.py
+msgid "Punto protegido de la eliminación automática"
+msgstr "This point is protected from automatic removal"
+
+#: bitgnome/window.py
+msgid "Nombre quitado"
+msgstr "Name removed"
+
+#: bitgnome/window.py
+msgid "borrar una instantánea"
+msgstr "delete a snapshot"
 
 #: bitgnome/window.py
 msgid "¿Eliminar este punto en el tiempo?"
@@ -2364,10 +2776,6 @@ msgstr "Choose a destination for the backups"
 #: bitgnome/wizard.py
 msgid "Elige una carpeta nueva o vacía para cifrar"
 msgstr "Choose a new or empty folder to encrypt"
-
-#: bitgnome/wizard.py
-msgid "Preparando el cifrado…"
-msgstr "Preparing encryption…"
 
 #: bitgnome/wizard.py
 #, python-brace-format
