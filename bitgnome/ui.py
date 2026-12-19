@@ -5,7 +5,7 @@ import gi
 
 gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
-from gi.repository import Adw, Gdk, Gtk, Pango  # noqa: E402
+from gi.repository import Adw, Gdk, GLib, Gtk, Pango  # noqa: E402
 
 from bitgnome.i18n import _, ngettext  # noqa: E402
 
@@ -230,30 +230,55 @@ def destination_warning(path, source):
             .format(folder=source))
 
 
+def _choose(parent, title, pick, action, on_path):
+    """Ask for a path and hand it to ``on_path``; nothing happens on cancel.
+
+    ``Gtk.FileChooserNative`` has been deprecated since GTK 4.10 in favour
+    of ``Gtk.FileDialog``, which is asynchronous: instead of a ``response``
+    signal it takes a callback and returns the ``GFile`` through
+    ``<pick>_finish()``. Dismissing it is reported by raising
+    ``GLib.Error`` (``GTK_DIALOG_ERROR_DISMISSED``), not by returning None,
+    so the cancel path is an except branch and not a response comparison.
+
+    The old class is kept for GTK 4.8, the baseline this frontend states,
+    where ``Gtk.FileDialog`` does not exist yet.
+    """
+    if not hasattr(Gtk, 'FileDialog'):
+        dialog = Gtk.FileChooserNative(title=title, transient_for=parent,
+                                       action=action)
+
+        def on_response(dlg, response):
+            chosen = dlg.get_file() if response == Gtk.ResponseType.ACCEPT \
+                else None
+            if chosen is not None and chosen.get_path():
+                on_path(chosen.get_path())
+
+        dialog.connect('response', on_response)
+        dialog.show()
+        return dialog
+
+    dialog = Gtk.FileDialog(title=title, modal=True)
+    finish = getattr(dialog, f'{pick}_finish')
+
+    def on_done(_dialog, result, *_args):
+        try:
+            chosen = finish(result)
+        except GLib.Error:
+            # The user closed it: that is not a failure to report.
+            return
+        if chosen is not None and chosen.get_path():
+            on_path(chosen.get_path())
+
+    getattr(dialog, pick)(parent, None, on_done)
+    return dialog
+
+
 def choose_folder(parent, title, on_path):
-    """Native folder chooser; calls on_path(path) on accept."""
-    dialog = Gtk.FileChooserNative(title=title, transient_for=parent,
-                                   action=Gtk.FileChooserAction.SELECT_FOLDER)
-
-    def on_response(dlg, response):
-        if response == Gtk.ResponseType.ACCEPT:
-            folder = dlg.get_file()
-            if folder:
-                on_path(folder.get_path())
-
-    dialog.connect('response', on_response)
-    dialog.show()
+    """Folder chooser; calls on_path(path) with the folder that was picked."""
+    return _choose(parent, title, 'select_folder',
+                   Gtk.FileChooserAction.SELECT_FOLDER, on_path)
 
 
-def choose_path(parent, title, action, on_path):
-    dialog = Gtk.FileChooserNative(title=title, transient_for=parent,
-                                   action=action)
-
-    def on_response(dlg, response):
-        if response == Gtk.ResponseType.ACCEPT:
-            folder = dlg.get_file()
-            if folder:
-                on_path(folder.get_path())
-
-    dialog.connect('response', on_response)
-    dialog.show()
+def choose_file(parent, title, on_path):
+    """File chooser; calls on_path(path) with the file that was picked."""
+    return _choose(parent, title, 'open', Gtk.FileChooserAction.OPEN, on_path)

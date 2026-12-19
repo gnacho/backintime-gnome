@@ -684,21 +684,13 @@ class PreferencesWindow(Adw.PreferencesWindow):
         if not self._destination_editable():
             self._refuse_destination_change()
             return
-        dlg = Gtk.FileChooserNative(title=_('Elegir carpeta de destino'),
-                                    transient_for=self,
-                                    action=Gtk.FileChooserAction.SELECT_FOLDER)
+        def on_path(path):
+            self.path_entry.set_text(path)
+            # A failure here used to be swallowed by the main loop,
+            # leaving the entry showing a path that was never saved.
+            self._set_destination(path)
 
-        def on_response(d, response):
-            if response == Gtk.ResponseType.ACCEPT:
-                f = d.get_file()
-                if f:
-                    self.path_entry.set_text(f.get_path())
-                    # A failure here used to be swallowed by the main loop,
-                    # leaving the entry showing a path that was never saved.
-                    self._set_destination(f.get_path())
-
-        dlg.connect('response', on_response)
-        dlg.show()
+        ui.choose_folder(self, _('Elegir carpeta de destino'), on_path)
 
     # ------------------------------------------------------------- include
     def _include_page(self):
@@ -715,11 +707,11 @@ class PreferencesWindow(Adw.PreferencesWindow):
         add_row = Adw.ActionRow(title=_('Añadir…'))
         box = Gtk.Box(spacing=6, valign=Gtk.Align.CENTER)
         folder_btn = Gtk.Button(label=_('Carpeta…'))
-        folder_btn.connect('clicked', self._add_include,
-                           Gtk.FileChooserAction.SELECT_FOLDER)
+        # 0 and 1 are the include types the core stores, so the button says
+        # what it adds instead of saying which dialog to open.
+        folder_btn.connect('clicked', self._add_include, 0)
         file_btn = Gtk.Button(label=_('Archivo…'))
-        file_btn.connect('clicked', self._add_include,
-                         Gtk.FileChooserAction.OPEN)
+        file_btn.connect('clicked', self._add_include, 1)
         box.append(folder_btn)
         box.append(file_btn)
         add_row.add_suffix(box)
@@ -748,18 +740,8 @@ class PreferencesWindow(Adw.PreferencesWindow):
             self.include_group.add(row)
             self._include_rows.append(row)
 
-    def _add_include(self, _btn, action):
-        dlg = Gtk.FileChooserNative(title=_('Añadir a la copia'),
-                                    transient_for=self, action=action)
-
-        def on_response(d, response):
-            if response != Gtk.ResponseType.ACCEPT:
-                return
-            f = d.get_file()
-            if not f:
-                return
-            path = f.get_path()
-            ftype = 0 if action == Gtk.FileChooserAction.SELECT_FOLDER else 1
+    def _add_include(self, _btn, ftype):
+        def on_path(path):
             entries = self._includes()
             entries, added = _backend.with_include(entries, path, ftype)
             if not added:
@@ -770,8 +752,8 @@ class PreferencesWindow(Adw.PreferencesWindow):
             self._save()
             self._fill_include()
 
-        dlg.connect('response', on_response)
-        dlg.show()
+        pick = ui.choose_folder if ftype == 0 else ui.choose_file
+        pick(self, _('Añadir a la copia'), on_path)
 
     def _remove_include(self, _btn, path, ftype):
         entries = [e for e in self.cfg.include() if e != (path, ftype)]
