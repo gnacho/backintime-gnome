@@ -122,12 +122,20 @@ class SettingsSheet(Adw.Window):
         if self._error_label is not None:
             self._error_label.set_text(message)
 
-    def _save(self):
+    def _save(self, notify=True):
+        """Write the configuration, and say so unless the caller will.
+
+        Callers that follow the save with a richer notification
+        (on_change(reload=True) or on_change(retention=True)) pass
+        notify=False: emitting both meant two full passes of
+        _refresh_cron() + _update_hero() + render_files(), the first of them
+        with the window still pointing at the old destination.
+        """
         ok = ui.save(self.cfg)
         if self._error_label is not None:
             self._error_label.set_text('' if ok
                                        else _('No se pudo guardar la configuración'))
-        if self.on_change:
+        if notify and self.on_change:
             self.on_change()
         return ok
 
@@ -311,15 +319,26 @@ class SettingsSheet(Adw.Window):
             return
 
         def on_path(path):
+            # The folder chooser is asynchronous: a scheduled copy, or one
+            # the user started from the window, can begin while it is open.
+            # Checking only before opening it meant the new destination was
+            # written mid-copy and the window refused the reload afterwards,
+            # leaving the engine on one destination and the list on another.
+            if self._parent_busy():
+                return
             try:
                 self.backend.set_destination_path(path)
-                self._save()
+                self._save(notify=False)
                 if self.destination_row.subtitle is not None:
                     self.destination_row.subtitle.set_text(path)
                 if self.on_change:
                     self.on_change(reload=True)
-            except Exception:  # noqa: BLE001
-                pass
+            except Exception as exc:  # noqa: BLE001
+                # Every other failure in this file is shown; this one was
+                # the only silent pass.
+                self._show_error(
+                    _('No se pudo cambiar el destino: {error}').format(
+                        error=exc))
 
         ui.choose_folder(self, _('Elegir carpeta de destino'), on_path)
 
@@ -366,7 +385,7 @@ class SettingsSheet(Adw.Window):
                 self.cfg.setRemoveOldSnapshots(True, 1, units.YEAR)
             else:
                 self.cfg.setRemoveOldSnapshots(True, 2, units.YEAR)
-            self._save()
+            self._save(notify=False)
             if self.on_change:
                 self.on_change(retention=True)
         except Exception:  # noqa: BLE001
