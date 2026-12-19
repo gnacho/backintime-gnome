@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # restores the variable itself, so it is unaffected.
 ENV = dict(os.environ, BACKINTIME_GNOME_LANG='es')
 CHECKS = [
+    [sys.executable, 'tests/test_desktop_entry.py'],
     [sys.executable, 'tests/test_cron_status.py'],
     [sys.executable, 'tests/test_cron_profile.py'],
     [sys.executable, 'tests/test_schedule_controls.py'],
