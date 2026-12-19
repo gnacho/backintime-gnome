@@ -97,7 +97,10 @@ class EncryptionUiTests(unittest.TestCase):
         self.wizard.destination = self.home.name + '/new-encrypted'
         self.wizard.password_entry.set_text('same-secret')
         self.wizard.password_confirm.set_text('same-secret')
+        # The guard reads the destination strictly, so that an unreadable
+        # destination is not taken for an empty one.
         self.app.backend.list_snapshots = lambda: [object()]
+        self.app.backend.list_snapshots_strict = lambda: [object()]
         original = self.app.backend.profile_mode()
         with mock.patch('bitgnome.wizard.Worker', inline_worker):
             self.wizard._apply()

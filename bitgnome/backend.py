@@ -366,10 +366,22 @@ class Backend:
             raise RuntimeError(
                 _('No cambies el destino de un perfil cifrado desde aquí. '
                   'Crea un perfil nuevo para conservar las copias anteriores.'))
-        if previous_mode != 'local_gocryptfs' and self.list_snapshots():
-            raise RuntimeError(
-                _('El perfil actual ya tiene copias. Crea un perfil nuevo '
-                  'para no ocultar las instantáneas sin cifrar.'))
+        if previous_mode != 'local_gocryptfs':
+            # Read the current destination strictly: with the disk unplugged
+            # list_snapshots() answers [], this guard never fires and the
+            # store ends up written on the root filesystem, under the path
+            # where the disk mounts, hiding the snapshots it already holds.
+            try:
+                existing = self.list_snapshots_strict()
+            except Exception as exc:  # noqa: BLE001
+                raise RuntimeError(
+                    _('No se puede leer el destino actual del perfil: {error}. '
+                      'Conecta y monta el disco de destino antes de activar '
+                      'el cifrado.').format(error=exc)) from exc
+            if existing:
+                raise RuntimeError(
+                    _('El perfil actual ya tiene copias. Crea un perfil nuevo '
+                      'para no ocultar las instantáneas sin cifrar.'))
         if not destination_is_empty_or_initialized(destination):
             raise RuntimeError(
                 _('Elige una carpeta nueva o vacía, o un destino Gocryptfs '
@@ -391,7 +403,17 @@ class Backend:
         try:
             self.release_mount()
             self._snapshots = None
-            Path(destination).mkdir(parents=True, exist_ok=True)
+            # Create the destination folder, never the tree above it:
+            # mkdir(parents=True) on /run/media/user/DISK/backups with the
+            # disk unplugged builds the whole mount point on the root
+            # filesystem and initialises the store there.
+            parent = Path(destination).parent
+            if not parent.is_dir():
+                raise RuntimeError(
+                    _('La carpeta que contiene el destino no existe: {path}. '
+                      'Si está en un disco externo, conéctalo y comprueba que '
+                      'está montado antes de continuar.').format(path=parent))
+            Path(destination).mkdir(exist_ok=True)
             writable, probe_error = write_probe(destination)
             if not writable:
                 raise RuntimeError(probe_error)
@@ -868,16 +890,27 @@ class Backend:
             self.unmount_manager(manager)
 
     # -- snapshots ------------------------------------------------------
+    def list_snapshots_strict(self):
+        """Like list_snapshots(), but an unreadable destination raises.
+
+        list_snapshots() answers [] for every failure, so "the disk is not
+        plugged in" looks exactly like "this profile has no snapshots". Any
+        guard that protects existing data has to tell them apart.
+        """
+        if not self.cfg:
+            raise RuntimeError(self.error or _('Núcleo no disponible'))
+        kwargs = {'includeNewSnapshot': False, 'reverse': True}
+        with self.mounted() as mounted_path:
+            if mounted_path is not None:
+                kwargs['mounted_path'] = mounted_path
+            return list(snapshots.listSnapshots(self.cfg, **kwargs))
+
     def list_snapshots(self):
         """List of SID objects, newest first. Empty list on error."""
         if not self.cfg:
             return []
         try:
-            kwargs = {'includeNewSnapshot': False, 'reverse': True}
-            with self.mounted() as mounted_path:
-                if mounted_path is not None:
-                    kwargs['mounted_path'] = mounted_path
-                return list(snapshots.listSnapshots(self.cfg, **kwargs))
+            return self.list_snapshots_strict()
         except Exception as exc:          # noqa: BLE001
             logger.debug(f'listSnapshots failed: {exc}')
             return []
