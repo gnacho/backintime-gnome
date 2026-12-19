@@ -11,6 +11,7 @@ gi.require_version('Adw', '1')
 from gi.repository import Adw, Gtk  # noqa: E402
 
 from . import backend as _backend  # noqa: E402
+from . import ui  # noqa: E402
 from .i18n import _  # noqa: E402
 from .settings_sheet import MODE_LABELS  # noqa: E402
 
@@ -337,12 +338,193 @@ class PreferencesWindow(Adw.PreferencesWindow):
         def on_sched(r, *_):
             self.cfg.setScheduleMode(modes[r.get_selected()])
             self._save()
+            self._update_schedule_visibility()
 
         sched_row.connect('notify::selected', on_sched)
         sched_group.add(sched_row)
+        self.schedule_row = sched_row
+        self._schedule_mode_list = modes
+        self._build_schedule_details(sched_group)
         page.add(sched_group)
 
         return page
+
+    # ------------------------------------------------------- schedule bits
+    def _selected_schedule_name(self):
+        """The name of the mode on screen, not the one in the config.
+
+        The dropdown writes the config on every change, but reading the
+        widget keeps the controls in step even when that write fails.
+        """
+        modes = getattr(self, '_schedule_mode_list', None) or []
+        row = getattr(self, 'schedule_row', None)
+        if row is None or not modes:
+            return ''
+        index = row.get_selected()
+        if index < 0 or index >= len(modes):
+            return ''
+        return getattr(modes[index], 'name', str(modes[index]))
+
+    def _build_schedule_details(self, group):
+        """The hour, day and custom-hour controls for the chosen mode.
+
+        The engine has had setScheduleTime, setScheduleWeekday,
+        setScheduleDay, setCustomBackupTime and the two repeatedly setters
+        all along, and none was wired up: a daily copy ran at whatever hour
+        the config happened to carry, and CUSTOM_HOUR and REPEATEDLY were
+        selectable with nothing to set their values with.
+        """
+        cfg = self.cfg
+
+        # Hour of the day. Only read by the core for DAY, WEEK, MONTH and
+        # YEAR (config.scheduleTime's own note).
+        try:
+            hour, minute = cfg.scheduleHourMinute()
+        except Exception:  # noqa: BLE001
+            hour, minute = 0, 0
+        self.schedule_time_row = Adw.ActionRow(title=_('Hora'))
+        self.schedule_hour_spin = Gtk.SpinButton(
+            adjustment=Gtk.Adjustment(value=hour, lower=0, upper=23,
+                                      step_increment=1),
+            valign=Gtk.Align.CENTER, numeric=True, wrap=True)
+        self.schedule_minute_spin = Gtk.SpinButton(
+            adjustment=Gtk.Adjustment(value=minute, lower=0, upper=59,
+                                      step_increment=5),
+            valign=Gtk.Align.CENTER, numeric=True, wrap=True)
+        for spin, label in ((self.schedule_hour_spin, _('Hora')),
+                            (self.schedule_minute_spin, _('Minuto'))):
+            spin.set_width_chars(2)
+            ui.a11y(spin, label)
+            spin.connect('value-changed', self._save_schedule_time)
+        self.schedule_time_row.add_suffix(self.schedule_hour_spin)
+        self.schedule_time_row.add_suffix(
+            Gtk.Label(label=':', valign=Gtk.Align.CENTER))
+        self.schedule_time_row.add_suffix(self.schedule_minute_spin)
+        group.add(self.schedule_time_row)
+
+        # Day of the week, 1 = Monday to 7 = Sunday in the core.
+        self.schedule_weekday_row = Adw.ComboRow(title=_('Día de la semana'))
+        self.schedule_weekday_row.set_model(Gtk.StringList.new(
+            [_('lunes'), _('martes'), _('miércoles'), _('jueves'),
+             _('viernes'), _('sábado'), _('domingo')]))
+        try:
+            weekday = int(cfg.scheduleWeekday())
+        except Exception:  # noqa: BLE001
+            weekday = 7
+        self.schedule_weekday_row.set_selected(min(max(weekday, 1), 7) - 1)
+        self.schedule_weekday_row.connect(
+            'notify::selected', self._save_schedule_weekday)
+        group.add(self.schedule_weekday_row)
+
+        # Day of the month. The core caps it at 28 so every month has one.
+        self.schedule_day_row = Adw.ActionRow(title=_('Día del mes'))
+        try:
+            day = int(cfg.scheduleDay())
+        except Exception:  # noqa: BLE001
+            day = 1
+        self.schedule_day_spin = Gtk.SpinButton(
+            adjustment=Gtk.Adjustment(value=min(max(day, 1), 28), lower=1,
+                                      upper=28, step_increment=1),
+            valign=Gtk.Align.CENTER, numeric=True)
+        ui.a11y(self.schedule_day_spin, _('Día del mes'))
+        self.schedule_day_spin.connect(
+            'value-changed', self._save_schedule_day)
+        self.schedule_day_row.add_suffix(self.schedule_day_spin)
+        group.add(self.schedule_day_row)
+
+        # Custom hours: the core takes "8,12,18,23" or "*/3".
+        try:
+            custom = str(cfg.customBackupTime())
+        except Exception:  # noqa: BLE001
+            custom = '8,12,18,23'
+        self.schedule_custom_row = Adw.EntryRow(title=_('Horas (ej. 8,12,18)'))
+        self.schedule_custom_row.set_text(custom)
+        self.schedule_custom_row.set_show_apply_button(True)
+        self.schedule_custom_row.connect('apply', self._save_custom_hours)
+        self.schedule_custom_error = Gtk.Label(xalign=0, wrap=True)
+        self.schedule_custom_error.add_css_class('rw-wiz-sub')
+        self.schedule_custom_error.set_visible(False)
+        self.schedule_custom_row.add_suffix(self.schedule_custom_error)
+        group.add(self.schedule_custom_row)
+
+        # Repeatedly / udev: a period and its unit.
+        self.schedule_repeat_row = Adw.ActionRow(title=_('Repetir cada'))
+        try:
+            period = int(cfg.scheduleRepeatedPeriod())
+        except Exception:  # noqa: BLE001
+            period = 1
+        self.schedule_period_spin = Gtk.SpinButton(
+            adjustment=Gtk.Adjustment(value=max(period, 1), lower=1,
+                                      upper=9999, step_increment=1),
+            valign=Gtk.Align.CENTER, numeric=True)
+        ui.a11y(self.schedule_period_spin, _('Periodo de repetición'))
+        self.schedule_period_spin.connect(
+            'value-changed', self._save_schedule_repeat)
+        self._repeat_units = [10, 20, 30, 40]
+        self.schedule_unit_combo = Gtk.DropDown.new_from_strings(
+            [_('horas'), _('días'), _('semanas'), _('meses')])
+        try:
+            unit = cfg.scheduleRepeatedUnit()
+            unit = int(getattr(unit, 'value', unit))
+        except Exception:  # noqa: BLE001
+            unit = 20
+        self.schedule_unit_combo.set_selected(
+            self._repeat_units.index(unit) if unit in self._repeat_units
+            else 1)
+        self.schedule_unit_combo.set_valign(Gtk.Align.CENTER)
+        ui.a11y(self.schedule_unit_combo, _('Unidad de repetición'))
+        self.schedule_unit_combo.connect(
+            'notify::selected', self._save_schedule_repeat)
+        self.schedule_repeat_row.add_suffix(self.schedule_period_spin)
+        self.schedule_repeat_row.add_suffix(self.schedule_unit_combo)
+        group.add(self.schedule_repeat_row)
+
+        self._update_schedule_visibility()
+
+    def _update_schedule_visibility(self):
+        """Show only the controls the chosen mode actually uses."""
+        name = self._selected_schedule_name()
+        self.schedule_time_row.set_visible(
+            name in ('DAY', 'WEEK', 'MONTH', 'YEAR'))
+        self.schedule_weekday_row.set_visible(name == 'WEEK')
+        self.schedule_day_row.set_visible(name in ('MONTH', 'YEAR'))
+        self.schedule_custom_row.set_visible(name == 'CUSTOM_HOUR')
+        self.schedule_repeat_row.set_visible(name in ('REPEATEDLY', 'UDEV'))
+
+    def _save_schedule_time(self, *_args):
+        hour = self.schedule_hour_spin.get_value_as_int()
+        minute = self.schedule_minute_spin.get_value_as_int()
+        self.cfg.setScheduleTime(hour * 100 + minute)
+        self._save()
+
+    def _save_schedule_weekday(self, *_args):
+        self.cfg.setScheduleWeekday(
+            self.schedule_weekday_row.get_selected() + 1)
+        self._save()
+
+    def _save_schedule_day(self, *_args):
+        self.cfg.setScheduleDay(self.schedule_day_spin.get_value_as_int())
+        self._save()
+
+    def _save_custom_hours(self, *_args):
+        text = self.schedule_custom_row.get_text().strip()
+        if not _backend.custom_hours_are_valid(text):
+            # Writing it anyway leaves a crontab the core cannot build, and
+            # the copy silently stops running.
+            self.schedule_custom_error.set_text(
+                _('Escribe horas de 0 a 23 separadas por comas, o */N'))
+            self.schedule_custom_error.set_visible(True)
+            return
+        self.schedule_custom_error.set_visible(False)
+        self.cfg.setCustomBackupTime(text)
+        self._save()
+
+    def _save_schedule_repeat(self, *_args):
+        self.cfg.setScheduleRepeatedPeriod(
+            self.schedule_period_spin.get_value_as_int())
+        self.cfg.setScheduleRepeatedUnit(
+            self._repeat_units[self.schedule_unit_combo.get_selected()])
+        self._save()
 
     def _schedule_modes(self):
         """Every schedule mode the loaded core knows about."""

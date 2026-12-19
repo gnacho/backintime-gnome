@@ -212,6 +212,27 @@ RETENTION_UNITS = (
 RETENTION_SUPPORTED = ('DAY', 'WEEK', 'YEAR')
 
 
+def custom_hours_are_valid(text):
+    """Whether this is something the hour field of a crontab accepts.
+
+    schedule.create_cron_line() interpolates the string straight into the
+    hour field with no checking at all, so anything typed here lands in the
+    crontab verbatim and the copy just stops running.
+    """
+    text = (text or '').strip()
+    if not text:
+        return False
+    if text.startswith('*/'):
+        step = text[2:]
+        return step.isdigit() and 1 <= int(step) <= 23
+    parts = text.split(',')
+    for part in parts:
+        part = part.strip()
+        if not part.isdigit() or not 0 <= int(part) <= 23:
+            return False
+    return len(parts) == len({p.strip().lstrip('0') or '0' for p in parts})
+
+
 def retention_unit_name(value):
     """The name of the unit the profile stores, or ''."""
     for name, unit_value, _label in RETENTION_UNITS:
