@@ -478,12 +478,13 @@ class DialogTests(unittest.TestCase):
                         'asked for a server')
 
 
-class CoreWorkaroundTests(unittest.TestCase):
-    """The port 22 workaround must not leave the user's config changed (#192).
+class RsyncPortTests(unittest.TestCase):
+    """The core's check commands have to reach the configured port (#192).
 
-    The core builds its deprecated rsync checks without --rsh, so they go
-    to port 22 whatever the profile says. The app turns them off around the
-    validator run on a non-default port and has to put the value back.
+    ``SSHSetupValidator`` builds its rsync commands by hand and never gives
+    them a ``-e``, so they go to rsync's default port whatever the profile
+    says. ``rsync`` reads ``RSYNC_RSH`` in exactly that case, which is what
+    the app sets around the validator run.
     """
 
     def setUp(self):
@@ -491,21 +492,88 @@ class CoreWorkaroundTests(unittest.TestCase):
         self.server = throwaway_ssh(self)
         self.backend = Backend()
         self.addCleanup(self.backend.release_mount)
+        self.backend.cfg.setSshHost(self.server.host)
+        self.backend.cfg.setSshUser(self.server.user)
+        self.backend.cfg.setSshPort(str(self.server.port))
+        self.backend.cfg.setSshPrivateKeyFile(str(self.server.key))
+        # Trusted through the app, as a user who accepted the fingerprint
+        # would have done: the point of the fix is that the rsync the core
+        # builds honours that same decision instead of asking again.
         self.backend.trust_ssh_host(self.server.host, self.server.port,
                                     self.server.known_hosts_lines())
+        self.source = Path(self.home.name, 'origen')
+        self.source.mkdir()
+        (self.source / 'a').write_text('foo')
+        self.target = self.server.remote / 'destino'
+        self.target.mkdir()
 
-    def test_the_check_commands_setting_survives_a_failed_setup(self):
-        before = self.backend.cfg.sshCheckCommands()
-        self.assertTrue(before, 'the core used to default this to true')
-        path = self.server.remote / 'con-cosas'
-        path.mkdir()
-        (path / 'documento.txt').write_text('hola')
+    def bare_rsync(self):
+        """What the core runs: no -e, so the port comes from the env."""
+        return subprocess.run(
+            ['rsync', '--archive', str(self.source / 'a'),
+             f'{self.server.user}@{self.server.host}:{self.target}/'],
+            capture_output=True, text=True, timeout=60)
+
+    def test_a_bare_rsync_does_not_reach_the_configured_port(self):
+        """The premise, measured, not assumed.
+
+        Skips if a future rsync starts reading the ssh config or the port
+        some other way, at which point the variable is belt and braces.
+        """
+        done = self.bare_rsync()
+        if done.returncode == 0:
+            self.skipTest('a bare rsync already reaches this server')
+        self.assertIn('22', done.stderr or '',
+                      'rsync failed for some other reason than the port')
+
+    def rsh(self):
+        """The context manager, or say why its absence is the bug."""
+        manager = getattr(self.backend, '_rsync_over_ssh', None)
+        if manager is None:
+            raise AssertionError(
+                'there is no backend._rsync_over_ssh(): bare rsync commands '
+                'reach the remote host on the default port, so the core '
+                'check commands fail on any server that moved sshd')
+        return manager()
+
+    def test_the_app_points_rsync_at_the_profile_port(self):
+        with self.rsh():
+            self.assertIn(f'-p {self.server.port}',
+                          os.environ.get('RSYNC_RSH', ''))
+            done = self.bare_rsync()
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertTrue((self.target / 'a').exists(),
+                        'rsync reported success and delivered nothing')
+
+    def test_the_variable_is_put_back_afterwards(self):
+        previous = os.environ.get('RSYNC_RSH')
+        self.addCleanup(lambda: os.environ.pop('RSYNC_RSH', None)
+                        if previous is None
+                        else os.environ.update({'RSYNC_RSH': previous}))
+        os.environ['RSYNC_RSH'] = 'ssh -p 2222'
+        with self.rsh():
+            self.assertNotEqual(os.environ['RSYNC_RSH'], 'ssh -p 2222')
+        self.assertEqual(os.environ['RSYNC_RSH'], 'ssh -p 2222')
+
+    def test_an_unset_variable_is_left_unset(self):
+        os.environ.pop('RSYNC_RSH', None)
+        with self.rsh():
+            self.assertIn('RSYNC_RSH', os.environ)
+        self.assertNotIn('RSYNC_RSH', os.environ)
+
+    def test_it_is_put_back_even_when_the_body_raises(self):
+        os.environ.pop('RSYNC_RSH', None)
         with self.assertRaises(RuntimeError):
-            call(self.backend, 'setup_ssh_gocryptfs',
-                 self.server.host, self.server.port, self.server.user,
-                 str(path), 'remote-secret', key_file=str(self.server.key),
-                 save_in_keyring=False, use_ram_cache=False)
-        self.assertEqual(self.backend.cfg.sshCheckCommands(), before)
+            with self.rsh():
+                raise RuntimeError('boom')
+        self.assertNotIn('RSYNC_RSH', os.environ)
+
+    def test_the_check_commands_are_left_switched_on(self):
+        """They used to be turned off here, which lost the hardlink check."""
+        self.assertTrue(self.backend.cfg.sshCheckCommands())
+        with self.rsh():
+            pass
+        self.assertTrue(self.backend.cfg.sshCheckCommands())
 
 
 @unittest.skipUnless(os.environ.get('REWIND_SSH_E2E') == '1',

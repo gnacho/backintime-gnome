@@ -652,6 +652,40 @@ class Backend:
             return False
         return True
 
+    @contextlib.contextmanager
+    def _rsync_over_ssh(self):
+        """Point bare rsync commands at the profile's own SSH settings.
+
+        ``rsync`` reads ``RSYNC_RSH`` when the command carries no ``-e``,
+        which is the case for the core's SSH check commands: they are built
+        by hand and never get one, so without this they reach the remote
+        host on rsync's default port whatever the profile says. Measured
+        against a throwaway sshd on a high port: exit 255 and "connect to
+        host 127.0.0.1 port 22: Connection refused" without the variable,
+        exit 0 and the file delivered with it.
+
+        Preferred over turning the checks off, which was the first way out
+        of #192: they are the only thing that answers whether the remote
+        filesystem supports hardlinks, and finding that out after the first
+        snapshot is finding out too late.
+        """
+        previous = os.environ.get('RSYNC_RSH')
+        command = self.cfg.sshCommand(cmd=None, user_host=False,
+                                      ionice=False, nice=False, prefix=False)
+        # The same file trust_ssh_host() writes to. ssh resolves ~ through
+        # getpwuid() and ignores $HOME, so without this a host the app has
+        # just been told to trust is still refused here (#190).
+        command += ['-o', f'UserKnownHostsFile={self.known_hosts_path()}']
+        os.environ['RSYNC_RSH'] = ' '.join(
+            shlex.quote(part) for part in command)
+        try:
+            yield
+        finally:
+            if previous is None:
+                os.environ.pop('RSYNC_RSH', None)
+            else:
+                os.environ['RSYNC_RSH'] = previous
+
     @staticmethod
     def ssh_setup_problem(host, port, user, remote_path):
         """What is wrong with the SSH destination, in words, or None.
@@ -856,23 +890,16 @@ class Backend:
                 # own gui_msg. Running it first means the failures the user
                 # can actually fix are reported before any mount is tried.
                 #
-                # The last group is skipped on a non-default port: the core
-                # builds those rsync commands without --rsh, so they always
-                # go to port 22 and the setup dies with "Could not write
-                # files to the remote host using rsync" plus "connect to
-                # host ... port 22: Connection refused", after everything
-                # else has already passed on the right port. The real
-                # backup is fine, it gets --rsh from cfg.sshCommand()
+                # The last group needs RSYNC_RSH: the core builds those
+                # rsync commands without --rsh, so they go to whatever port
+                # rsync defaults to and the setup dies with "Could not
+                # write files to the remote host using rsync" plus
+                # "connect to host ... port 22: Connection refused", after
+                # everything else has already passed on the right port. The
+                # real backup is fine, it gets --rsh from cfg.sshCommand()
                 # (tools.py). See #192.
-                restore_checks = None
-                if port != '22' and self.cfg.sshCheckCommands():
-                    restore_checks = True
-                    self.cfg.setSshCheckCommands(False)
-                try:
+                with self._rsync_over_ssh():
                     validator(manager).run()
-                finally:
-                    if restore_checks:
-                        self.cfg.setSshCheckCommands(True)
             errors = []
 
             def collect_error(message):
