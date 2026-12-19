@@ -142,7 +142,10 @@ planteamiento es **Rewind**; el paquete y el repositorio conservan el nombre
   filtrar solo la carpeta en pantalla. Las rutas se muestran relativas a la
   carpeta copiada (`Documentos/informe.odt`), nunca la ruta completa `/home/...`.
 - **Crear copia**: ejecuta `Snapshots.backup(force=True)` en un hilo con un
-  diálogo de progreso que lee `takeSnapshotMessage()`. **Parar la copia** mata
+  diálogo de progreso que lee `takeSnapshotMessage()` para la etapa y, cuando
+  rsync lo informa, un porcentaje con el tiempo estimado: la copia es un único
+  rsync sobre todas las carpetas incluidas, así que la barra no reinicia.
+  **Parar la copia** mata
   el rsync hijo, el núcleo marca la instantánea parcial como fallida y la
   ventana la descarta (no se guarda nada). **Seguir en segundo plano** cierra el
   diálogo y sigue trabajando, con un aviso al terminar. Cerrar la ventana o

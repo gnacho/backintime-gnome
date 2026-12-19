@@ -771,6 +771,20 @@ class MainWindow(Adw.ApplicationWindow):
             return True
         return False
 
+    @staticmethod
+    def _progress_detail(reported):
+        """The text on the bar: the percentage, with the eta when there is
+        one.
+
+        Shared by the backup and the restore so the two do not word the
+        same number differently. The speed is left out on purpose: it
+        changes on every poll and the bar is 400 pixels wide.
+        """
+        detail = '{percent}%'.format(percent=reported['percent'])
+        if reported['eta']:
+            detail += '  ' + reported['eta']
+        return detail
+
     def profiles_changed(self):
         """The profile list or the active profile moved: start over.
 
@@ -1818,6 +1832,10 @@ class MainWindow(Adw.ApplicationWindow):
         self._snap_worker_running = True
         self.backend.busy_backup = True
         self.backend.busy_owner = 'window'
+        # The progress file is shared by every rsync of the profile: without
+        # this the first poll shows the percentage of the previous operation
+        # and the copy looks like it started at 87%.
+        self.backend.clear_rsync_progress()
         # The path of the newest point, not the count: see
         # snapshot_was_created().
         self._newest_before_take = newest_snapshot_path(self.chrono)
@@ -1914,6 +1932,17 @@ class MainWindow(Adw.ApplicationWindow):
             message = self.backend.take_snapshot_message()
             if message and message[1]:
                 stage.set_text(message[1][-140:])
+            # takeSnapshotMessage() carries a stage and never a number, so
+            # the dialog said "Creating backup" for however long the copy
+            # took. The percentage is in the progress file, written by the
+            # same filter for every rsync the core runs: the backup is a
+            # single rsync over all the included folders (one
+            # tools.Execute, snapshots.py:1500), so progress2 counts the
+            # whole copy and the bar does not restart.
+            reported = self.backend.rsync_progress()
+            if reported:
+                dialog.set_percent(reported['percent'],
+                                   self._progress_detail(reported))
             return True
 
         self._snap_poll_source = GLib.timeout_add(400, poll)
@@ -2172,7 +2201,7 @@ class MainWindow(Adw.ApplicationWindow):
         self._op_started(_('restauración'))
         # Otherwise the first poll shows the percentage left over from the
         # previous rsync, which reads as a restore that began at 87%.
-        self.backend.clear_restore_progress()
+        self.backend.clear_rsync_progress()
 
         from bitgnome.dialogs import ProgressDialog
         dialog = ProgressDialog(
@@ -2251,12 +2280,10 @@ class MainWindow(Adw.ApplicationWindow):
         def poll():
             if state['finished'] or state['background'] or state['stopped']:
                 return False
-            reported = self.backend.restore_progress()
+            reported = self.backend.rsync_progress()
             if reported:
-                detail = f"{reported['percent']}%"
-                if reported['eta']:
-                    detail += '  ' + reported['eta']
-                dialog.set_percent(reported['percent'], detail)
+                dialog.set_percent(reported['percent'],
+                                   self._progress_detail(reported))
             return True
 
         arm(400, poll)

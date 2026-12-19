@@ -39,20 +39,20 @@ from helpers import isolated_home, pump_until  # noqa: E402
 
 
 def progress_of(backend):
-    """backend.restore_progress(), or a sentence saying there is none."""
-    reader = getattr(backend, 'restore_progress', None)
+    """backend.rsync_progress(), or a sentence saying there is none."""
+    reader = getattr(backend, 'rsync_progress', None)
     if reader is None:
         raise AssertionError(
-            'there is no backend.restore_progress(): a restore cannot show '
+            'there is no backend.rsync_progress(): a restore cannot show '
             'a percentage even though the core writes one')
     return reader()
 
 
 def clear_progress(backend):
-    clearer = getattr(backend, 'clear_restore_progress', None)
+    clearer = getattr(backend, 'clear_rsync_progress', None)
     if clearer is None:
         raise AssertionError(
-            'there is no backend.clear_restore_progress(): the first poll '
+            'there is no backend.clear_rsync_progress(): the first poll '
             'of a restore shows the percentage of the previous one')
     return clearer()
 
@@ -295,7 +295,7 @@ class RestoreDialogTests(unittest.TestCase):
 
     def test_the_percentage_reaches_the_bar(self):
         dialog = self.start()
-        self.window.backend.restore_progress = lambda: {
+        self.window.backend.rsync_progress = lambda: {
             'percent': 42, 'speed': '3.4MB/s', 'eta': '0:00:12', 'sent': ''}
         for source, callback in list(self.timers.pending.items()):
             callback()

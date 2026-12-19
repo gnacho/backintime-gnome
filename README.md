@@ -136,7 +136,9 @@ that layout is **Rewind**; the package and the repository keep the
   folder in view. Paths are shown relative to the copied folder
   (`Documentos/informe.odt`), never the full `/home/...` path.
 - **Take snapshot**: runs `Snapshots.backup(force=True)` in a thread with a
-  progress dialog that reads `takeSnapshotMessage()`. **Parar la copia** kills
+  progress dialog that reads `takeSnapshotMessage()` for the stage and, when
+  rsync reports it, a percentage with the estimated time: the backup is a single
+  rsync over every included folder, so the bar never restarts. **Parar la copia** kills
   the rsync child; the core marks the partial snapshot as failed, so the window
   discards it (nothing is kept). **Seguir en segundo plano** closes the dialog
   and keeps working, with a toast when it finishes. Closing the window or

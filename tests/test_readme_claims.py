@@ -162,11 +162,24 @@ class ReadmeTests(unittest.TestCase):
         feature that it is not there.
         """
         window = source('window.py')
-        if 'clear_restore_progress' not in window:
+        if 'clear_rsync_progress' not in window:
             self.skipTest('the restore still has no progress')
         self.assertNotIn('Real progress bar during restore', self.english)
         self.assertNotIn('Barra de progreso real durante la restauración',
                          self.spanish)
+
+    def test_the_backup_bullet_mentions_the_percentage(self):
+        """The backup read the same progress file the restore did.
+
+        It showed only the stage for as long as the copy took, so the
+        README described a dialog that "reads takeSnapshotMessage()" and
+        stopped there. Measured on the call, which is the thing that puts
+        the number on the bar.
+        """
+        if 'rsync_progress' not in source('window.py'):
+            self.skipTest('the backup shows no percentage')
+        self.assertIn('a percentage with the estimated time', self.english)
+        self.assertIn('un porcentaje con el tiempo estimado', self.spanish)
 
     def test_the_app_still_detects_that_cutoff(self):
         retention = source('retention.py')
