@@ -15,15 +15,16 @@ from . import ui  # noqa: E402
 from .i18n import _  # noqa: E402
 from .settings_sheet import MODE_LABELS  # noqa: E402
 
-_MODES, _MODE_LABELS = _backend.snapshot_modes()
+def mode_lists():
+    """A fresh (mode ids, labels) pair for one window.
 
-
-def _mode_index(mode):
-    """Index in the mode list, appending unknown modes instead of losing them."""
-    if mode and mode not in _MODES:
-        _MODES.append(mode)
-        _MODE_LABELS.append(mode)
-    return _MODES.index(mode) if mode in _MODES else 0
+    These used to be module globals that _mode_index() appended to. The
+    combo model is built from the labels once, while the appends happen
+    later, so the model and the id list could end up with different lengths
+    in the same session and _on_mode_changed() indexed the list with the
+    row's selection. Per window, there is nothing to drift from.
+    """
+    return _backend.snapshot_modes()
 
 
 class PreferencesWindow(Adw.PreferencesWindow):
@@ -35,6 +36,7 @@ class PreferencesWindow(Adw.PreferencesWindow):
         self.cfg = app.backend.cfg
         # How many rows each group actually got: see _add_if_filled().
         self._group_rows = {}
+        self._modes, self._mode_labels = mode_lists()
         from bitgnome import ui as _ui
         _ui.apply_theme(self)
 
@@ -229,11 +231,13 @@ class PreferencesWindow(Adw.PreferencesWindow):
             current_mode = 'local'
         mode_row = Adw.ComboRow(title=_('Modo de instantáneas'),
                                 subtitle=_('Dónde se guardan las copias'))
-        mode_row.set_model(Gtk.StringList.new(_MODE_LABELS))
-        mode_row.set_selected(_mode_index(current_mode))
+        mode_row.set_model(Gtk.StringList.new(self._mode_labels))
+        # Set before _mode_index(), which grows the row's model when the
+        # profile carries a mode the core does not offer.
+        self.mode_row = mode_row
+        mode_row.set_selected(self._mode_index(current_mode))
         mode_row.connect('notify::selected', self._on_mode_changed)
         mode_group.add(mode_row)
-        self.mode_row = mode_row
 
         self.path_row = Adw.ActionRow(title=_('Guardar instantáneas en'))
         path_row = self.path_row
@@ -540,18 +544,38 @@ class PreferencesWindow(Adw.PreferencesWindow):
             out.append(getattr(c, member.name, member))
         return out
 
+    def _mode_index(self, mode):
+        """Index of a mode, adding an unknown one to the list and the model.
+
+        A mode the core does not offer still has to be shown rather than
+        silently turned into 'local', and the row's model has to grow with
+        the list or the selection stops meaning the same thing.
+        """
+        if mode and mode not in self._modes:
+            self._modes.append(mode)
+            self._mode_labels.append(mode)
+            row = getattr(self, 'mode_row', None)
+            model = row.get_model() if row is not None else None
+            if model is not None:
+                model.append(mode)
+        return self._modes.index(mode) if mode in self._modes else 0
+
     def _on_mode_changed(self, row, *_args):
-        mode = _MODES[row.get_selected()]
+        selected = row.get_selected()
+        if not 0 <= selected < len(self._modes):
+            # Gtk.INVALID_LIST_POSITION while the model is being rebuilt.
+            return
+        mode = self._modes[selected]
         current = self.backend.profile_mode()
         if mode != current and mode == 'local_gocryptfs':
-            row.set_selected(_mode_index(current))
+            row.set_selected(self._mode_index(current))
             from .encryption import EncryptionSetupDialog
             self.encryption_dialog = EncryptionSetupDialog(
                 self, on_done=self._encryption_applied)
             self.encryption_dialog.present()
             return
         if mode != current and ('gocryptfs' in mode or 'encfs' in mode):
-            row.set_selected(_mode_index(current))
+            row.set_selected(self._mode_index(current))
             kind = 'SSH' if 'ssh' in mode else 'EncFS'
             dialog = Adw.MessageDialog(
                 transient_for=self, modal=True,
@@ -568,7 +592,7 @@ class PreferencesWindow(Adw.PreferencesWindow):
 
     def _encryption_applied(self, destination):
         self.mode_row.set_selected(
-            _mode_index(self.backend.profile_mode()))
+            self._mode_index(self.backend.profile_mode()))
         self.path_entry.set_text(destination)
         self._update_ssh_visibility(self.backend.profile_mode())
 

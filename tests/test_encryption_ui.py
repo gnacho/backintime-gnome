@@ -6,7 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from bitgnome.prefs import PreferencesWindow, _MODES
+from bitgnome.prefs import PreferencesWindow
 from bitgnome.settings_sheet import SettingsSheet
 from bitgnome.wizard import FirstRunWizard
 
@@ -149,7 +149,9 @@ class EncryptionUiTests(unittest.TestCase):
     def test_advanced_editor_routes_encrypted_mode_through_guided_setup(self):
         original = self.app.backend.profile_mode()
         window = PreferencesWindow(self.app)
-        window.mode_row.set_selected(_MODES.index('local_gocryptfs'))
+        # Per window now, so the index comes from the window's own list.
+        window.mode_row.set_selected(
+            window._modes.index('local_gocryptfs'))
         window._on_mode_changed(window.mode_row)
         self.assertEqual(self.app.backend.profile_mode(), original)
         dialog = getattr(window, 'encryption_dialog', None)
