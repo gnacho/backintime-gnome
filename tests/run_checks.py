@@ -27,6 +27,7 @@ CHECKS = [
     [sys.executable, 'tests/test_settings_sheet_guards.py'],
     [sys.executable, 'tests/test_delete_and_created.py'],
     [sys.executable, 'tests/test_app_actions.py'],
+    [sys.executable, 'tests/test_snapshot_name.py'],
     [sys.executable, 'tests/test_stop_timers.py'],
     [sys.executable, 'tests/test_main_thread_work.py'],
     [sys.executable, 'tests/test_delta_cache.py'],

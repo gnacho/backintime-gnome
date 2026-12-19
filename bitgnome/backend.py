@@ -1315,6 +1315,41 @@ class Backend:
         """
         return snapshot_was_created(before, self.list_snapshots())
 
+    def snapshot_name(self, sid):
+        """The name given to a snapshot, or ''.
+
+        A named snapshot is the only thing the engine honours as "do not
+        remove this one" (dontRemoveNamedSnapshots), which retention.py
+        already reads.
+        """
+        try:
+            with self.mounted():
+                return str(getattr(sid, 'name', '') or '')
+        except Exception:                 # noqa: BLE001
+            return ''
+
+    def set_snapshot_name(self, sid, name):
+        """Name a snapshot, raising when the name did not stick.
+
+        The core's SID.name setter swallows every failure into a
+        logger.debug and returns nothing, so a read-only destination or a
+        snapshot the engine could not make writable looked like success.
+        """
+        name = (name or '').strip()
+        with self.mounted():
+            try:
+                sid.name = name
+            except Exception as exc:      # noqa: BLE001
+                raise RuntimeError(
+                    _('No se pudo guardar el nombre: {error}').format(
+                        error=exc)) from exc
+            written = str(getattr(sid, 'name', '') or '')
+        if written != name:
+            raise RuntimeError(
+                _('El motor no guardó el nombre. Suele ser un destino de '
+                  'solo lectura o sin permisos de escritura.'))
+        return True
+
     def delete_snapshot(self, sid):
         """Remove a snapshot, raising when the engine did not remove it.
 

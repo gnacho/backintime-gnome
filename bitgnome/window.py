@@ -308,6 +308,7 @@ class MainWindow(Adw.ApplicationWindow):
         section = Gio.Menu()
         section.append(_('Registro de la instantánea'), 'app.log-view')
         section.append(_('Comparar con la anterior'), 'app.diff')
+        section.append(_('Nombrar esta instantánea…'), 'app.name-snapshot')
         section.append(_('Eliminar esta instantánea'), 'app.delete-snapshot')
         section.append(_('Revisar retención'), 'app.retention')
         menu.append_section(None, section)
@@ -1087,9 +1088,7 @@ class MainWindow(Adw.ApplicationWindow):
                 self.tl_label.set_text(
                     _('{day} · {time}').format(
                         day=ui.day_label(when), time=ui.time_label(when)))
-                self.tl_sub.set_text(
-                    _('punto {index} de {total}').format(
-                        index=self.index + 1, total=len(self.chrono)))
+                self.tl_sub.set_text(self._point_subtitle(sid))
             else:
                 # snapshot_label() answers None for a snapshot whose name
                 # cannot be parsed, and for any failure reading it. Without
@@ -1105,9 +1104,7 @@ class MainWindow(Adw.ApplicationWindow):
                 self.date_rel.set_text(
                     _('No se pudo leer la fecha de este punto'))
                 self.tl_label.set_text(str(name) or _('Punto sin fecha'))
-                self.tl_sub.set_text(
-                    _('punto {index} de {total}').format(
-                        index=self.index + 1, total=len(self.chrono)))
+                self.tl_sub.set_text(self._point_subtitle(sid))
         else:
             self.title_sub.set_text(_('Copias de seguridad'))
             self.section_title.set_text(_('Tus carpetas protegidas'))
@@ -1226,6 +1223,20 @@ class MainWindow(Adw.ApplicationWindow):
                 self.meta_dest.set_text(_('Destino · sin configurar'))
         self.meta_ret.set_markup(self._retention_text())
         self.ring_area.queue_draw()
+
+    def _point_subtitle(self, sid):
+        """"punto 3 de 12", plus the name when the point carries one.
+
+        Without this the protection is invisible: a named point looks
+        exactly like one retention is about to remove.
+        """
+        text = _('punto {index} de {total}').format(
+            index=self.index + 1, total=len(self.chrono))
+        name = self.backend.snapshot_name(sid) if sid is not None else ''
+        if name:
+            text = _('{text} · protegido: «{name}»').format(
+                text=text, name=name)
+        return text
 
     def _last_sid(self):
         return self.chrono[-1] if self.chrono else None
@@ -2261,6 +2272,66 @@ class MainWindow(Adw.ApplicationWindow):
                 self.toast(_('No se pudo guardar el cambio'))
         except Exception:  # noqa: BLE001
             pass
+
+    def name_current_snapshot(self):
+        """Name the selected point so retention leaves it alone.
+
+        retention.py already honours dontRemoveNamedSnapshots, so naming
+        was the one protection the engine offers that the app had no way of
+        enabling: the SID.name setter had zero uses here.
+        """
+        if self._busy_guard(_('nombrar una instantánea')):
+            return
+        sid = self._current_sid()
+        if sid is None:
+            self.toast(_('Elige un punto en el tiempo primero'))
+            return
+        when = self.backend.snapshot_label(sid)
+        label = ui.short_label(when) if isinstance(when, datetime.datetime) \
+            else str(sid)
+        dialog = Adw.MessageDialog(
+            transient_for=self, modal=True,
+            heading=_('Nombrar este punto en el tiempo'),
+            body=_('Un punto con nombre no se elimina automáticamente por '
+                   'antigüedad. Deja el nombre vacío para quitarle la '
+                   'protección.\n\nInstantánea del {label}.').format(
+                       label=label))
+        entry = Gtk.Entry(hexpand=True)
+        entry.set_text(self.backend.snapshot_name(sid))
+        ui.a11y(entry, _('Nombre de la instantánea'))
+        entry.set_activates_default(True)
+        dialog.set_extra_child(entry)
+        dialog.add_response('cancel', _('Cancelar'))
+        dialog.add_response('save', _('Guardar'))
+        dialog.set_response_appearance('save',
+                                       Adw.ResponseAppearance.SUGGESTED)
+        dialog.set_default_response('save')
+        dialog.set_close_response('cancel')
+        self.name_entry = entry
+        dialog.connect('response', self._on_name_response, sid, entry)
+        dialog.present()
+
+    def _on_name_response(self, _dialog, response, sid, entry):
+        if response != 'save':
+            return
+        name = entry.get_text().strip()
+
+        self._op_started(_('nombrado'))
+
+        def work():
+            self.backend.set_snapshot_name(sid, name)
+
+        def done(_result, error):
+            self._op_finished()
+            if error:
+                self.toast(_('Error al nombrar: {error}').format(error=error))
+                return
+            self.toast(_('Punto protegido de la eliminación automática')
+                       if name else _('Nombre quitado'))
+            self.render()
+            self._schedule_retention(force=True)
+
+        Worker(work, done)
 
     def delete_current_snapshot(self):
         if self._busy_guard(_('borrar una instantánea')):
