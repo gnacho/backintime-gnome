@@ -456,14 +456,19 @@ class SettingsSheet(Adw.Window):
 
     def _ssh_expander(self):
         expander, box = self._expander(_('Equipo remoto (SSH)'))
+        # The flag marks the port field. Comparing the bound setter with
+        # ``is`` never matched: every attribute access builds a new bound
+        # method object, so the validation below was dead code and any text
+        # reached the core, where sshPort() then raised ValueError, breaking
+        # scheduled backups too.
         fields = [
-            (_('Servidor'), self.cfg.sshHost, self.cfg.setSshHost),
-            (_('Puerto'), self.cfg.sshPort, self.cfg.setSshPort),
-            (_('Usuario'), self.cfg.sshUser, self.cfg.setSshUser),
+            (_('Servidor'), self.cfg.sshHost, self.cfg.setSshHost, False),
+            (_('Puerto'), self.cfg.sshPort, self.cfg.setSshPort, True),
+            (_('Usuario'), self.cfg.sshUser, self.cfg.setSshUser, False),
             (_('Ruta remota'), self.cfg.sshSnapshotsPath,
-             self.cfg.setSshSnapshotsPath),
+             self.cfg.setSshSnapshotsPath, False),
         ]
-        for title, getter, setter in fields:
+        for title, getter, setter, is_port in fields:
             entry = Gtk.Entry()
             entry.add_css_class('rw-entry')
             entry.set_width_chars(22)
@@ -473,14 +478,17 @@ class SettingsSheet(Adw.Window):
             except Exception:  # noqa: BLE001
                 pass
 
-            def apply(e, set_=setter, get=getter):
+            def apply(e, set_=setter, get=getter, port=is_port):
                 text = e.get_text().strip()
-                if set_ is self.cfg.setSshPort:
+                if port:
                     if not text.isdigit() or not 1 <= int(text) <= 65535:
                         e.set_text(str(_safe(get) or '22'))
                         if self._error_label is not None:
                             self._error_label.set_text(_('Puerto SSH no válido'))
                         return
+                    # The core stores str(value) and reads it back with
+                    # int(), so hand it a number, not the raw text.
+                    text = int(text)
                 try:
                     set_(text)
                     self._save()
