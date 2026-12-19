@@ -215,7 +215,25 @@ class LogViewDialog(Adw.Window):
         scroll.set_child(self.view)
         box.append(scroll)
 
+        # Created once, here, rather than on every _fill(): the buffer keeps
+        # its tag table across set_text(), so pressing a filter chip used to
+        # add 'i' and 'e' again and GTK answered with "A tag named 'i' is
+        # already in the tag table" and then a gtk_text_buffer_apply_tag
+        # assertion, after which info and error lines lost their colour.
+        buffer = self.view.get_buffer()
+        self._tags = {
+            'I': self._tag(buffer, 'i', '#8ad8a0'),
+            'W': self._tag(buffer, 'w', '#f8d07a'),
+            'E': self._tag(buffer, 'e', '#ff8a8a'),
+        }
+
         self._load()
+
+    @staticmethod
+    def _tag(buffer, name, colour):
+        """The tag, creating it only if this buffer has none by that name."""
+        return (buffer.get_tag_table().lookup(name)
+                or buffer.create_tag(name, foreground=colour))
 
     def _on_chip(self, btn, key):
         if not btn.get_active():
@@ -240,12 +258,7 @@ class LogViewDialog(Adw.Window):
             return False
         buf = self.view.get_buffer()
         buf.set_text('')
-        tags = {
-            'I': buf.create_tag('i', foreground='#8ad8a0'),
-            'W': buf.get_tag_table().lookup('w') or buf.create_tag(
-                'w', foreground='#f8d07a'),
-            'E': buf.create_tag('e', foreground='#ff8a8a'),
-        }
+        tags = self._tags
         end = buf.get_end_iter()
         if error or lines is None:
             lines = [_('No se pudo leer el registro: {error}').format(error=error)]
