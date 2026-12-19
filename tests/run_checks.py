@@ -15,6 +15,7 @@ CHECKS = [
     [sys.executable, 'tests/test_ssh_check.py'],
     [sys.executable, 'tests/test_ssh_fields.py'],
     [sys.executable, 'tests/test_unmount.py'],
+    [sys.executable, 'tests/test_prepare_profile.py'],
     [sys.executable, 'tests/test_copy_messages.py'],
     [sys.executable, 'tests/test_dialogs.py'],
     [sys.executable, 'tests/test_theme.py'],
