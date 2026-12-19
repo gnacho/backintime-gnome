@@ -2003,6 +2003,13 @@ class MainWindow(Adw.ApplicationWindow):
     def forget_selection(self):
         if not self.selected:
             return
+        # The progress dialog is not modal, so the window stays usable during
+        # a backup. Without this guard the includes were rewritten and saved
+        # on the very config the engine is running with, and reload_snapshots()
+        # built a second MountManager from the GTK thread while take_snapshot
+        # had released the mount.
+        if self._busy_guard(_('dejar de copiar una carpeta')):
+            return
         name = self.selected['name']
         absolute = '/' + self.selected['rel']
         roots = {path.lstrip('/') for path, _t in self._include_roots()}
@@ -2046,6 +2053,10 @@ class MainWindow(Adw.ApplicationWindow):
                    _('Deshacer'), lambda: self._undo_exclude(absolute))
 
     def _undo_remove_include(self, entries):
+        # The undo lives in a toast and outlives the action: a backup may
+        # have started in the meantime.
+        if self._busy_guard(_('volver a copiar una carpeta')):
+            return
         try:
             self.cfg.setInclude(entries)
             if ui.save(self.cfg):
@@ -2057,6 +2068,8 @@ class MainWindow(Adw.ApplicationWindow):
             pass
 
     def _undo_exclude(self, absolute):
+        if self._busy_guard(_('volver a copiar un archivo')):
+            return
         try:
             patterns = [p for p in self.cfg.exclude() if p != absolute]
             self.cfg.setExclude(patterns)

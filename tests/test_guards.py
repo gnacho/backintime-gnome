@@ -60,6 +60,31 @@ class WindowTests(unittest.TestCase):
         self.window.take_snapshot()
         self.assertFalse(self.window._snap_worker_running)
 
+    def test_forgetting_a_folder_refuses_while_busy(self):
+        # The progress dialog is not modal, so this used to rewrite and save
+        # the includes on the config the engine was running with.
+        self.window._busy_ops = 1
+        root = list(self.window.cfg.include())
+        self.window.cfg.setInclude([('/tmp', 0)])
+        self.window.selected = {'name': 'tmp', 'rel': 'tmp', 'is_dir': True}
+        self.window.forget_selection()
+        self.assertEqual([e[0] for e in self.window.cfg.include()], ['/tmp'])
+        self.window.cfg.setInclude(root)
+
+    def test_undoing_a_forget_refuses_while_busy(self):
+        # The undo lives in a toast, so it can be pressed after a backup has
+        # already started.
+        self.window._busy_ops = 1
+        self.window.cfg.setInclude([('/tmp', 0)])
+        self.window._undo_remove_include([('/home', 0)])
+        self.assertEqual([e[0] for e in self.window.cfg.include()], ['/tmp'])
+
+    def test_undoing_an_exclude_refuses_while_busy(self):
+        self.window._busy_ops = 1
+        self.window.cfg.setExclude(['/tmp/x'])
+        self.window._undo_exclude('/tmp/x')
+        self.assertEqual(list(self.window.cfg.exclude()), ['/tmp/x'])
+
 
 class Parent(Adw.Window):
     """A real window, because transient_for demands one."""
