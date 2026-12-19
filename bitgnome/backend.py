@@ -962,7 +962,13 @@ class Backend:
             self.cfg.save()
         except Exception as exc:
             try:
-                self.forget_password(mode=mode)
+                # Every slot this mode declares, not just the first. The
+                # default pw_id=1 is the SSH key passphrase here, so
+                # forgetting it cleared something that was never written
+                # and left the encryption password, which is slot 2, in
+                # the store for the rest of the session.
+                for pw_id in self.required_password_ids(mode):
+                    self.forget_password(mode=mode, pw_id=pw_id)
                 self.cfg.setSnapshotsMode(previous_mode)
                 self.cfg.setSshHost(previous_host or '')
                 self.cfg.setSshPort(str(previous_port or 22))

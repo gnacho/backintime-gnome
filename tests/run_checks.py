@@ -30,6 +30,7 @@ CHECKS = [
     [sys.executable, 'tests/test_encryption_side.py'],
     [sys.executable, 'tests/test_keyscan_thread.py'],
     [sys.executable, 'tests/test_mount_root.py'],
+    [sys.executable, 'tests/test_remote_password_slot.py'],
     [sys.executable, 'tests/test_cron_status.py'],
     [sys.executable, 'tests/test_cron_profile.py'],
     [sys.executable, 'tests/test_schedule_controls.py'],
