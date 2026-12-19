@@ -485,7 +485,21 @@ class FirstRunWizard(Adw.Window):
         return True
 
     def _apply_encrypted(self):
-        """Slow half of the apply: config writes plus gocryptfs setup."""
+        """Slow half of the apply: gocryptfs setup plus the config writes.
+
+        The setup goes first. It can refuse for half a dozen reasons (not a
+        local profile, a profile that already has snapshots, a destination
+        that is not empty, gocryptfs missing, a failed write probe) and its
+        own rollback only restores mode, path and password: includes,
+        schedule and retention written before it would have stayed changed
+        in the in-memory Config, for the next save by any other screen to
+        persist. The file promises that nothing is written until _apply().
+        """
+        self.backend.setup_local_gocryptfs(
+            self.destination, self._apply_password,
+            save_in_keyring=bool(getattr(
+                _backend.tools, 'KEYRING_SUPPORTED', False)),
+            use_ram_cache=True)
         entries, seen = [], set()
         for item in self.preserved + [(p, 0) for p in sorted(self.folders)]:
             if item in seen:
@@ -499,11 +513,10 @@ class FirstRunWizard(Adw.Window):
         units = getattr(_backend.bitbase_module, 'TimeUnit', None)
         if units is not None:
             self.cfg.setRemoveOldSnapshots(True, 2, units.YEAR)
-        self.backend.setup_local_gocryptfs(
-            self.destination, self._apply_password,
-            save_in_keyring=bool(getattr(
-                _backend.tools, 'KEYRING_SUPPORTED', False)),
-            use_ram_cache=True)
+        # The unencrypted branch saves; this one used to rely on the save
+        # inside setup_local_gocryptfs, which runs before these writes.
+        if not ui.save(self.cfg):
+            raise RuntimeError(_('No se pudo guardar la configuración'))
         return True
 
     def _apply_done(self, result, error):

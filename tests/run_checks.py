@@ -22,6 +22,7 @@ CHECKS = [
     [sys.executable, 'tests/test_wizard_dismiss.py'],
     [sys.executable, 'tests/test_encryption_async.py'],
     [sys.executable, 'tests/test_wizard_double_apply.py'],
+    [sys.executable, 'tests/test_wizard_encrypted_rollback.py'],
     [sys.executable, 'tests/test_encryption_ui.py'],
     [sys.executable, 'tests/test_encryption_guards.py'],
     [sys.executable, 'tests/test_encryption_integration.py'],
