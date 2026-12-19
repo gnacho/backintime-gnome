@@ -6,9 +6,8 @@ import gi
 
 gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
-from gi.repository import Adw, Gtk, Pango  # noqa: E402
+from gi.repository import Adw, Gtk  # noqa: E402
 
-from bitgnome.backend import format_size  # noqa: E402
 from bitgnome import ui as _ui  # noqa: E402
 from bitgnome.i18n import _  # noqa: E402
 

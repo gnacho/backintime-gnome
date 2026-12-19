@@ -2105,7 +2105,6 @@ class MainWindow(Adw.ApplicationWindow):
                 return
             self._quit_when_done = True
             if response == 'stop':
-                import signal
                 self.backend.stop_snapshot()
                 GLib.timeout_add_seconds(6, self._escalate_operation)
             if not self._busy_ops and not self._snap_worker_running:

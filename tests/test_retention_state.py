@@ -6,7 +6,6 @@ blame the engine version for all three and to promise deletions of named
 snapshots whose names it could not read.
 """
 import datetime
-import os
 import sys
 import unittest
 from pathlib import Path

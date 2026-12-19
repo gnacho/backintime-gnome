@@ -3,7 +3,6 @@
 It used to be offered only on the welcome page, which made the six step setup
 feel mandatory even though the window manager close button worked all along.
 """
-import os
 import sys
 import unittest
 from pathlib import Path

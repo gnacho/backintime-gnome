@@ -27,7 +27,7 @@ import bitgnome.window as window_module  # noqa: E402
 from bitgnome.backend import Backend  # noqa: E402
 from bitgnome.window import MainWindow  # noqa: E402
 
-from helpers import isolated_home, pump_until  # noqa: E402
+from helpers import isolated_home  # noqa: E402
 
 
 class SilentWorker:

@@ -18,7 +18,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from bitgnome import prefs as prefs_module  # noqa: E402
-from bitgnome.backend import Backend  # noqa: E402
 from bitgnome.prefs import PreferencesWindow  # noqa: E402
 
 from helpers import TestApp, isolated_home  # noqa: E402

@@ -64,6 +64,14 @@ jobs:
           pacman -Q backintime-cli-2.0 gtk4 libadwaita python-gobject
           test -f /usr/share/backintime/common/config.py
 
+      # Only the F rules: dead imports and unused locals are defects, while
+      # the rest of ruff's defaults (135 I001 and RUF100 findings in this
+      # tree) are style and would turn the gate into noise nobody reads.
+      - name: Check for dead imports and unused variables
+        run: |
+          pacman -S --noconfirm --needed ruff
+          ruff check --select F bitgnome/ tests/
+
       # GTK needs a display: the suite builds real windows and dialogs.
       - name: Run the regression suite
         run: runuser -u builder -- xvfb-run -a python tests/run_checks.py

@@ -920,7 +920,6 @@ class PreferencesWindow(Adw.PreferencesWindow):
     def _options_page(self):
         page = Adw.PreferencesPage(title=_('Opciones'),
                                    icon_name='emblem-system-symbolic')
-        cfg = self.cfg
 
         notif = Adw.PreferencesGroup(title=_('Notificaciones'))
         self._maybe_switch(notif, _('Notificar errores y avisos'), '',
