@@ -993,6 +993,26 @@ class Backend:
         return _('La comprobación falló: {detail}').format(detail=detail)
 
     @staticmethod
+    def known_hosts_path():
+        """The one known_hosts file the app means, everywhere.
+
+        ``os.path.expanduser`` honours ``$HOME``; ``ssh`` and ``ssh-keygen``
+        do not, they expand ``~`` through ``getpwuid()`` and use the home in
+        the passwd database whatever the environment says. Measured with
+        openssh 10.6: with ``$HOME`` pointing elsewhere and the key already
+        written there, ``ssh -v`` still reports
+        ``load_hostkeys: fopen /home/<user>/.ssh/known_hosts2`` and fails
+        verification, while the same command with
+        ``-o UserKnownHostsFile=<that file>`` connects.
+
+        So the path is decided here once and handed to every tool
+        explicitly. In a normal session ``$HOME`` is the passwd home and
+        nothing changes; in one where it is not, the file the app says it
+        wrote to is the file that gets read.
+        """
+        return os.path.expanduser('~/.ssh/known_hosts')
+
+    @staticmethod
     def ssh_host_is_known(host, port=22):
         """Whether known_hosts already holds a key for this server.
 
@@ -1012,7 +1032,9 @@ class Backend:
             return None
         for name in (host, f'[{host}]:{port or 22}'):
             try:
-                out = subprocess.run([binary, '-F', name],
+                out = subprocess.run([binary, '-f',
+                                      Backend.known_hosts_path(),
+                                      '-F', name],
                                      capture_output=True, text=True,
                                      timeout=10)
             except Exception:             # noqa: BLE001
@@ -1081,7 +1103,7 @@ class Backend:
                 return False, error
         if not lines:
             return False, _('No hay ninguna clave que guardar')
-        path = os.path.expanduser('~/.ssh/known_hosts')
+        path = self.known_hosts_path()
         try:
             os.makedirs(os.path.dirname(path), mode=0o700, exist_ok=True)
             existing = ''

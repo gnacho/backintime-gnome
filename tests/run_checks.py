@@ -25,6 +25,7 @@ CHECKS = [
     [sys.executable, 'tests/test_restore_progress.py'],
     [sys.executable, 'tests/test_profile_crud.py'],
     [sys.executable, 'tests/test_backup_percentage.py'],
+    [sys.executable, 'tests/test_known_hosts.py'],
     [sys.executable, 'tests/test_cron_status.py'],
     [sys.executable, 'tests/test_cron_profile.py'],
     [sys.executable, 'tests/test_schedule_controls.py'],
