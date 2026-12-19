@@ -18,6 +18,7 @@ ENV = dict(os.environ, BACKINTIME_GNOME_LANG='es')
 CHECKS = [
     [sys.executable, 'tests/test_cron_status.py'],
     [sys.executable, 'tests/test_destination.py'],
+    [sys.executable, 'tests/test_no_duplicates.py'],
     [sys.executable, 'tests/test_prefs_destination.py'],
     [sys.executable, 'tests/test_guards.py'],
     [sys.executable, 'tests/test_settings_sheet_guards.py'],

@@ -479,7 +479,11 @@ class PreferencesWindow(Adw.PreferencesWindow):
                 entries = list(self.cfg.include())
             except Exception:  # noqa: BLE001
                 entries = []
-            entries.append((path, ftype))
+            entries, added = _backend.with_include(entries, path, ftype)
+            if not added:
+                # Already listed: nothing to write, and the row the user is
+                # looking for is right there.
+                return
             self.cfg.setInclude(entries)
             self._save()
             self._fill_include()
@@ -555,7 +559,10 @@ class PreferencesWindow(Adw.PreferencesWindow):
         pattern = row.get_text().strip()
         if not pattern:
             return
-        entries = list(self.cfg.exclude()) + [pattern]
+        entries, added = _backend.with_pattern(self.cfg.exclude(), pattern)
+        if not added:
+            row.set_text('')
+            return
         self.cfg.setExclude(entries)
         self._save()
         row.set_text('')

@@ -172,7 +172,10 @@ class SettingsSheet(Adw.Window):
                 entries = list(self.cfg.include())
             except Exception:  # noqa: BLE001
                 entries = []
-            entries.append((path, 0))
+            entries, added = _backend.with_include(entries, path, 0)
+            if not added:
+                self._show_error(_('Esa carpeta ya está en la lista'))
+                return
             self.cfg.setInclude(entries)
             self._save()
             self._fill_folders()
@@ -437,7 +440,10 @@ class SettingsSheet(Adw.Window):
                 patterns = list(self.cfg.exclude())
             except Exception:  # noqa: BLE001
                 patterns = []
-            patterns.append(pattern)
+            patterns, added = _backend.with_pattern(patterns, pattern)
+            if not added:
+                self._show_error(_('Ese patrón ya está en la lista'))
+                return
             self.cfg.setExclude(patterns)
             self._save()
             entry.set_text('')

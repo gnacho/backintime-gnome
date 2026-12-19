@@ -1298,6 +1298,32 @@ class Worker:
         self.thread.start()
 
 
+def with_include(entries, path, ftype=0):
+    """``entries`` plus ``(path, ftype)``, and whether it was added.
+
+    The four places that grew the include list just appended, so adding the
+    same folder twice wrote it twice. The core then passes each entry to
+    rsync as its own --include, which walks it twice, and the retention
+    report counted it twice. Worse, _remove_include() filters by equality,
+    so removing one copy removed every copy at once and the user could not
+    tell what the list really held. The wizard already deduplicated; this is
+    the same rule for everyone.
+    """
+    entries = [tuple(e) for e in entries or ()]
+    item = (path, ftype)
+    if item in entries:
+        return entries, False
+    return entries + [item], True
+
+
+def with_pattern(patterns, pattern):
+    """``patterns`` plus ``pattern``, and whether it was added."""
+    patterns = list(patterns or ())
+    if pattern in patterns:
+        return patterns, False
+    return patterns + [pattern], True
+
+
 def newest_snapshot_path(sids):
     """The path of the newest snapshot in ``sids``, or None when empty.
 
