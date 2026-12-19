@@ -53,6 +53,7 @@ CHECKS = [
     [sys.executable, 'tests/test_wizard_encrypted_rollback.py'],
     [sys.executable, 'tests/test_encryption_ui.py'],
     [sys.executable, 'tests/test_encryption_guards.py'],
+    [sys.executable, 'tests/test_remember_password.py'],
     [sys.executable, 'tests/test_encryption_integration.py'],
     [sys.executable, 'tests/test_i18n.py'],
     [sys.executable, '-m', 'compileall', '-q', 'bitgnome'],

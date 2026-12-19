@@ -510,6 +510,10 @@ class Backend:
             self.cfg.save()
         except Exception as exc:
             try:
+                # Before anything is restored: the password typed for the
+                # destination that failed has no reason to stay in memory
+                # for the rest of the session.
+                self.forget_password(mode=mode)
                 self.cfg.setSnapshotsMode(previous_mode)
                 self.set_destination_path(previous_path or '')
                 self.cfg.setPasswordSave(previous_save, mode=previous_mode)
@@ -983,6 +987,24 @@ class Backend:
         ids = [pw_id for index, pw_id in ((2, 1), (3, 2))
                if len(entry) > index and entry[index]]
         return ids
+
+    def forget_password(self, mode=None, pw_id=1):
+        """Drop a password from the core's in-memory store.
+
+        After a failed setup the profile is rolled back, but the password
+        just typed stayed in Password.db for the rest of the session even
+        though nothing uses it any more.
+        """
+        pw = getattr(self.cfg, 'pw', None)
+        if pw is None or not isinstance(getattr(pw, 'db', None), dict):
+            return False
+        try:
+            pid = self.cfg.currentProfile()
+            service = self.cfg.keyringServiceName(pid, mode, pw_id)
+            user = self.cfg.keyringUserName(pid)
+        except Exception:                 # noqa: BLE001
+            return False
+        return pw.db.pop(f'{service}/{user}', None) is not None
 
     def _password_at_hand(self, mode, pw_id):
         """True when the core can find this pw_id without asking."""

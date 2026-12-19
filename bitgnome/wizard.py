@@ -82,6 +82,7 @@ class FirstRunWizard(Adw.Window):
         self.encrypt = False
         self.password = ''
         self.password_confirm_value = ''
+        self.remember_password = True
         self._running = False
         self._stop_requested = False
         self._stop_attempts = 0
@@ -142,6 +143,10 @@ class FirstRunWizard(Adw.Window):
         if getattr(self, 'password_entry', None) is not None:
             self.password = self.password_entry.get_text()
             self.password_confirm_value = self.password_confirm.get_text()
+        if getattr(self, 'remember_check', None) is not None:
+            # The page is rebuilt on every step, so the choice has to
+            # survive the widget that carries it, like the password does.
+            self.remember_password = self.remember_check.get_active()
         while child := self.card.get_first_child():
             self.card.remove(child)
 
@@ -342,6 +347,21 @@ class FirstRunWizard(Adw.Window):
                         'podrás restaurar tus copias.'), xalign=0, wrap=True)
             warning.add_css_class('rw-wiz-sub')
             box.append(warning)
+            # Not a decision to take on the user's behalf: besides the
+            # keyring, the password goes to the pw-cache daemon, a separate
+            # long lived process holding the plaintext.
+            self.remember_check = Gtk.CheckButton(
+                label=_('Recordar la contraseña en este equipo'))
+            self.remember_check.set_active(self.remember_password)
+            box.append(self.remember_check)
+            remember_note = Gtk.Label(
+                label=_('Se guarda en el llavero y en el proceso de '
+                        'contraseñas de Back In Time. Si lo desactivas '
+                        'tendrás que escribirla en cada copia, y las copias '
+                        'programadas no podrán ejecutarse solas.'),
+                xalign=0, wrap=True)
+            remember_note.add_css_class('rw-wiz-sub')
+            box.append(remember_note)
         self.card.append(box)
 
     def _choose_destination(self, btn):
@@ -497,9 +517,9 @@ class FirstRunWizard(Adw.Window):
         """
         self.backend.setup_local_gocryptfs(
             self.destination, self._apply_password,
-            save_in_keyring=bool(getattr(
+            save_in_keyring=self.remember_password and bool(getattr(
                 _backend.tools, 'KEYRING_SUPPORTED', False)),
-            use_ram_cache=True)
+            use_ram_cache=self.remember_password)
         entries, seen = [], set()
         for item in self.preserved + [(p, 0) for p in sorted(self.folders)]:
             if item in seen:

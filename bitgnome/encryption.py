@@ -152,6 +152,23 @@ class EncryptionSetupDialog(Adw.Window):
         warning.add_css_class('rw-wiz-sub')
         root.append(warning)
 
+        # This used to be decided for the user: the keyring whenever one was
+        # available, and the pw-cache daemon always. That cache is not
+        # process memory, it is a separate long lived process holding the
+        # plaintext, so it has to be a choice.
+        self.remember_check = Gtk.CheckButton(
+            label=_('Recordar la contraseña en este equipo'))
+        self.remember_check.set_active(True)
+        root.append(self.remember_check)
+        remember_note = Gtk.Label(
+            label=_('Se guarda en el llavero y en el proceso de contraseñas '
+                    'de Back In Time. Si lo desactivas tendrás que '
+                    'escribirla en cada copia, y las copias programadas no '
+                    'podrán ejecutarse solas.'),
+            xalign=0, wrap=True)
+        remember_note.add_css_class('rw-wiz-sub')
+        root.append(remember_note)
+
         self.error_label = Gtk.Label(xalign=0, wrap=True)
         self.error_label.add_css_class('rw-wiz-sub')
         root.append(self.error_label)
@@ -205,11 +222,12 @@ class EncryptionSetupDialog(Adw.Window):
                    destination, result, error))
 
     def _setup(self, destination, password):
+        remember = self.remember_check.get_active()
         self.backend.setup_local_gocryptfs(
             destination, password,
-            save_in_keyring=bool(getattr(
+            save_in_keyring=remember and bool(getattr(
                 _backend.tools, 'KEYRING_SUPPORTED', False)),
-            use_ram_cache=True)
+            use_ram_cache=remember)
         return True
 
     def _apply_done(self, destination, result, error):
