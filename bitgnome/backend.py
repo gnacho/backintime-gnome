@@ -12,6 +12,7 @@ import configparser
 import contextlib
 import inspect
 import os
+import re
 import shutil
 import shlex
 import subprocess
@@ -635,7 +636,8 @@ class Backend:
             return False
         if out.returncode not in (0, 1):
             return False
-        return 'backintime' in out.stdout.lower()
+        return any(cron_line_runs_profile(line, self.current_profile())
+                   for line in out.stdout.splitlines())
 
     @staticmethod
     def _clean_path(path):
@@ -1296,6 +1298,33 @@ class Worker:
 
         self.thread = threading.Thread(target=run, daemon=True)
         self.thread.start()
+
+
+def cron_line_runs_profile(line, profile_id):
+    """Whether a crontab line is the scheduled copy of ``profile_id``.
+
+    The check used to be `'backintime' in crontab`, which is true as soon as
+    *any* profile is scheduled. With two profiles, switching the second one
+    to a schedule and failing to write the crontab (the core swallows that
+    error) was reported as scheduled because the first profile's line was
+    still there, and no copy of the second ever ran.
+
+    The core writes `--profile <id>` only for profiles other than the first
+    (config.py:_cron_cmd), so for profile 1 the line is the one *without*
+    that argument. Matching `--profile 1` instead, as the obvious fix would,
+    never matches anything.
+    """
+    low = (line or '').strip().lower()
+    if not low or low.startswith('#'):
+        return False
+    if 'backintime' not in low or 'backup' not in low:
+        return False
+    found = re.search(r'--profile[=\s]+[\'"]?(\S+?)[\'"]?(?:\s|$)', low)
+    wanted = str(profile_id or '1')
+    if wanted != '1':
+        return found is not None and found.group(1) == wanted
+    # The first profile is the line that names no profile at all.
+    return found is None
 
 
 def with_include(entries, path, ftype=0):
