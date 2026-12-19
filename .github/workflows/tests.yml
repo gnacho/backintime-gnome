@@ -23,7 +23,9 @@ jobs:
       - name: Install the toolchain and the GTK stack
         run: |
           pacman -Sy --noconfirm --needed base-devel git python python-gobject \
-            gtk4 libadwaita xorg-server-xvfb rsync openssh gocryptfs
+            gtk4 libadwaita xorg-server-xvfb gocryptfs \
+            asciidoctor man-db pandoc \
+            openssh python-dbus python-keyring python-packaging rsync sshfs
 
       - uses: actions/checkout@v7
 
@@ -32,17 +34,20 @@ jobs:
           useradd --create-home builder
           chown --recursive builder:builder "$GITHUB_WORKSPACE"
 
-      # The core is not in the official repositories, and the distribution
-      # package carries a patch upstream v2.0.0-rc2 does not have:
-      # _remove_old_snapshots_date() also compares against bitbase.TimeUnit,
-      # without which the engine never removes a snapshot at all. Building the
-      # same package keeps CI on the version users actually run.
+      # The core is not in the official repositories, and this repository
+      # already carries its PKGBUILD precisely because the packaged core
+      # needs retention-timeunit.patch: without it
+      # _remove_old_snapshots_date() returns date(1, 1, 1) for every unit
+      # and the engine never removes a snapshot. Building that same package
+      # keeps CI on the version users actually run, and checks on the way
+      # that the PKGBUILD still builds.
       - name: Build and install the Back In Time core
         run: |
-          runuser -u builder -- git clone --depth 1 \
-            https://aur.archlinux.org/backintime-cli-2.0.git /tmp/bit-core
-          cd /tmp/bit-core
-          runuser -u builder -- makepkg --syncdeps --noconfirm
+          cd packaging/backintime-cli-2.0
+          # --nodeps because makepkg cannot run as root and --syncdeps would
+          # need sudo: the build and runtime dependencies are installed with
+          # pacman in the step above, same as the packaging workflow does.
+          runuser -u builder -- makepkg --nodeps --noconfirm
           pacman -U --noconfirm ./*.pkg.tar.zst
 
       - name: Show what is under test
