@@ -160,10 +160,12 @@ planteamiento es **Rewind**; el paquete y el repositorio conservan el nombre
   ahí, si se perderían o ya tienen una versión más reciente. Menú: *Revisar
   retención*. La fecha de corte y las reglas de borrado salen del núcleo
   (conservar la más antigua, conservar las nombradas) y el análisis lo dice
-  cuando no puede leerlo todo. Con 2.0.0-rc2 el núcleo devuelve 1/1/1 para todas
-  las unidades, así que nunca borra: la app lo detecta y avisa de que la política
-  no se aplicará. Solo se ofrecen días, semanas y años, porque el núcleo no
-  borra instantáneas con las demás unidades.
+  cuando no puede leerlo todo. Cuando el núcleo responde 1/1/1 como fecha de
+  corte, la política no se aplica nunca, y la app lo detecta y lo dice: pasa con
+  la retención desactivada y con cualquier unidad para la que el núcleo no
+  calcula fecha (2.0.0-rc2 solo resuelve días, semanas y años,
+  `config.py:_remove_old_snapshots_date`). Esas tres son las únicas unidades que
+  se ofrecen, por lo mismo.
 - **Montajes y perfiles**: los destinos SSH y cifrados siguen montados mientras
   la app está abierta, así que navegar un punto en el tiempo funciona; el perfil
   seleccionado se recuerda entre reinicios en
@@ -176,10 +178,13 @@ planteamiento es **Rewind**; el paquete y el repositorio conservan el nombre
   aceptan destinos Gocryptfs ya existentes y se rechaza un directorio no vacío
   sin `gocryptfs.conf`.
 - **Hoja de ajustes**: carpetas vigiladas, frecuencia, avisos de fallo, destino,
-  cifrado y retención arriba; exclusiones, SSH, borrado inteligente, opciones de
-  rsync, nivel de registro y perfiles plegados en desplegables. La ventana
-  completa de *Gestionar perfiles* (udev, claves, programaciones a medida) queda
-  a un clic. Al elegir allí un modo cifrado local se abre el mismo flujo guiado
+  cifrado y retención arriba; exclusiones, SSH, borrado inteligente, sumas de
+  comprobación, ACL, atributos extendidos, nivel de registro y perfiles plegados
+  en desplegables (`rsyncOptions` y `bwlimit` no se exponen). La ventana de
+  *Gestionar perfiles* (programación con su hora, día de la semana u horas a
+  medida, udev, comprobaciones de SSH, autoeliminar y los interruptores
+  avanzados) queda a un clic; edita los perfiles que ya conoce el núcleo, no los
+  crea, renombra ni borra. Al elegir allí un modo cifrado local se abre el mismo flujo guiado
   en vez de guardar el modo sin credenciales.
 - **Asistente de primer arranque**: carpetas, frecuencia, destino, resumen y la
   primera copia con progreso en vivo.

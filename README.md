@@ -154,10 +154,11 @@ that layout is **Rewind**; the package and the repository keep the
   would be lost or already have a newer version. Menu: *Revisar retención*.
   The cutoff and the deletion rules come from the core (keep the oldest
   snapshot, keep named ones), and the analysis says so when it cannot read
-  everything. With 2.0.0-rc2 the core returns 1/1/1 for every unit, so it never
-  removes anything: the app detects that and says the policy will not run.
-  Only days, weeks and years are offered, because the core does not remove
-  snapshots with the other units.
+  everything. When the core answers 1/1/1 as the cutoff the policy never runs,
+  and the app detects it and says so: that happens with retention disabled and
+  with any unit the core does not compute a date for (2.0.0-rc2 only handles
+  days, weeks and years, `config.py:_remove_old_snapshots_date`). Those three
+  are the only units offered, for the same reason.
 - **Mounts and profiles**: SSH and encrypted destinations stay mounted while the
   app is open, so browsing a point in time works; the selected profile is
   remembered across restarts in `~/.config/backintime-gnome/state.ini`.
@@ -169,8 +170,12 @@ that layout is **Rewind**; the package and the repository keep the
   accepted; a non-empty directory without `gocryptfs.conf` is rejected.
 - **Settings sheet**: watched folders, frequency, failure notifications,
   destination, encryption and retention on top; excludes, SSH, smart removal,
-  rsync options, log level and profiles folded into expanders. The complete
-  *Manage profiles* window (udev, keys, custom schedules) stays one click away.
+  checksums, ACLs, extended attributes, log level and profiles folded into
+  expanders (`rsyncOptions` and `bwlimit` are not exposed). The *Manage
+  profiles* window (schedule with its own time, weekday or custom hours, udev,
+  SSH checks, autoremove and the expert switches) stays one click away; it
+  edits the profiles the core already knows, it does not create, rename or
+  delete them.
   Selecting a local encrypted mode there opens the same guided flow instead of
   saving the mode without credentials.
 - **First-run wizard**: folders, frequency, destination, summary and the first

@@ -1,0 +1,149 @@
+"""What the README promises has to be in the code, and the other way round.
+
+Three claims had drifted away from the source: a "complete Manage profiles
+window" that cannot create, rename or delete a profile, an "rsync options"
+expander that actually holds checksums, ACLs and the log level, and "the
+core returns 1/1/1 for every unit", which is only true for the units it does
+not compute a date for.
+
+Prose cannot be tested in general, so each check ties one sentence to one
+measurable fact: a method the code calls or does not call, or what the
+installed core really does. Both READMEs are checked, because a correction
+applied to one of them only is the next drift.
+"""
+import re
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+ENGLISH = ROOT / 'README.md'
+SPANISH = ROOT / 'README.es.md'
+CORE_CONFIG = Path('/usr/share/backintime/common/config.py')
+
+
+def source(*names):
+    return '\n'.join((ROOT / 'bitgnome' / name).read_text(errors='replace')
+                     for name in names)
+
+
+def flat(path):
+    return ' '.join(path.read_text(errors='replace').split())
+
+
+def uses(symbol, *names):
+    """Whether the frontend calls ``symbol``, ignoring comments.
+
+    The docstrings of prefs.py name these setters while explaining them, so
+    counting raw occurrences would answer yes to everything.
+    """
+    body = source(*names)
+    lines = [line for line in body.splitlines()
+             if not line.lstrip().startswith('#')]
+    return any(f'{symbol}(' in line for line in lines)
+
+
+class ReadmeTests(unittest.TestCase):
+    def setUp(self):
+        # Collapsed to one line each: the sentences below are wrapped at 80
+        # columns in the file, so a raw search would depend on where the
+        # wrap happens to fall.
+        self.english = flat(ENGLISH)
+        self.spanish = flat(SPANISH)
+
+    def both(self):
+        return (('README.md', self.english), ('README.es.md', self.spanish))
+
+    # ------------------------------------------------- managing profiles
+    def test_profile_management_is_not_promised(self):
+        implemented = (uses('addProfile', 'prefs.py')
+                       or uses('removeProfile', 'prefs.py')
+                       or uses('setProfileName', 'prefs.py'))
+        if implemented:
+            self.skipTest('profiles can be managed now: update this check')
+        for name, body in self.both():
+            self.assertNotIn(
+                'complete *Manage profiles*', body,
+                f'{name} calls the window complete while it cannot create, '
+                'rename or delete a profile')
+            self.assertNotIn('completa de *Gestionar perfiles*', body, name)
+
+    def test_the_window_says_what_it_does_with_profiles(self):
+        self.assertIn('it does not create, rename or delete them',
+                      self.english)
+        self.assertIn('no los crea, renombra ni borra', self.spanish)
+
+    # ------------------------------------------------- custom schedules
+    def test_custom_schedules_are_claimed_because_they_exist(self):
+        # The claim was false when the audit was written and true after
+        # #91: the check is on the code, so it follows either way.
+        implemented = uses('setCustomBackupTime', 'prefs.py')
+        self.assertTrue(
+            implemented,
+            'prefs.py no longer writes a custom schedule: the README claim '
+            'has to go back to being a promise')
+        self.assertIn('custom hours', self.english)
+        self.assertIn('horas a medida', self.spanish)
+
+    # ------------------------------------------------------ rsync flags
+    def test_rsync_flags_are_not_presented_as_options(self):
+        exposed = uses('setRsyncOptions', 'prefs.py',
+                       'settings_sheet.py') or uses(
+                           'setBwLimit', 'prefs.py', 'settings_sheet.py')
+        if exposed:
+            self.skipTest('rsync flags are editable now: update this check')
+        self.assertNotIn('rsync options, log level', self.english)
+        self.assertNotIn('opciones de rsync, nivel de registro', self.spanish)
+        for name, body in self.both():
+            self.assertTrue(
+                'rsyncOptions' in body and 'bwlimit' in body,
+                f'{name} does not say which rsync settings are left out')
+
+    def test_what_that_expander_really_holds_is_named(self):
+        sheet = source('settings_sheet.py')
+        for symbol in ('setUseChecksum', 'setPreserveAcl'):
+            self.assertIn(symbol, sheet,
+                          f'the sheet no longer writes {symbol}')
+        self.assertIn('checksums, ACLs, extended attributes', self.english)
+        self.assertIn('sumas de comprobación, ACL, atributos extendidos',
+                      self.spanish)
+
+    # --------------------------------------------------------- 1/1/1
+    def test_the_retention_claim_is_not_about_every_unit(self):
+        for name, body in self.both():
+            self.assertNotIn('1/1/1 for every unit', body, name)
+            self.assertNotIn('1/1/1 para todas', body, name)
+
+    def test_the_core_really_computes_a_date_for_the_three_units(self):
+        """The measurement the corrected sentence rests on."""
+        if not CORE_CONFIG.is_file():
+            self.skipTest('the Back In Time core is not installed')
+        body = CORE_CONFIG.read_text(errors='replace')
+        found = re.search(
+            r'def _remove_old_snapshots_date\(.*?(?=\ndef |\nclass |\Z)',
+            body, re.S)
+        self.assertIsNotNone(
+            found, 'the core no longer has _remove_old_snapshots_date')
+        computed = found.group(0)
+        for unit in ('DAY', 'WEEK', 'YEAR'):
+            self.assertIn(f'TimeUnit.{unit}', computed,
+                          f'the core stopped computing a cutoff for {unit}')
+        self.assertIn('date(1, 1, 1)', computed,
+                      'the core no longer falls back to 1/1/1')
+
+    def test_the_app_still_detects_that_cutoff(self):
+        retention = source('retention.py')
+        self.assertIn('engine_inert', retention)
+        for name, body in self.both():
+            self.assertTrue('1/1/1' in body,
+                            f'{name} stopped explaining the inert cutoff')
+
+
+if __name__ == '__main__':
+    result = unittest.main(exit=False)
+    if result.result.wasSuccessful():
+        print('README_CLAIMS_TESTS_PASSED')
+    else:
+        raise SystemExit(1)
