@@ -104,6 +104,11 @@ class EncryptionSetupDialog(Adw.Window):
         super().__init__(transient_for=parent, modal=True,
                          title=_('Cifrar copia'), default_width=520,
                          default_height=480)
+        # The one call every other window makes. Without it the stylesheet
+        # keeps handing this dialog the light-desktop colours while
+        # libadwaita paints it dark, which left Cancel at 2.95 of contrast
+        # on a dark desktop.
+        ui.apply_theme(self)
         self.backend = parent.backend
         self.on_done = on_done
         mode = self.backend.profile_mode()
