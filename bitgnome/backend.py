@@ -1017,10 +1017,7 @@ class Backend:
             raise RuntimeError(device_problem_text(message)) from exc
         finally:
             if manager is not None:
-                try:
-                    self.unmount_manager(manager)
-                except Exception as exc:  # noqa: BLE001
-                    logger.debug(f'Could not unmount setup destination: {exc}')
+                self.unmount_after_setup(manager)
 
     def setup_local_gocryptfs(self, destination, password,
                               save_in_keyring=False, use_ram_cache=True):
@@ -1162,10 +1159,7 @@ class Backend:
             raise RuntimeError(device_problem_text(message)) from exc
         finally:
             if manager is not None:
-                try:
-                    self.unmount_manager(manager)
-                except Exception as exc:  # noqa: BLE001
-                    logger.debug(f'Could not unmount setup destination: {exc}')
+                self.unmount_after_setup(manager)
 
     def automation_supported(self):
         """Whether the loaded core can install the schedule for this mode."""
@@ -1869,14 +1863,63 @@ class Backend:
                 layers.append(path)
         return layers
 
+    def unmount_after_setup(self, manager):
+        """Let go of a setup's destination, and say so if it will not.
+
+        Never raises: the setup is already done either way, and its own
+        result is the answer the caller is waiting for. A destination
+        that stayed mounted does not undo an encryption that worked.
+
+        What it must not do is keep quiet. This was a bare
+        ``logger.debug`` in both setups, so a destination left mounted
+        was invisible to everything but the log. It is now recorded in
+        ``last_unmount_error``, the same place ``_release_mount_locked()``
+        writes it (#204).
+        """
+        try:
+            self.unmount_manager(manager)
+        except Exception as exc:           # noqa: BLE001
+            self.last_unmount_error = str(exc)
+            logger.warning(f'Could not unmount setup destination: {exc}')
+            return False
+        return True
+
+    @staticmethod
+    def _mountpoint_held_by_others(manager):
+        """Whether another live process holds this mount point.
+
+        The core keeps one lock file per PID next to the mount point and
+        skips the unmount while a foreign one is alive
+        (``mount/__init__.py`` ``_mountpoint_locks_active``), which is how
+        a running backup says "not yet". It has to be asked *before*
+        ``umount()``: that call releases our own lock in its ``finally``
+        and leaves ``_lock_mountpoint`` at None, after which the core's
+        own check answers False no matter who else is in there.
+        """
+        check = getattr(manager, '_mountpoint_locks_active', None)
+        if check is None:
+            return False
+        try:
+            return bool(check())
+        except Exception as exc:           # noqa: BLE001
+            # A core that changed this is not a reason to refuse to
+            # unmount: fall back to the old behaviour.
+            logger.debug(f'Could not read the mountpoint locks: {exc}')
+            return False
+
     @classmethod
     def unmount_manager(cls, manager):
         """Unmount a core manager, including the FUSE3-only Arch layout."""
         layers = cls.manager_layers(manager)
+        held = cls._mountpoint_held_by_others(manager)
         try:
             manager.umount()
         except Exception:                  # noqa: BLE001
             stuck = [layer for layer in layers if cls._still_mounted(layer)]
+            if stuck and held:
+                logger.info(
+                    f'Left {stuck[0]} mounted: another process is using it')
+                return
             # Nothing is mounted, so the failure was not about a mount that
             # refused to go: it is the caller's to see.
             if not stuck or not cls._clear_layers(stuck):
@@ -1886,6 +1929,14 @@ class Backend:
         # failed unmount never surfaces as an exception: check the mount
         # points instead of trusting the call.
         stuck = [layer for layer in layers if cls._still_mounted(layer)]
+        if stuck and held:
+            # The core skipped the unmount on purpose and said so only to
+            # the log, so what is left behind looks exactly like a mount
+            # that refused to go. Forcing fusermount here pulled the mount
+            # out from under whoever held it: measured, see #204.
+            logger.info(
+                f'Left {stuck[0]} mounted: another process is using it')
+            return
         if stuck and not cls._clear_layers(stuck):
             raise RuntimeError(
                 _('El destino sigue montado en {path}').format(
