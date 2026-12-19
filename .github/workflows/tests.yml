@@ -17,13 +17,21 @@ jobs:
     # The suite drives the real Back In Time core through config.Config, and
     # the supported one is the package this repository ships against, so the
     # job runs on Arch like the packaging workflow does.
-    container: archlinux:latest
+    container:
+      image: archlinux:latest
+      # tests/test_encryption_integration.py mounts a real gocryptfs, and a
+      # container gets no /dev/fuse: without this, fusermount3 reports "fuse
+      # device not found. Kernel module not loaded?" and three checks error
+      # out.
+      options: >-
+        --device /dev/fuse --cap-add SYS_ADMIN
+        --security-opt apparmor=unconfined
 
     steps:
       - name: Install the toolchain and the GTK stack
         run: |
           pacman -Sy --noconfirm --needed base-devel git python python-gobject \
-            gtk4 libadwaita xorg-server-xvfb gocryptfs \
+            gtk4 libadwaita xorg-server-xvfb gocryptfs fuse3 cronie \
             asciidoctor man-db pandoc \
             openssh python-dbus python-keyring python-packaging rsync sshfs
 
