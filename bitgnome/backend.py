@@ -197,6 +197,37 @@ def _list_snapshots_needs_mount_path():
     return 'mounted_path' in params
 
 
+# The retention units the core knows about, with the value it stores.
+# config._remove_old_snapshots_date() only handles DAY, WEEK and YEAR: for
+# MONTH and HOUR it logs critical and answers date(1, 1, 1), so nothing is
+# ever removed. Kept here as the single source: settings_sheet shows the
+# warning and prefs has to avoid rewriting the unit behind the user's back.
+RETENTION_UNITS = (
+    ('HOUR', 10, _('horas')),
+    ('DAY', 20, _('días')),
+    ('WEEK', 30, _('semanas')),
+    ('MONTH', 40, _('meses')),
+    ('YEAR', 80, _('años')),
+)
+RETENTION_SUPPORTED = ('DAY', 'WEEK', 'YEAR')
+
+
+def retention_unit_name(value):
+    """The name of the unit the profile stores, or ''."""
+    for name, unit_value, _label in RETENTION_UNITS:
+        if unit_value == value:
+            return name
+    return ''
+
+
+def retention_unit_label(value):
+    """What to call that unit on screen, or the bare number."""
+    for _name, unit_value, label in RETENTION_UNITS:
+        if unit_value == value:
+            return label
+    return str(value)
+
+
 class ProbeResult(tuple):
     """``(ok, message)`` that can also say the host key is unknown.
 

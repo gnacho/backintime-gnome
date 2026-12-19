@@ -27,11 +27,14 @@ MODE_LABELS = {
     'REPEATEDLY': _('Repetidamente (anacron)'), 'UDEV': _('Al conectar la unidad'),
     'WEEK': _('Cada semana'), 'MONTH': _('Cada mes'), 'YEAR': _('Cada año'),
 }
-UNIT_NAMES = {'HOUR': _('horas'), 'DAY': _('días'), 'WEEK': _('semanas'),
-              'MONTH': _('meses'), 'YEAR': _('años')}
 # The core only removes snapshots for days, weeks and years; months and
-# hours resolve to "never", so they are not offered.
-RETENTION_UNSUPPORTED = ('MONTH', 'HOUR')
+# hours resolve to "never", so they are not offered. Both of these come
+# from backend.RETENTION_UNITS so this file and prefs.py cannot drift.
+UNIT_NAMES = {name: label for name, _value, label
+              in _backend.RETENTION_UNITS}
+RETENTION_UNSUPPORTED = tuple(
+    name for name, _value, _label in _backend.RETENTION_UNITS
+    if name not in _backend.RETENTION_SUPPORTED)
 def _safe(getter, default=None):
     try:
         return getter()

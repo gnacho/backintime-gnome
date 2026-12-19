@@ -642,16 +642,37 @@ class PreferencesWindow(Adw.PreferencesWindow):
             enabled, value, unit = True, 10, 80
         row = Adw.ActionRow(title=_('Eliminar instantáneas más antiguas de'))
         sw = Gtk.Switch(active=enabled, valign=Gtk.Align.CENTER)
+        # lower was 1 while the core stores 0 perfectly well, so a stored 0
+        # was shown as 1 and written back as 1 at the first touch.
         spin = Gtk.SpinButton(adjustment=Gtk.Adjustment(
-            value=value, lower=1, upper=9999, step_increment=1))
+            value=value, lower=0, upper=9999, step_increment=1))
         spin.set_valign(Gtk.Align.CENTER)
-        combo = Gtk.DropDown.new_from_strings([_('días'), _('semanas'), _('años')])
-        units = [20, 30, 80]
+        units = [value for name, value, _label in _backend.RETENTION_UNITS
+                 if name in _backend.RETENTION_SUPPORTED]
+        labels = [label for name, _value, label in _backend.RETENTION_UNITS
+                  if name in _backend.RETENTION_SUPPORTED]
         try:
             unit_val = int(unit.value if hasattr(unit, 'value') else unit)
         except Exception:  # noqa: BLE001
             unit_val = 80
-        combo.set_selected(units.index(unit_val) if unit_val in units else 2)
+        if unit_val not in units:
+            # The dropdown offered days, weeks and years and fell back to
+            # index 2 for anything else, so a profile set to months or hours
+            # showed "years" and the first touch of any control in the row
+            # wrote 80: "10 months", which the engine never acts on, became
+            # "10 years", which it does. The stored unit is kept as an entry
+            # of its own so nothing is rewritten unless the user picks
+            # another one on purpose.
+            units.append(unit_val)
+            labels.append(_backend.retention_unit_label(unit_val))
+            row.set_subtitle(
+                _('Este perfil usa {unit} y el motor no borra con esa '
+                  'unidad: no se eliminará nada hasta que elijas días, '
+                  'semanas o años.').format(
+                      unit=_backend.retention_unit_label(unit_val)))
+            row.add_css_class('warning')
+        combo = Gtk.DropDown.new_from_strings(labels)
+        combo.set_selected(units.index(unit_val))
         combo.set_valign(Gtk.Align.CENTER)
 
         def save_old(*_):
