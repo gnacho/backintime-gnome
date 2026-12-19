@@ -197,6 +197,41 @@ class ReadmeTests(unittest.TestCase):
         self.assertNotIn('Guided local encryption', self.english)
         self.assertNotIn('Cifrado local guiado', self.spanish)
 
+    def test_both_readmes_show_the_guided_encrypted_setup(self):
+        """The one thing here the Qt frontend cannot do (#219).
+
+        Two releases went into that flow and neither README had a picture
+        of it, so anyone deciding whether to install this could not see
+        the feature at all.
+        """
+        for path, folder, name in ((ENGLISH, 'en', 'encryption'),
+                                   (SPANISH, 'es', 'cifrado')):
+            reference = f'capturas/{folder}/{name}.png'
+            # assertIn would print the whole README when it fails.
+            self.assertTrue(
+                reference in path.read_text(errors='replace'),
+                f'{path.name} shows no capture of the encrypted setup')
+            shot = ROOT / 'capturas' / folder / f'{name}.png'
+            self.assertTrue(
+                shot.exists(),
+                f'{path.name} points at {reference}, which is not there')
+            self.assertGreater(
+                shot.stat().st_size, 10_000,
+                f'{reference} is too small to be a window')
+
+    def test_the_capture_script_can_still_paint_it(self):
+        """Hand-made captures rot; this one has to stay regenerable."""
+        script = (ROOT / 'packaging' / 'screenshots.py').read_text(
+            errors='replace')
+        self.assertTrue(
+            'EncryptionSetupDialog' in script,
+            'the encrypted setup capture is not produced by '
+            'screenshots.py, so it cannot be regenerated in both languages')
+        for name in ('encryption', 'cifrado'):
+            self.assertTrue(
+                f"'{name}'" in script,
+                f'screenshots.py does not know the {name} output name')
+
     def test_the_remote_folder_is_really_inspected_first(self):
         """"before anything is written" is an order, so measure the order.
 

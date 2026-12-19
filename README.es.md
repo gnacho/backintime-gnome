@@ -218,6 +218,12 @@ planteamiento es **Rewind**; el paquete y el repositorio conservan el nombre
 
 ![Ajustes](capturas/es/ajustes.png)
 
+Alta de un perfil cifrado en un servidor remoto. El servidor, la carpeta y la
+clave se escriben aquí, la contraseña no sale de este equipo y las copias
+viajan ya cifradas:
+
+![Copia cifrada por SSH](capturas/es/cifrado.png)
+
 ## Hoja de ruta
 
 - Vista de diff con herramienta externa configurable (`meld`).

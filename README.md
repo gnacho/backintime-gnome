@@ -210,6 +210,12 @@ English interface, generated from a throwaway profile:
 
 ![Settings](capturas/en/settings.png)
 
+Setting up an encrypted profile on a remote host. The server, the folder and
+the key are filled in here, the passphrase never leaves this machine, and the
+backups are encrypted before they travel:
+
+![Encrypted backup over SSH](capturas/en/encryption.png)
+
 Spanish interface: `capturas/es/`, used by [README.es.md](README.es.md).
 
 ## Roadmap

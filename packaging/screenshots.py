@@ -10,11 +10,10 @@ compositor portal, which is what made the first captures impossible.
     ./packaging/screenshots.py --lang en --out capturas/en
 
 Requires a running session (a display and GTK) and the Back In Time engine
-installed. The output names are fixed: main-window, time-travel, search and
-settings.
+installed. The output names are fixed: main-window, time-travel, search,
+settings and encryption.
 """
 import argparse
-import datetime
 import os
 import shutil
 import sys
@@ -29,15 +28,25 @@ from gi.repository import Adw, GLib, Gtk, Gsk, Graphene  # noqa: E402
 
 SIZE = (1160, 780)
 SHEET_SIZE = (660, 760)
+# The encryption dialog with the remote side on is the tallest thing here:
+# four server fields, the port and two passwords.
+DIALOG_SIZE = (560, 700)
 # Shown in the settings capture instead of the temporary folder, which would
 # leak a throwaway path. Only the label is affected: no snapshot is taken
 # after this point.
 DEMO_DESTINATION = '/media/backup/Rewind'
+# Typed into the encryption dialog so the shot shows a destination somebody
+# could have, and painted before anything is applied: no host is contacted
+# and no password is a real one.
+DEMO_SSH = {'host': 'nas.casa', 'user': 'nacho',
+            'path': '/srv/copias/portatil', 'key': '~/.ssh/id_ed25519'}
 SHOT_NAMES = {
     'en': {'main': 'main-window', 'time': 'time-travel',
-           'search': 'search', 'settings': 'settings'},
+           'search': 'search', 'settings': 'settings',
+           'encryption': 'encryption'},
     'es': {'main': 'ventana-principal', 'time': 'viaje-en-el-tiempo',
-           'search': 'busqueda', 'settings': 'ajustes'},
+           'search': 'busqueda', 'settings': 'ajustes',
+           'encryption': 'cifrado'},
 }
 
 
@@ -179,8 +188,8 @@ def main():
     documents, invoices = seed_files(home, args.lang)
 
     from bitgnome import backend as backend_module
-    from bitgnome import i18n
     from bitgnome.backend import Backend
+    from bitgnome.encryption import EncryptionSetupDialog
     from bitgnome.window import MainWindow
 
     backend = Backend()
@@ -250,6 +259,35 @@ def main():
     render(sheet, os.path.join(out, names['settings'] + '.png'), SHEET_SIZE)
 
     sheet.close()
+    pump(0.5)
+
+    # The guided encrypted setup, remote side on. It is the one thing here
+    # the Qt frontend cannot do, and until now no capture showed it (#219).
+    dialog = EncryptionSetupDialog(window, remote=True)
+    dialog.set_default_size(*DIALOG_SIZE)
+    dialog.present()
+    if not wait_for(dialog.get_mapped):
+        print('the encryption dialog never came up', file=sys.stderr)
+        return 1
+    if not dialog.remote_supported:
+        print('this engine has no ssh_gocryptfs, so the remote side of the '
+              'dialog is not even shown', file=sys.stderr)
+        return 1
+    dialog.remote.set_active(True)
+    for key, value in DEMO_SSH.items():
+        dialog.ssh_entries[key].set_text(value)
+    dialog.ssh_port.set_value(22)
+    dialog.password_entry.set_text('contraseña de ejemplo')
+    dialog.password_confirm.set_text('contraseña de ejemplo')
+    # Long enough for the window to finish fading in: painted earlier, the
+    # title and the explanations came out almost transparent.
+    pump(3.0)
+    if not render(dialog, os.path.join(out, names['encryption'] + '.png'),
+                  DIALOG_SIZE):
+        return 1
+    dialog.close()
+    pump(0.5)
+
     window._close_now()
     pump(0.5)
     if not args.keep:
