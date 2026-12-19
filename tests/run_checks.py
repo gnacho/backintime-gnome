@@ -11,6 +11,7 @@ CHECKS = [
     [sys.executable, 'tests/test_stop_timers.py'],
     [sys.executable, 'tests/test_retention_state.py'],
     [sys.executable, 'tests/test_password.py'],
+    [sys.executable, 'tests/test_password_dialog.py'],
     [sys.executable, 'tests/test_ssh_check.py'],
     [sys.executable, 'tests/test_ssh_fields.py'],
     [sys.executable, 'tests/test_copy_messages.py'],

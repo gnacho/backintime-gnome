@@ -642,12 +642,23 @@ class MainWindow(Adw.ApplicationWindow):
         Worker(work, done)
 
     def _ask_password(self):
-        if self._password_dialog is not None:
+        # get_visible() like open_wizard does: a dialog that was cancelled or
+        # closed must not block every later request, which left an encrypted
+        # profile unreadable until the app was restarted.
+        existing = self._password_dialog
+        if existing is not None and existing.get_visible():
+            existing.present()
             return
         from bitgnome.dialogs import PasswordDialog
-        dialog = PasswordDialog(self, self._on_password_entered)
+        dialog = PasswordDialog(self, self._on_password_entered,
+                                on_dismiss=self._on_password_dismissed)
         self._password_dialog = dialog
         dialog.present()
+
+    def _on_password_dismissed(self):
+        self._password_dialog = None
+        self.toast(_('El perfil cifrado sigue bloqueado. Vuelve a intentarlo '
+                     'cuando quieras ver las copias'))
 
     def _on_password_entered(self, password):
         self._password_dialog = None

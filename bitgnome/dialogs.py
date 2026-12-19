@@ -457,12 +457,17 @@ class PasswordDialog(Adw.Window):
     app hangs or fails the mount.
     """
 
-    def __init__(self, parent, on_accept):
+    def __init__(self, parent, on_accept, on_dismiss=None):
         super().__init__(transient_for=parent, modal=True,
                          title=_('Desbloquear el perfil cifrado'),
                          default_width=420, resizable=False)
         _ui.apply_theme(self)
         self.on_accept = on_accept
+        self.on_dismiss = on_dismiss
+        # Cancel and the window button have to tell the caller as well:
+        # otherwise it keeps a reference to a destroyed dialog and never
+        # asks for the password again.
+        self.connect('close-request', self._dismissed)
 
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         box.set_margin_top(20)
@@ -494,6 +499,14 @@ class PasswordDialog(Adw.Window):
         buttons.append(cancel)
         buttons.append(accept)
         box.append(buttons)
+
+    def _dismissed(self, *_args):
+        # _accept() clears on_accept before closing, so a pending callback
+        # means the dialog was dismissed without a password.
+        if self.on_accept is not None and self.on_dismiss is not None:
+            callback, self.on_dismiss = self.on_dismiss, None
+            callback()
+        return False
 
     def _accept(self):
         password = self.entry.get_text()
