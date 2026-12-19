@@ -14,6 +14,10 @@ from . import ui
 from bitgnome.i18n import _
 
 
+PROBE_NAME = '.rewind-write-probe'
+PROBE_NAMES = (PROBE_NAME, PROBE_NAME + '.probe')
+
+
 def destination_is_empty_or_initialized(path):
     """Allow new directories, empty directories and existing Gocryptfs stores."""
     if not path:
@@ -23,7 +27,10 @@ def destination_is_empty_or_initialized(path):
         return True
     if not destination.is_dir():
         return False
-    if not any(destination.iterdir()):
+    # Our own leftovers do not make a destination "not empty": a probe file
+    # left behind by a failed write used to lock the folder for good.
+    if not any(entry.name not in PROBE_NAMES
+               for entry in destination.iterdir()):
         return True
     try:
         with (destination / 'gocryptfs.conf').open(encoding='utf-8') as conf:
@@ -66,19 +73,28 @@ def write_probe(path):
     early and in plain words when the disk is gone, instead of leaving a half
     initialized store behind.
     """
+    destination = Path(path)
+    probe = destination / PROBE_NAME
+    renamed = destination / (PROBE_NAME + '.probe')
     try:
-        destination = Path(path)
         destination.mkdir(parents=True, exist_ok=True)
-        probe = destination / '.rewind-write-probe'
         with probe.open('wb') as handle:
             handle.write(b'probe')
             handle.flush()
             os.fsync(handle.fileno())
-        os.rename(probe, probe.with_suffix('.probe'))
-        probe.with_suffix('.probe').unlink()
+        os.rename(probe, renamed)
         return True, ''
     except OSError as exc:
         return False, device_problem_text(f'{exc.strerror or exc}: {exc}')
+    finally:
+        # The probe exists for the disk dropping off the bus mid-fsync, which
+        # is precisely when the file is left behind, so the cleanup cannot
+        # live on the happy path.
+        for leftover in (probe, renamed):
+            try:
+                leftover.unlink(missing_ok=True)
+            except OSError:
+                pass
 
 
 class EncryptionSetupDialog(Adw.Window):

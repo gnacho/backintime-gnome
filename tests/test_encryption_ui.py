@@ -274,6 +274,50 @@ class EncryptionFailureTests(unittest.TestCase):
         self.assertTrue(ok, message)
         self.assertFalse((target / '.rewind-write-probe').exists())
 
+    def test_a_probe_that_fails_mid_write_leaves_nothing_behind(self):
+        # The probe is there for the disk dropping off the bus during the
+        # fsync, so that is exactly when the file used to survive and lock
+        # the destination for every later attempt.
+        from bitgnome import encryption
+
+        target = Path(self.home.name) / 'destino-fsync'
+        with mock.patch.object(encryption.os, 'fsync',
+                               side_effect=OSError(5, 'Input/output error')):
+            ok, message = encryption.write_probe(target)
+        self.assertFalse(ok, message)
+        self.assertEqual(sorted(p.name for p in target.iterdir()), [])
+
+    def test_a_probe_that_fails_on_the_rename_leaves_nothing_behind(self):
+        from bitgnome import encryption
+
+        target = Path(self.home.name) / 'destino-rename'
+        with mock.patch.object(encryption.os, 'rename',
+                               side_effect=OSError(5, 'Input/output error')):
+            ok, _message = encryption.write_probe(target)
+        self.assertFalse(ok)
+        self.assertEqual(sorted(p.name for p in target.iterdir()), [])
+
+    def test_a_leftover_probe_does_not_lock_the_destination(self):
+        # Older versions could leave the file behind; the folder is still
+        # offered as empty instead of "pick a new or empty folder" forever.
+        from bitgnome.encryption import (PROBE_NAMES,
+                                         destination_is_empty_or_initialized)
+
+        for name in PROBE_NAMES:
+            target = Path(self.home.name) / f'destino-{name.strip(".")}'
+            target.mkdir()
+            (target / name).write_bytes(b'probe')
+            self.assertTrue(destination_is_empty_or_initialized(str(target)),
+                            f'{name} locked the destination')
+
+    def test_real_content_still_rejects_the_destination(self):
+        from bitgnome.encryption import destination_is_empty_or_initialized
+
+        target = Path(self.home.name) / 'con-datos'
+        target.mkdir()
+        (target / 'informe.odt').write_bytes(b'x')
+        self.assertFalse(destination_is_empty_or_initialized(str(target)))
+
     def test_write_probe_reports_a_read_only_destination(self):
         from bitgnome.encryption import write_probe
 
