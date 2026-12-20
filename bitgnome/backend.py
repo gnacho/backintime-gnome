@@ -1107,7 +1107,7 @@ class Backend:
         previous_key = self.cfg.sshPrivateKeyFile()
         previous_password = None
         if previous_mode == 'ssh_gocryptfs' and not password:
-            previous_password = self.cfg.get_encryption_password()
+            previous_password = self.encryption_password(previous_mode)
             password = previous_password
         if not password:
             raise RuntimeError(_('Escribe una contraseña para el cifrado'))
@@ -1298,7 +1298,7 @@ class Backend:
         previous_gocryptfs_path = self.gocryptfs_path()
         previous_password = None
         if previous_mode == 'local_gocryptfs' and not password:
-            previous_password = self.cfg.get_encryption_password()
+            previous_password = self.encryption_password(previous_mode)
             password = previous_password
         if not password:
             raise RuntimeError(_('Escribe una contraseña para el cifrado'))
@@ -1976,6 +1976,48 @@ class Backend:
         ids = [pw_id for index, pw_id in ((2, 1), (3, 2))
                if len(entry) > index and entry[index]]
         return ids
+
+    def encryption_password(self, mode=None):
+        """The password an encrypted profile already has, on any engine.
+
+        The dialog lets someone re-save an encrypted profile with the
+        password field blank, which is how they say "keep the current
+        one" - the field is even relabelled for it. That branch read the
+        stored password with ``cfg.get_encryption_password()``, a name
+        2.0 added and 1.7.0 does not have, so on Fedora changing
+        anything about an encrypted profile without retyping the
+        password reported ``'Config' object has no attribute
+        'get_encryption_password'`` as the reason encryption could not
+        be prepared - the same shape of message as #274 (#310).
+
+        Measured on fedora:45 with the release rpm::
+
+            has get_encryption_password: False
+            has password(): True
+
+        So where the wrapper is missing the same question is asked of
+        ``Config.password()``, which all three engines have with the
+        same signature. Which pw_id carries the encryption password is
+        not hard-coded: ``ssh_gocryptfs`` numbers them the other way
+        round from the local mode, and ``required_password_ids()``
+        already reads that off the core's own ``SNAPSHOT_MODES`` table -
+        ``[1]`` for a local store, ``[1, 2]`` for a remote one, where 1
+        is the SSH key and 2 the encryption password. The last of them
+        is the one this asks for, so a core that renumbers them again
+        does not need this code changed.
+        """
+        if self.cfg is None:
+            return None
+        native = getattr(self.cfg, 'get_encryption_password', None)
+        if callable(native):
+            return native()
+        asker = getattr(self.cfg, 'password', None)
+        if not callable(asker):
+            return None
+        mode = str(self.profile_mode() if mode is None else mode)
+        ids = self.required_password_ids(mode) or [1]
+        return asker(parent=None, profile_id=self.cfg.currentProfile(),
+                     mode=mode, pw_id=ids[-1], only_from_keyring=False)
 
     def ensure_mount_root(self):
         """Create the directory the core locks its mounts in.

@@ -50,6 +50,7 @@ CHECKS = [
     [sys.executable, 'tests/test_verify_covers_every_package.py'],
     [sys.executable, 'tests/test_engine_matrix.py'],
     [sys.executable, 'tests/test_legacy_gocryptfs_mount.py'],
+    [sys.executable, 'tests/test_encryption_password.py'],
     [sys.executable, 'tests/test_cron_status.py'],
     [sys.executable, 'tests/test_cron_profile.py'],
     [sys.executable, 'tests/test_schedule_on_old_engines.py'],

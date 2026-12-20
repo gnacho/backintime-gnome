@@ -380,6 +380,22 @@ if not backend.can_set_up_gocryptfs():
 
 store.setup_local_gocryptfs(str(destination), PASSWORD)
 print('mode:', store.profile_mode())
+
+# Leaving the password field blank on an already encrypted profile means
+# keep the current one, and that depends on reading the stored password
+# back. The app read it with a name only 2.0 has, so on Fedora changing
+# anything about an encrypted profile without retyping the password
+# reported an AttributeError as the reason encryption could not be
+# prepared (#310). Which slot holds it differs between the local and the
+# remote mode, so the answer is compared, not just its presence.
+print('password slots this mode declares:', store.required_password_ids())
+kept = store.encryption_password()
+print('the stored password reads back:', kept == PASSWORD)
+if kept != PASSWORD:
+    raise SystemExit('the stored encryption password could not be read '
+                     'back, so re-saving this profile with the password '
+                     'field left blank would lose it')
+
 error = store.take_snapshot()
 print('backup error:', error)
 if error is not None:
