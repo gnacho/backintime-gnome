@@ -28,6 +28,7 @@ all three can be checked at once and the only thing that catches a
 fourth one being added.
 """
 import re
+import subprocess
 import sys
 import unittest
 from pathlib import Path
@@ -141,6 +142,31 @@ class PackageDefinitionTests(unittest.TestCase):
         self.assertTrue(
             re.search(r'xwininfo|mapped a window', verifier),
             'the verifier does not check that a window is actually mapped')
+
+    def test_the_commit_built_is_the_one_the_tag_points_at(self):
+        """pkgver says 0.5.4, so _commit should be what v0.5.4 is.
+
+        Not pedantry: an AUR user reading the PKGBUILD can check that the
+        source matches the release, and cannot if it points at some other
+        commit that merely happened to be the tip at build time. Skipped
+        where the tag is absent, which is any clone made without tags.
+        """
+        pkgbuild = read('packaging/aur/PKGBUILD')
+        self.assertIsNotNone(pkgbuild, 'the PKGBUILD is missing')
+        version = re.search(r'^pkgver=(\S+)$', pkgbuild, re.MULTILINE)
+        commit = re.search(r'^_commit=(\S+)$', pkgbuild, re.MULTILINE)
+        self.assertIsNotNone(version, 'the PKGBUILD declares no pkgver')
+        self.assertIsNotNone(commit, 'the PKGBUILD declares no _commit')
+        tag = f'v{version.group(1)}'
+        found = subprocess.run(
+            ['git', 'rev-parse', '--verify', '--quiet', f'{tag}^{{commit}}'],
+            cwd=ROOT, capture_output=True, text=True)
+        if found.returncode != 0:
+            raise unittest.SkipTest(f'{tag} does not exist here yet')
+        self.assertEqual(
+            commit.group(1), found.stdout.strip(),
+            f'the PKGBUILD builds a commit that is not what {tag} points '
+            f'at, so the package cannot be checked against the release')
 
     def test_no_optdepend_promises_a_version_of_the_engine(self):
         """The mistake of #248, in the text pacman prints while installing.

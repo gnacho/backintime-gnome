@@ -14,7 +14,7 @@ pkgbase = backintime-gnome
 	optdepends = backintime: D-Bus service helper for udev-based schedules
 	optdepends = cronie: cron-based automatic backups
 	optdepends = gocryptfs: encrypted profiles, where the engine supports them
-	source = backintime-gnome-fc5fb3f653213da5abc1e95716bf9a9308b084cf.tar.gz::https://github.com/gnacho/backintime-gnome/archive/fc5fb3f653213da5abc1e95716bf9a9308b084cf.tar.gz
-	sha256sums = 9f9bca2ad489be88d7f82bb8eed2701be8189319e0f690ab3321066756a5954a
+	source = backintime-gnome-e54be0a5cfebf56c7d343827699b4a10ad95a041.tar.gz::https://github.com/gnacho/backintime-gnome/archive/e54be0a5cfebf56c7d343827699b4a10ad95a041.tar.gz
+	sha256sums = 088c4fbc860f719e11275ed385da8400aefe8ac741fb133e831feb1ef9680bf7
 
 pkgname = backintime-gnome
