@@ -585,6 +585,14 @@ if store.schedule_hour_minute() != (13, 45):
     raise SystemExit('the scheduled time does not survive being read, so '
                      'opening the settings would overwrite it')
 
+# And the mode has a name. On 1.5.5 scheduleMode() answers a bare int and
+# ScheduleMode is a plain Enum, so every mode read as '' and this daily
+# schedule was displayed as "never" with the entry in the crontab (#303).
+print('the mode it reads back:', repr(store.schedule_mode_name()))
+if store.schedule_mode_name() != 'DAY':
+    raise SystemExit('a daily schedule has no name on this engine, so the '
+                     'windows show it as no schedule at all')
+
 installed = store.apply_automation()
 print('apply_automation returned:', installed)
 print('and reported:', repr(store.last_automation_error))
@@ -617,6 +625,28 @@ if store.last_automation_error:
     raise SystemExit('the app reported a problem for a schedule that is '
                      'correctly installed')
 print('SCHED_INSTALLED_OK')
+
+# The other half of #303: no schedule has to stay distinguishable from a
+# schedule. Reading as '' meant an unscheduled profile asked for cron and
+# was then reported as a schedule that had failed to install, so somebody
+# who never wanted automatic copies was told their automatic copies were
+# broken. Restored to the daily schedule afterwards, since the gates below
+# run on the same config.
+store.cfg.setScheduleMode(store.cfg.NONE)
+store.cfg.save()
+print('with no schedule the mode reads:', repr(store.schedule_mode_name()))
+if store.schedule_mode_name() != 'DISABLED':
+    raise SystemExit('no schedule is indistinguishable from a schedule on '
+                     'this engine, so an unscheduled profile is reported '
+                     'as a broken one')
+off = store.cron_status()
+print('and its status:', off['needs_cron'], repr(off['problem']))
+if off['needs_cron'] or off['problem']:
+    raise SystemExit('a profile with no schedule is asking for cron and '
+                     'reporting a problem')
+store.cfg.setScheduleMode(20)
+store.cfg.save()
+print('SCHED_DISABLED_OK')
 print('SCHED_OK')
 SCHED
 python3 /tmp/sched.py

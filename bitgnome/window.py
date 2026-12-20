@@ -1281,10 +1281,11 @@ class MainWindow(Adw.ApplicationWindow):
             ago=ui.ago_label(when), time=ui.time_label(when))
 
     def _next_copy_text(self):
-        try:
-            mode = getattr(self.cfg.scheduleMode(), 'name', '')
-        except Exception:  # noqa: BLE001
-            return _('sin programación')
+        # Named through the backend: on 1.5.5 scheduleMode() answers a bare
+        # int, so this read '' for every mode and the card promised nothing
+        # for a schedule that was really installed (#303). next_copy_text()
+        # answers 'sin programación' for '' on its own.
+        mode = self.backend.schedule_mode_name()
         when = None
         if mode == 'DAY':
             # Via the backend: scheduleHourMinute() is absent on 1.5.5, so

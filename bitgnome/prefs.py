@@ -522,15 +522,18 @@ class PreferencesWindow(Adw.PreferencesWindow):
             title=_('Programar instantáneas'),
             subtitle=_('Entrada de cron gestionada por Back In Time'))
         modes = self._schedule_modes()
-        labels = [MODE_LABELS.get(getattr(m, 'name', str(m)),
-                                  getattr(m, 'name', str(m))) for m in modes]
+        # Every mode named through the backend rather than read off itself.
+        # 1.5.5 has a bitbase module with no ScheduleMode in it, so
+        # _schedule_modes() falls back to the Config constants, which are
+        # bare ints there: this row was a list of raw numbers on Debian, and
+        # the current mode matched no entry so it opened on the first one,
+        # NONE - touching it then turned a working schedule off (#303).
+        names = [self.backend.schedule_mode_name(m) for m in modes]
+        labels = [MODE_LABELS.get(name, name or str(mode))
+                  for name, mode in zip(names, modes)]
         sched_row.set_model(Gtk.StringList.new(labels))
-        try:
-            cur = getattr(self.cfg.scheduleMode(), 'name', '')
-            names = [getattr(m, 'name', '') for m in modes]
-            sched_row.set_selected(names.index(cur) if cur in names else 0)
-        except Exception:  # noqa: BLE001
-            sched_row.set_selected(0)
+        cur = self.backend.schedule_mode_name()
+        sched_row.set_selected(names.index(cur) if cur in names else 0)
 
         def on_sched(r, *_):
             self.cfg.setScheduleMode(modes[r.get_selected()])
@@ -560,7 +563,13 @@ class PreferencesWindow(Adw.PreferencesWindow):
         index = row.get_selected()
         if index < 0 or index >= len(modes):
             return ''
-        return getattr(modes[index], 'name', str(modes[index]))
+        # Named through the backend rather than read off the mode. This
+        # answered '20' for a daily schedule on 1.5.5, and every caller
+        # below compares against names, so _update_schedule_visibility()
+        # hid the hour, weekday, day, custom-hour and repeat rows for every
+        # mode alike: Preferences offered no way to set the time of a daily
+        # copy on the one platform this project ships a .deb for (#303).
+        return self.backend.schedule_mode_name(modes[index])
 
     def _build_schedule_details(self, group):
         """The hour, day and custom-hour controls for the chosen mode.

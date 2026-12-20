@@ -338,6 +338,37 @@ RETENTION_UNITS = (
 )
 RETENTION_SUPPORTED = ('DAY', 'WEEK', 'YEAR')
 
+#: Every schedule mode, as (the name the app uses, the names a Config has
+#: for it). The first is the member name in common/bitbase.py, which is what
+#: MODE_LABELS, SCHEDULE_KEYS and SCHEDULE_NAMES are all keyed by; the rest
+#: are what 1.5.5 calls the same mode. NONE is listed under DISABLED because
+#: 1.5.5 has no DISABLED at all and DISABLED is the name the app compares
+#: against.
+#:
+#: Deliberately without the numbers, unlike RETENTION_UNITS above:
+#: Backend.schedule_mode_name() reads them off whatever Config the machine
+#: loaded, so an engine that renumbers a mode still resolves and this table
+#: cannot go stale the way #302's docstring did.
+SCHEDULE_MODE_NAMES = (
+    ('DISABLED', ('DISABLED', 'NONE')),
+    ('AT_EVERY_BOOT', ('AT_EVERY_BOOT',)),
+    ('MINUTES_5', ('MINUTES_5', '_5_MIN')),
+    ('MINUTES_10', ('MINUTES_10', '_10_MIN')),
+    ('MINUTES_30', ('MINUTES_30', '_30_MIN')),
+    ('HOUR', ('HOUR', '_1_HOUR')),
+    ('HOURS_2', ('HOURS_2', '_2_HOURS')),
+    ('HOURS_4', ('HOURS_4', '_4_HOURS')),
+    ('HOURS_6', ('HOURS_6', '_6_HOURS')),
+    ('HOURS_12', ('HOURS_12', '_12_HOURS')),
+    ('CUSTOM_HOUR', ('CUSTOM_HOUR',)),
+    ('DAY', ('DAY',)),
+    ('REPEATEDLY', ('REPEATEDLY',)),
+    ('UDEV', ('UDEV',)),
+    ('WEEK', ('WEEK',)),
+    ('MONTH', ('MONTH',)),
+    ('YEAR', ('YEAR',)),
+)
+
 
 def ssh_host_is_safe(host):
     """Whether this can be handed to ssh as a host and mean a host.
@@ -1408,12 +1439,59 @@ class Backend:
             return None
         return stamp // 100, stamp % 100
 
+    def schedule_mode_name(self, mode=None):
+        """The name of a schedule mode, on an engine that has no names.
+
+        scheduleMode() does not answer the same kind of thing everywhere::
+
+            1.5.5   20
+            1.7.0   <ScheduleMode.DAY: 20>
+            2.0     <ScheduleMode.DAY: 20>
+
+        and bitbase.ScheduleMode is a plain Enum rather than an IntEnum, so
+        the member and the number are not comparable either. Eight places
+        asked with getattr(mode, 'name', '') and on Debian all eight got '',
+        which left a daily copy, no copy at all and a copy on drive
+        connection indistinguishable: an unscheduled profile asked for cron
+        and was then reported as a schedule that had failed to install
+        (#303).
+
+        The number is named by asking this same Config which of its own mode
+        constants carries it. Scanning its uppercase integers instead would
+        be shorter and wrong, because on 1.5.5 the values collide with
+        unrelated constants: DISK_UNIT_MB is 10 like HOUR, DISK_UNIT_GB is
+        20 like DAY, and DEFAULT_OFFSET is 0 like NONE. So only the mode
+        constants are consulted, under every spelling they have.
+
+        Returns '' for a mode no engine here names, which is what the old
+        expression returned, so every caller's fallback still holds.
+        """
+        if self.cfg is None:
+            return ''
+        if mode is None:
+            try:
+                mode = self.cfg.scheduleMode()
+            except Exception as problem:  # noqa: BLE001
+                logger.debug(f'scheduleMode failed: {problem}')
+                return ''
+        name = getattr(mode, 'name', None)
+        if isinstance(name, str) and name:
+            return name
+        try:
+            wanted = int(mode)
+        except (TypeError, ValueError):
+            return ''
+        for canonical, spellings in SCHEDULE_MODE_NAMES:
+            for spelling in spellings:
+                value = getattr(self.cfg, spelling, None)
+                value = getattr(value, 'value', value)
+                if type(value) is int and value == wanted:
+                    return canonical
+        return ''
+
     def automation_supported(self):
         """Whether the loaded core can install the schedule for this mode."""
-        try:
-            mode = getattr(self.cfg.scheduleMode(), 'name', '')
-        except Exception:                 # noqa: BLE001
-            return True
+        mode = self.schedule_mode_name()
         if mode in ('DISABLED', 'UDEV'):
             return True
         # The question in the name, both halves of it. A crontab binary
@@ -1510,10 +1588,7 @@ class Backend:
 
     def _needs_cron(self):
         """Whether the current schedule mode relies on cron."""
-        try:
-            mode = getattr(self.cfg.scheduleMode(), 'name', '')
-        except Exception:                     # noqa: BLE001
-            return False
+        mode = self.schedule_mode_name()
         # AT_EVERY_BOOT is a crontab @reboot line (common/schedule.py), so
         # it needs cron as much as the time based modes do. Only DISABLED and
         # UDEV are outside cron.
@@ -1535,10 +1610,7 @@ class Backend:
                   'service': 'unknown', 'problem': None}
         if self.cfg is None:
             return status
-        try:
-            status['mode'] = getattr(self.cfg.scheduleMode(), 'name', '')
-        except Exception:                     # noqa: BLE001
-            status['mode'] = ''
+        status['mode'] = self.schedule_mode_name()
         status['needs_cron'] = self._needs_cron()
         if not status['needs_cron']:
             if status['mode'] == 'UDEV' and self._udev_ready() is False:
@@ -1555,10 +1627,7 @@ class Backend:
 
     def _cron_installed(self):
         """The core swallows crontab write errors; check the result."""
-        try:
-            mode = getattr(self.cfg.scheduleMode(), 'name', '')
-        except Exception:                 # noqa: BLE001
-            return True
+        mode = self.schedule_mode_name()
         if mode in ('DISABLED', 'UDEV'):
             return True
         binary = shutil.which('crontab') or shutil.which('fcrontab')

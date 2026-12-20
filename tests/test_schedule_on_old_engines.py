@@ -86,6 +86,51 @@ class ConfigWithNeither:
         return ScheduleMode('DAY')
 
 
+class UnnamedModeConfig(OldConfig):
+    """A 1.5.5 config as it really is: scheduleMode() answers a bare int.
+
+    The fakes above all return a named mode, which is why #303 lived
+    through the fix for #301 - `bitbase.ScheduleMode` is a plain Enum
+    rather than an IntEnum, so on 1.5.5 the method hands back the number
+    itself and `getattr(mode, 'name', '')` is `''` for every mode alike.
+
+    The constants are those of the Debian package, decoys included: the
+    values collide with ones that have nothing to do with scheduling, so
+    naming a mode by scanning the Config's uppercase integers answers
+    `DISK_UNIT_MB` for an hourly schedule.
+    """
+
+    NONE = 0
+    AT_EVERY_BOOT = 1
+    _5_MIN = 2
+    _10_MIN = 4
+    _30_MIN = 7
+    HOUR = 10
+    _1_HOUR = 10
+    _2_HOURS = 12
+    _4_HOURS = 14
+    _6_HOURS = 16
+    _12_HOURS = 18
+    CUSTOM_HOUR = 19
+    DAY = 20
+    REPEATEDLY = 25
+    UDEV = 27
+    WEEK = 30
+    MONTH = 40
+    YEAR = 80
+    DEFAULT_OFFSET = 0
+    DISK_UNIT_MB = 10
+    DISK_UNIT_GB = 20
+    CONFIG_VERSION = 6
+
+    def __init__(self, mode=20, stamp=1345):
+        super().__init__(stamp=stamp)
+        self.mode = mode
+
+    def scheduleMode(self, profile_id=None):
+        return self.mode
+
+
 def requires(test, name):
     """Fail by assertion, not by AttributeError, when a piece is absent.
 
@@ -266,6 +311,124 @@ class ScheduleTimeTests(unittest.TestCase):
         store = backend_with(Angry(), self)
         requires(self, 'schedule_hour_minute')
         self.assertIsNone(store.schedule_hour_minute())
+
+
+class ModeNameTests(unittest.TestCase):
+    """#303: a mode has to have a name on an engine that returns a number.
+
+    Eight places asked with ``getattr(mode, 'name', '')`` and on 1.5.5 all
+    eight got ``''``, so a daily copy, no copy at all and a copy on drive
+    connection were indistinguishable.
+    """
+
+    def name_of(self, cfg, mode=None):
+        requires(self, 'schedule_mode_name')
+        store = backend_with(cfg, self)
+        return store.schedule_mode_name(mode)
+
+    def test_a_bare_int_gets_its_name(self):
+        for value, expected in ((20, 'DAY'), (10, 'HOUR'), (30, 'WEEK'),
+                                (27, 'UDEV'), (19, 'CUSTOM_HOUR')):
+            self.assertEqual(self.name_of(UnnamedModeConfig(value)), expected)
+
+    def test_no_schedule_is_told_apart_from_a_schedule(self):
+        # The one that cost the most. 0 read as '', '' is not 'DISABLED',
+        # so a profile with no schedule asked for cron and was then
+        # reported as a schedule that had not been installed.
+        self.assertEqual(self.name_of(UnnamedModeConfig(0)), 'DISABLED')
+
+    def test_the_underscored_spellings_resolve(self):
+        # 1.5.5 calls these _5_MIN, _30_MIN and _2_HOURS.
+        for value, expected in ((2, 'MINUTES_5'), (7, 'MINUTES_30'),
+                                (12, 'HOURS_2')):
+            self.assertEqual(self.name_of(UnnamedModeConfig(value)), expected)
+
+    def test_a_colliding_constant_does_not_name_the_mode(self):
+        # DISK_UNIT_MB is 10 like HOUR, DISK_UNIT_GB is 20 like DAY and
+        # DEFAULT_OFFSET is 0 like NONE, all on the same class, so naming
+        # the mode by scanning uppercase integers answers with a disk unit.
+        for value, expected in ((10, 'HOUR'), (20, 'DAY'), (0, 'DISABLED')):
+            self.assertEqual(self.name_of(UnnamedModeConfig(value)), expected)
+
+    def test_a_named_mode_is_believed_as_it_is(self):
+        self.assertEqual(self.name_of(NewConfig()), 'DAY')
+        self.assertEqual(self.name_of(OldConfig()), 'DAY')
+
+    def test_a_mode_can_be_named_without_reading_the_config(self):
+        # The preferences row names every mode in its list, not just the
+        # current one, which is why that row was a column of numbers.
+        cfg = UnnamedModeConfig()
+        self.assertEqual(self.name_of(cfg, cfg.DAY), 'DAY')
+        self.assertEqual(self.name_of(cfg, cfg.NONE), 'DISABLED')
+
+    def test_a_number_no_engine_names_answers_the_empty_string(self):
+        # The same answer the old expression gave, so every caller's
+        # fallback still holds rather than meeting None.
+        self.assertEqual(self.name_of(UnnamedModeConfig(999)), '')
+
+    def test_a_config_that_raises_does_not_reach_the_caller(self):
+        class Angry(UnnamedModeConfig):
+            def scheduleMode(self, profile_id=None):
+                raise RuntimeError('the config file is unreadable')
+
+        self.assertEqual(self.name_of(Angry()), '')
+
+
+class UnnamedModeConsequenceTests(unittest.TestCase):
+    """What the unnamed mode did, through the calls the windows make."""
+
+    def setUp(self):
+        import bitgnome.backend as backend_module
+        self.module = backend_module
+        self.original_which = backend_module.shutil.which
+        self.original_run = backend_module.subprocess.run
+        backend_module.shutil.which = lambda name: (
+            '/usr/bin/crontab' if name == 'crontab' else None)
+
+        # An empty crontab, stated rather than inherited. Read from the
+        # machine instead, these pass here for the worst possible reason:
+        # this developer has a real Back In Time entry, so a broken
+        # _cron_installed() looks correct locally and fails on a runner.
+        class Empty:
+            stdout = ''
+            stderr = ''
+            returncode = 1
+
+        backend_module.subprocess.run = lambda *a, **k: Empty()
+        self.addCleanup(self._restore)
+
+    def _restore(self):
+        self.module.shutil.which = self.original_which
+        self.module.subprocess.run = self.original_run
+
+    def store_for(self, mode):
+        requires(self, 'schedule_mode_name')
+        return backend_with(UnnamedModeConfig(mode), self)
+
+    def test_an_unscheduled_profile_does_not_ask_for_cron(self):
+        self.assertFalse(
+            self.store_for(UnnamedModeConfig.NONE)._needs_cron(),
+            'a profile with no schedule at all asked for cron')
+
+    def test_a_udev_profile_does_not_ask_for_cron(self):
+        self.assertFalse(self.store_for(UnnamedModeConfig.UDEV)._needs_cron())
+
+    def test_a_daily_profile_does_ask_for_cron(self):
+        self.assertTrue(self.store_for(UnnamedModeConfig.DAY)._needs_cron())
+
+    def test_an_unscheduled_profile_is_not_reported_as_broken(self):
+        # _cron_installed() went looking for a backintime line that should
+        # not be there and reported its absence as a failed schedule.
+        self.assertTrue(
+            self.store_for(UnnamedModeConfig.NONE)._cron_installed(),
+            'a profile with no schedule was reported as a broken schedule')
+
+    def test_the_status_carries_the_name_the_windows_switch_on(self):
+        status = self.store_for(UnnamedModeConfig.UDEV).cron_status()
+        self.assertEqual(
+            status['mode'], 'UDEV',
+            'the status had no mode, so its udev branch could never run')
+        self.assertFalse(status['needs_cron'])
 
 
 if __name__ == '__main__':

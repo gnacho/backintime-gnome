@@ -562,6 +562,33 @@ class VerifyCoversEveryPackageTests(unittest.TestCase):
             'the gate lets an engine with no installer pass without '
             'checking that the app admits it')
 
+    def test_the_mode_the_app_shows_is_checked_too(self):
+        """A schedule in the crontab the app cannot name (#303).
+
+        The gate for #301 passed while printing ``schedule mode now: ?``,
+        because an installed entry was all it asked about. On 1.5.5
+        scheduleMode() answers a bare int, so the windows read every mode
+        as nothing: a daily copy was displayed as "never", and a profile
+        with no schedule asked for cron and was then reported as a
+        schedule that had failed to install. Installing it is half the
+        job; being able to say what was installed is the other half.
+        """
+        source = self.sched_source()
+        self.assertIn(
+            'schedule_mode_name()', source,
+            'the gate never asks the app what schedule it thinks it has, '
+            'so an entry in the crontab the app reports as "no schedule" '
+            'passes')
+        self.assertIn(
+            "!= 'DAY'", source,
+            'the gate reads the mode back without asserting it, so any '
+            'answer including none at all counts as a pass')
+        self.assertIn(
+            'SCHED_DISABLED_OK', source,
+            'the gate never checks that no schedule stays distinguishable '
+            'from a schedule, which is the half of #303 that reported an '
+            'unscheduled profile as a broken one')
+
     def test_the_crontab_binary_is_installed_everywhere(self):
         """A gate needs its tools, for all four packages."""
         installs = self.script.split('esac', 1)[0]
