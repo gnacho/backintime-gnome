@@ -426,6 +426,86 @@ for path in destination.rglob('*'):
 print('plaintext copies in the destination:', plain)
 if plain:
     raise SystemExit('the destination holds the file in plaintext')
+
+# And the same round trip again with the shim gone, because nothing here
+# had ever taken that path (#297). With the FUSE2 name provided the
+# engine unmounts itself and the rescue in take_snapshot never runs,
+# which is how that rescue stayed broken through three releases: it was
+# found by hand, in a probe written for it, rather than by any gate. A
+# machine whose temp directory cannot be written is in exactly this
+# state, which is a real state and not a theoretical one (#287).
+import os
+import shutil
+from bitgnome import legacy_mount
+
+shim_dir = pathlib.Path('/tmp') / ('bitgnome-fuse-' + str(os.getuid()))
+shim_link = shim_dir / 'fusermount'
+if shim_link.is_symlink() or shim_link.exists():
+    shim_link.unlink()
+os.environ['PATH'] = os.pathsep.join(
+    part for part in os.getenv('PATH', '').split(os.pathsep)
+    if part != str(shim_dir))
+# True means answered, so nothing rebuilds it underneath this check.
+legacy_mount._SHIM_READY = True
+# Printed rather than asserted: where FUSE2 is genuinely installed the
+# engine's unmount works and this run proves less. The log says which
+# kind of run it was instead of implying they are the same.
+print('the engine can still find fusermount:',
+      bool(shutil.which('fusermount')))
+
+fallback_source = pathlib.Path('/tmp/fallback-source')
+fallback_source.mkdir(parents=True, exist_ok=True)
+(fallback_source / 'secret.txt').write_text(CANARY)
+fallback_destination = pathlib.Path('/tmp/fallback-dest')
+fallback_destination.mkdir(parents=True, exist_ok=True)
+
+second = backend.Backend()
+fallback_profile = second.create_profile('fallback')
+second.set_current_profile(fallback_profile)
+second.cfg.setInclude([(str(fallback_source), 0)])
+second.cfg.save()
+second.setup_local_gocryptfs(str(fallback_destination), PASSWORD)
+fallback_error = second.take_snapshot()
+print('backup error without the shim:', fallback_error)
+if fallback_error is not None:
+    raise SystemExit(
+        'the engine unmount is unavailable and a backup that was written '
+        'is reported as a failure: ' + str(fallback_error))
+
+fallback_snapshots = [sid.path() for sid in second.list_snapshots()]
+if not fallback_snapshots:
+    raise SystemExit(
+        'the backup reported success without the shim and is not listed, '
+        'which is the pair of symptoms #288 was about')
+fallback_copies = list(
+    pathlib.Path(fallback_snapshots[0]).rglob('secret.txt'))
+if not fallback_copies:
+    raise SystemExit('the snapshot exists and the file is not in it')
+if fallback_copies[0].read_text() != CANARY:
+    raise SystemExit('the file came back different without the shim')
+
+second.release_mount()
+kernel = pathlib.Path('/proc/self/mountinfo').read_text('utf-8')
+left = [row.split()[4] for row in kernel.splitlines()
+        if len(row.split()) > 4 and 'gocryptfs' in row]
+print('mounts the kernel still lists without the shim:', left)
+if left:
+    raise SystemExit(
+        'with the engine unmount unavailable the rescue left the store '
+        'mounted at ' + left[0] + ', so its cleartext view outlives the app')
+plain = []
+for path in fallback_destination.rglob('*'):
+    if not path.is_file():
+        continue
+    try:
+        if CANARY in path.read_text(errors='ignore'):
+            plain.append(str(path))
+    except OSError:
+        continue
+print('plaintext copies without the shim:', plain)
+if plain:
+    raise SystemExit('the destination holds the file in plaintext')
+print('CRYPT_FALLBACK_OK')
 print('CRYPT_OK')
 CRYPT
 python3 /tmp/crypt.py

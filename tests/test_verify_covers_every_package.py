@@ -376,6 +376,77 @@ class VerifyCoversEveryPackageTests(unittest.TestCase):
                     f'the container cannot mount FUSE without {flag}, so the '
                     f'encrypted gate cannot run at all')
 
+    def crypt_source(self):
+        """The encrypted gate's Python, up to the end of its heredoc.
+
+        Split on the terminator and not on the word: the first bare
+        ``CRYPT`` inside the body belongs to ``CRYPT_DECLINED_CLEANLY``,
+        which cut the source off before the half these tests are about
+        and made one of them pass for no reason.
+        """
+        body = self.script.split("<<'CRYPT'", 1)[1]
+        return body.split(chr(10) + 'CRYPT' + chr(10), 1)[0]
+
+    def test_the_fallback_unmount_path_is_executed(self):
+        """The branch no gate had ever taken (#297).
+
+        With the shim providing the FUSE2 name, the engine unmounts
+        itself and the rescue in ``take_snapshot`` never runs. That is
+        how the rescue stayed broken through three releases while four
+        verification modes reported VERIFIED: it was eventually found by
+        hand, in a probe written for it. A machine whose temp directory
+        cannot be written takes that path on every backup (#287), so it
+        is a shipped path and not a theoretical one.
+        """
+        self.assertIn(
+            'CRYPT_FALLBACK_OK', self.script,
+            'the encrypted gate only ever exercises the path where the '
+            'engine unmounts itself, so the rescue that handles a machine '
+            'without the shim is verified by nobody')
+        self.assertIn(
+            '_SHIM_READY', self.crypt_source(),
+            'the shim is not taken away, so the second backup proves the '
+            'same thing as the first')
+
+    def test_the_fallback_is_asked_the_questions_that_matter(self):
+        """Not just "did it return None".
+
+        The failure in #288 was a backup that had been written, reported
+        as an error, missing from the list, with the store left mounted
+        and its cleartext readable. A check that only reads the return
+        value would have passed on three of those five.
+        """
+        fallback = self.crypt_source().split('CRYPT_FALLBACK_OK', 1)[0]
+        marker = 'the engine can still find fusermount'
+        self.assertIn(
+            marker, fallback,
+            'there is no second round trip with the shim taken away, so '
+            'there is nothing here to ask these questions of')
+        fallback = fallback.split(marker, 1)[1]
+        for question, why in (
+                ('take_snapshot', 'the backup is never actually run'),
+                ('list_snapshots', 'a written backup missing from the list '
+                                   'is half of what #288 was'),
+                ('mountinfo', 'the kernel is not asked whether the store is '
+                              'still mounted, so the gate can agree with the '
+                              'app'),
+                ('release_mount', 'the destination is never released, so '
+                                  'nothing is being tested')):
+            with self.subTest(question=question):
+                self.assertIn(question, fallback, why)
+
+    def test_the_fallback_check_runs_for_every_distribution(self):
+        """Common body, like every other gate here.
+
+        A check that only runs for the package that happened to break is
+        a check the next package walks past.
+        """
+        body = self.script.split('esac', 1)[1]
+        self.assertIn(
+            'CRYPT_FALLBACK_OK', body,
+            'the fallback check sits in a per-distribution branch, so a '
+            'package can be verified without it')
+
     def test_the_engine_modes_are_reported(self):
         """Capability, not version, is what the app branches on.
 
