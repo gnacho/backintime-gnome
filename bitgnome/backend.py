@@ -215,6 +215,29 @@ def supports_gocryptfs():
                                           'localGocryptfsPath')
 
 
+def can_set_up_gocryptfs():
+    """True when the core offers gocryptfs *and* this app can drive it.
+
+    #248 taught the right lesson - ask the core what it implements
+    instead of naming versions - and this is where that lesson, applied
+    on its own, produces the wrong answer. Asking the core is asking
+    about the core. Fedora's 1.7.0 reports ``local_gocryptfs`` and
+    encrypts perfectly well through its own interface; what it does not
+    have is the mount API this app is written against. The core can. We
+    cannot, yet (#275).
+
+    So the question an offer has to be based on is not "does the core
+    support encryption" but "can we set up encryption with this core".
+    Answering the first one is how a user who picked the option was told
+    the backup failed with ``module 'mount' has no attribute
+    'MountManager'`` (#274).
+    """
+    if not supports_gocryptfs():
+        return False
+    return mount is not None and getattr(mount, 'MountManager',
+                                         None) is not None
+
+
 def snapshot_modes():
     """(mode ids, labels) offered by the loaded core."""
     if supports_encfs():
@@ -349,6 +372,31 @@ def retention_unit_label(value):
         if unit_value == value:
             return label
     return str(value)
+
+
+def _collect_engine_errors(collector):
+    """Subscribe to the engine's error messages where it emits them.
+
+    ``core_events`` exists only in the 2.0 engine: not in 1.7.0, not in
+    1.5.5. It used to be imported at the top of both encrypted setups,
+    which took the whole feature down on engines that support encryption
+    perfectly well - Fedora's 1.7.0 reports ``local_gocryptfs`` and the
+    app could not reach it (#274).
+
+    What it buys is the engine's own wording when a mount fails. Where
+    the module is absent the setup still works and the message falls
+    back to ours, which is worth incomparably more than the feature
+    being unavailable.
+
+    Returns the function that unsubscribes, callable either way, so the
+    caller's ``finally`` does not have to know which case it is in.
+    """
+    try:
+        import core_events
+    except ImportError:
+        return lambda: None
+    core_events.event_error.register(collector)
+    return lambda: core_events.event_error.deregister(collector)
 
 
 class _ErrorSink:
@@ -883,16 +931,19 @@ class Backend:
         saved key, so without that difference emptying the field left the
         old key in place while the user believed it was taken out.
         """
-        import core_events
-        from .encryption import (destination_is_empty_or_initialized,
-                                 device_problem_text)
-
+        # The guard goes first (#274). It used to sit under an import of
+        # core_events, a module only the 2.0 engine has, so on every 1.x
+        # engine the check written to decline politely never ran and the
+        # user got ModuleNotFoundError instead of the explanation.
         if self.cfg is None:
             raise RuntimeError(self.error or _('Núcleo no disponible'))
         if 'ssh_gocryptfs' not in snapshot_modes()[0]:
             raise RuntimeError(
                 _('Este núcleo de Back In Time no admite SSH cifrado con '
                   'Gocryptfs'))
+
+        from .encryption import (destination_is_empty_or_initialized,
+                                 device_problem_text)
         problem = self.ssh_setup_problem(host, port, user, remote_path)
         if problem:
             raise RuntimeError(problem)
@@ -1008,7 +1059,7 @@ class Backend:
             def collect_error(message):
                 errors.append(str(message))
 
-            core_events.event_error.register(collect_error)
+            stop_collecting = _collect_engine_errors(collect_error)
             try:
                 manager.mount()
                 if state == CIPHER_EMPTY:
@@ -1034,7 +1085,7 @@ class Backend:
                 if detail:
                     errors.append(detail)
             finally:
-                core_events.event_error.deregister(collect_error)
+                stop_collecting()
             if not valid:
                 detail = errors[-1] if errors else _('Destino no válido')
                 raise RuntimeError(detail)
@@ -1094,19 +1145,26 @@ class Backend:
         Keyring or RAM-cache persistence is only enabled after validation.
         """
         from pathlib import Path
-        import core_events
         from .encryption import (destination_is_empty_or_initialized,
                                  device_problem_text, write_probe)
 
         if self.cfg is None:
             raise RuntimeError(self.error or _('Núcleo no disponible'))
-        if not supports_gocryptfs():
+        if not can_set_up_gocryptfs():
             # Checked here too, and not only where the option is offered:
-            # a 1.x core accepts the mode string without implementing it,
-            # so nothing below would have stopped this.
+            # a core without gocryptfs accepts the mode string anyway, so
+            # nothing below would have stopped this.
+            #
+            # And asked about us, not about the core (#274): the message
+            # used to say the core does not implement gocryptfs, which is
+            # false on the core most people have. It implements it; this
+            # app cannot drive its mounts. Saying otherwise sends someone
+            # looking for a core that is not the problem.
             raise RuntimeError(
-                _('Esta versión de Back In Time no implementa gocryptfs, '
-                  'así que el cifrado guiado no está disponible.'))
+                _('Esta aplicación todavía no puede preparar copias '
+                  'cifradas con el núcleo de Back In Time que tienes '
+                  'instalado. Las copias sin cifrar funcionan con '
+                  'normalidad.'))
         previous_mode = self.profile_mode()
         if previous_mode not in ('local', 'local_gocryptfs'):
             raise RuntimeError(
@@ -1185,14 +1243,14 @@ class Backend:
             def collect_error(message):
                 errors.append(str(message))
 
-            core_events.event_error.register(collect_error)
+            stop_collecting = _collect_engine_errors(collect_error)
             try:
                 valid, detail = self.prepare_destination_tree(
                     manager.path, mode)
                 if detail:
                     errors.append(detail)
             finally:
-                core_events.event_error.deregister(collect_error)
+                stop_collecting()
             if not valid:
                 detail = errors[-1] if errors else _('Destino no válido')
                 raise RuntimeError(detail)

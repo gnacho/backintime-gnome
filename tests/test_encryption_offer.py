@@ -65,7 +65,14 @@ def core_supports_gocryptfs():
     return config is not None and hasattr(config.Config, GOCRYPTFS_MARKER)
 
 OFFER = 'Cifrar la copia'
-EXPLANATION = 'no implementa gocryptfs'
+EXPLANATION = 'todavía no puede preparar copias'
+
+# The sentence used to blame the core for not implementing gocryptfs. The
+# core most people have does implement it - Fedora's 1.7.0 reports
+# local_gocryptfs - and the app is what cannot drive its mount API, so
+# that wording sent someone hunting for a core that was not the problem
+# (#274).
+BLAMING_THE_CORE = re.compile(r'no implementa|no admite|no soporta')
 
 # Any version number in the explanation is the bug of #248: the app knows
 # this engine cannot do it and does not know which release could.
@@ -170,14 +177,85 @@ class EncryptionOfferTests(unittest.TestCase):
             self.app.backend.setup_local_gocryptfs(
                 str(destination), 'irrelevant')
         self.assertIn(
-            'gocryptfs', str(caught.exception),
+            EXPLANATION, str(caught.exception),
             f'the setup refused, but for the wrong reason: it got as far as '
-            f'looking at the destination instead of noticing that this core '
-            f'has no gocryptfs at all ({caught.exception})')
+            f'looking at the destination instead of noticing it cannot set '
+            f'encryption up with this core at all ({caught.exception})')
         self.assertIsNone(
             A_VERSION_NUMBER.search(str(caught.exception)),
             f'the refusal names a version, which is the mistake of #248 '
             f'({caught.exception})')
+
+    def pretend_mount_api(self, manager):
+        """Hide or restore the mount API this app is written against.
+
+        Patched as a module attribute rather than by faking a version,
+        for the reason #248 exists: what decides the answer is whether
+        the thing is there.
+        """
+        original = _backend.mount
+        self.addCleanup(lambda: setattr(_backend, 'mount', original))
+
+        class FakeMountModule:
+            pass
+
+        module = FakeMountModule()
+        if manager is not None:
+            module.MountManager = manager
+        _backend.mount = module
+
+    def test_a_core_that_encrypts_but_we_cannot_drive_is_not_offered_it(self):
+        """The hole #274 came out of.
+
+        Fedora's 1.7.0 reports local_gocryptfs, so asking the core
+        answered yes, the option was offered, the user picked it, and the
+        setup died with "module 'mount' has no attribute 'MountManager'".
+        The core can encrypt. This app cannot drive that core's mounts.
+        Those are different questions and only the second one decides
+        whether an offer is honest.
+        """
+        self.assertTrue(
+            hasattr(_backend, 'can_set_up_gocryptfs'),
+            'nothing asks whether this app can set encryption up with the '
+            'installed core, so the offer is based on what the core can do '
+            'and the user finds out the difference by hand')
+        self.pretend_mount_api(None)
+        self.assertFalse(
+            _backend.can_set_up_gocryptfs(),
+            'encryption is still considered available with a core whose '
+            'mount API this app cannot drive')
+
+    def test_that_core_is_told_the_truth_about_whose_limitation_it_is(self):
+        """And not sent looking for a different core.
+
+        The old sentence said the core does not implement gocryptfs. On
+        the core this measures, that is simply false.
+        """
+        self.pretend_core(gocryptfs=True)
+        self.pretend_mount_api(None)
+        wizard = FirstRunWizard(self.app)
+        self.addCleanup(wizard.destroy)
+        wizard.step = DESTINATION_STEP
+        wizard._render()
+        texts = widget_texts(wizard)
+        self.assertFalse(
+            any(OFFER in text for text in texts),
+            'encryption is offered on a core whose mounts this app cannot '
+            'drive, which is the promise that broke')
+        said = [text for text in texts if EXPLANATION in text]
+        self.assertTrue(
+            said,
+            'the option is gone and nothing says why, which looks like a bug')
+        for text in said:
+            with self.subTest(text=text[:60]):
+                self.assertIsNone(
+                    BLAMING_THE_CORE.search(text),
+                    f'the explanation blames the core for something it does '
+                    f'do, which sends the reader after a different core: '
+                    f'{text}')
+                self.assertIsNone(
+                    A_VERSION_NUMBER.search(text),
+                    f'the explanation names a version (#248): {text}')
 
     def test_no_user_facing_string_names_a_version(self):
         """Naming 2.0 was wrong advice, not just imprecise wording (#248).

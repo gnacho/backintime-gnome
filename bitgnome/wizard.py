@@ -327,26 +327,32 @@ class FirstRunWizard(Adw.Window):
         self.destination_note = note
         box.append(note)
         local = self.backend.profile_mode() in ('local', 'local_gocryptfs')
-        if local and _backend.supports_gocryptfs():
+        if local and _backend.can_set_up_gocryptfs():
             encrypt = Gtk.CheckButton(label=_('Cifrar la copia'))
             encrypt.set_active(self.encrypt)
             encrypt.connect('toggled', self._on_encrypt_toggled)
             box.append(encrypt)
         elif local:
-            # The guided setup is gocryptfs only, and a 1.x core has no
-            # gocryptfs at all, so offering encryption here promised
-            # something that could not be delivered. Said out loud rather
-            # than hidden: the option disappearing with no explanation
-            # looks like a bug.
+            # Offering encryption here promised something that could not
+            # be delivered. Said out loud rather than hidden: the option
+            # disappearing with no explanation looks like a bug.
+            #
             # No version number here on purpose. Saying "needs 2.0" was
             # wrong: 1.7.0 implements gocryptfs too, measured in a clean
             # container, so the advice sent people to an rc they did not
-            # need. The app knows this engine cannot do it and does not
-            # know which release would, so it says only the first part.
+            # need (#248).
+            #
+            # And the sentence is about us now, not about the core (#274).
+            # The previous wording blamed the core for not implementing
+            # gocryptfs. It does implement it - Fedora's 1.7.0 reports
+            # local_gocryptfs - and the app is what cannot drive its mount
+            # API. Blaming the core sends someone hunting for a different
+            # one, which would not have helped.
             missing = Gtk.Label(
-                label=_('Esta versión de Back In Time no implementa '
-                        'gocryptfs, así que el cifrado guiado no está '
-                        'disponible.'),
+                label=_('Esta aplicación todavía no puede preparar copias '
+                        'cifradas con el núcleo de Back In Time que tienes '
+                        'instalado. Las copias sin cifrar funcionan con '
+                        'normalidad.'),
                 xalign=0, wrap=True)
             missing.add_css_class('rw-wiz-sub')
             box.append(missing)
