@@ -11,6 +11,7 @@ and says which. CI runs it as its own step for that reason: a failure to
 get the sources is reported as a failure to get the sources, rather than
 as a test that quietly stopped checking anything (#306).
 """
+import hashlib
 import sys
 import urllib.error
 import urllib.request
@@ -47,7 +48,38 @@ def fetch(version, relative):
     return True
 
 
+def refresh():
+    """Rewrite the lock from the tags. Run by hand, reviewed as a diff.
+
+    Deliberately separate from the normal path and never called by the
+    suite: a lock that refreshes itself pins nothing, since a moved tag
+    would be adopted silently. Here the new hashes show up as a diff
+    somebody has to look at.
+    """
+    print('rewriting the lock from the upstream tags:')
+    rows = []
+    for version, relative in sorted(src.HASHES):
+        url = src.url_for(version, relative)
+        try:
+            with urllib.request.urlopen(url, timeout=60) as response:
+                payload = response.read()
+        except (urllib.error.URLError, TimeoutError) as exc:
+            print(f'  {url} could not be read: {exc}')
+            return 1
+        sha = hashlib.sha256(payload).hexdigest()
+        was = src.HASHES[(version, relative)]
+        mark = 'unchanged' if sha == was else f'CHANGED (was {was[:16]})'
+        print(f'  {version} {relative} {sha[:16]} {mark}')
+        rows.append(f'{version}  {relative}  {sha}')
+    src.LOCK.write_text(
+        '# version  path  sha256\n' + '\n'.join(rows) + '\n')
+    print(f'LOCK_WRITTEN {len(rows)}')
+    return 0
+
+
 def main():
+    if '--refresh' in sys.argv[1:]:
+        return refresh()
     print('engine sources for the premise tests:')
     ok = True
     for version, relative in sorted(src.HASHES):

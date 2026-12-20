@@ -125,6 +125,37 @@ class PinnedByContentTests(unittest.TestCase):
                 self.assertIn(version, self.src.TAGS)
                 self.assertRegex(sha, r'^[0-9a-f]{64}$')
 
+    def test_the_lock_is_in_the_tree_and_well_formed(self):
+        """The pins live in a file, so a moved tag shows up as a diff.
+
+        Twenty-three hashes inline in a Python literal is an edit nobody
+        reads; the same list in its own file is a diff with one line per
+        changed engine file.
+        """
+        self.assertTrue(
+            self.src.LOCK.is_file(),
+            f'{self.src.LOCK} is missing, so nothing pins the engine '
+            f'sources and any content would be accepted')
+        for number, line in enumerate(
+                self.src.LOCK.read_text().splitlines(), start=1):
+            body = line.split('#', 1)[0].strip()
+            if not body:
+                continue
+            with self.subTest(line=number):
+                self.assertEqual(
+                    len(body.split()), 3,
+                    'each line is "version path sha256"')
+
+    def test_the_lock_is_not_refreshed_by_the_suite(self):
+        """Refreshing on its own would pin nothing at all.
+
+        A lock that rewrites itself adopts a moved tag silently, which
+        is the failure it exists to catch, so --refresh is manual and
+        run_checks.py must not pass it.
+        """
+        runner = (TESTS / 'run_checks.py').read_text()
+        self.assertNotIn('--refresh', runner)
+
     def test_the_cached_files_match_what_is_recorded(self):
         """Run after run_checks.py has filled the cache.
 

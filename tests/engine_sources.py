@@ -20,14 +20,18 @@ skipping on the only machine where it ran, silently, about a week after
 it was written.
 
 So the sources are fetched from the upstream tags into a cache instead,
-pinned by tag *and* by content hash. A tag that moves, a proxy that
-rewrites, or a truncated download is then a loud failure rather than a
-premise quietly read from the wrong file. The hashes were taken from
-clones of the tags and verified against raw.githubusercontent.com:
+pinned by tag *and* by content hash in ``engine-sources.lock``. A tag
+that moves, a proxy that rewrites, or a truncated download is then a
+loud failure rather than a premise quietly read from the wrong file.
+The first three hashes were taken from clones of the tags and verified
+against raw.githubusercontent.com, which agreed byte for byte; the rest
+were recorded from the same tags with ``--refresh`` and reviewed as a
+diff.
 
-    v1.5.5  common/config.py   fb85d688...
-    v1.7.0  common/config.py   244ea3a1...
-    v1.7.0  common/bitbase.py  44798f4e...
+Every engine module the surface inventory reads is pinned, not just the
+three the schedule premise needed, because the inventory in
+``test_engine_surface.py`` answers "is this name in all three engines"
+and has to read all three engines to do it (#312).
 
 Nothing here downloads anything on import. ``fetch_engine_sources.py``
 populates the cache and ``run_checks.py`` calls it once before the
@@ -46,15 +50,33 @@ TAGS = {
     '1.7.0': 'v1.7.0',
 }
 
+# The list grew from three files to every engine module the surface
+# inventory reads, so it lives in a lock file next to this one rather
+# than inline: a tag that moved then shows up as a reviewable diff of
+# hashes instead of as an edit buried in a Python literal.
+LOCK = Path(__file__).resolve().parent / 'engine-sources.lock'
+
+
+def _read_lock():
+    """(version, path) -> sha256, out of engine-sources.lock."""
+    pinned = {}
+    for number, line in enumerate(
+            LOCK.read_text().splitlines(), start=1):
+        line = line.split('#', 1)[0].strip()
+        if not line:
+            continue
+        fields = line.split()
+        if len(fields) != 3:
+            raise ValueError(
+                f'{LOCK}:{number}: expected "version path sha256", '
+                f'found {len(fields)} fields')
+        version, relative, sha = fields
+        pinned[(version, relative)] = sha
+    return pinned
+
+
 # (version, path in the engine tree) -> sha256 of that file at that tag.
-HASHES = {
-    ('1.5.5', 'common/config.py'):
-        'fb85d688ac0dcad8d83e054fcfd340f7d79991ece375fa162cdc788977a82c0e',
-    ('1.7.0', 'common/config.py'):
-        '244ea3a1c0328cc177524a237e1c29282ebea8f5f023bfa947f36c699f41e213',
-    ('1.7.0', 'common/bitbase.py'):
-        '44798f4e4520e75d5a286a3ce0bcb7dffbcbc3a09628dd94133bd38bdd63a0e2',
-}
+HASHES = _read_lock()
 
 # The engine under test is the installed one, read where it is rather
 # than fetched: its version is whatever the machine has.
