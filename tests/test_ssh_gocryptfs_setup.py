@@ -371,6 +371,46 @@ class MountLayerTests(unittest.TestCase):
         layers = call(Backend, 'manager_layers', FakeManager())
         self.assertEqual(len(layers), 1)
 
+    def test_nowhere_is_not_a_layer(self):
+        """An empty path is not a mount point, it is a path nobody set.
+
+        ``is not None`` let '' through and everything downstream turned
+        it into a path. ``Path('')`` is ``'.'``, the current directory,
+        and ``is_mounted('.')`` is True on every machine there is, so a
+        manager whose path had not been filled in yet read as a live
+        mount of the destination. The encrypted setup then refused with
+        "the destination is still mounted at .", blaming a disk that was
+        never involved (#276).
+        """
+        for empty in ('', '   ', Path('')):
+            with self.subTest(path=repr(empty)):
+                class FakeBackend:
+                    path = empty
+
+                class FakeManager:
+                    path = empty
+                    backend = FakeBackend()
+
+                layers = call(Backend, 'manager_layers', FakeManager())
+                self.assertEqual(
+                    [str(layer) for layer in layers], [],
+                    f'{empty!r} was taken for a mount layer, and it resolves '
+                    f'to {str(Path(str(empty).strip()))!r}, which is mounted '
+                    f'on any machine')
+
+    def test_a_real_layer_still_counts_next_to_an_empty_one(self):
+        """The filter has to drop the empty one, not the whole list."""
+        class FakeBackend:
+            path = ''
+
+        class FakeManager:
+            path = Path('/mnt/fingerprint/mountpoint')
+            backend = FakeBackend()
+
+        layers = call(Backend, 'manager_layers', FakeManager())
+        self.assertEqual([str(layer) for layer in layers],
+                         ['/mnt/fingerprint/mountpoint'])
+
 
 class DialogTests(unittest.TestCase):
     """The dialog has to be able to describe a server, not just a folder."""

@@ -1988,7 +1988,26 @@ class Backend:
         layers = []
         for owner in (manager, getattr(manager, 'backend', None)):
             path = getattr(owner, 'path', None)
-            if path is not None and str(path) not in [str(p) for p in layers]:
+            # A mount layer is an absolute path or it is not a layer
+            # (#276). ``is not None`` let '' through, and everything
+            # downstream turns it into a path: Path('') is already
+            # PosixPath('.'), the current directory, which is on a mount
+            # point on every machine there is. So a manager that had not
+            # been given a path yet read as a live mount of the
+            # destination and the encrypted setup refused with "the
+            # destination is still mounted at .", blaming a disk that was
+            # never involved.
+            #
+            # Absolute rather than non-empty, because filtering '' leaves
+            # Path('') standing: it is not empty, it is '.'. Every real
+            # layer is /mnt/..., /run/... or similar, so the question that
+            # separates nowhere from somewhere is not emptiness.
+            from pathlib import Path as _Path
+            if path is None or not str(path).strip():
+                continue
+            if not _Path(str(path)).is_absolute():
+                continue
+            if str(path) not in [str(p) for p in layers]:
                 layers.append(path)
         return layers
 
