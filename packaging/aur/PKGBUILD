@@ -2,7 +2,7 @@
 
 pkgname=backintime-gnome
 pkgver=0.5.4
-pkgrel=1
+pkgrel=2
 _commit=e54be0a5cfebf56c7d343827699b4a10ad95a041
 pkgdesc="Native GNOME (GTK4 + libadwaita) frontend for Back In Time"
 arch=(any)
@@ -17,7 +17,12 @@ optdepends=('backintime: D-Bus service helper for udev-based schedules'
 # python-cairo is only an optdepend of python-gobject, and the timeline
 # and the progress ring are DrawingAreas that get a cairo.Context: without
 # it they stay blank, with the error going to a terminal nobody reads.
-depends=(backintime-cli gtk4 libadwaita python-gobject python-cairo)
+# python, glib2 and hicolor-icon-theme all arrive transitively, which is
+# why nothing ever broke, and namcap reports every one of them as an error
+# anyway: this is pure Python running /usr/bin/python, it imports
+# gi.repository.GLib, and it installs into /usr/share/icons/hicolor (#253).
+depends=(backintime-cli gtk4 libadwaita python python-gobject python-cairo glib2
+         hicolor-icon-theme)
 makedepends=(gettext)
 # Named after the commit, not the version: makepkg reuses a download it
 # already has, and under the old name an archive of any commit ever built

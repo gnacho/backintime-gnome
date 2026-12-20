@@ -9,7 +9,7 @@
 # Usage: packaging/deb/build.sh [output-directory]
 set -eu
 
-REVISION=1
+REVISION=2
 IMAGE=${IMAGE:-docker.io/library/debian:stable-slim}
 ENGINE=${ENGINE:-podman}
 

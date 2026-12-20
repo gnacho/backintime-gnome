@@ -143,6 +143,45 @@ class PackageDefinitionTests(unittest.TestCase):
             re.search(r'xwininfo|mapped a window', verifier),
             'the verifier does not check that a window is actually mapped')
 
+    def test_every_package_declares_the_icon_theme_it_installs_into(self):
+        """All three install into hicolor and none of them said so (#253).
+
+        namcap reports it as an error on Arch, and Debian and Fedora both
+        ask for it from anything using that hierarchy. It arrives with
+        gtk4 anyway, which is exactly why it went unnoticed: the packages
+        install and the icons appear. A package that works because of
+        what something else happens to require breaks for a reason nobody
+        can see.
+        """
+        for path in ('packaging/aur/PKGBUILD', 'packaging/deb/control.in',
+                     'packaging/rpm/backintime-gnome.spec.in'):
+            with self.subTest(package=path):
+                text = read(path)
+                self.assertIsNotNone(text, f'{path} is missing')
+                self.assertIn(
+                    'hicolor-icon-theme', text,
+                    f'{path} installs icons into /usr/share/icons/hicolor '
+                    f'without depending on the theme that owns it')
+
+    def test_the_arch_package_declares_python_and_glib(self):
+        """Pure Python running /usr/bin/python, importing GLib (#253).
+
+        Both reported as errors by namcap and both absent, while the
+        .deb and the .rpm had declared python3 all along.
+        """
+        pkgbuild = read('packaging/aur/PKGBUILD')
+        self.assertIsNotNone(pkgbuild, 'the PKGBUILD is missing')
+        block = re.search(r'^depends=\((.*?)\)$', pkgbuild,
+                          re.MULTILINE | re.DOTALL)
+        self.assertIsNotNone(block, 'the PKGBUILD declares no depends')
+        declared = block.group(1).split()
+        for needed in ('python', 'glib2'):
+            with self.subTest(dependency=needed):
+                self.assertIn(
+                    needed, declared,
+                    f'the Arch package does not depend on {needed}, which '
+                    f'it only gets through python-gobject: {declared}')
+
     def test_the_commit_built_is_the_one_the_tag_points_at(self):
         """pkgver says 0.5.4, so _commit should be what v0.5.4 is.
 
