@@ -80,6 +80,18 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="0.5.4" date="2026-12-20">
+      <description>
+        <p>The app no longer explains a missing encryption option by naming
+           a version of Back In Time. It named the wrong one: gocryptfs
+           arrived during the 1.x series, so an engine as old as 1.7.0 can
+           encrypt backups and the message sent people to a release
+           candidate they did not need.</p>
+        <p>The app has always asked the engine what it implements rather
+           than comparing version numbers, so what it does was right in
+           every case; only the explanation was wrong.</p>
+      </description>
+    </release>
     <release version="0.5.3" date="2026-12-20">
       <description>
         <p>Debian, Ubuntu and Fedora packages, so installing no longer means
@@ -90,9 +102,9 @@
            bridge, which the timeline and the progress ring need in order to
            draw anything. All three packages now require it by name, the
            already published Arch package included.</p>
-        <p>On an engine older than 2.0 the welcome assistant no longer offers
-           encryption it cannot set up, and says why instead of dropping the
-           option in silence.</p>
+        <p>On an engine without gocryptfs the welcome assistant no longer
+           offers encryption it cannot set up, and says why instead of
+           dropping the option in silence.</p>
         <p>The About window now names the Back In Time engine that is
            loaded, which matters because the app can do more with some
            versions than with others.</p>
