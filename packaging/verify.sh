@@ -183,6 +183,64 @@ if out.returncode:
     raise SystemExit(1)
 PROBE
 
+echo \"--- the app can actually copy a file\"
+# The fourth gate, and the pattern that produced the other three: it
+# installs, so it has to start; it starts, so it has to draw; it draws,
+# so the engine has to load; the engine loads, so it has to copy
+# something (#267). Driven through the frontend's own Backend, with a
+# local profile, one folder, one file, and the file read back out of the
+# snapshot: a snapshot directory that exists is worth as little as a
+# window that exists.
+# Same rule as the probe above: no escape sequences in this source.
+cat > /tmp/smoke.py <<'SMOKE'
+import pathlib
+import sys
+
+sys.argv = ['backintime-gnome']
+sys.path.insert(0, '$libdir')
+
+from bitgnome import backend
+
+CANARY = 'the file that has to come back'
+
+backend._locate_common()
+source = pathlib.Path('/tmp/smoke-source')
+source.mkdir(parents=True, exist_ok=True)
+(source / 'canary.txt').write_text(CANARY)
+destination = pathlib.Path('/tmp/smoke-dest')
+destination.mkdir(parents=True, exist_ok=True)
+
+store = backend.Backend()
+profile = store.create_profile('smoke')
+store.set_current_profile(profile)
+store.set_destination_path(str(destination))
+store.cfg.setInclude([(str(source), 0)])
+store.cfg.save()
+print('profile:', profile, 'mode:', store.profile_mode())
+
+error = store.take_snapshot()
+print('backup error:', error)
+if error is not None:
+    raise SystemExit(error)
+
+# Assert the snapshot, not the return value: finishing without an error
+# and producing nothing is a state the backend already has to handle.
+snapshots = [sid.path() for sid in store.list_snapshots()]
+print('snapshots:', snapshots)
+if not snapshots:
+    raise SystemExit('the backup reported success and produced no snapshot')
+
+copies = list(pathlib.Path(snapshots[0]).rglob('canary.txt'))
+print('the file inside the snapshot:', [str(path) for path in copies])
+if not copies:
+    raise SystemExit('the snapshot exists and the file is not in it')
+restored = copies[0].read_text()
+print('read back:', repr(restored))
+if restored != CANARY:
+    raise SystemExit('the file came back different')
+SMOKE
+python3 /tmp/smoke.py
+
 echo \"--- the app starts and opens a window\"
 cat > /tmp/start.py <<'START'
 import os

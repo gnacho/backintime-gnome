@@ -201,6 +201,74 @@ class VerifyCoversEveryPackageTests(unittest.TestCase):
             '\\n', probe,
             'the nested probe contains an escape sequence, which the '
             'shell resolves before Python ever sees it')
+        # Every heredoc in the body is inside the same double-quoted
+        # shell string and carries the same trap.
+        for name in ('SMOKE', 'START'):
+            with self.subTest(heredoc=name):
+                # Asserted, not split blindly: a missing heredoc has to
+                # say so, not raise IndexError from a list comprehension.
+                self.assertIn(
+                    f"<<'{name}'", body,
+                    f'there is no {name} block in the shared body')
+                block = body.split(f"<<'{name}'", 1)[1].split(f'\n{name}\n',
+                                                              1)[0]
+                self.assertNotIn(
+                    '\\n', block,
+                    f'the {name} source contains an escape sequence the '
+                    f'shell resolves before Python sees it')
+
+    def smoke(self):
+        """The backup check, asserted into existence before being read."""
+        self.assertIn(
+            "<<'SMOKE'", self.script,
+            'there is no backup check at all: the verifier stops at the '
+            'engine importing, which is three gates of evidence that '
+            'the layer below is never the one under test')
+        return self.script.split("<<'SMOKE'", 1)[1].split('\nSMOKE\n', 1)[0]
+
+    def test_a_verified_package_has_copied_a_file(self):
+        """The fourth gate (#267).
+
+        Installs, so it has to start. Starts, so it has to draw. Draws,
+        so the engine has to load. The engine loads, so it has to copy
+        something: importing config.py proves the module is on disk, not
+        that a profile can be created or that rsync runs.
+        """
+        smoke = self.smoke()
+        self.assertIn(
+            'take_snapshot', smoke,
+            'the check never runs a backup')
+        self.assertIn(
+            'list_snapshots', smoke,
+            'the check runs a backup and never looks for a snapshot')
+        # Asserting the return value is not asserting the result: the
+        # backend itself has to handle finishing cleanly and producing
+        # nothing, so that state has to fail the run.
+        self.assertIn(
+            'produced no snapshot', smoke,
+            'a backup that reports success and creates nothing still '
+            'passes, which is the exact shape of every bug the other '
+            'three gates were added for')
+        self.assertIn(
+            'came back different', smoke,
+            'the file is never read back out of the snapshot, so a '
+            'snapshot directory that exists counts as a backup')
+
+    def test_the_backup_check_runs_for_every_distribution(self):
+        """In the shared body, like the Cairo check, not a fifth mode.
+
+        A distribution whose package is verified without ever copying a
+        file is a distribution where this gate does not exist, and the
+        only way to guarantee that cannot happen is to write it once.
+        """
+        self.assertEqual(
+            self.script.count("<<'SMOKE'"), 1,
+            'the backup check is duplicated, so the copies can drift')
+        body = self.script.split('esac', 1)[1]
+        self.assertIn(
+            "<<'SMOKE'", body,
+            'the backup check sits inside a per-distribution branch, so a '
+            'package can be verified without ever copying anything')
 
     def test_the_engine_modes_are_reported(self):
         """Capability, not version, is what the app branches on.
