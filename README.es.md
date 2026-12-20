@@ -39,17 +39,19 @@ una vez algo que no es el equipo del autor.
 ### Debian y Ubuntu
 
 ```bash
-sudo apt install ./backintime-gnome_0.5.2-1_all.deb
+sudo apt install ./backintime-gnome_*_all.deb
 ```
 
 `apt` se trae el motor (`backintime-common`) y la pila de GTK. Debian 13 viene
-con Back In Time 1.5.5, cuyo motor no sabe nada de gocryptfs, así que allí no se
-puede usar el alta guiada de cifrado; lo demás funciona igual.
+con Back In Time 1.5.5, cuyo motor no sabe nada de gocryptfs, así que allí el
+asistente de bienvenida no ofrece el alta guiada de cifrado y explica por qué.
+Lo demás funciona igual. El "Acerca de" dice qué motor ha encontrado, que es la
+forma más rápida de saber en cuál de las dos series estás.
 
 ### Fedora
 
 ```bash
-sudo dnf install ./backintime-gnome-0.5.2-1.fc*.noarch.rpm
+sudo dnf install ./backintime-gnome-*.noarch.rpm
 ```
 
 Fedora trae Back In Time 1.7.0 como `backintime-common`, y `dnf` lo instala con

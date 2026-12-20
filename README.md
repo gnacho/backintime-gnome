@@ -38,17 +38,19 @@ other than the author's machine.
 ### Debian and Ubuntu
 
 ```bash
-sudo apt install ./backintime-gnome_0.5.2-1_all.deb
+sudo apt install ./backintime-gnome_*_all.deb
 ```
 
 `apt` pulls in the engine (`backintime-common`) and the GTK stack. Debian 13
-ships Back In Time 1.5.5, whose engine has no gocryptfs support, so the guided
-encrypted setup cannot be used there; everything else works.
+ships Back In Time 1.5.5, whose engine has no gocryptfs support, so the welcome
+assistant does not offer the guided encrypted setup there and says why.
+Everything else works. About names the engine it found, which is the quickest
+way to tell which of the two series you are on.
 
 ### Fedora
 
 ```bash
-sudo dnf install ./backintime-gnome-0.5.2-1.fc*.noarch.rpm
+sudo dnf install ./backintime-gnome-*.noarch.rpm
 ```
 
 Fedora ships Back In Time 1.7.0 as `backintime-common`, which `dnf` installs

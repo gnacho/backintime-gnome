@@ -80,6 +80,24 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="0.5.3" date="2026-12-20">
+      <description>
+        <p>Debian, Ubuntu and Fedora packages, so installing no longer means
+           cloning the repository. Each one is built by that distribution's
+           own tools and then installed in a clean container to check that
+           the dependencies resolve and the app starts.</p>
+        <p>That check found a real fault: nothing was pulling in the pycairo
+           bridge, which the timeline and the progress ring need in order to
+           draw anything. All three packages now require it by name, the
+           already published Arch package included.</p>
+        <p>On an engine older than 2.0 the welcome assistant no longer offers
+           encryption it cannot set up, and says why instead of dropping the
+           option in silence.</p>
+        <p>The About window now names the Back In Time engine that is
+           loaded, which matters because the app can do more with some
+           versions than with others.</p>
+      </description>
+    </release>
     <release version="0.5.2" date="2026-12-19">
       <description>
         <p>Cancelling the guided encrypted setup no longer lets it finish out
