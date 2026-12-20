@@ -142,6 +142,33 @@ class PackageDefinitionTests(unittest.TestCase):
             re.search(r'xwininfo|mapped a window', verifier),
             'the verifier does not check that a window is actually mapped')
 
+    def test_no_optdepend_promises_a_version_of_the_engine(self):
+        """The mistake of #248, in the text pacman prints while installing.
+
+        \"encrypted profiles with Back In Time 2.0\" is wrong the same way
+        the in-app message was: gocryptfs arrived during 1.x, and 1.7.0,
+        which the AUR itself ships, implements it over local paths::
+
+            1.5.5  : local, ssh, local_encfs, ssh_encfs
+            1.7.0  : local, local_gocryptfs, ssh, local_encfs, ssh_encfs
+            2.0rc2 : local, local_gocryptfs, ssh, ssh_gocryptfs
+
+        Measured in clean containers. The package cannot know which
+        release a user would need, so it should name the capability and
+        stop there.
+        """
+        pkgbuild = read('packaging/aur/PKGBUILD')
+        self.assertIsNotNone(pkgbuild, 'the PKGBUILD is missing')
+        block = re.search(r'^optdepends=\((.*?)\)$', pkgbuild,
+                          re.MULTILINE | re.DOTALL)
+        self.assertIsNotNone(block, 'the PKGBUILD declares no optdepends')
+        offending = [line.strip() for line in block.group(1).splitlines()
+                     if re.search(r'Back In Time\s+\d+\.\d+', line)]
+        self.assertEqual(
+            offending, [],
+            f'an optdepend promises a version of the engine, which is what '
+            f'#248 was about: {offending}')
+
     def test_the_aur_download_is_named_after_the_commit_it_is(self):
         """Named by version, a cached archive of any commit matched (#245).
 

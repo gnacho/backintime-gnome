@@ -1,6 +1,6 @@
 pkgbase = backintime-gnome
 	pkgdesc = Native GNOME (GTK4 + libadwaita) frontend for Back In Time
-	pkgver = 0.5.3
+	pkgver = 0.5.4
 	pkgrel = 1
 	url = https://github.com/gnacho/backintime-gnome
 	arch = any
@@ -11,10 +11,10 @@ pkgbase = backintime-gnome
 	depends = libadwaita
 	depends = python-gobject
 	depends = python-cairo
-	optdepends = backintime: udev-based schedules with Back In Time 1.6.x
+	optdepends = backintime: D-Bus service helper for udev-based schedules
 	optdepends = cronie: cron-based automatic backups
-	optdepends = gocryptfs: encrypted profiles with Back In Time 2.0
-	source = backintime-gnome-4402263ce8b3e40af6c5b6d4098d73d1924c8e33.tar.gz::https://github.com/gnacho/backintime-gnome/archive/4402263ce8b3e40af6c5b6d4098d73d1924c8e33.tar.gz
-	sha256sums = 31b85a56548d003fb38897bdd6ecb3b6920a7a8c9e7028d65f8bea141ffc0250
+	optdepends = gocryptfs: encrypted profiles, where the engine supports them
+	source = backintime-gnome-fc5fb3f653213da5abc1e95716bf9a9308b084cf.tar.gz::https://github.com/gnacho/backintime-gnome/archive/fc5fb3f653213da5abc1e95716bf9a9308b084cf.tar.gz
+	sha256sums = 9f9bca2ad489be88d7f82bb8eed2701be8189319e0f690ab3321066756a5954a
 
 pkgname = backintime-gnome

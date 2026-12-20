@@ -1,16 +1,19 @@
 # Maintainer: gnacho <hnacho@proton.me>
 
 pkgname=backintime-gnome
-pkgver=0.5.3
+pkgver=0.5.4
 pkgrel=1
-_commit=4402263ce8b3e40af6c5b6d4098d73d1924c8e33
+_commit=fc5fb3f653213da5abc1e95716bf9a9308b084cf
 pkgdesc="Native GNOME (GTK4 + libadwaita) frontend for Back In Time"
 arch=(any)
 url="https://github.com/gnacho/backintime-gnome"
 license=(GPL-2.0-or-later)
-optdepends=('backintime: udev-based schedules with Back In Time 1.6.x'
+# No version numbers in here: these are read while pacman installs, and
+# "with Back In Time 2.0" was wrong in exactly the way #248 was. Gocryptfs
+# arrived during 1.x and the engine the AUR ships, 1.7.0, has it.
+optdepends=('backintime: D-Bus service helper for udev-based schedules'
             'cronie: cron-based automatic backups'
-            'gocryptfs: encrypted profiles with Back In Time 2.0')
+            'gocryptfs: encrypted profiles, where the engine supports them')
 # python-cairo is only an optdepend of python-gobject, and the timeline
 # and the progress ring are DrawingAreas that get a cairo.Context: without
 # it they stay blank, with the error going to a terminal nobody reads.
@@ -22,7 +25,7 @@ makedepends=(gettext)
 # time, but "HA FALLADO" on a checksum reads like a corrupted download,
 # which is a bad thing to work out while cutting a release.
 source=("$pkgname-$_commit.tar.gz::$url/archive/$_commit.tar.gz")
-sha256sums=('31b85a56548d003fb38897bdd6ecb3b6920a7a8c9e7028d65f8bea141ffc0250')
+sha256sums=('9f9bca2ad489be88d7f82bb8eed2701be8189319e0f690ab3321066756a5954a')
 
 package() {
   cd "$pkgname-$_commit"
