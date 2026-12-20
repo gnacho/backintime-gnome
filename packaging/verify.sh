@@ -156,6 +156,18 @@ from bitgnome import backend
 backend._locate_common()
 print(\"engine import error:\", backend._IMPORT_ERROR)
 print(\"config module:\", getattr(backend.config, \"__file__\", None))
+# And then act on it. Every run printed those two lines and passed
+# regardless, so three releases were signed off on Arch and Fedora
+# packages whose engine had never loaded: the app starts, maps a
+# window, and cannot read a profile or list a snapshot (#259).
+# No escape sequences in here, not even in a comment: this source is
+# nested inside a Python string inside a double-quoted shell string, so
+# a backslash-n becomes a real newline and breaks the literal it is in.
+if backend._IMPORT_ERROR is not None or backend.config is None:
+    raise SystemExit(
+        \"the engine did not import, so there is nothing behind the \"
+        \"window: it cannot read a profile, list a snapshot or run a \"
+        \"backup\")
 # Which modes this engine offers, because that is what the app changes
 # its behaviour on, and the numbers do not predict it: 1.5.5 has no
 # gocryptfs, 1.7.0 has it over local paths only, 2.0 dropped EncFS.

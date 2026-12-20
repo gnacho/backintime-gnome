@@ -158,6 +158,50 @@ class VerifyCoversEveryPackageTests(unittest.TestCase):
             'pacman -U', branch,
             'the branch does not install our package with pacman')
 
+    def test_a_failed_engine_import_fails_the_run(self):
+        """Printed in every run, acted on in none of them (#259).
+
+        The probe asked the frontend to locate and import the engine and
+        then ignored the answer, so ``config module: None`` - the app has
+        no engine at all - still came out as VERIFIED. Same shape as the
+        Cairo bug one layer deeper: the app starts, so a check that only
+        asks whether it started says yes.
+        """
+        body = self.script.split('esac', 1)[1]
+        self.assertIn(
+            '_IMPORT_ERROR', body,
+            'the verifier never looks at whether the engine imported')
+        # Reading it is not checking it: what matters is that the value
+        # decides the exit status.
+        probe = body.split('_IMPORT_ERROR', 1)[1].split('PROBE', 1)[0]
+        self.assertRegex(
+            probe, r'_IMPORT_ERROR is not None',
+            'the import error is printed but never compared, so a package '
+            'with no engine behind its window still passes')
+        self.assertIn(
+            'SystemExit', probe,
+            'nothing fails the run when the engine did not import')
+        self.assertRegex(
+            probe, r'backend\.config is None',
+            'an engine that imports without leaving a config module is '
+            'the state that was actually observed, and it is not checked')
+
+    def test_the_nested_probe_carries_no_escape_sequences(self):
+        """Measured by breaking it: three container runs died on this.
+
+        The probe is Python inside a Python string inside a
+        double-quoted shell string. A ``\\n`` written there survives as a
+        real newline and breaks the literal it sits in, so every mode
+        failed with ``SyntaxError: unterminated string literal`` and the
+        failure had nothing to do with any package.
+        """
+        body = self.script.split('esac', 1)[1]
+        probe = body.split("out = subprocess.run", 1)[1].split("'''],", 1)[0]
+        self.assertNotIn(
+            '\\n', probe,
+            'the nested probe contains an escape sequence, which the '
+            'shell resolves before Python ever sees it')
+
     def test_the_engine_modes_are_reported(self):
         """Capability, not version, is what the app branches on.
 
