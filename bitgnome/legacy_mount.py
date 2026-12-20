@@ -88,13 +88,21 @@ def ensure_fusermount_shim():
     global _SHIM_READY
     if _SHIM_READY:
         return None
-    _SHIM_READY = True
     import shutil
     import tempfile
+    # Two different states used to share this flag, which was set here,
+    # before the attempt. "Does not apply" is a property of the system
+    # and caching it forever is right; "could not" is a property of a
+    # moment and caching it means a tmpfs that was briefly full disables
+    # the shim for the life of a process that stays open for days. Every
+    # encrypted backup after that goes down the fallback path with
+    # nothing saying so (#295).
     if shutil.which('fusermount'):
+        _SHIM_READY = True
         return None
     fuse3 = shutil.which('fusermount3')
     if not fuse3:
+        _SHIM_READY = True
         return None
     shim_dir = Path(tempfile.gettempdir()) / f'bitgnome-fuse-{os.getuid()}'
     try:
@@ -115,9 +123,16 @@ def ensure_fusermount_shim():
     except OSError:
         # A read-only or hostile temp directory is not worth failing a
         # backup over: without the shim the caller's rescue path still
-        # catches the unmount error, which is how this worked before.
+        # catches the unmount error, and that path is measured to work
+        # end to end on the 1.x engines (#287).
+        #
+        # Deliberately not cached. The usual version of this is a tmpfs
+        # that filled up, which clears by itself, and the cost of asking
+        # again is one mkdir and one symlink per backup on a machine
+        # where it keeps failing.
         return None
     os.environ['PATH'] = f'{shim_dir}{os.pathsep}' + os.environ.get('PATH', '')
+    _SHIM_READY = True
     return str(link)
 
 

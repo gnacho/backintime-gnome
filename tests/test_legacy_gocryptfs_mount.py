@@ -40,6 +40,7 @@ import sys
 import types
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -445,6 +446,109 @@ class FusermountShimTests(unittest.TestCase):
         self.assertTrue(
             shutil.which('fusermount'),
             'the stale link was left in place and still points nowhere')
+
+    def only_fuse3_on_path(self):
+        """A PATH where ``fusermount3`` exists and ``fusermount`` does not.
+
+        Without this the function returns on its first line on any
+        machine with FUSE2 installed - this one, for instance - and the
+        test passes without exercising anything.
+        """
+        fake_bin = self.home / 'only-fuse3'
+        fake_bin.mkdir(parents=True, exist_ok=True)
+        link = fake_bin / 'fusermount3'
+        if not link.is_symlink():
+            link.symlink_to(shutil.which('fusermount3'))
+        original_path = os.environ.get('PATH', '')
+        self.addCleanup(lambda: os.environ.__setitem__('PATH', original_path))
+        os.environ['PATH'] = str(fake_bin)
+        shim_link = (Path(tempfile.gettempdir())
+                     / f'bitgnome-fuse-{os.getuid()}' / 'fusermount')
+        self.addCleanup(
+            lambda: shim_link.unlink() if shim_link.is_symlink() else None)
+        return fake_bin
+
+    def test_a_momentary_failure_lets_the_next_backup_try_again(self):
+        """The flag used to be set before the attempt, not after it (#295).
+
+        Two different states shared it. "Does not apply" is a property of
+        the system and caching it forever is right. "Could not" is a
+        property of a moment: the way out this catches is a temp
+        directory that cannot be written, and on distributions where
+        ``/tmp`` is a tmpfs in RAM the ordinary version of that is a
+        tmpfs that is briefly full. This is a desktop application that
+        stays open for days.
+
+        The OSError is injected where the code says it handles it, rather
+        than by inventing a read-only filesystem.
+        """
+        legacy_mount = self.shim_module()
+        self.only_fuse3_on_path()
+        legacy_mount._SHIM_READY = False
+        self.addCleanup(lambda: setattr(legacy_mount, '_SHIM_READY', False))
+
+        with mock.patch.object(
+                Path, 'mkdir',
+                side_effect=OSError(28, 'No space left on device')):
+            self.assertIsNone(
+                legacy_mount.ensure_fusermount_shim(),
+                'a temp directory that cannot be written has to be survived, '
+                'not raised out of: the fallback path in take_snapshot is '
+                'what handles the unmount then (#287)')
+
+        self.assertFalse(
+            legacy_mount._SHIM_READY,
+            'the attempt that failed was recorded as the answer, so the '
+            'question is never asked again in this process')
+        self.assertIsNotNone(
+            legacy_mount.ensure_fusermount_shim(),
+            'the temp directory is usable again and the shim still will not '
+            'be created, so every encrypted backup for the rest of the '
+            'session takes the degraded path with nothing saying so')
+        self.assertTrue(
+            shutil.which('fusermount'),
+            'the second attempt reported success and the engine still cannot '
+            'find the name on PATH, which is the only place it looks')
+
+    def test_a_machine_that_needs_no_shim_is_only_asked_once(self):
+        """The half of the caching that is correct, and must stay.
+
+        Where ``fusermount`` already exists the answer cannot change
+        under us, and asking once per backup would be pointless work.
+        """
+        legacy_mount = self.shim_module()
+        fake_bin = self.home / 'bin2-cached'
+        fake_bin.mkdir(parents=True, exist_ok=True)
+        (fake_bin / 'fusermount').write_text('#!/bin/sh\n')
+        (fake_bin / 'fusermount').chmod(0o755)
+        original_path = os.environ.get('PATH', '')
+        self.addCleanup(lambda: os.environ.__setitem__('PATH', original_path))
+        os.environ['PATH'] = str(fake_bin)
+        legacy_mount._SHIM_READY = False
+        self.addCleanup(lambda: setattr(legacy_mount, '_SHIM_READY', False))
+
+        self.assertIsNone(legacy_mount.ensure_fusermount_shim())
+        self.assertTrue(
+            legacy_mount._SHIM_READY,
+            'a system that will never need the shim is asked again on every '
+            'backup')
+
+    def test_a_machine_with_no_fuse3_to_point_at_is_only_asked_once(self):
+        """Also a property of the system: there is nothing to link to."""
+        legacy_mount = self.shim_module()
+        empty_bin = self.home / 'no-fuse-at-all'
+        empty_bin.mkdir(parents=True, exist_ok=True)
+        original_path = os.environ.get('PATH', '')
+        self.addCleanup(lambda: os.environ.__setitem__('PATH', original_path))
+        os.environ['PATH'] = str(empty_bin)
+        legacy_mount._SHIM_READY = False
+        self.addCleanup(lambda: setattr(legacy_mount, '_SHIM_READY', False))
+
+        self.assertIsNone(legacy_mount.ensure_fusermount_shim())
+        self.assertTrue(
+            legacy_mount._SHIM_READY,
+            'there is no fusermount3 on this machine and the shim keeps '
+            'looking for one on every backup')
 
     def test_it_does_not_shadow_a_real_fusermount(self):
         """Where FUSE2 is installed, the engine's own binary is the right one."""
