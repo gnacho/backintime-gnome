@@ -121,6 +121,57 @@ class VerifyCoversEveryPackageTests(unittest.TestCase):
             'the Cairo check sits inside a per-distribution branch, so a '
             'new package can be added without it')
 
+    def test_the_aur_engine_can_be_verified_against(self):
+        """The configuration every Arch user has, tested by nobody (#257).
+
+        Everything on Arch was verified against backintime-cli-2.0 built
+        here, while the AUR ships 1.7.0. The one time that was tried by
+        hand it found #248, and the script that tried it lived in a
+        temporary directory wiped after seven days.
+        """
+        self.assertIsNotNone(
+            re.search(r'^\s+arch-aur\)\s*$', self.script, re.MULTILINE),
+            'there is no way to verify the package against the engine the '
+            'AUR actually installs')
+        self.assertIn(
+            'arch-aur', self.script.split('set -eu')[0],
+            'arch-aur is not in the usage comment, so it exists only for '
+            'whoever reads the case statement')
+        branch = self.branch('arch-aur')
+        self.assertIn(
+            'aur.archlinux.org/backintime.git', branch,
+            'the branch does not build the engine from the AUR, which is '
+            'the entire point of it')
+        self.assertNotIn(
+            'backintime-cli.git', branch,
+            'backintime-cli is a split package and its own AUR repository '
+            'is empty, so cloning it builds nothing')
+        # Not a ban on the string "/engine": the branch writes the build
+        # log to /tmp/engine.log, and a test that failed on that was
+        # measuring spelling. What must not happen is mounting the
+        # locally built package in, which would test what arch tests.
+        self.assertNotRegex(
+            branch, r'mounts=.*engine',
+            'the branch mounts the locally built engine, so it is testing '
+            'the same thing the arch branch already tests')
+        self.assertIn(
+            'pacman -U', branch,
+            'the branch does not install our package with pacman')
+
+    def test_the_engine_modes_are_reported(self):
+        """Capability, not version, is what the app branches on.
+
+        1.5.5 has no gocryptfs, 1.7.0 has it over local paths only, 2.0
+        dropped EncFS. A verification that does not say which modes the
+        installed engine offers cannot be used to check a claim about
+        them, which is what #248 turned out to be.
+        """
+        body = self.script.split('esac', 1)[1]
+        self.assertIn(
+            'SNAPSHOT_MODES', body,
+            'the verifier never reports the snapshot modes the engine it '
+            'resolved actually offers')
+
     def test_exactly_one_package_is_accepted_for_the_run(self):
         """Measured the hard way: two builds in packaging/aur.
 

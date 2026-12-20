@@ -8,7 +8,12 @@
 # actually opened under Xvfb. A package that installs but cannot start
 # has not been verified.
 #
-# Usage: packaging/verify.sh deb|rpm|arch
+# Usage: packaging/verify.sh deb|rpm|arch|arch-aur
+#
+# arch-aur is the slow one: it builds backintime-cli from the AUR inside
+# the container, which is the engine an Arch user actually installs, and
+# not the 2.0 package built here. Run it before a release and before an
+# AUR push. It found #248 the first time it was ever run.
 set -eu
 
 ENGINE=${ENGINE:-podman}
@@ -69,14 +74,44 @@ case "$kind" in
             pacman -S --noconfirm --needed xorg-server-xvfb \
                 xorg-xauth xorg-xwininfo dbus adwaita-icon-theme >/dev/null'
         ;;
+    arch-aur)
+        # Same package, the other engine. Everything verified so far on
+        # Arch was verified against backintime-cli-2.0, built here, while
+        # every user installs 1.7.0 from the AUR. That difference is not
+        # cosmetic: the two offer different snapshot modes, and the claim
+        # that encryption needs 2.0 survived four releases because this
+        # configuration was never tested (#248).
+        image=${IMAGE:-docker.io/library/archlinux:latest}
+        out=$root/packaging/aur
+        libdir=/usr/lib/backintime-gnome
+        # backintime-cli is a split package there and its own AUR
+        # repository is empty: the PKGBUILD lives in the backintime
+        # pkgbase, which is a dead end worth not rediscovering.
+        install_cmd='pacman -Sy --noconfirm >/dev/null
+            pacman -S --noconfirm --needed base-devel git sudo >/dev/null
+            useradd -m builder
+            echo "builder ALL=(ALL) NOPASSWD: ALL" >/etc/sudoers.d/builder
+            echo "--- building backintime-cli from the AUR"
+            su - builder -c "git clone -q https://aur.archlinux.org/backintime.git \
+                && cd backintime && grep -E \"^pkgver\" PKGBUILD \
+                && makepkg -si --noconfirm" >/tmp/engine.log 2>&1 \
+                || { tail -25 /tmp/engine.log; exit 1; }
+            grep -E "^pkgver" /tmp/engine.log
+            pacman -Q backintime-cli
+            echo "--- installing"; ls -1 /pkg/*.pkg.tar.zst
+            pacman -U --noconfirm /pkg/*.pkg.tar.zst >/dev/null
+            pacman -S --noconfirm --needed xorg-server-xvfb \
+                xorg-xauth xorg-xwininfo dbus adwaita-icon-theme >/dev/null'
+        ;;
     *)
-        echo "usage: $0 deb|rpm|arch" >&2
+        echo "usage: $0 deb|rpm|arch|arch-aur" >&2
         exit 2
         ;;
 esac
 
 case "$kind" in
-    arch) built=$(ls "$out"/*.pkg.tar.zst 2>/dev/null || true)
+    arch|arch-aur)
+          built=$(ls "$out"/*.pkg.tar.zst 2>/dev/null || true)
           hint="run makepkg in packaging/aur first" ;;
     *)    built=$(ls "$out" 2>/dev/null || true)
           hint="run packaging/$kind/build.sh first" ;;
@@ -121,6 +156,14 @@ from bitgnome import backend
 backend._locate_common()
 print(\"engine import error:\", backend._IMPORT_ERROR)
 print(\"config module:\", getattr(backend.config, \"__file__\", None))
+# Which modes this engine offers, because that is what the app changes
+# its behaviour on, and the numbers do not predict it: 1.5.5 has no
+# gocryptfs, 1.7.0 has it over local paths only, 2.0 dropped EncFS.
+# Defensive: building a Config must not be what fails a verification.
+try:
+    print(\"modes:\", list(backend.config.Config().SNAPSHOT_MODES))
+except Exception as problem:
+    print(\"modes: unavailable:\", problem)
 '''], capture_output=True, text=True)
 print(out.stdout.strip())
 if out.returncode:
