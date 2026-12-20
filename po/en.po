@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.3.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 15:28+0100\n"
+"POT-Creation-Date: 2026-12-20 20:42+0100\n"
 "PO-Revision-Date: 2026-11-14 09:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: English\n"
@@ -1924,10 +1924,6 @@ msgid "Conservar copias durante"
 msgstr "Keep backups for"
 
 #: bitgnome/settings_sheet.py
-msgid "El motor instalado no ofrece unidades de conservación"
-msgstr "The installed engine offers no retention units"
-
-#: bitgnome/settings_sheet.py
 msgid "No se pudo cambiar la conservación"
 msgstr "The retention could not be changed"
 
@@ -3300,6 +3296,9 @@ msgstr "The first backup is still running"
 #: bitgnome/wizard.py
 msgid "Si cierras ahora, la copia se quedará a medias."
 msgstr "If you close now, the backup will be left half done."
+
+#~ msgid "El motor instalado no ofrece unidades de conservación"
+#~ msgstr "The installed engine offers no retention units"
 
 #~ msgid ""
 #~ "Esta versión de Back In Time no implementa gocryptfs, así que el cifrado "

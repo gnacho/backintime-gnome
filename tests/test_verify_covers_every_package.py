@@ -589,6 +589,49 @@ class VerifyCoversEveryPackageTests(unittest.TestCase):
             'from a schedule, which is the half of #303 that reported an '
             'unscheduled profile as a broken one')
 
+    def retain_source(self):
+        """The retention gate's Python, up to the end of its heredoc."""
+        self.assertIn(
+            "<<'RETAIN'", self.script,
+            'verify.sh has no retention gate, so a package can be declared '
+            'VERIFIED without anything having checked that the retention '
+            'the user picks is the retention that gets stored - which is '
+            'the other half of what a backup tool is for (#307)')
+        body = self.script.split("<<'RETAIN'", 1)[1]
+        return body.split(chr(10) + 'RETAIN' + chr(10), 1)[0]
+
+    def test_the_retention_is_read_back_off_the_disk(self):
+        """Asked of the config file, not of the app (#307).
+
+        The app reading its own setting back was one of the two bugs: the
+        unit was handed over as an enum member, 1.5.5 stored str() of it,
+        and it read back as the default of a year while the window kept
+        showing what had been clicked. A gate that asks the app the
+        question agrees with the app.
+        """
+        source = self.retain_source()
+        self.assertIn(
+            ".config' / 'backintime' / 'config'", source,
+            'the retention gate never opens the config file, so a unit '
+            'stored as a word passes')
+        self.assertIn(
+            'isdigit()', source,
+            'the gate reads the stored unit without checking that it is a '
+            'number, which is the whole failure')
+        self.assertIn(
+            'TimeUnit.', source,
+            'the gate does not look for an enum member in the file, so the '
+            'same mistake in another setting passes')
+        self.assertIn('RETAIN_OK', source)
+
+    def test_the_retention_gate_asserts_the_engine_acts_on_it(self):
+        """Stored is not the same as applied."""
+        source = self.retain_source()
+        self.assertIn(
+            '0001-01-01', source,
+            'the gate never checks that the engine would remove anything, '
+            'and date(1, 1, 1) is how it says it will not')
+
     def test_the_crontab_binary_is_installed_everywhere(self):
         """A gate needs its tools, for all four packages."""
         installs = self.script.split('esac', 1)[0]

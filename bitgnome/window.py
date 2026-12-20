@@ -26,6 +26,7 @@ from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango  # noqa: E402
 
 from bitgnome import ui  # noqa: E402
 from bitgnome.backend import (Worker, format_size, newest_snapshot_path,
+                              retention_unit_name,
                               snapshot_was_created)  # noqa: E402
 from bitgnome.i18n import _, ngettext  # noqa: E402
 from bitgnome.timeline import Timeline  # noqa: E402
@@ -1307,10 +1308,10 @@ class MainWindow(Adw.ApplicationWindow):
             'MONTH': ngettext('{n} mes', '{n} meses', value),
             'YEAR': ngettext('{n} año', '{n} años', value),
         }
-        unit_name = getattr(unit, 'name', None)
-        if unit_name is None:
-            unit_name = {10: 'HOUR', 20: 'DAY', 30: 'WEEK', 40: 'MONTH',
-                         80: 'YEAR'}.get(unit, 'DAY')
+        # One table, in the backend, rather than a copy of the numbers
+        # here: this one was right and retention.py's was a second copy of
+        # the same fact, while settings_sheet had neither (#307).
+        unit_name = retention_unit_name(unit) or 'DAY'
         label = forms.get(unit_name, forms['DAY']).format(n=value)
         return _('Retención · <b>{label}</b>').format(label=label)
 

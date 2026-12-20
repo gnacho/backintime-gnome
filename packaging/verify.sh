@@ -667,6 +667,89 @@ print('SCHED_OK')
 SCHED
 python3 /tmp/sched.py
 
+echo \"--- the retention, asked of the config file rather than of the app\"
+# The seventh gate (#307), and the same lesson as the sixth: the question
+# is put to what is on disk, because the app reading its own setting back
+# is exactly what was wrong.
+#
+# A retention unit is a bitbase.TimeUnit on 1.7.0 and 2.0 and a bare int
+# on 1.5.5. Handing the member to setRemoveOldSnapshots() works on 2.0,
+# which calls TimeUnit() on it, and on 1.5.5 reaches an int setter that
+# stores str(value): the file held unit=TimeUnit.WEEK, which reads back
+# as the default of a year. Copies asked to go after two weeks were kept
+# for two years, with the save reporting success, and the engine acts on
+# that key rather than on anything the window says.
+#
+# Deleting old copies is the other half of what a backup tool is for, and
+# six gates passed for three releases without ever setting one.
+cat > /tmp/retain.py <<'RETAIN'
+import pathlib
+import sys
+
+sys.argv = ['backintime-gnome']
+sys.path.insert(0, '$libdir')
+
+from bitgnome import backend
+
+backend._locate_common()
+
+store = backend.Backend()
+if store.cfg is None:
+    raise SystemExit('the engine did not load, so nothing below is a test')
+
+week = backend.retention_unit_for('WEEK')
+print('the number this app writes for weeks:', repr(week))
+if not isinstance(week, int):
+    raise SystemExit('the app does not have a number to write for weeks')
+
+store.cfg.setRemoveOldSnapshots(True, 2, week)
+store.cfg.save()
+
+# What is on disk, not what the app says is on disk.
+path = pathlib.Path.home() / '.config' / 'backintime' / 'config'
+if not path.exists():
+    raise SystemExit('the engine saved no config file to read back')
+lines = [line for line in path.read_text().splitlines()
+         if 'remove_old_snapshots' in line]
+for line in sorted(lines):
+    print('  file says:', line)
+stored = [line.split('=', 1)[1] for line in lines
+          if line.split('=', 1)[0].endswith('.unit')]
+if not stored:
+    raise SystemExit('no retention unit reached the config file')
+if not stored[0].strip().isdigit():
+    raise SystemExit('the retention unit was stored as ' + repr(stored[0])
+                     + ' where a number goes, so the engine reads the '
+                     'default and keeps copies for longer than asked')
+
+# And the whole file, for the same mistake anywhere else: a Python repr
+# of an enum member in a file of numbers and paths.
+whole = path.read_text()
+for word in ('TimeUnit.', 'ScheduleMode.', 'StorageSizeUnit.'):
+    if word in whole:
+        raise SystemExit('the config file contains ' + word
+                         + ' so an enum member reached a setter that '
+                         'stringifies whatever it is given')
+
+fresh = backend.Backend()
+enabled, value, unit = fresh.cfg.removeOldSnapshots()
+name = backend.retention_unit_name(unit)
+print('read back by a fresh engine:', enabled, value, name)
+if (enabled, value, name) != (True, 2, 'WEEK'):
+    raise SystemExit('the retention that was set is not the retention that '
+                     'was stored')
+
+# The engine has to act on it: date(1, 1, 1) is its way of saying it will
+# remove nothing, which is what an unreadable unit falls through to.
+cutoff = fresh.cfg.removeOldSnapshotsDate()
+print('the engine would remove copies older than:', cutoff)
+if str(cutoff) == '0001-01-01':
+    raise SystemExit('the engine would remove nothing for a retention of '
+                     'two weeks')
+print('RETAIN_OK')
+RETAIN
+python3 /tmp/retain.py
+
 echo \"--- the app starts and opens a window\"
 cat > /tmp/start.py <<'START'
 import os

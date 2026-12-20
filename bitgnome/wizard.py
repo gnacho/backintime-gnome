@@ -554,9 +554,11 @@ class FirstRunWizard(Adw.Window):
             const = SCHEDULE_CONST.get(self.frequency, 'DISABLED')
             mode = getattr(self.cfg, const, self.cfg.NONE)
             self.cfg.setScheduleMode(mode)
-            units = getattr(_backend.bitbase_module, 'TimeUnit', None)
-            if units is not None:
-                self.cfg.setRemoveOldSnapshots(True, 2, units.YEAR)
+            # The number: a TimeUnit member reaches an int setter on
+            # 1.5.5 and lands in the config file as a string (#307).
+            year = _backend.retention_unit_for('YEAR')
+            if year is not None:
+                self.cfg.setRemoveOldSnapshots(True, 2, year)
             if self._destination_editable() and self.destination:
                 self.backend.set_destination_path(self.destination)
             if not ui.save(self.cfg):
@@ -595,9 +597,9 @@ class FirstRunWizard(Adw.Window):
         const = SCHEDULE_CONST.get(self.frequency, 'DISABLED')
         mode = getattr(self.cfg, const, self.cfg.NONE)
         self.cfg.setScheduleMode(mode)
-        units = getattr(_backend.bitbase_module, 'TimeUnit', None)
-        if units is not None:
-            self.cfg.setRemoveOldSnapshots(True, 2, units.YEAR)
+        year = _backend.retention_unit_for('YEAR')
+        if year is not None:
+            self.cfg.setRemoveOldSnapshots(True, 2, year)
         # The unencrypted branch saves; this one used to rely on the save
         # inside setup_local_gocryptfs, which runs before these writes.
         if not ui.save(self.cfg):

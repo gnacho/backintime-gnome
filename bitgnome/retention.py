@@ -13,6 +13,7 @@ deletions of named snapshots whose names could not be read.
 import datetime
 import os
 
+from bitgnome import backend
 from bitgnome.i18n import _, ngettext
 
 MAX_PATHS = 200000
@@ -70,10 +71,7 @@ def state(cfg):
         return None
     if not enabled:
         return None
-    unit_name = getattr(unit, 'name', None)
-    if unit_name is None:
-        unit_name = {10: 'HOUR', 20: 'DAY', 30: 'WEEK', 40: 'MONTH',
-                     80: 'YEAR'}.get(unit, '')
+    unit_name = backend.retention_unit_name(unit)
     try:
         cutoff = cfg.removeOldSnapshotsDate()
     except Exception:  # noqa: BLE001

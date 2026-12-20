@@ -4,11 +4,12 @@ Three silent no-ops, all of them in handlers that mark the widget before
 doing the work:
 
 - _on_retention_changed() wrapped everything in `except Exception: pass`.
-  With a core whose bitbase has no TimeUnit, `units.YEAR` raises
-  AttributeError; with any other failure in setRemoveOldSnapshots() the
-  same. Either way the pill stayed on the retention that was clicked and
-  nothing was said, so the sheet showed a setting that the next open would
-  silently undo.
+  Any failure in setRemoveOldSnapshots() left the pill on the retention
+  that was clicked with nothing said, so the sheet showed a setting that
+  the next open would silently undo. (It also used to look up
+  `bitbase.TimeUnit` and refuse when it was absent. #307 removed that:
+  handing the engine the member was itself the bug, the number is written
+  now, and it does not come from bitbase at all.)
 
 - _on_profile_chosen() returned without restoring the ToggleButton, which
   marks itself on click. Reachable today: with a copy running
@@ -142,19 +143,36 @@ class RetentionFeedbackTests(SheetTestCase):
             active_labels(pills), before,
             f'the sheet still shows {clicked!r}, which was never written')
 
-    def test_a_core_without_timeunit_is_reported(self):
+    def test_a_core_without_timeunit_can_still_set_the_retention(self):
+        """Inverted by #307, on purpose: it no longer needs TimeUnit.
+
+        This used to assert that the sheet declines when bitbase has no
+        TimeUnit, which was the right behaviour for a sheet that handed
+        the engine an enum member. Handing it the member was the bug: on
+        1.5.5 it reaches an int setter that stores str() of it, so the
+        config file held unit=TimeUnit.WEEK and the retention read back
+        as the default of a year. The number is written now, which every
+        engine stores, so an engine without TimeUnit is no longer a
+        reason to refuse - and refusing was never necessary, since the
+        number does not come from bitbase.
+
+        Reporting a write that failed is still covered, by the two tests
+        above: those break the write itself rather than the lookup.
+        """
         sheet = self.build()
         original = sheet_module._backend.bitbase_module
         sheet_module._backend.bitbase_module = None
         self.addCleanup(setattr, sheet_module._backend, 'bitbase_module',
                         original)
         pills = self._pills(sheet)
-        before = active_labels(pills)
-        self._click_an_inactive_one(pills)
-        self.assertTrue(self.error_text(sheet),
-                        'units.YEAR raised and nothing was said')
-        self.assertEqual(active_labels(pills), before,
-                         'the pill moved for a change that never happened')
+        clicked = self._click_an_inactive_one(pills)
+        self.assertFalse(
+            self.error_text(sheet),
+            'the retention was refused for a missing name that is no '
+            'longer asked for')
+        self.assertEqual(
+            active_labels(pills), [clicked],
+            'the retention was written and the sheet does not show it')
 
     def test_a_change_that_works_is_kept_and_notified(self):
         sheet = self.build()

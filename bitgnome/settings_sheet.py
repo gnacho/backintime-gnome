@@ -369,7 +369,10 @@ class SettingsSheet(Adw.Window):
     def _build_retention(self):
         self.body.append(ui.group_title(_('Conservación')))
         enabled, value, unit = self._retention()
-        unit_name = getattr(unit, 'name', '')
+        # Named rather than read off the unit: 1.5.5 answers a bare int, so
+        # this was '' for every unit alike and a retention that had been set
+        # was shown as "custom" with no unit in the subtitle (#307).
+        unit_name = _backend.retention_unit_name(unit)
         if not enabled:
             current = 'forever'
         elif unit_name == 'WEEK' and value == 2:
@@ -416,20 +419,22 @@ class SettingsSheet(Adw.Window):
         self._show_error(message)
 
     def _on_retention_changed(self, key):
-        units = getattr(_backend.bitbase_module, 'TimeUnit', None)
-        if units is None:
-            self._revert_retention(
-                _('El motor instalado no ofrece unidades de conservación'))
-            return
+        # The number, not a TimeUnit member. 2.0 calls TimeUnit(unit) and
+        # takes either, while 1.5.5 hands the same argument to an int setter
+        # that stores str(value): the config file ended up with
+        # unit=TimeUnit.WEEK, which reads back as the default of a year, so
+        # copies asked to go after two weeks were kept for two (#307).
+        week = _backend.retention_unit_for('WEEK')
+        year = _backend.retention_unit_for('YEAR')
         try:
             if key == 'forever':
-                self.cfg.setRemoveOldSnapshots(False, 0, units.YEAR)
+                self.cfg.setRemoveOldSnapshots(False, 0, year)
             elif key == '2w':
-                self.cfg.setRemoveOldSnapshots(True, 2, units.WEEK)
+                self.cfg.setRemoveOldSnapshots(True, 2, week)
             elif key == '1y':
-                self.cfg.setRemoveOldSnapshots(True, 1, units.YEAR)
+                self.cfg.setRemoveOldSnapshots(True, 1, year)
             else:
-                self.cfg.setRemoveOldSnapshots(True, 2, units.YEAR)
+                self.cfg.setRemoveOldSnapshots(True, 2, year)
             self._save(notify=False)
         except Exception:  # noqa: BLE001
             self._revert_retention(_('No se pudo cambiar la conservación'))

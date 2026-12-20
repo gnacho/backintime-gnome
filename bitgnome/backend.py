@@ -456,8 +456,28 @@ def custom_hours_are_valid(text):
     return len(parts) == len({p.strip().lstrip('0') or '0' for p in parts})
 
 
+def retention_unit_number(unit):
+    """The number this unit is stored as, whatever shape it arrives in.
+
+    removeOldSnapshots() answers a bitbase.TimeUnit on 1.7.0 and 2.0 and a
+    bare int on 1.5.5, and TimeUnit is a plain Enum rather than an IntEnum,
+    so TimeUnit.WEEK == 30 is False and the two shapes have to be made one
+    before anything compares them (#307).
+
+    Returns None for something that is neither.
+    """
+    unit = getattr(unit, 'value', unit)
+    if isinstance(unit, bool) or not isinstance(unit, int):
+        try:
+            unit = int(unit)
+        except (TypeError, ValueError):
+            return None
+    return unit
+
+
 def retention_unit_name(value):
     """The name of the unit the profile stores, or ''."""
+    value = retention_unit_number(value)
     for name, unit_value, _label in RETENTION_UNITS:
         if unit_value == value:
             return name
@@ -466,10 +486,28 @@ def retention_unit_name(value):
 
 def retention_unit_label(value):
     """What to call that unit on screen, or the bare number."""
+    number = retention_unit_number(value)
     for _name, unit_value, label in RETENTION_UNITS:
-        if unit_value == value:
+        if unit_value == number:
             return label
-    return str(value)
+    return str(value if number is None else number)
+
+
+def retention_unit_for(name):
+    """The number to store for a unit named here, or None.
+
+    The one to write with. Handing setRemoveOldSnapshots() a TimeUnit member
+    works on 2.0, which calls TimeUnit(unit) on it, and corrupts the config
+    file on 1.5.5, where the same argument reaches an int setter that does
+    str(value): the file ends up with unit=TimeUnit.WEEK, which reads back
+    as the default of a year, so copies asked to go after two weeks were
+    kept for two (#307). A number satisfies both, since TimeUnit(30) is
+    TimeUnit.WEEK.
+    """
+    for unit_name, unit_value, _label in RETENTION_UNITS:
+        if unit_name == name:
+            return unit_value
+    return None
 
 
 def _collect_engine_errors(collector):
