@@ -3,7 +3,7 @@
 pkgname=backintime-gnome
 pkgver=0.5.9
 pkgrel=1
-_commit=444fcadde98262088f536fac1037eee2baeb02f1
+_commit=2b00dcc02ea9693e836a6dc0bf054dd17e5a3c71
 pkgdesc="Native GNOME (GTK4 + libadwaita) frontend for Back In Time"
 arch=(any)
 url="https://github.com/gnacho/backintime-gnome"
@@ -35,7 +35,7 @@ makedepends=(gettext)
 # time, but "HA FALLADO" on a checksum reads like a corrupted download,
 # which is a bad thing to work out while cutting a release.
 source=("$pkgname-$_commit.tar.gz::$url/archive/$_commit.tar.gz")
-sha256sums=('d5db65d26a6a8c1365985d7d0b89157dd53d2aceff9173165f5b26b506cb0bcf')
+sha256sums=('a6785a96235a23275ee49879fc017798550ad24cf95530c070d9fe5275c88263')
 
 package() {
   cd "$pkgname-$_commit"

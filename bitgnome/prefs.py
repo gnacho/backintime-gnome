@@ -1123,8 +1123,12 @@ class PreferencesWindow(Adw.PreferencesWindow):
         combo.set_valign(Gtk.Align.CENTER)
 
         def save_old(*_):
-            cfg.setRemoveOldSnapshots(sw.get_active(), int(spin.get_value()),
-                                      units[combo.get_selected()])
+            # Through retention_unit_to_store(), because this list is built
+            # from RETENTION_UNITS and from whatever the profile already had,
+            # and a bare number raises on 1.7.0 (#320).
+            cfg.setRemoveOldSnapshots(
+                sw.get_active(), int(spin.get_value()),
+                _backend.retention_unit_to_store(units[combo.get_selected()]))
             self._save()
 
         sw.connect('notify::active', save_old)

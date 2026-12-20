@@ -85,6 +85,7 @@ CHECKS = [
     [sys.executable, 'tests/test_prefs_ssh_test.py'],
     [sys.executable, 'tests/test_schedule_row.py'],
     [sys.executable, 'tests/test_retention_unit_shape.py'],
+    [sys.executable, 'tests/test_retention_unit_on_every_engine.py'],
     [sys.executable, 'tests/test_mode_lists.py'],
     [sys.executable, 'tests/test_ssh_fields.py'],
     [sys.executable, 'tests/test_ssh_field_blur.py'],

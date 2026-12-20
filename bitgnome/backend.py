@@ -493,20 +493,70 @@ def retention_unit_label(value):
     return str(value if number is None else number)
 
 
-def retention_unit_for(name):
-    """The number to store for a unit named here, or None.
+class _WritableTimeUnit(int):
+    """A retention unit in the one shape every engine accepts.
 
-    The one to write with. Handing setRemoveOldSnapshots() a TimeUnit member
-    works on 2.0, which calls TimeUnit(unit) on it, and corrupts the config
-    file on 1.5.5, where the same argument reaches an int setter that does
-    str(value): the file ends up with unit=TimeUnit.WEEK, which reads back
-    as the default of a year, so copies asked to go after two weeks were
-    kept for two (#307). A number satisfies both, since TimeUnit(30) is
-    TimeUnit.WEEK.
+    The three engines disagree about what setRemoveOldSnapshots() wants,
+    and no existing shape satisfies all of them (#320):
+
+        1.5.5   setProfileIntValue(key, unit)        -> str(unit) is stored,
+                                                        so a TimeUnit member
+                                                        writes the word (#307)
+        1.7.0   setProfileIntValue(key, unit.value)  -> a bare number raises
+                                                        AttributeError
+        2.0     TimeUnit(unit)                       -> either works
+
+    A number breaks 1.7.0, an enum member corrupts 1.5.5, and the engine
+    cannot be told apart by what it exports: bitbase.TimeUnit is present in
+    all three, including 1.5.5, so the difference lives in the setter body.
+
+    So this answers both questions at once rather than branching per engine
+    at six call sites. It is an int, so str() of it is the number 1.5.5
+    stores and TimeUnit() resolves it by value on 2.0; .value answers the
+    same number, which is what 1.7.0 reads off it.
+
+    Deliberately not an IntEnum: str() of one of those answers the member
+    name on some Python versions and the number on others, which is the
+    corruption of #307 reappearing depending on where it runs.
+
+    And deliberately without a friendlier __repr__, which is not cosmetic
+    here: int inherits __str__ from object, object.__str__ calls __repr__,
+    and a __repr__ saying anything but the number puts that text in the
+    config file on 1.5.5. Writing one made the test below fail with
+    unit=retention unit 30, which is #307 all over again.
+    """
+
+    __slots__ = ()
+
+    @property
+    def value(self):
+        """What 1.7.0 reads off a TimeUnit, answered as a plain int."""
+        return int(self)
+
+
+def retention_unit_to_store(unit):
+    """The same unit in the shape to hand setRemoveOldSnapshots(), or None.
+
+    Takes whatever shape the unit arrives in - the engine's enum member, a
+    number read back out of the config, one of ours - and answers the one
+    thing all three engines accept. None for something that is not a unit
+    at all, which the caller has to refuse rather than write.
+    """
+    number = retention_unit_number(unit)
+    if number is None:
+        return None
+    return _WritableTimeUnit(number)
+
+
+def retention_unit_for(name):
+    """The unit to store for a name used here, or None.
+
+    The one to write with: see _WritableTimeUnit for why it is not the bare
+    number it used to be (#320) and not the engine's enum member (#307).
     """
     for unit_name, unit_value, _label in RETENTION_UNITS:
         if unit_name == name:
-            return unit_value
+            return _WritableTimeUnit(unit_value)
     return None
 
 
