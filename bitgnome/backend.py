@@ -1360,21 +1360,27 @@ class Backend:
                 self.unmount_after_setup(manager)
 
     def automation_supported(self):
-        """Whether the loaded core can install the schedule for this mode."""
-        try:
-            mode = getattr(self.cfg.scheduleMode(), 'name', '')
-        except Exception:                 # noqa: BLE001
-            return True
+        """Whether the loaded core can install the schedule for this mode.
+
+        Two things have to be true, and for three releases only the first
+        was checked: there has to be a cron binary to write with, *and* the
+        loaded core has to have something to write it with. On 1.5.5 the
+        installer is called `setupCron`, so asking only about the binary
+        answered True on an engine the app could not drive at all (#301).
+        """
+        mode = engine_schedule_mode_name(self.cfg)
         if mode in ('DISABLED', 'UDEV'):
             return True
+        if engine_automation_installer(self.cfg) is None:
+            return False
         return bool(shutil.which('crontab') or shutil.which('fcrontab'))
 
     def apply_automation(self):
         """Install or refresh the cron/udev entry for the schedule.
 
         The Qt client does this on startup; without it a schedule chosen in
-        the GUI is never executed. ``setup_automation`` swallows write
-        failures, so the cron binary is checked first.
+        the GUI is never executed. The installer swallows write failures, so
+        the cron binary is checked first.
         """
         if self.cfg is None:
             return False
@@ -1382,8 +1388,15 @@ class Backend:
             if not self.automation_supported():
                 self.last_automation_error = 'no crontab installed'
                 return False
+            install = engine_automation_installer(self.cfg)
+            if install is None:
+                # automation_supported() already covers this for the modes
+                # that schedule; reached only for DISABLED and UDEV, which
+                # it lets through without asking the engine for anything.
+                self.last_automation_error = 'this core cannot install a schedule'
+                return False
             try:
-                self.cfg.setup_automation()
+                install()
             except Exception as exc:      # noqa: BLE001
                 self.last_automation_error = str(exc)
                 return False
@@ -1450,10 +1463,7 @@ class Backend:
 
     def _needs_cron(self):
         """Whether the current schedule mode relies on cron."""
-        try:
-            mode = getattr(self.cfg.scheduleMode(), 'name', '')
-        except Exception:                     # noqa: BLE001
-            return False
+        mode = engine_schedule_mode_name(self.cfg)
         # AT_EVERY_BOOT is a crontab @reboot line (common/schedule.py), so
         # it needs cron as much as the time based modes do. Only DISABLED and
         # UDEV are outside cron.
@@ -1475,10 +1485,7 @@ class Backend:
                   'service': 'unknown', 'problem': None}
         if self.cfg is None:
             return status
-        try:
-            status['mode'] = getattr(self.cfg.scheduleMode(), 'name', '')
-        except Exception:                     # noqa: BLE001
-            status['mode'] = ''
+        status['mode'] = engine_schedule_mode_name(self.cfg)
         status['needs_cron'] = self._needs_cron()
         if not status['needs_cron']:
             if status['mode'] == 'UDEV' and self._udev_ready() is False:
@@ -1495,10 +1502,7 @@ class Backend:
 
     def _cron_installed(self):
         """The core swallows crontab write errors; check the result."""
-        try:
-            mode = getattr(self.cfg.scheduleMode(), 'name', '')
-        except Exception:                 # noqa: BLE001
-            return True
+        mode = engine_schedule_mode_name(self.cfg)
         if mode in ('DISABLED', 'UDEV'):
             return True
         binary = shutil.which('crontab') or shutil.which('fcrontab')
@@ -2856,6 +2860,140 @@ class Worker:
         self.thread.start()
 
 
+#: The canonical name of every schedule mode, paired with the names the
+#: Config classes use for it. The first spelling is the enum's own name in
+#: common/bitbase.py (1.7.0 and 2.0); the rest are what 1.5.5 calls the same
+#: number. `NONE` is listed under `DISABLED` because that is the name the
+#: rest of this app compares against, and 1.5.5 has no `DISABLED` at all.
+#:
+#: The numbers are deliberately absent: they are read off whatever Config the
+#: machine loaded, so an engine that renumbers a mode still resolves and this
+#: table never goes stale in the way #302's docstring did.
+SCHEDULE_MODE_NAMES = (
+    ('DISABLED', ('DISABLED', 'NONE')),
+    ('AT_EVERY_BOOT', ('AT_EVERY_BOOT',)),
+    ('MINUTES_5', ('MINUTES_5', '_5_MIN')),
+    ('MINUTES_10', ('MINUTES_10', '_10_MIN')),
+    ('MINUTES_30', ('MINUTES_30', '_30_MIN')),
+    ('HOUR', ('HOUR', '_1_HOUR')),
+    ('HOURS_2', ('HOURS_2', '_2_HOURS')),
+    ('HOURS_4', ('HOURS_4', '_4_HOURS')),
+    ('HOURS_6', ('HOURS_6', '_6_HOURS')),
+    ('HOURS_12', ('HOURS_12', '_12_HOURS')),
+    ('CUSTOM_HOUR', ('CUSTOM_HOUR',)),
+    ('DAY', ('DAY',)),
+    ('REPEATEDLY', ('REPEATEDLY',)),
+    ('UDEV', ('UDEV',)),
+    ('WEEK', ('WEEK',)),
+    ('MONTH', ('MONTH',)),
+    ('YEAR', ('YEAR',)),
+)
+
+
+def engine_schedule_mode_name(cfg, mode=None):
+    """The canonical name of the configured schedule mode, on any core.
+
+    `scheduleMode()` does not answer the same kind of thing everywhere:
+
+        1.5.5 (Debian)   20
+        1.7.0, 2.0       <ScheduleMode.DAY: 20>
+
+    and `bitbase.ScheduleMode` is a plain `Enum` rather than an `IntEnum`, so
+    the member and the number do not compare equal either. Eight places asked
+    with `getattr(mode, 'name', '')` and on Debian all eight got `''`, which
+    made a daily schedule, no schedule and a udev schedule indistinguishable:
+    the frequency control read "never" with a copy installed in the crontab,
+    and a profile with no schedule at all was reported as a schedule that
+    failed to install (#303).
+
+    The number is resolved by asking the same Config which of its own mode
+    constants carries it. Scanning its uppercase integers instead would pick
+    the wrong name, because on 1.5.5 the values collide with unrelated ones:
+    `DISK_UNIT_MB` is 10 like `HOUR`, `DISK_UNIT_GB` is 20 like `DAY`, and
+    `DEFAULT_OFFSET` is 0 like `NONE`.
+
+    Answers `''` for a mode no engine here names, which is the same thing the
+    old expression answered, so every caller's fallback still holds.
+    """
+    if cfg is None:
+        return ''
+    if mode is None:
+        try:
+            mode = cfg.scheduleMode()
+        except Exception:                 # noqa: BLE001
+            return ''
+    name = getattr(mode, 'name', None)
+    if isinstance(name, str) and name:
+        return name
+    try:
+        wanted = int(mode)
+    except (TypeError, ValueError):
+        return ''
+    for canonical, spellings in SCHEDULE_MODE_NAMES:
+        for spelling in spellings:
+            value = getattr(cfg, spelling, None)
+            value = getattr(value, 'value', value)
+            if isinstance(value, int) and not isinstance(value, bool) \
+                    and value == wanted:
+                return canonical
+    return ''
+
+
+def engine_automation_installer(cfg):
+    """The method this core installs the schedule with, or ``None``.
+
+    The same operation has two names, and which one a machine has is decided
+    by its distribution rather than by anything the app can see:
+
+        1.5.5 (Debian)   setupCron()
+        1.7.0, 2.0       setup_automation()
+
+    Both return a bool and both swallow write failures, so the caller checks
+    the crontab afterwards either way. Asking for the newer name only is why
+    a schedule was accepted, stored and never installed on Debian for three
+    releases (#301): the AttributeError was caught, filed as a string, and
+    shown to the user as the name of a Python attribute.
+    """
+    if cfg is None:
+        return None
+    for name in ('setup_automation', 'setupCron'):
+        fn = getattr(cfg, name, None)
+        if callable(fn):
+            return fn
+    return None
+
+
+def engine_schedule_hour_minute(cfg):
+    """The configured schedule as ``(hour, minute)``, on any core.
+
+    `scheduleTime()` returns HHMM as an int and is present on all three
+    engines. `scheduleHourMinute()` arrived in 1.7.0 and is sugar over it:
+
+        def scheduleHourMinute(self, profile_id=None):
+            the_time = self.scheduleTime(profile_id)
+            return (the_time // 100, the_time % 100)
+
+    So the arithmetic is done here rather than depending on which engine
+    wrapped it. Answers ``None`` when the core has neither, which no known
+    engine does, instead of raising into a window that is being drawn.
+    """
+    raw = getattr(cfg, 'scheduleTime', None)
+    if callable(raw):
+        try:
+            value = int(raw())
+        except Exception:                 # noqa: BLE001
+            return None
+        return (value // 100, value % 100)
+    pair = getattr(cfg, 'scheduleHourMinute', None)
+    if callable(pair):
+        try:
+            hour, minute = pair()
+        except Exception:                 # noqa: BLE001
+            return None
+        return (int(hour), int(minute))
+    return None
+
+
 def cron_line_runs_profile(line, profile_id):
     """Whether a crontab line is the scheduled copy of ``profile_id``.
 
@@ -2865,17 +3003,28 @@ def cron_line_runs_profile(line, profile_id):
     error) was reported as scheduled because the first profile's line was
     still there, and no copy of the second ever ran.
 
-    The core writes `--profile <id>` only for profiles other than the first
+    The core names the profile only for profiles other than the first
     (config.py:_cron_cmd), so for profile 1 the line is the one *without*
     that argument. Matching `--profile 1` instead, as the obvious fix would,
     never matches anything.
+
+    **It names it with two different spellings**, which is what #302 was
+    about:
+
+        1.5.5 (Debian)   cmd += '--profile-id %s ' % profile_id
+        1.7.0, 2.0       cmd += '--profile %s ' % profile_id
+
+    Both are accepted here. Reading the version to pick one is what #248
+    exists to avoid, and the comment above that line says `--profile-id` in
+    all three engines including the two where the code below it writes
+    `--profile`, so the prose cannot be trusted to choose either.
     """
     low = (line or '').strip().lower()
     if not low or low.startswith('#'):
         return False
     if 'backintime' not in low or 'backup' not in low:
         return False
-    found = re.search(r'--profile[=\s]+[\'"]?(\S+?)[\'"]?(?:\s|$)', low)
+    found = re.search(r'--profile(?:-id)?[=\s]+[\'"]?(\S+?)[\'"]?(?:\s|$)', low)
     wanted = str(profile_id or '1')
     if wanted != '1':
         return found is not None and found.group(1) == wanted

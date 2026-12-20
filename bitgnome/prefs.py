@@ -522,15 +522,16 @@ class PreferencesWindow(Adw.PreferencesWindow):
             title=_('Programar instantáneas'),
             subtitle=_('Entrada de cron gestionada por Back In Time'))
         modes = self._schedule_modes()
-        labels = [MODE_LABELS.get(getattr(m, 'name', str(m)),
-                                  getattr(m, 'name', str(m))) for m in modes]
+        # Through the resolver rather than `m.name`: on 1.5.5 these constants
+        # are bare ints, so the row was a list of raw numbers and the current
+        # one never matched, leaving it parked on the first entry (#303).
+        names = [_backend.engine_schedule_mode_name(self.cfg, m)
+                 for m in modes]
+        labels = [MODE_LABELS.get(name, name or str(mode))
+                  for name, mode in zip(names, modes)]
         sched_row.set_model(Gtk.StringList.new(labels))
-        try:
-            cur = getattr(self.cfg.scheduleMode(), 'name', '')
-            names = [getattr(m, 'name', '') for m in modes]
-            sched_row.set_selected(names.index(cur) if cur in names else 0)
-        except Exception:  # noqa: BLE001
-            sched_row.set_selected(0)
+        cur = _backend.engine_schedule_mode_name(self.cfg)
+        sched_row.set_selected(names.index(cur) if cur in names else 0)
 
         def on_sched(r, *_):
             self.cfg.setScheduleMode(modes[r.get_selected()])
@@ -575,10 +576,10 @@ class PreferencesWindow(Adw.PreferencesWindow):
 
         # Hour of the day. Only read by the core for DAY, WEEK, MONTH and
         # YEAR (config.scheduleTime's own note).
-        try:
-            hour, minute = cfg.scheduleHourMinute()
-        except Exception:  # noqa: BLE001
-            hour, minute = 0, 0
+        # Through the helper, not scheduleHourMinute(): that name arrived in
+        # 1.7.0, and on Debian's 1.5.5 this fell to the 0:00 default, so the
+        # window offered midnight whatever the config actually said (#301).
+        hour, minute = _backend.engine_schedule_hour_minute(cfg) or (0, 0)
         self.schedule_time_row = Adw.ActionRow(title=_('Hora'))
         self.schedule_hour_spin = Gtk.SpinButton(
             adjustment=Gtk.Adjustment(value=hour, lower=0, upper=23,

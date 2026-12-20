@@ -29,7 +29,7 @@ case "$kind" in
         install_cmd='apt-get update -qq
             apt-get install -y -qq --no-install-recommends \
                 /pkg/$(cd /pkg && ls *.deb) xvfb xauth x11-utils dbus-x11 \
-                adwaita-icon-theme gocryptfs fuse3 >/dev/null'
+                adwaita-icon-theme gocryptfs fuse3 cron >/dev/null'
         ;;
     rpm)
         image=${IMAGE:-docker.io/library/fedora:latest}
@@ -39,7 +39,7 @@ case "$kind" in
         # carry it (xorg-x11-utils) is gone from Fedora 45.
         install_cmd='dnf install -y -q /pkg/$(cd /pkg && ls *.rpm) \
             xorg-x11-server-Xvfb xorg-x11-xauth /usr/bin/xwininfo dbus-x11 \
-            adwaita-icon-theme gocryptfs fuse3 >/dev/null'
+            adwaita-icon-theme gocryptfs fuse3 cronie >/dev/null'
         ;;
     arch)
         # The package that has actually been published, and the one #236
@@ -73,7 +73,7 @@ case "$kind" in
                 >/dev/null
             pacman -S --noconfirm --needed xorg-server-xvfb \
                 xorg-xauth xorg-xwininfo dbus adwaita-icon-theme gocryptfs \
-                fuse3 >/dev/null'
+                fuse3 cronie >/dev/null'
         ;;
     arch-aur)
         # Same package, the other engine. Everything verified so far on
@@ -103,7 +103,7 @@ case "$kind" in
             pacman -U --noconfirm /pkg/*.pkg.tar.zst >/dev/null
             pacman -S --noconfirm --needed xorg-server-xvfb \
                 xorg-xauth xorg-xwininfo dbus adwaita-icon-theme gocryptfs \
-                fuse3 >/dev/null'
+                fuse3 cronie >/dev/null'
         ;;
     *)
         echo "usage: $0 deb|rpm|arch|arch-aur" >&2
@@ -295,6 +295,98 @@ if ordinary:
         'try to unmount things that were never mounted')
 SMOKE
 python3 /tmp/smoke.py
+
+echo \"--- a schedule reaches the crontab, asked of crontab and not of the app\"
+# The sixth gate (#301). The four gates before it proved the package
+# installs, starts, loads its engine and copies a file - and none of them
+# scheduled anything, so for three releases the .deb could not do the one
+# thing that makes this a backup application rather than a file manager.
+#
+# On Debian's 1.5.5 the installer is called setupCron() and the app asked
+# for setup_automation(), which only 1.7.0 and 2.0 have. The
+# AttributeError was caught and filed as a string, automation_supported()
+# answered True because a crontab binary existed, and the schedule was
+# accepted, stored in the config, reported as installed, and never
+# written. The user was shown the name of a Python attribute.
+#
+# So this asks crontab, not the app: the app's own report is exactly what
+# was wrong. Same rule as the mount gate above, and as #288.
+cat > /tmp/schedule.py <<'SCHEDULE'
+import sys
+
+sys.argv = ['backintime-gnome']
+sys.path.insert(0, '$libdir')
+
+from bitgnome import backend
+
+backend._locate_common()
+store = backend.Backend()
+profile = store.create_profile('schedule')
+store.set_current_profile(profile)
+store.set_destination_path('/tmp/schedule-dest')
+
+installer = backend.engine_automation_installer(store.cfg)
+print('the installer this engine has:', getattr(installer, '__name__', None))
+if installer is None:
+    raise SystemExit(
+        'this engine has neither setup_automation() nor setupCron(), so '
+        'the app cannot install a schedule on it at all')
+
+store.cfg.setScheduleMode(store.cfg.DAY)
+store.cfg.save()
+
+# Named through the resolver, because this line printed '?' on the run that
+# found #303: on 1.5.5 scheduleMode() answers a bare int, so every mode read
+# as nothing and a daily copy was displayed as 'never'.
+mode = backend.engine_schedule_mode_name(store.cfg)
+print('schedule mode now:', mode or '(unnamed)')
+if mode != 'DAY':
+    raise SystemExit(
+        f'a daily schedule was stored and the app reads it as {mode!r}, so '
+        'the window cannot show what was configured')
+
+# And the other half of #303: no schedule has to be distinguishable from a
+# schedule, or an unscheduled profile is reported as a broken one.
+store.cfg.setScheduleMode(store.cfg.NONE)
+store.cfg.save()
+off = backend.engine_schedule_mode_name(store.cfg)
+print('with no schedule the app reads:', off or '(unnamed)')
+if off != 'DISABLED':
+    raise SystemExit(
+        f'no schedule reads as {off!r} rather than DISABLED, so an '
+        'unscheduled profile asks for cron and is reported as broken')
+if store.cron_status()['needs_cron']:
+    raise SystemExit('an unscheduled profile still asks for cron')
+
+store.cfg.setScheduleMode(store.cfg.DAY)
+store.cfg.save()
+
+when = backend.engine_schedule_hour_minute(store.cfg)
+print('the time the window would show:', when)
+if when is None:
+    raise SystemExit(
+        'the schedule time cannot be read on this engine, so the window '
+        'cannot show what was configured')
+
+print('automation supported:', store.automation_supported())
+installed = store.apply_automation()
+print('apply_automation:', installed, store.last_automation_error)
+if not installed:
+    raise SystemExit(f'the schedule was refused: {store.last_automation_error}')
+SCHEDULE
+python3 /tmp/schedule.py
+
+# The entry itself, from crontab's own mouth. A cron daemon that is not
+# running in a container is fine and expected: what is being verified is
+# that the line was written, not that it fired.
+echo \"--- what crontab says it has\"
+crontab -l || true
+if ! crontab -l 2>/dev/null | grep -q backintime; then
+    echo \"the app reported the schedule as installed and crontab has no\"
+    echo \"backintime line, which is the state #301 was about\"
+    exit 1
+fi
+echo \"the crontab entry is there\"
 
 echo \"--- the encrypted setup, on whatever engine is installed\"
 # The fifth gate (#273). Nothing had ever run the encrypted setup against

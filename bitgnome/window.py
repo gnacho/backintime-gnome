@@ -25,7 +25,9 @@ gi.require_version('Adw', '1')
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango  # noqa: E402
 
 from bitgnome import ui  # noqa: E402
-from bitgnome.backend import (Worker, format_size, newest_snapshot_path,
+from bitgnome.backend import (Worker, engine_schedule_hour_minute,
+                              engine_schedule_mode_name, format_size,
+                              newest_snapshot_path,
                               snapshot_was_created)  # noqa: E402
 from bitgnome.i18n import _, ngettext  # noqa: E402
 from bitgnome.timeline import Timeline  # noqa: E402
@@ -1281,16 +1283,12 @@ class MainWindow(Adw.ApplicationWindow):
             ago=ui.ago_label(when), time=ui.time_label(when))
 
     def _next_copy_text(self):
-        try:
-            mode = getattr(self.cfg.scheduleMode(), 'name', '')
-        except Exception:  # noqa: BLE001
-            return _('sin programación')
+        mode = engine_schedule_mode_name(self.cfg)
         when = None
         if mode == 'DAY':
-            try:
-                when = self.cfg.scheduleHourMinute()
-            except Exception:  # noqa: BLE001
-                when = None
+            # Not scheduleHourMinute(), which 1.5.5 does not have: on Debian
+            # this raised and the next copy read as unscheduled (#301).
+            when = engine_schedule_hour_minute(self.cfg)
         return next_copy_text(mode, when)
 
     def _retention_text(self):

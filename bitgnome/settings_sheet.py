@@ -190,11 +190,10 @@ class SettingsSheet(Adw.Window):
                      'DISABLED': 'none'}
 
     def _schedule_mode_name(self):
-        try:
-            mode = self.cfg.scheduleMode()
-        except Exception:  # noqa: BLE001
-            return ''
-        return getattr(mode, 'name', str(mode).split('.')[-1])
+        # `getattr(mode, 'name', str(mode))` answered '20' for a daily copy on
+        # 1.5.5, which is in no key of SCHEDULE_KEYS, so the frequency control
+        # read "never" with a schedule installed in the crontab (#303).
+        return _backend.engine_schedule_mode_name(self.cfg)
 
     def _current_schedule(self):
         return self.SCHEDULE_KEYS.get(self._schedule_mode_name(), 'none')
