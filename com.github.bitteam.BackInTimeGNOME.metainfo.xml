@@ -80,6 +80,22 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="0.5.8" date="2026-12-20">
+      <description>
+        <p>Finishing an encrypted backup could leave the destination open,
+           which means its decrypted contents stayed readable by anything
+           running as you after the application believed it had closed
+           them. The application could not tell an open destination from a
+           closed one on the Back In Time engines that distributions
+           package, so it closed nothing and reported that it had.</p>
+        <p>A backup that had been written correctly could also be reported
+           as having failed, and then not appear in the list of backups at
+           all, for the same reason.</p>
+        <p>Both are fixed, and the checks that are run against each
+           packaged version now ask the system rather than the application
+           whether anything is left open.</p>
+      </description>
+    </release>
     <release version="0.5.7" date="2026-12-20">
       <description>
         <p>Encrypted backups now work with the Back In Time engines that
