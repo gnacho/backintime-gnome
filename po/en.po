@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.3.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 01:04+0100\n"
+"POT-Creation-Date: 2026-12-20 01:11+0100\n"
 "PO-Revision-Date: 2026-11-14 09:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: English\n"
@@ -11,6 +11,19 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: bitgnome/app.py
+msgid "Núcleo de Back In Time: no encontrado"
+msgstr "Back In Time engine: not found"
+
+#: bitgnome/app.py
+msgid "Núcleo de Back In Time: instalado, versión desconocida"
+msgstr "Back In Time engine: installed, version unknown"
+
+#: bitgnome/app.py
+#, python-brace-format
+msgid "Núcleo de Back In Time: {version}"
+msgstr "Back In Time engine: {version}"
 
 #: bitgnome/app.py
 msgid "Equipo de Back In Time · front GNOME"

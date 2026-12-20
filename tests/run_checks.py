@@ -44,6 +44,7 @@ CHECKS = [
     [sys.executable, 'tests/test_preferences_a11y.py'],
     [sys.executable, 'tests/test_packaging_deps.py'],
     [sys.executable, 'tests/test_encryption_offer.py'],
+    [sys.executable, 'tests/test_about_engine.py'],
     [sys.executable, 'tests/test_cron_status.py'],
     [sys.executable, 'tests/test_cron_profile.py'],
     [sys.executable, 'tests/test_schedule_controls.py'],

@@ -102,7 +102,30 @@ class BackInTimeApp(Adw.Application):
         from bitgnome.prefs import PreferencesWindow
         PreferencesWindow(self).present()
 
+    @staticmethod
+    def _engine_line():
+        """Which Back In Time is driving this, for the About window.
+
+        The app behaves differently on the two series - 2.0 is where the
+        guided encrypted setup exists at all - and until now there was no
+        way to see which one was loaded.
+
+        Degrades honestly rather than printing None: Debian packages the
+        engine without its VERSION file, so "found but unnamed" is a real
+        state and says so.
+        """
+        from bitgnome import backend as engine
+        engine._locate_common()
+        path = engine.common_path()
+        if not path:
+            return _('Núcleo de Back In Time: no encontrado')
+        version = engine.bit_version()
+        if not version:
+            return _('Núcleo de Back In Time: instalado, versión desconocida')
+        return _('Núcleo de Back In Time: {version}').format(version=version)
+
     def _about(self, *_args):
+        from bitgnome import backend as engine
         from bitgnome.ui import has_icon
         icon = 'rewind' if has_icon('rewind') else 'document-revert-symbolic'
         dialog = Adw.AboutWindow(
@@ -114,8 +137,16 @@ class BackInTimeApp(Adw.Application):
             license_type=Gtk.License.GPL_2_0,
             website='https://github.com/bit-team/backintime',
             issue_url='https://github.com/bit-team/backintime/issues',
-            comments=_('Interfaz GTK4 + libadwaita sobre el núcleo de Back In Time.'),
+            comments=_('Interfaz GTK4 + libadwaita sobre el núcleo de Back In '
+                       'Time.') + '\n\n' + self._engine_line(),
         )
+        # Where the copy button in Troubleshooting points: the path is what
+        # makes a bug report answerable when the wrong core is loaded.
+        dialog.set_debug_info('\n'.join((
+            f'Rewind {__version__}',
+            self._engine_line(),
+            f'common/: {engine.common_path() or "-"}',
+        )))
         dialog.present()
 
     def _shortcuts(self, *_args):
