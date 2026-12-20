@@ -142,6 +142,26 @@ class PackageDefinitionTests(unittest.TestCase):
             re.search(r'xwininfo|mapped a window', verifier),
             'the verifier does not check that a window is actually mapped')
 
+    def test_the_aur_download_is_named_after_the_commit_it_is(self):
+        """Named by version, a cached archive of any commit matched (#245).
+
+        makepkg reuses a download it already has, by file name, so
+        $pkgname-$pkgver.tar.gz in the build directory could be the
+        archive of any commit ever built as that version. Every time this
+        happened the checksum caught it, which is what checksums are for;
+        what it cost was a checksum failure that reads like a corrupted
+        download, at the worst possible moment.
+        """
+        pkgbuild = read('packaging/aur/PKGBUILD')
+        self.assertIsNotNone(pkgbuild, 'the PKGBUILD is missing')
+        source = re.search(r'^source=\((.*)\)$', pkgbuild, re.MULTILINE)
+        self.assertIsNotNone(source, 'the PKGBUILD declares no source')
+        name = source.group(1).split('::', 1)[0]
+        self.assertIn(
+            '$_commit', name,
+            f'the download is named {name}, which does not identify which '
+            f'commit it holds, so a stale one is found and kept')
+
 
 if __name__ == '__main__':
     result = unittest.main(exit=False)

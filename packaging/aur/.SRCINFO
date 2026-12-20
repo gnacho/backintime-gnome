@@ -14,7 +14,7 @@ pkgbase = backintime-gnome
 	optdepends = backintime: udev-based schedules with Back In Time 1.6.x
 	optdepends = cronie: cron-based automatic backups
 	optdepends = gocryptfs: encrypted profiles with Back In Time 2.0
-	source = backintime-gnome-0.5.3.tar.gz::https://github.com/gnacho/backintime-gnome/archive/4402263ce8b3e40af6c5b6d4098d73d1924c8e33.tar.gz
+	source = backintime-gnome-4402263ce8b3e40af6c5b6d4098d73d1924c8e33.tar.gz::https://github.com/gnacho/backintime-gnome/archive/4402263ce8b3e40af6c5b6d4098d73d1924c8e33.tar.gz
 	sha256sums = 31b85a56548d003fb38897bdd6ecb3b6920a7a8c9e7028d65f8bea141ffc0250
 
 pkgname = backintime-gnome

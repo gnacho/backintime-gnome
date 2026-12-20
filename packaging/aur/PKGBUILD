@@ -16,7 +16,12 @@ optdepends=('backintime: udev-based schedules with Back In Time 1.6.x'
 # it they stay blank, with the error going to a terminal nobody reads.
 depends=(backintime-cli gtk4 libadwaita python-gobject python-cairo)
 makedepends=(gettext)
-source=("$pkgname-$pkgver.tar.gz::$url/archive/$_commit.tar.gz")
+# Named after the commit, not the version: makepkg reuses a download it
+# already has, and under the old name an archive of any commit ever built
+# as this version would be found and kept. The checksum caught it every
+# time, but "HA FALLADO" on a checksum reads like a corrupted download,
+# which is a bad thing to work out while cutting a release.
+source=("$pkgname-$_commit.tar.gz::$url/archive/$_commit.tar.gz")
 sha256sums=('31b85a56548d003fb38897bdd6ecb3b6920a7a8c9e7028d65f8bea141ffc0250')
 
 package() {
