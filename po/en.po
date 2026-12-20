@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.3.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 14:07+0100\n"
+"POT-Creation-Date: 2026-12-20 15:28+0100\n"
 "PO-Revision-Date: 2026-11-14 09:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: English\n"
@@ -73,6 +73,23 @@ msgstr "The Back In Time engine was not found (common/)."
 #, python-brace-format
 msgid "Error importando el núcleo de Back In Time: {error}"
 msgstr "Error importing the Back In Time engine: {error}"
+
+#: bitgnome/backend.py
+msgid ""
+"El núcleo de Back In Time que tienes instalado no incluye cifrado gocryptfs. "
+"Las copias sin cifrar funcionan con normalidad."
+msgstr ""
+"The Back In Time core you have installed does not include gocryptfs "
+"encryption. Unencrypted backups work as usual."
+
+#: bitgnome/backend.py
+msgid ""
+"Esta aplicación todavía no puede preparar copias cifradas con el núcleo de "
+"Back In Time que tienes instalado. Las copias sin cifrar funcionan con "
+"normalidad."
+msgstr ""
+"This app cannot yet set up encrypted backups with the Back In Time core you "
+"have installed. Unencrypted backups work as usual."
 
 #: bitgnome/backend.py
 msgid "Local cifrado (encfs)"
@@ -265,15 +282,6 @@ msgid ""
 msgstr ""
 "{error} The encrypted store was created in \"{path}\" on the server: this "
 "machine was left as it was, but the remote folder is no longer empty."
-
-#: bitgnome/backend.py bitgnome/wizard.py
-msgid ""
-"Esta aplicación todavía no puede preparar copias cifradas con el núcleo de "
-"Back In Time que tienes instalado. Las copias sin cifrar funcionan con "
-"normalidad."
-msgstr ""
-"This app cannot yet set up encrypted backups with the Back In Time core you "
-"have installed. Unencrypted backups work as usual."
 
 #: bitgnome/backend.py
 msgid "El alta guiada solo está disponible para perfiles locales"

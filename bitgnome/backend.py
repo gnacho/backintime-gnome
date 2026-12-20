@@ -150,6 +150,18 @@ def _locate_common():
         _IMPORT_ERROR = _('Error importando el núcleo de Back In Time: {error}'
                           ).format(error=exc)
 
+    # Every engine unmounts FUSE with the FUSE2 binary name, which Fedora
+    # and Arch do not install. Done here because it is the one place every
+    # engine goes through, and because the engine has to see it in PATH
+    # before it unmounts anything (#275).
+    try:
+        from . import legacy_mount
+        legacy_mount.ensure_fusermount_shim()
+    except Exception as exc:              # noqa: BLE001
+        logger_module = logger
+        if logger_module is not None:
+            logger_module.debug(f'No fusermount shim: {exc}')
+
 
 _locate_common()
 
@@ -234,8 +246,63 @@ def can_set_up_gocryptfs():
     """
     if not supports_gocryptfs():
         return False
-    return mount is not None and getattr(mount, 'MountManager',
-                                         None) is not None
+    if mount is not None and getattr(mount, 'MountManager', None) is not None:
+        return True
+    # And now it can also drive the older API, which is the one every
+    # distribution ships (#275). Asked of the adapter rather than
+    # repeated here, so there is one answer to maintain.
+    from . import legacy_mount
+    return legacy_mount.gocryptfs_backend_available(mount, config)
+
+
+def gocryptfs_refusal_text():
+    """Why encrypted backups are not on offer, attributed to whoever owns it.
+
+    There are two different reasons and they send the reader to two
+    different places, so one sentence cannot cover both.
+
+    #274 replaced "this core does not implement gocryptfs" with "this app
+    cannot do it yet", because the first was false on the core most people
+    have: 1.7.0 implements gocryptfs and the app was what could not drive
+    its mounts. Now that the app can (#275), the only engines left
+    refusing are the ones that genuinely have no gocryptfs, and the
+    replacement sentence became the inaccurate one - it tells a Debian
+    user to wait for an app release that would not help, when what they
+    need is a newer core.
+
+    Same defect as #274, mirrored. So the reason is asked, not assumed.
+    """
+    if not supports_gocryptfs():
+        return _('El núcleo de Back In Time que tienes instalado no incluye '
+                 'cifrado gocryptfs. Las copias sin cifrar funcionan con '
+                 'normalidad.')
+    return _('Esta aplicación todavía no puede preparar copias cifradas con '
+             'el núcleo de Back In Time que tienes instalado. Las copias sin '
+             'cifrar funcionan con normalidad.')
+
+
+def create_mount_manager(cfg, mode, password=None):
+    """A mount manager for this engine and this mode, or None.
+
+    Two engines, two mount APIs, and the call sites should not have to
+    know which one is installed. Where the 2.0 manager exists it is used
+    for every mode, as before. Where it does not, the adapter covers the
+    one mode it can cover - a local encrypted store - and everything else
+    gets None, which is what those engines got for every mode until now.
+
+    None is not a failure here: on a plain local profile there is nothing
+    to mount, and the callers treat it as "no mount needed".
+    """
+    manager_cls = getattr(mount, 'MountManager', None) if mount else None
+    if manager_cls is not None:
+        return manager_cls.create(cfg)
+    if str(mode) != 'local_gocryptfs':
+        return None
+    from . import legacy_mount
+    if not legacy_mount.gocryptfs_backend_available(mount, config):
+        return None
+    return legacy_mount.LegacyGocryptfsManager.create(
+        mount, cfg, password=password)
 
 
 def snapshot_modes():
@@ -1160,11 +1227,7 @@ class Backend:
             # false on the core most people have. It implements it; this
             # app cannot drive its mounts. Saying otherwise sends someone
             # looking for a core that is not the problem.
-            raise RuntimeError(
-                _('Esta aplicación todavía no puede preparar copias '
-                  'cifradas con el núcleo de Back In Time que tienes '
-                  'instalado. Las copias sin cifrar funcionan con '
-                  'normalidad.'))
+            raise RuntimeError(gocryptfs_refusal_text())
         previous_mode = self.profile_mode()
         if previous_mode not in ('local', 'local_gocryptfs'):
             raise RuntimeError(
@@ -1236,7 +1299,13 @@ class Backend:
             self.cfg.setPassword(password, mode=mode, pw_id=1)
 
             self.ensure_mount_root()
-            manager = mount.MountManager.create(self.cfg)
+            # The password goes in here, not only into the engine's store:
+            # on the older API GocryptfsMount falls back to
+            # config.password(), which prompts, and nothing in this call
+            # stack can answer a prompt (#275).
+            manager = create_mount_manager(self.cfg, mode, password=password)
+            if manager is None:
+                raise RuntimeError(gocryptfs_refusal_text())
             manager.mount()
             errors = []
 
@@ -1910,8 +1979,9 @@ class Backend:
     def _ensure_mounted_locked(self):
         if self.cfg is None:
             return True, None
-        manager_cls = getattr(mount, 'MountManager', None) if mount else None
-        if manager_cls is None:
+        mode = str(self.profile_mode())
+        manager = create_mount_manager(self.cfg, mode)
+        if manager is None:
             return True, None
         if self._mount_manager is not None:
             return True, None
@@ -1921,13 +1991,12 @@ class Backend:
                 'poder leer las copias.')
             return False, self.destination_problem
         try:
-            if str(self.profile_mode()) == 'local':
+            if mode == 'local':
                 self.ensure_mount_root()
-                manager_cls.create(self.cfg).validate()
+                manager.validate()
                 self.destination_problem = None
                 return True, None
             self.ensure_mount_root()
-            manager = manager_cls.create(self.cfg)
             manager.mount()
         except Exception as exc:          # noqa: BLE001
             self.destination_problem = self._mount_error_text(exc)
@@ -2177,13 +2246,12 @@ class Backend:
         if held is not None:
             yield held.path
             return
-        manager_cls = getattr(mount, 'MountManager', None) if mount else None
-        if manager_cls is None:
+        manager = create_mount_manager(self.cfg, self.profile_mode())
+        if manager is None:
             yield None
             return
         with self._mount_lock:
             self.ensure_mount_root()
-            manager = manager_cls.create(self.cfg)
             manager.mount()
         try:
             yield manager.path
@@ -2201,8 +2269,16 @@ class Backend:
         if not self.cfg:
             raise RuntimeError(self.error or _('Núcleo no disponible'))
         kwargs = {'includeNewSnapshot': False, 'reverse': True}
+        # Asked of the signature, not of whether a path turned up. The
+        # parameter exists only on the newer engine, where it is required;
+        # on the engines the distributions ship, passing it raises
+        # TypeError. That used to be unreachable, because without a mount
+        # manager there was never a path to pass, so the detector below
+        # sat unused until encrypted local profiles started mounting on
+        # those engines (#275).
+        wants_path = _list_snapshots_needs_mount_path()
         with self.mounted() as mounted_path:
-            if mounted_path is not None:
+            if wants_path and mounted_path is not None:
                 kwargs['mounted_path'] = mounted_path
             return list(snapshots.listSnapshots(self.cfg, **kwargs))
 

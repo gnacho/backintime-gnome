@@ -348,11 +348,10 @@ class FirstRunWizard(Adw.Window):
             # local_gocryptfs - and the app is what cannot drive its mount
             # API. Blaming the core sends someone hunting for a different
             # one, which would not have helped.
+            # And since #275 there are two reasons, owned by two different
+            # people, so the sentence is chosen rather than written here.
             missing = Gtk.Label(
-                label=_('Esta aplicación todavía no puede preparar copias '
-                        'cifradas con el núcleo de Back In Time que tienes '
-                        'instalado. Las copias sin cifrar funcionan con '
-                        'normalidad.'),
+                label=_backend.gocryptfs_refusal_text(),
                 xalign=0, wrap=True)
             missing.add_css_class('rw-wiz-sub')
             box.append(missing)

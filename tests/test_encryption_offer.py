@@ -65,14 +65,32 @@ def core_supports_gocryptfs():
     return config is not None and hasattr(config.Config, GOCRYPTFS_MARKER)
 
 OFFER = 'Cifrar la copia'
-EXPLANATION = 'todavía no puede preparar copias'
+
+# Since #275 the refusal has two reasons with two different owners, and
+# the tests have to tell them apart, because naming the wrong one is the
+# whole defect each of them guards against.
+#
+#   OUR_LIMITATION  the core encrypts and this app cannot drive it (#274)
+#   ENGINE_LACKS_IT the core has no gocryptfs at all (1.5.5)
+#
+# EXPLANATION stays as the "something was said" marker, matching the
+# sentence both share, so the tests that only care about silence keep
+# working whichever reason applies.
+EXPLANATION = 'copias sin cifrar funcionan'
+OUR_LIMITATION = 'todavía no puede preparar copias'
+ENGINE_LACKS_IT = 'no incluye'
 
 # The sentence used to blame the core for not implementing gocryptfs. The
 # core most people have does implement it - Fedora's 1.7.0 reports
 # local_gocryptfs - and the app is what cannot drive its mount API, so
 # that wording sent someone hunting for a core that was not the problem
 # (#274).
-BLAMING_THE_CORE = re.compile(r'no implementa|no admite|no soporta')
+BLAMING_THE_CORE = re.compile(r'no implementa|no admite|no soporta|no incluye')
+
+# And the mirror image, which #275 created: telling someone on a core
+# with no gocryptfs that the *app* cannot do it yet leaves them waiting
+# for a release that will not help, when a newer core would.
+BLAMING_THE_APP = re.compile(r'Esta aplicación')
 
 # Any version number in the explanation is the bug of #248: the app knows
 # this engine cannot do it and does not know which release could.
@@ -151,6 +169,27 @@ class EncryptionOfferTests(unittest.TestCase):
             any(EXPLANATION in text for text in texts),
             f'the option is gone with no explanation: {texts}')
 
+    def test_an_older_core_is_not_told_it_is_the_app_that_cannot(self):
+        """The mirror of #274, which #275 created.
+
+        #274 was right to stop blaming the core: 1.7.0 implements
+        gocryptfs and the app was what could not drive it. Once the app
+        can (#275), the only cores still refused are the ones with no
+        gocryptfs at all, and "this app cannot yet" became the false half
+        - it tells someone on 1.5.5 to wait for a release, when what
+        helps is a newer core.
+        """
+        _wizard, texts = self.destination_page(gocryptfs=False)
+        said = [text for text in texts if EXPLANATION in text]
+        self.assertTrue(said, f'the explanation is gone entirely: {texts}')
+        for text in said:
+            with self.subTest(text=text[:60]):
+                self.assertIsNone(
+                    BLAMING_THE_APP.search(text),
+                    f'a core with no gocryptfs is described as the app not '
+                    f'being ready, which points the reader at the wrong fix: '
+                    f'{text}')
+
     def test_encfs_is_never_named_as_the_engine(self):
         """The app has never had an EncFS setup, so it must not claim one."""
         sources = (ROOT / 'bitgnome' / 'wizard.py').read_text(encoding='utf-8')
@@ -177,10 +216,15 @@ class EncryptionOfferTests(unittest.TestCase):
             self.app.backend.setup_local_gocryptfs(
                 str(destination), 'irrelevant')
         self.assertIn(
-            EXPLANATION, str(caught.exception),
-            f'the setup refused, but for the wrong reason: it got as far as '
-            f'looking at the destination instead of noticing it cannot set '
-            f'encryption up with this core at all ({caught.exception})')
+            ENGINE_LACKS_IT, str(caught.exception),
+            f'the setup refused, but for the wrong reason: this core has no '
+            f'gocryptfs at all, so saying the app cannot do it yet leaves '
+            f'the reader waiting for a release instead of updating the core '
+            f'({caught.exception})')
+        self.assertIsNone(
+            BLAMING_THE_APP.search(str(caught.exception)),
+            f'the refusal blames the app for a core that genuinely has no '
+            f'gocryptfs ({caught.exception})')
         self.assertIsNone(
             A_VERSION_NUMBER.search(str(caught.exception)),
             f'the refusal names a version, which is the mistake of #248 '
@@ -242,7 +286,7 @@ class EncryptionOfferTests(unittest.TestCase):
             any(OFFER in text for text in texts),
             'encryption is offered on a core whose mounts this app cannot '
             'drive, which is the promise that broke')
-        said = [text for text in texts if EXPLANATION in text]
+        said = [text for text in texts if OUR_LIMITATION in text]
         self.assertTrue(
             said,
             'the option is gone and nothing says why, which looks like a bug')

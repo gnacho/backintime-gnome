@@ -19,6 +19,11 @@ a clean container, not read from a changelog.
 | EncFS | present | present | dropped |
 | `core_events` | absent | absent | present |
 | mount API | `mount.Mount`, `mount.MountControl` | the same, plus `gocryptfstools.GocryptfsMount` | `mount` is a package, with `MountManager` |
+| what the mount's `path` means | the ciphertext directory, `localGocryptfsPath()` | the same | the cleartext mountpoint, `encryptor.path` |
+| the cleartext side is called | `currentMountpoint` | the same | `path` |
+| `snapshots.listSnapshots` | `(cfg, includeNewSnapshot, reverse)` | the same | plus `mounted_path`, required |
+| unmounts FUSE by calling | `fusermount`, the FUSE2 binary | the same | the same |
+| `fusermount` exists on | Debian | neither Fedora nor Arch, which install `fusermount3` | the same |
 | 5th argument of `tools.validate_and_prepare_snapshots_path` | `error_handler`, a callable | `error_handler`, a callable | `error_event`, an object with `.notify()` |
 | `<destination>/backintime/<host>/<user>/<profile>` | nothing in the library path creates it | the same | the same, and the check for it is commented out |
 
@@ -41,10 +46,28 @@ failure mode as a gate that skips.
 - **`core_events`**: imported at the top of both encrypted setups, so on
   every 1.x engine the feature died with `ModuleNotFoundError` before
   doing anything, on engines that encrypt perfectly well (#274).
-- **mount API**: the encrypted setup is written entirely against
-  `MountManager`, which 1.x does not have, so Fedora and AUR users are
-  declined politely and encryption is in practice available only on an
-  engine nobody packages (#275).
+- **mount API**: the encrypted setup was written entirely against
+  `MountManager`, which 1.x does not have, so encryption was in practice
+  available only on an engine nobody packages. `bitgnome/legacy_mount.py`
+  now drives the older API as well (#275).
+- **what `path` means**: the worst row, because it does not raise. The
+  backup tree is created under the manager's `path`; on the older API
+  that attribute is the ciphertext directory, so a naive port writes
+  cleartext directory names inside the encrypted store. A leak, not a
+  crash, and exactly what encryption is for. The adapter exposes
+  `currentMountpoint` as `path` and the ciphertext side under a name
+  that says what it is (#275).
+- **`listSnapshots`**: `mounted_path` exists only on 2.0, where it is
+  required, and raises `TypeError` on the others. A detector for this had
+  been written and never called: harmless while nothing mounted on those
+  engines, a backup reported as "no snapshots" the moment one did (#275).
+- **`fusermount`**: every engine unmounts FUSE with the FUSE2 binary
+  name. Fedora and Arch install `fusermount3` only, so the unmount at the
+  end of every encrypted backup raised `FileNotFoundError` and left the
+  store mounted. The app used to catch that and check whether a snapshot
+  had appeared anyway, which is a plaster over an unmount that did not
+  happen; it now puts the name the engine asks for on its own `PATH`
+  (#275).
 - **5th argument**: passing it by keyword raises `TypeError` on one half
   of the engines and silently does nothing useful on the other. It is
   passed positionally, into a sink that is both callable and has

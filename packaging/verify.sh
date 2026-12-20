@@ -301,10 +301,29 @@ if not backend.can_set_up_gocryptfs():
                 raise SystemExit(
                     'the refusal leaks an implementation detail instead of '
                     'explaining anything: ' + str(refusal))
-        if 'no implementa' in str(refusal):
+        # Two reasons, two owners, and naming the wrong one sends the
+        # reader somewhere that cannot help them.
+        #
+        # Both languages are listed because the app answers in English
+        # here: the source strings are Spanish msgids, en.po translates
+        # them, and the container resolves to English. The previous
+        # version of this check only looked for the Spanish wording, so
+        # it could never fire on any engine - a gate that cannot fail.
+        said = str(refusal).lower()
+        blames_engine = ('implementa' in said or 'incluye' in said
+                         or 'does not include' in said
+                         or 'does not implement' in said)
+        blames_app = ('aplicaci' in said or 'this app' in said)
+        if backend.supports_gocryptfs():
+            if blames_engine:
+                raise SystemExit(
+                    'the refusal blames the engine for something this engine '
+                    'does, which sends the reader after a different engine')
+        elif blames_app:
             raise SystemExit(
-                'the refusal blames the engine for something this engine '
-                'does, which sends the reader after a different engine')
+                'the refusal blames this app for an engine that has no '
+                'gocryptfs at all, which leaves the reader waiting for a '
+                'release that cannot help them')
         print('CRYPT_DECLINED_CLEANLY')
         raise SystemExit(0)
     raise SystemExit(
