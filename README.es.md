@@ -66,9 +66,17 @@ el paquete.
 
 ### Arch Linux
 
-El paquete de la interfaz vive en `packaging/aur` y depende de `backintime-cli`,
-que aporta el motor `common/` sin la interfaz Qt6. Hay tres formas de conseguir
-ese motor.
+```bash
+paru -S backintime-gnome
+```
+
+Eso instala [el paquete del AUR](https://aur.archlinux.org/packages/backintime-gnome)
+y el motor del que depende, `backintime-cli`, que aporta `common/` sin la interfaz
+Qt6. Allí Arch distribuye 1.7.0, así que los perfiles cifrados funcionan sobre
+rutas locales pero no sobre SSH.
+
+Construirlo a mano sigue mereciendo documentación, porque es la manera de usar el
+motor 2.0, que el AUR no distribuye. Hay tres formas de conseguir ese motor.
 
 **1. Este repositorio, serie 2.0** (el AUR distribuye 1.7.0 hoy):
 

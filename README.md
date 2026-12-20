@@ -64,9 +64,18 @@ along with it.
 
 ### Arch Linux
 
-The frontend package lives in `packaging/aur` and depends on `backintime-cli`,
-which provides the `common/` engine without the Qt6 interface. Three ways to get
-that engine.
+```bash
+paru -S backintime-gnome
+```
+
+That pulls in [the AUR package](https://aur.archlinux.org/packages/backintime-gnome)
+and the engine it depends on, `backintime-cli`, which provides `common/` without
+the Qt6 interface. Arch ships 1.7.0 there, so encrypted profiles work over local
+paths but not over SSH.
+
+Building it by hand is still worth documenting, because it is the way to run
+against the 2.0 engine, which the AUR does not carry. Three ways to get the
+engine.
 
 **1. This repository, 2.0 series** (the AUR ships 1.7.0 today):
 

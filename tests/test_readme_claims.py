@@ -197,6 +197,33 @@ class ReadmeTests(unittest.TestCase):
         self.assertNotIn('Guided local encryption', self.english)
         self.assertNotIn('Cifrado local guiado', self.spanish)
 
+    def test_both_readmes_offer_the_aur_package_first(self):
+        """It is published, so cloning is no longer the shortest way (#255).
+
+        The Arch section opened with "the package lives in packaging/aur"
+        and three ways to build the engine, which was accurate while the
+        package existed only here and is now the long way round.
+        """
+        for path in (ENGLISH, SPANISH):
+            text = path.read_text(errors='replace')
+            self.assertTrue(
+                'paru -S backintime-gnome' in text,
+                f'{path.name} never shows the one-line install')
+            self.assertTrue(
+                'aur.archlinux.org/packages/backintime-gnome' in text,
+                f'{path.name} does not link the published package')
+            # Inside the Arch section only. The first mention of the 2.0
+            # engine package in the file is the compatibility table, which
+            # is not an instruction: comparing against that measured
+            # nothing and failed on a README that was already right.
+            section = text[text.index('### Arch Linux'):]
+            helper = section.index('paru -S backintime-gnome')
+            manual = section.index('packaging/backintime-cli-2.0')
+            self.assertLess(
+                helper, manual,
+                f'{path.name} still puts building it by hand before the '
+                f'package a user can simply install')
+
     def test_both_readmes_show_the_guided_encrypted_setup(self):
         """The one thing here the Qt frontend cannot do (#219).
 
