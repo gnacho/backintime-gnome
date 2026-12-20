@@ -136,10 +136,11 @@ class FirstRunWizard(Adw.Window):
         if self._frequency_ready:
             return
         self._frequency_ready = True
-        try:
-            name = getattr(self.cfg.scheduleMode(), 'name', '')
-        except Exception:  # noqa: BLE001
-            name = ''
+        # Through the backend, which resolves the int 1.5.5 hands back.
+        # Reading '' here put the wizard on 'none' whatever the profile
+        # actually had, so running it again silently proposed removing a
+        # schedule the user had set (#303).
+        name = _backend.engine_schedule_mode_name(self.cfg)
         self.frequency = SCHEDULE_NAMES.get(name, 'none')
 
     # -------------------------------------------------------------- render

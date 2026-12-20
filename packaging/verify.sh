@@ -575,10 +575,39 @@ store.cfg.setInclude([(str(source), 0)])
 store.cfg.save()
 print('profile under test:', store.current_profile())
 
-# Every day at 13:45: the most ordinary schedule a person sets.
+# Every day at 13:45: the most ordinary schedule a person sets. The mode
+# is set by number rather than through a Config constant, because the two
+# engines do not spell those alike either.
 store.cfg.setScheduleMode(20)
 store.cfg.setScheduleTime(1345)
 store.cfg.save()
+
+# The mode has to have a name. On 1.5.5 scheduleMode() answers a bare int,
+# so every mode read as the same empty string and a daily copy, no copy
+# and a copy on drive connection were indistinguishable: the frequency
+# control offered a column of raw numbers and reset itself on open (#303).
+mode = backend.engine_schedule_mode_name(store.cfg)
+print('a daily schedule reads as:', mode or '(unnamed)')
+if mode != 'DAY':
+    raise SystemExit('a daily schedule was stored and the app reads it as '
+                     + repr(mode) + ', so the window cannot show what was '
+                     'configured')
+
+# And the other half of it: no schedule has to be tellable from a schedule,
+# or an unscheduled profile asks for cron and is reported as broken.
+store.cfg.setScheduleMode(0)
+store.cfg.save()
+off = backend.engine_schedule_mode_name(store.cfg)
+print('no schedule at all reads as:', off or '(unnamed)')
+if off != 'DISABLED':
+    raise SystemExit('no schedule reads as ' + repr(off) + ' rather than '
+                     'DISABLED, so an unscheduled profile is reported as a '
+                     'schedule that failed to install')
+if store.cron_status()['needs_cron']:
+    raise SystemExit('a profile with no schedule still asks for cron')
+store.cfg.setScheduleMode(20)
+store.cfg.save()
+
 print('the app can schedule:', store.automation_supported())
 print('the time it reads back:', store.schedule_hour_minute())
 if store.schedule_hour_minute() != (13, 45):

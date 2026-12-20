@@ -1410,11 +1410,11 @@ class Backend:
 
     def automation_supported(self):
         """Whether the loaded core can install the schedule for this mode."""
-        try:
-            mode = getattr(self.cfg.scheduleMode(), 'name', '')
-        except Exception:                 # noqa: BLE001
-            return True
-        if mode in ('DISABLED', 'UDEV'):
+        mode = engine_schedule_mode_name(self.cfg)
+        # An unreadable mode answered True here before, and still does:
+        # offering the setting is the harmless direction when the reason
+        # it cannot be read may well be that there is no config yet.
+        if not mode or mode in ('DISABLED', 'UDEV'):
             return True
         # The question in the name, both halves of it. A crontab binary
         # with an engine that cannot write to it is not support, and
@@ -1510,9 +1510,14 @@ class Backend:
 
     def _needs_cron(self):
         """Whether the current schedule mode relies on cron."""
-        try:
-            mode = getattr(self.cfg.scheduleMode(), 'name', '')
-        except Exception:                     # noqa: BLE001
+        mode = engine_schedule_mode_name(self.cfg)
+        if not mode:
+            # Unreadable, which is what the guard here used to answer False
+            # for. Keeping that: an empty name is "we could not tell", and
+            # `'' not in ('DISABLED', 'UDEV')` would quietly promote it to
+            # "a schedule is set", inventing a cron problem for a profile
+            # nobody can read the mode of. That is the #303 mistake again,
+            # one layer up.
             return False
         # AT_EVERY_BOOT is a crontab @reboot line (common/schedule.py), so
         # it needs cron as much as the time based modes do. Only DISABLED and
@@ -1535,10 +1540,7 @@ class Backend:
                   'service': 'unknown', 'problem': None}
         if self.cfg is None:
             return status
-        try:
-            status['mode'] = getattr(self.cfg.scheduleMode(), 'name', '')
-        except Exception:                     # noqa: BLE001
-            status['mode'] = ''
+        status['mode'] = engine_schedule_mode_name(self.cfg)
         status['needs_cron'] = self._needs_cron()
         if not status['needs_cron']:
             if status['mode'] == 'UDEV' and self._udev_ready() is False:
@@ -1555,11 +1557,10 @@ class Backend:
 
     def _cron_installed(self):
         """The core swallows crontab write errors; check the result."""
-        try:
-            mode = getattr(self.cfg.scheduleMode(), 'name', '')
-        except Exception:                 # noqa: BLE001
-            return True
-        if mode in ('DISABLED', 'UDEV'):
+        mode = engine_schedule_mode_name(self.cfg)
+        # Same as before for an unreadable mode: report no problem rather
+        # than demand a crontab line for a schedule nobody can name.
+        if not mode or mode in ('DISABLED', 'UDEV'):
             return True
         binary = shutil.which('crontab') or shutil.which('fcrontab')
         if binary is None:
@@ -2914,6 +2915,76 @@ class Worker:
 
         self.thread = threading.Thread(target=run, daemon=True)
         self.thread.start()
+
+
+SCHEDULE_MODE_NAMES = (
+    ('DISABLED', ('DISABLED', 'NONE')),
+    ('AT_EVERY_BOOT', ('AT_EVERY_BOOT',)),
+    ('MINUTES_5', ('MINUTES_5', '_5_MIN')),
+    ('MINUTES_10', ('MINUTES_10', '_10_MIN')),
+    ('MINUTES_30', ('MINUTES_30', '_30_MIN')),
+    ('HOUR', ('HOUR', '_1_HOUR')),
+    ('HOURS_2', ('HOURS_2', '_2_HOURS')),
+    ('HOURS_4', ('HOURS_4', '_4_HOURS')),
+    ('HOURS_6', ('HOURS_6', '_6_HOURS')),
+    ('HOURS_12', ('HOURS_12', '_12_HOURS')),
+    ('CUSTOM_HOUR', ('CUSTOM_HOUR',)),
+    ('DAY', ('DAY',)),
+    ('REPEATEDLY', ('REPEATEDLY',)),
+    ('UDEV', ('UDEV',)),
+    ('WEEK', ('WEEK',)),
+    ('MONTH', ('MONTH',)),
+    ('YEAR', ('YEAR',)),
+)
+
+
+def engine_schedule_mode_name(cfg, mode=None):
+    """The canonical name of the configured schedule mode, on any core.
+
+    `scheduleMode()` does not answer the same kind of thing everywhere:
+
+        1.5.5 (Debian)   20
+        1.7.0, 2.0       <ScheduleMode.DAY: 20>
+
+    and `bitbase.ScheduleMode` is a plain `Enum` rather than an `IntEnum`, so
+    the member and the number do not compare equal either. Eight places asked
+    with `getattr(mode, 'name', '')` and on Debian all eight got `''`, which
+    made a daily schedule, no schedule and a udev schedule indistinguishable:
+    the frequency control read "never" with a copy installed in the crontab,
+    and a profile with no schedule at all was reported as a schedule that
+    failed to install (#303).
+
+    The number is resolved by asking the same Config which of its own mode
+    constants carries it. Scanning its uppercase integers instead would pick
+    the wrong name, because on 1.5.5 the values collide with unrelated ones:
+    `DISK_UNIT_MB` is 10 like `HOUR`, `DISK_UNIT_GB` is 20 like `DAY`, and
+    `DEFAULT_OFFSET` is 0 like `NONE`.
+
+    Answers `''` for a mode no engine here names, which is the same thing the
+    old expression answered, so every caller's fallback still holds.
+    """
+    if cfg is None:
+        return ''
+    if mode is None:
+        try:
+            mode = cfg.scheduleMode()
+        except Exception:                 # noqa: BLE001
+            return ''
+    name = getattr(mode, 'name', None)
+    if isinstance(name, str) and name:
+        return name
+    try:
+        wanted = int(mode)
+    except (TypeError, ValueError):
+        return ''
+    for canonical, spellings in SCHEDULE_MODE_NAMES:
+        for spelling in spellings:
+            value = getattr(cfg, spelling, None)
+            value = getattr(value, 'value', value)
+            if isinstance(value, int) and not isinstance(value, bool) \
+                    and value == wanted:
+                return canonical
+    return ''
 
 
 def cron_line_runs_profile(line, profile_id):

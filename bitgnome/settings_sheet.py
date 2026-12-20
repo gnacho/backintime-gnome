@@ -190,11 +190,14 @@ class SettingsSheet(Adw.Window):
                      'DISABLED': 'none'}
 
     def _schedule_mode_name(self):
-        try:
-            mode = self.cfg.scheduleMode()
-        except Exception:  # noqa: BLE001
-            return ''
-        return getattr(mode, 'name', str(mode).split('.')[-1])
+        """The mode as a name, on any engine.
+
+        `str(mode).split('.')[-1]` was the fallback, which on 1.5.5 turns
+        the int 20 into the string '20' - not a name any caller here
+        compares against, so every mode read as unknown and the sheet
+        showed 'none' for a profile with a daily copy installed (#303).
+        """
+        return _backend.engine_schedule_mode_name(self.cfg)
 
     def _current_schedule(self):
         return self.SCHEDULE_KEYS.get(self._schedule_mode_name(), 'none')

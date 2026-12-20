@@ -25,7 +25,8 @@ gi.require_version('Adw', '1')
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango  # noqa: E402
 
 from bitgnome import ui  # noqa: E402
-from bitgnome.backend import (Worker, format_size, newest_snapshot_path,
+from bitgnome.backend import (Worker, engine_schedule_mode_name,
+                              format_size, newest_snapshot_path,
                               snapshot_was_created)  # noqa: E402
 from bitgnome.i18n import _, ngettext  # noqa: E402
 from bitgnome.timeline import Timeline  # noqa: E402
@@ -1281,9 +1282,11 @@ class MainWindow(Adw.ApplicationWindow):
             ago=ui.ago_label(when), time=ui.time_label(when))
 
     def _next_copy_text(self):
-        try:
-            mode = getattr(self.cfg.scheduleMode(), 'name', '')
-        except Exception:  # noqa: BLE001
+        # Named through the backend: 1.5.5 returns the mode as an int, so
+        # this read '' for every mode and a daily copy was indistinguishable
+        # from no copy at all (#303).
+        mode = engine_schedule_mode_name(self.cfg)
+        if not mode:
             return _('sin programación')
         when = None
         if mode == 'DAY':

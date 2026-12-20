@@ -522,15 +522,19 @@ class PreferencesWindow(Adw.PreferencesWindow):
             title=_('Programar instantáneas'),
             subtitle=_('Entrada de cron gestionada por Back In Time'))
         modes = self._schedule_modes()
-        labels = [MODE_LABELS.get(getattr(m, 'name', str(m)),
-                                  getattr(m, 'name', str(m))) for m in modes]
+        # Named through the backend, not with getattr(m, 'name'): on 1.5.5
+        # bitbase has no ScheduleMode, so _schedule_modes() falls back to
+        # Config's own constants, which are plain ints there. Measured on
+        # Debian: the frequency list offered '0', '10', '20', '30', '40',
+        # '27', '25', '19' and preselected the first one every time,
+        # because every name read as '' and nothing matched (#303).
+        names = [_backend.engine_schedule_mode_name(self.cfg, m)
+                 for m in modes]
+        labels = [MODE_LABELS.get(name, name) or str(mode)
+                  for name, mode in zip(names, modes)]
         sched_row.set_model(Gtk.StringList.new(labels))
-        try:
-            cur = getattr(self.cfg.scheduleMode(), 'name', '')
-            names = [getattr(m, 'name', '') for m in modes]
-            sched_row.set_selected(names.index(cur) if cur in names else 0)
-        except Exception:  # noqa: BLE001
-            sched_row.set_selected(0)
+        cur = _backend.engine_schedule_mode_name(self.cfg)
+        sched_row.set_selected(names.index(cur) if cur in names else 0)
 
         def on_sched(r, *_):
             self.cfg.setScheduleMode(modes[r.get_selected()])
