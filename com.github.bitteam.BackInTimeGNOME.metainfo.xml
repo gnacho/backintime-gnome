@@ -80,6 +80,24 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="0.5.5" date="2026-12-20">
+      <description>
+        <p>The first backup of a new profile failed on every version of the
+           Back In Time engine that distributions ship. Setting a destination
+           records the path and creates nothing, and the engine then refuses
+           to back up into a folder whose internal tree does not exist,
+           reporting only that it cannot find the backup directory.</p>
+        <p>The app now creates that tree before copying, which is what the
+           Qt interface has always done. An absent destination, such as an
+           external disk that is not plugged in, is still refused rather
+           than created, so nothing gets written where a mount point
+           belongs.</p>
+        <p>The guided encrypted setup also failed on those engines, for an
+           unrelated reason that produced the same silence: the engine
+           names one of its arguments differently in 1.x and 2.0 and
+           expects a different kind of object for it.</p>
+      </description>
+    </release>
     <release version="0.5.4" date="2026-12-20">
       <description>
         <p>The app no longer explains a missing encryption option by naming

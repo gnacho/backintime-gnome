@@ -8,7 +8,7 @@
 # Usage: packaging/rpm/build.sh [output-directory]
 set -eu
 
-RELEASE=3
+RELEASE=1
 IMAGE=${IMAGE:-docker.io/library/fedora:latest}
 ENGINE=${ENGINE:-podman}
 

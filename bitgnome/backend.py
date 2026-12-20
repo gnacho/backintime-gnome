@@ -351,6 +351,28 @@ def retention_unit_label(value):
     return str(value)
 
 
+class _ErrorSink:
+    """Collects engine error messages under either calling convention.
+
+    The engine hands destination errors to a callable on 1.x and to an
+    object with ``notify()`` on 2.0 (#270). Being both is cheaper, and
+    far harder to get wrong, than deciding which one is installed.
+    """
+
+    def __init__(self):
+        self.messages = []
+
+    def __call__(self, message):
+        self.messages.append(str(message))
+
+    def notify(self, message):
+        self(message)
+
+    def last(self):
+        """The final message, which is the one that explains the refusal."""
+        return self.messages[-1] if self.messages else None
+
+
 class ProbeResult(tuple):
     """``(ok, message)`` that can also say the host key is unknown.
 
@@ -1007,13 +1029,10 @@ class Backend:
                     raise RuntimeError(
                         _('La carpeta remota tiene ficheros y no es un '
                           'destino Gocryptfs válido'))
-                valid = tools.validate_and_prepare_snapshots_path(
-                    path=manager.path,
-                    host_user_profile=self.cfg.hostUserProfile(),
-                    mode=mode,
-                    copy_links=self.cfg.copyLinks(),
-                    error_event=core_events.event_error,
-                )
+                valid, detail = self.prepare_destination_tree(
+                    manager.path, mode)
+                if detail:
+                    errors.append(detail)
             finally:
                 core_events.event_error.deregister(collect_error)
             if not valid:
@@ -1168,13 +1187,10 @@ class Backend:
 
             core_events.event_error.register(collect_error)
             try:
-                valid = tools.validate_and_prepare_snapshots_path(
-                    path=manager.path,
-                    host_user_profile=self.cfg.hostUserProfile(),
-                    mode=mode,
-                    copy_links=self.cfg.copyLinks(),
-                    error_event=core_events.event_error,
-                )
+                valid, detail = self.prepare_destination_tree(
+                    manager.path, mode)
+                if detail:
+                    errors.append(detail)
             finally:
                 core_events.event_error.deregister(collect_error)
             if not valid:
@@ -2208,6 +2224,68 @@ class Backend:
                   'un destino de solo lectura.'))
 
     # -- long operations (call from worker thread) ----------------------
+    def local_destination_root(self):
+        """The folder the user picked, not the tree the engine builds in it.
+
+        ``snapshotsFullPath`` answers with ``<root>/backintime/<host>/
+        <user>/<profile>``, which is the thing that has to be created, so
+        it cannot also be the thing it is created inside.
+        """
+        for name in ('snapshotsPath', 'get_snapshots_path'):
+            getter = getattr(self.cfg, name, None)
+            if getter is None:
+                continue
+            try:
+                value = getter(self.current_profile()) \
+                    if name == 'get_snapshots_path' else getter()
+            except Exception:                 # noqa: BLE001
+                continue
+            if value:
+                return str(value)
+        return None
+
+    def prepare_destination_tree(self, path, mode=None):
+        """Create what the engine refuses to back up without (#268).
+
+        ``Config.set_snapshots_path()`` is a bare setter on every engine:
+        it records the path and creates nothing. ``canBackup()`` then
+        demands that ``<path>/backintime/<host>/<user>/<profile>`` exists
+        and fails with "Can't find backup directory." when it does not.
+        On 1.x nothing in ``common/`` builds it - the Qt frontend does,
+        and the Qt frontend is not what runs here. The 2.0 engine builds
+        it during the backup, which is why this was invisible on the one
+        engine I run.
+
+        Arguments go positionally and the error sink answers to both
+        protocols on purpose: the engine names that last parameter
+        ``error_handler`` on 1.x and calls it, and ``error_event`` on 2.0
+        and calls ``.notify()`` on it (#270). Passing it by keyword, as
+        this module used to, is a ``TypeError`` on two engines out of
+        three.
+
+        The engine checks ``path.is_dir()`` before creating anything,
+        which is the behaviour this needs: an unplugged external disk
+        must not get a backup tree written onto the root filesystem where
+        its mount point should be.
+
+        Returns ``(ok, error_message)``.
+        """
+        sink = _ErrorSink()
+        try:
+            ok = tools.validate_and_prepare_snapshots_path(
+                path,
+                self.cfg.hostUserProfile(),
+                mode or self.profile_mode(),
+                self.cfg.copyLinks(),
+                sink,
+            )
+        except Exception as exc:              # noqa: BLE001
+            logger.debug(f'Could not prepare the destination: {exc}')
+            return False, str(exc)
+        if ok:
+            return True, None
+        return False, sink.last() or _('Destino no válido')
+
     def take_snapshot(self):
         """Run a backup. Returns error string or None.
 
@@ -2216,7 +2294,17 @@ class Backend:
         calls the legacy ``fusermount`` binary, absent on FUSE3-only systems.
         """
         before = [sid.path() for sid in self.list_snapshots()]
-        if self.profile_mode() != 'local':
+        if self.profile_mode() == 'local':
+            # Here rather than when the destination is chosen, because a
+            # profile saved before this existed would still fail on every
+            # backup, and because this is the one place every copy goes
+            # through. Idempotent: the engine uses exist_ok.
+            root = self.local_destination_root()
+            if root:
+                ready, problem = self.prepare_destination_tree(root)
+                if not ready:
+                    return problem
+        else:
             self.release_mount()
         sn = snapshots.Snapshots(self.cfg)
         try:

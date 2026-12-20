@@ -240,6 +240,38 @@ class PackageDefinitionTests(unittest.TestCase):
             'nothing records why the .deb omits a dependency the other '
             'two declare, so it reads as the oversight it is not')
 
+    def test_the_three_packages_agree_on_the_revision(self):
+        """One version, one revision number, in all three formats.
+
+        0.5.5 was first built as 0.5.5-3 for Debian and Fedora, because
+        REVISION and RELEASE kept the value the previous version ended
+        on, while the PKGBUILD had already been reset to pkgrel=1. Three
+        packages of the same code under three different revisions, and
+        nothing measured it. A user comparing what they have with what
+        is published cannot do it when the number means a different
+        thing per distribution.
+        """
+        pkgbuild = read('packaging/aur/PKGBUILD')
+        self.assertIsNotNone(pkgbuild, 'the PKGBUILD is missing')
+        deb_build = read('packaging/deb/build.sh')
+        self.assertIsNotNone(deb_build, 'the deb build script is missing')
+        rpm_build = read('packaging/rpm/build.sh')
+        self.assertIsNotNone(rpm_build, 'the rpm build script is missing')
+
+        pkgrel = re.search(r'^pkgrel=(\d+)$', pkgbuild, re.MULTILINE)
+        self.assertIsNotNone(pkgrel, 'the PKGBUILD declares no pkgrel')
+        deb = re.search(r'^REVISION=\D*(\d+)', deb_build, re.MULTILINE)
+        self.assertIsNotNone(deb, 'the deb build declares no REVISION')
+        rpm = re.search(r'^RELEASE=\D*(\d+)', rpm_build, re.MULTILINE)
+        self.assertIsNotNone(rpm, 'the rpm build declares no RELEASE')
+
+        self.assertEqual(
+            (deb.group(1), rpm.group(1)),
+            (pkgrel.group(1), pkgrel.group(1)),
+            f'deb says revision {deb.group(1)}, rpm says {rpm.group(1)} '
+            f'and the PKGBUILD says {pkgrel.group(1)}, so the same '
+            f'version ships under three different revisions')
+
     def test_the_commit_built_is_the_one_the_tag_points_at(self):
         """pkgver says 0.5.4, so _commit should be what v0.5.4 is.
 
