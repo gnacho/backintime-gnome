@@ -53,6 +53,7 @@ CHECKS = [
     [sys.executable, 'tests/test_encryption_password.py'],
     [sys.executable, 'tests/test_cron_status.py'],
     [sys.executable, 'tests/test_cron_profile.py'],
+    [sys.executable, 'tests/test_engine_sources.py'],
     [sys.executable, 'tests/test_schedule_on_old_engines.py'],
     [sys.executable, 'tests/test_schedule_controls.py'],
     [sys.executable, 'tests/test_destination.py'],
@@ -108,6 +109,17 @@ CHECKS = [
     [sys.executable, 'tests/test_timeline_geometry.py'],
     [sys.executable, '-m', 'compileall', '-q', 'bitgnome'],
 ]
+
+# The premise suites read the older engines from a cache, which this
+# fills once per checkout. Done here rather than inside the tests so that
+# a network failure is reported as a network failure, and so that no test
+# reaches for the network while it runs. Those suites fail on their own
+# if the cache is still missing afterwards, which is the point: they used
+# to skip, and a premise nobody checked was reported as a pass (#306).
+fetch = subprocess.run(
+    [sys.executable, 'tests/fetch_engine_sources.py'], cwd=ROOT, env=ENV)
+if fetch.returncode:
+    raise SystemExit(fetch.returncode)
 
 for command in CHECKS:
     result = subprocess.run(command, cwd=ROOT, env=ENV)

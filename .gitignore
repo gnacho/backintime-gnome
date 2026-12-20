@@ -6,3 +6,4 @@ packaging/**/*.pkg.tar.*
 packaging/deb/out/
 packaging/rpm/out/
 packaging/**/*.tar.gz
+tests/.engine-sources/

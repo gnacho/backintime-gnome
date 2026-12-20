@@ -26,11 +26,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-ENGINE_TREES = {
-    '1.5.5': Path('/home/nacho/.opencode/workspace/temp/opencode-work/'
-                  'bit-155/common/config.py'),
-    '2.0': Path('/usr/share/backintime/common/config.py'),
-}
+# The engine sources come from engine_sources.py: fetched from the
+# upstream tags into a cache and verified by hash, rather than read from
+# a path on one machine that a cleanup timer empties after seven days
+# (#306).
+import engine_sources  # noqa: E402
 
 
 class ScheduleMode:
@@ -156,18 +156,17 @@ def backend_with(cfg, test):
 
 
 class TheEnginesReallyDisagreeTests(unittest.TestCase):
-    """The premise, out of the engine trees rather than out of prose.
+    """The premise, out of the engine sources rather than out of prose.
 
     #302 happened because a spelling was taken from a docstring. This
-    one is read from source, and skips rather than guesses when a tree
-    is not on the machine.
+    one is read from source, and fails rather than skipping when the
+    source cannot be read: a premise test that skips reports a pass for
+    a claim nobody checked (#306).
     """
 
     def test_the_old_engine_has_only_the_old_names(self):
-        source = ENGINE_TREES['1.5.5']
-        if not source.exists():
-            self.skipTest('no 1.5.5 engine tree to read')
-        text = source.read_text(errors='ignore')
+        text = engine_sources.read_or_fail(
+            self, '1.5.5', 'common/config.py')
         self.assertIn('def setupCron(self)', text)
         self.assertNotIn('def setup_automation(self)', text,
                          'the 1.5.5 engine grew the new name')
@@ -175,10 +174,8 @@ class TheEnginesReallyDisagreeTests(unittest.TestCase):
                          'the 1.5.5 engine grew the new reader')
 
     def test_the_installed_engine_has_at_least_one_installer(self):
-        source = ENGINE_TREES['2.0']
-        if not source.exists():
-            self.skipTest('the Back In Time core is not installed')
-        text = source.read_text(errors='ignore')
+        text = engine_sources.read_or_fail(
+            self, '2.0', 'common/config.py')
         self.assertTrue(
             'def setup_automation(self)' in text
             or 'def setupCron(self)' in text,

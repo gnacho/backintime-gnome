@@ -72,6 +72,16 @@ jobs:
           pacman -S --noconfirm --needed ruff
           ruff check --select F bitgnome/ tests/
 
+      # Several suites check a premise about an engine against that
+      # engine's own source. Only the 2.0 core is installed here, so the
+      # older two are fetched from their upstream tags and verified by
+      # hash. Its own step, before the suite, so that a network failure
+      # reads as a network failure rather than as a test that stopped
+      # checking anything. run_checks.py also calls it, which is what
+      # makes a local run behave the same; it is cached after the first.
+      - name: Fetch the older engine sources the premise tests read
+        run: runuser -u builder -- python tests/fetch_engine_sources.py
+
       # GTK needs a display: the suite builds real windows and dialogs.
       - name: Run the regression suite
         run: runuser -u builder -- xvfb-run -a python tests/run_checks.py
