@@ -182,6 +182,64 @@ class PackageDefinitionTests(unittest.TestCase):
                     f'the Arch package does not depend on {needed}, which '
                     f'it only gets through python-gobject: {declared}')
 
+    def test_the_binary_the_engine_runs_is_declared(self):
+        """Absent on Arch and Fedora, and the app dies behind its window.
+
+        The engine shells out to the which binary while being imported,
+        in common/schedule.py. Measured in a clean Arch container with
+        nothing else changed: without it the import raises and there is
+        no engine at all, with it the snapshot modes appear (#260).
+
+        Word tokens, not substrings: "which" is a common English word and
+        both files are full of prose that contains it.
+        """
+        pkgbuild = read('packaging/aur/PKGBUILD')
+        self.assertIsNotNone(pkgbuild, 'the PKGBUILD is missing')
+        block = re.search(r'^depends=\((.*?)\)$', pkgbuild,
+                          re.MULTILINE | re.DOTALL)
+        self.assertIsNotNone(block, 'the PKGBUILD declares no depends')
+        self.assertIn(
+            'which', block.group(1).split(),
+            'the Arch package does not depend on which, so a clean Arch '
+            'install opens a window with no engine behind it')
+
+        spec = read('packaging/rpm/backintime-gnome.spec.in')
+        self.assertIsNotNone(spec, 'the spec is missing')
+        required = re.findall(r'^Requires:\s+(\S+)', spec, re.MULTILINE)
+        self.assertIn(
+            'which', required,
+            f'the Fedora package does not require which, which Fedora 45 '
+            f'does not install either: {required}')
+
+    def test_debian_does_not_declare_a_package_that_does_not_exist(self):
+        """The same bug, where the fix would be a different bug (#260).
+
+        Debian has no package called which: /usr/bin/which is an
+        alternative owned by debianutils, which is Essential and so never
+        declared. Measured on trixie: dpkg -S finds no owner for it,
+        debianutils 5.23.2 is installed, and the engine imports fine.
+        Declaring it anyway would make the .deb uninstallable.
+        """
+        control = read('packaging/deb/control.in')
+        self.assertIsNotNone(control, 'the control template is missing')
+        depends = re.search(r'^Depends:(.*)$', control, re.MULTILINE)
+        self.assertIsNotNone(depends, 'the control template has no Depends')
+        declared = [part.split()[0]
+                    for part in depends.group(1).split(',') if part.strip()]
+        self.assertNotIn(
+            'which', declared,
+            'the .deb depends on a package Debian does not have, so it '
+            'cannot be installed at all')
+        # And the reason is written down where the next person looks,
+        # because an undeclared dependency and a deliberately undeclared
+        # one are indistinguishable from the file alone.
+        build = read('packaging/deb/build.sh')
+        self.assertIsNotNone(build, 'the deb build script is missing')
+        self.assertIn(
+            'debianutils', build,
+            'nothing records why the .deb omits a dependency the other '
+            'two declare, so it reads as the oversight it is not')
+
     def test_the_commit_built_is_the_one_the_tag_points_at(self):
         """pkgver says 0.5.4, so _commit should be what v0.5.4 is.
 

@@ -21,6 +21,10 @@ Requires:       python3-cairo
 Requires:       gtk4 >= 4.6
 Requires:       libadwaita >= 1.1
 Requires:       hicolor-icon-theme
+# The engine shells out to the which binary while being imported
+# (common/schedule.py), and Fedora does not ship it. Without this the
+# app starts with no engine behind the window at all (#260).
+Requires:       which
 Requires:       backintime-common
 Recommends:     cronie
 Suggests:       gocryptfs

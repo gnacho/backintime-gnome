@@ -9,7 +9,7 @@
 # Usage: packaging/deb/build.sh [output-directory]
 set -eu
 
-REVISION=2
+REVISION=3
 IMAGE=${IMAGE:-docker.io/library/debian:stable-slim}
 ENGINE=${ENGINE:-podman}
 
@@ -74,6 +74,15 @@ printf "%s (%s-%s) unstable; urgency=low\n\n  * Release %s. See the GitHub relea
     > "$stage/usr/share/doc/$pkg/changelog"
 gzip -9n "$stage/usr/share/doc/$pkg/changelog"
 
+# Deliberately not declaring "which" here, unlike the Arch and Fedora
+# definitions. The engine runs that binary while being imported, which
+# breaks the app completely where it is absent (#260), but Debian has no
+# package by that name: /usr/bin/which is an alternative provided by
+# debianutils, which is Essential and therefore never declared. Measured
+# on trixie: dpkg -S finds no owner, debianutils 5.23.2 is installed,
+# and the engine imports. Listing a package that does not exist would
+# make the .deb uninstallable, which is the opposite of a fix.
+# A control file cannot carry comments, so this note lives here.
 sed -e "s/@VERSION@/$VERSION/" -e "s/@REVISION@/$REVISION/" \
     /src/packaging/deb/control.in > "$stage/DEBIAN/control"
 
