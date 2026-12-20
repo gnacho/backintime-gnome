@@ -24,6 +24,9 @@ a clean container, not read from a changelog.
 | `snapshots.listSnapshots` | `(cfg, includeNewSnapshot, reverse)` | the same | plus `mounted_path`, required |
 | unmounts FUSE by calling | `fusermount`, the FUSE2 binary | the same | the same |
 | `fusermount` exists on | Debian | neither Fedora nor Arch, which install `fusermount3` | the same |
+| `tools.is_mounted` | absent | absent | present, and it agrees with `/proc/self/mountinfo` |
+| how the engine itself asks | `os.path.ismount`, inline in `MountControl.mounted()` | the same | `tools.is_mounted` |
+| `Snapshots.mount_manager` | absent | absent | present, set in `__init__` |
 | 5th argument of `tools.validate_and_prepare_snapshots_path` | `error_handler`, a callable | `error_handler`, a callable | `error_event`, an object with `.notify()` |
 | `<destination>/backintime/<host>/<user>/<profile>` | nothing in the library path creates it | the same | the same, and the check for it is commented out |
 
@@ -68,6 +71,23 @@ failure mode as a gate that skips.
   had appeared anyway, which is a plaster over an unmount that did not
   happen; it now puts the name the engine asks for on its own `PATH`
   (#275).
+- **`tools.is_mounted`**: the worst shape in this table, because the
+  defensive wrapper around it turned an absent function into a confident
+  wrong answer. `_still_mounted()` called it inside
+  `except Exception: return False`, so on 1.5.5 and 1.7.0 every caller
+  was told nothing was mounted while `mount(8)` listed the mount. The
+  unmount fallbacks found no layers to clear, an encrypted store was
+  left mounted with its cleartext view readable, and the log said the
+  destination had been released. The question is now answered in this
+  app, for every engine, by agreeing with `/proc/self/mountinfo` - the
+  stat alone is a false positive on btrfs subvolumes, which is why the
+  2.0 engine checks the kernel list too (#288).
+- **`Snapshots.mount_manager`**: the rescue path in `take_snapshot()`
+  reached for it with `getattr(sn, 'mount_manager', None)`, which
+  answers None on every engine a distribution ships, so the rescue
+  unmounted nothing while reading as a careful guard. A manager built
+  from the destination works precisely when the mount state is what is
+  broken, which is the only reason to be in a rescue at all (#288).
 - **5th argument**: passing it by keyword raises `TypeError` on one half
   of the engines and silently does nothing useful on the other. It is
   passed positionally, into a sink that is both callable and has
