@@ -1,7 +1,7 @@
 # Maintainer: gnacho <hnacho@proton.me>
 
 pkgname=backintime-gnome
-pkgver=0.5.8
+pkgver=0.5.9
 pkgrel=1
 _commit=444fcadde98262088f536fac1037eee2baeb02f1
 pkgdesc="Native GNOME (GTK4 + libadwaita) frontend for Back In Time"

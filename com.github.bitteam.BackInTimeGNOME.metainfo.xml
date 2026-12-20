@@ -80,6 +80,27 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="0.5.9" date="2026-12-20">
+      <description>
+        <p>On the version of Back In Time that Debian packages, asking for
+           automatic backups never actually set them up. The application
+           accepted the schedule, reported that it had been saved, and
+           nothing was ever installed, so no backup ever ran on its own.
+           The list of how often to back up was also unreadable there: it
+           offered bare numbers instead of names, and always started on
+           "disabled" no matter what had been chosen before.</p>
+        <p>Choosing how long to keep old backups was broken on that same
+           version. The choice was stored as a word where a number was
+           expected, and the engine fell back to keeping snapshots for two
+           years, so a destination filled up instead of being tidied.</p>
+        <p>On the version Fedora packages, changing the settings of an
+           already encrypted profile failed with a technical error message
+           instead of keeping the password that was already stored.</p>
+        <p>A passing failure while preparing an encrypted backup is no
+           longer treated as a permanent one, so a retry now works instead
+           of refusing until the application is restarted.</p>
+      </description>
+    </release>
     <release version="0.5.8" date="2026-12-20">
       <description>
         <p>Finishing an encrypted backup could leave the destination open,
