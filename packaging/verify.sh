@@ -190,6 +190,30 @@ if out.returncode:
     raise SystemExit(1)
 PROBE
 
+echo \"--- the installed package carries notes for the version it installs\"
+# v0.5.7 shipped with an AppStream history that stopped at 0.5.6, so
+# GNOME Software had nothing to show for the version the user just got
+# (#290). The builds refuse on this now, but the AUR builds from a tag
+# without going through them, and a metainfo can be edited in the tree
+# and still not be in the package. So the question is put to the
+# installed file, about the installed version.
+installed_version=\$(python3 -c \"
+import sys
+sys.argv = ['backintime-gnome']
+sys.path.insert(0, '$libdir')
+import bitgnome
+print(bitgnome.__version__)\")
+metainfo=/usr/share/metainfo/com.github.bitteam.BackInTimeGNOME.metainfo.xml
+test -f \"\$metainfo\" || { echo \"no metainfo installed at \$metainfo\"; exit 1; }
+if ! grep -q \"<release version=\\\"\$installed_version\\\"\" \"\$metainfo\"; then
+    echo \"the package installs \$installed_version and its metainfo has no\"
+    echo \"release entry for it, so the version history users see stops at\"
+    echo \"whatever came before\"
+    grep -o '<release version=\"[^\"]*\"' \"\$metainfo\" | head -3
+    exit 1
+fi
+echo \"release notes for \$installed_version: present in the installed metainfo\"
+
 echo \"--- the app can actually copy a file\"
 # The fourth gate, and the pattern that produced the other three: it
 # installs, so it has to start; it starts, so it has to draw; it draws,

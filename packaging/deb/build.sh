@@ -22,6 +22,10 @@ if [ -z "$version" ]; then
     exit 1
 fi
 
+# Before anything is built, not after: a package that exists is a package
+# that can be published by hand (#290).
+sh "$root/packaging/release-notes-check.sh" "$version"
+
 mkdir -p "$out"
 echo "building backintime-gnome ${version}-${REVISION} in $IMAGE"
 
