@@ -55,6 +55,7 @@ CHECKS = [
     [sys.executable, 'tests/test_cron_profile.py'],
     [sys.executable, 'tests/test_engine_sources.py'],
     [sys.executable, 'tests/test_engine_surface.py'],
+    [sys.executable, 'tests/test_engine_constants.py'],
     [sys.executable, 'tests/test_schedule_on_old_engines.py'],
     [sys.executable, 'tests/test_schedule_controls.py'],
     [sys.executable, 'tests/test_destination.py'],
