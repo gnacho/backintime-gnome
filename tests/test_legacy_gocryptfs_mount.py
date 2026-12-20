@@ -93,6 +93,10 @@ class FakeMountController:
         self.initialised = False
         self.checked = False
         self.umounted = None
+        # Counted as well as recorded: the hash can legitimately be None,
+        # so "umounted is None" cannot tell a call that happened from one
+        # that did not. Cost a test failure to notice.
+        self.umount_calls = 0
 
     def get_backend(self, mode, **kwargs):
         return self._backend
@@ -107,6 +111,7 @@ class FakeMountController:
 
     def umount(self, hash_id=None):
         self.umounted = hash_id
+        self.umount_calls += 1
 
 
 def fake_old_engine(test, cipher_dir, mountpoint):
@@ -567,6 +572,97 @@ class FusermountShimTests(unittest.TestCase):
             legacy_mount.ensure_fusermount_shim(),
             'a machine that already has fusermount got a symlink in front of '
             'it anyway')
+
+
+class UnmountGoesThroughTheEngineTests(unittest.TestCase):
+    """What makes a False from the locks guard harmless (#299).
+
+    ``Backend._mountpoint_held_by_others()`` asks the manager
+    ``_mountpoint_locks_active``, which only the 2.0 engine has, so on
+    1.5.5 and 1.7.0 the answer is False every time: nothing in this app
+    knows that a backup is still using the mount. Same shape as
+    ``tools.is_mounted`` in #288, sitting inside the fix for it.
+
+    Nothing breaks, and not because of anything here.
+    ``MountControl.umount()`` checks its own locks and logs ``still in
+    use. Keep mounted.`` rather than unmounting. The protection is real
+    on those engines and it belongs to the engine.
+
+    Which makes delegation the load-bearing part: an adapter that
+    unmounted by calling the binary itself would walk straight past a
+    backup in progress, with the only guard that could have stopped it
+    answering False. So that is what is pinned here.
+    """
+
+    def setUp(self):
+        if _backend.config is None:
+            self.skipTest('the Back In Time core is not available')
+        self.home = temporary_home(self)
+        self.cipher = self.home / 'cipher'
+        self.mountpoint = self.home / 'mnt'
+        self.cipher.mkdir(parents=True, exist_ok=True)
+        self.mountpoint.mkdir(parents=True, exist_ok=True)
+
+    def manager_and_controller(self):
+        fake_old_engine(self, self.cipher, self.mountpoint)
+        manager = _backend.create_mount_manager(
+            _backend.config.Config(), 'local_gocryptfs',
+            password='irrelevant')
+        self.assertIsNotNone(manager, 'no manager was built for the old API')
+        # Mount() hands back the same controller every time, by closure.
+        return manager, _backend.mount.Mount()
+
+    def test_the_unmount_is_handed_to_the_engine(self):
+        manager, controller = self.manager_and_controller()
+        manager.umount()
+        self.assertEqual(
+            controller.umount_calls, 1,
+            'the adapter unmounted without going through the engine '
+            'controller, which is the only thing on 1.x that declines to '
+            'unmount a mount a backup is still using')
+
+    def test_it_does_not_unmount_by_calling_the_binary(self):
+        """The shortcut that would make the guard matter, and it is absent.
+
+        Checked against the source rather than by patching subprocess:
+        the point is that no path through this method can reach the
+        binary, not that one particular path did not this time.
+        """
+        import inspect
+
+        from bitgnome import legacy_mount
+
+        source = inspect.getsource(legacy_mount.LegacyGocryptfsManager.umount)
+        self.assertIn(
+            '_controller.umount', source,
+            'the adapter no longer delegates the unmount to the engine')
+        for shortcut in ('fusermount', 'subprocess', 'os.system'):
+            with self.subTest(shortcut=shortcut):
+                self.assertNotIn(
+                    shortcut, source,
+                    f'the adapter unmounts with {shortcut} directly, so a '
+                    f'backup still using the mount is torn down underneath '
+                    f'it - the lock check that would have refused lives in '
+                    f'MountControl.umount(), and the app\'s own guard '
+                    f'answers False on this engine')
+
+    def test_the_locks_guard_really_does_answer_false_here(self):
+        """The measurement the other two tests exist because of.
+
+        If a future engine or adapter grows the method, the delegation
+        tests stop being the only thing holding this up, and the comment
+        in docs/engines.md needs rewriting rather than quietly ageing.
+        """
+        manager, _controller = self.manager_and_controller()
+        self.assertFalse(
+            hasattr(manager, '_mountpoint_locks_active'),
+            'the adapter now answers the locks question itself, so '
+            'docs/engines.md is out of date and the guard is no longer '
+            'dead weight on this engine')
+        self.assertFalse(
+            _backend.Backend._mountpoint_held_by_others(manager),
+            'a manager without the check has to be treated as free, or '
+            'nothing on 1.x could ever be unmounted')
 
 
 if __name__ == '__main__':

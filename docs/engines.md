@@ -27,6 +27,8 @@ a clean container, not read from a changelog.
 | `tools.is_mounted` | absent | absent | present, and it agrees with `/proc/self/mountinfo` |
 | how the engine itself asks | `os.path.ismount`, inline in `MountControl.mounted()` | the same | `tools.is_mounted` |
 | `Snapshots.mount_manager` | absent | absent | present, set in `__init__` |
+| `_mountpoint_locks_active` on the manager | absent | absent | present |
+| who refuses to unmount a mount still in use | `MountControl.umount()`, via `mountLockCheck()` | the same | this app, by asking the manager first |
 | 5th argument of `tools.validate_and_prepare_snapshots_path` | `error_handler`, a callable | `error_handler`, a callable | `error_event`, an object with `.notify()` |
 | `<destination>/backintime/<host>/<user>/<profile>` | nothing in the library path creates it | the same | the same, and the check for it is commented out |
 
@@ -88,6 +90,21 @@ failure mode as a gate that skips.
   unmounted nothing while reading as a careful guard. A manager built
   from the destination works precisely when the mount state is what is
   broken, which is the only reason to be in a rescue at all (#288).
+- **`_mountpoint_locks_active`**: the one row here where the missing
+  function does no harm, and the reason is not in this app.
+  `_mountpoint_held_by_others()` asks the manager whether a backup is
+  still using the mount, and on 1.5.5 and 1.7.0 the answer is False
+  every time - same shape as `tools.is_mounted` above, sitting inside
+  the fix for it. Nothing breaks because the adapter unmounts through
+  `controller.umount()`, and `MountControl.umount()` checks
+  `mountLockCheck()` itself and logs `still in use. Keep mounted.`
+  instead. So the protection exists on those engines; it lives in the
+  engine rather than in the answer this app gets. Two ways that rots:
+  someone deletes the guard as dead weight on three engines out of four
+  and takes the 2.0 protection with it, or someone trusts the False and
+  unmounts without going through the controller, which is the only
+  thing holding it together on 1.x. There is a test for the second
+  (#299).
 - **5th argument**: passing it by keyword raises `TypeError` on one half
   of the engines and silently does nothing useful on the other. It is
   passed positionally, into a sink that is both callable and has
