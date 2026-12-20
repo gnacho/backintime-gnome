@@ -56,6 +56,23 @@ def _call(backend, name, *args):
     return method(*args)
 
 
+def main_profile_name(backend):
+    """What the core calls the first profile, in the reader's language.
+
+    ``config.py`` builds it as ``_('Main profile')``, so it reads "Perfil
+    principal" on a Spanish desktop and "Main profile" anywhere without a
+    Spanish locale. Writing either one into an assertion makes the test
+    about the translation rather than about the profile, and the test then
+    passes for the author and fails for everyone else.
+
+    So the name is asked for instead of repeated. The assertions that use
+    it still compare the app against the core: what is checked is that the
+    list and the rows agree with the profile the core made, not what that
+    profile happens to be called this week.
+    """
+    return backend.cfg.default_profile_name
+
+
 def create(backend, name):
     return _call(backend, 'create_profile', name)
 
@@ -172,7 +189,7 @@ class BackendProfileTests(unittest.TestCase):
         other = create(self.backend, 'Portátil')
         self.assertNotEqual(str(other), str(pid))
         self.assertEqual(sorted(self.names()),
-                         sorted(['Perfil principal', 'Portátil',
+                         sorted([main_profile_name(self.backend), 'Portátil',
                                  'Portátil nuevo']))
 
     def test_renaming_the_active_profile_keeps_it_active(self):
@@ -216,7 +233,7 @@ class BackendProfileTests(unittest.TestCase):
         self.assertIsNotNone(current)
         self.assertNotEqual(str(current), str(pid))
         self.assertEqual(self.backend.cfg.profileName(current),
-                         'Perfil principal')
+                         main_profile_name(self.backend))
 
     def test_the_main_profile_cannot_be_deleted(self):
         """Konfig.load() puts profile1.name back with its default value.
@@ -347,10 +364,11 @@ class PreferencesProfileTests(unittest.TestCase):
         create(self.app.backend, 'Portátil')
         handler(self.prefs, '_profiles_changed')
         self.assertEqual(sorted(self.titles()),
-                         ['Perfil principal', 'Portátil'])
+                         sorted([main_profile_name(self.app.backend),
+                                 'Portátil']))
 
     def test_the_row_says_where_that_profile_copies_to(self):
-        row = self.row_of('Perfil principal')
+        row = self.row_of(main_profile_name(self.app.backend))
         self.assertTrue(row.get_subtitle(),
                         'the row does not say anything about the profile')
         self.assertNotIn('local ·', row.get_subtitle(),
@@ -358,7 +376,7 @@ class PreferencesProfileTests(unittest.TestCase):
                          'label the mode combo uses')
 
     def test_the_main_profile_cannot_be_deleted_from_the_list(self):
-        row = self.row_of('Perfil principal')
+        row = self.row_of(main_profile_name(self.app.backend))
         button = getattr(row, 'bit_delete_btn', None)
         self.assertIsNotNone(button, 'the row has no delete button')
         self.assertFalse(button.get_sensitive(),
