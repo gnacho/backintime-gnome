@@ -29,7 +29,7 @@ case "$kind" in
         install_cmd='apt-get update -qq
             apt-get install -y -qq --no-install-recommends \
                 /pkg/$(cd /pkg && ls *.deb) xvfb xauth x11-utils dbus-x11 \
-                adwaita-icon-theme >/dev/null'
+                adwaita-icon-theme gocryptfs fuse3 >/dev/null'
         ;;
     rpm)
         image=${IMAGE:-docker.io/library/fedora:latest}
@@ -39,7 +39,7 @@ case "$kind" in
         # carry it (xorg-x11-utils) is gone from Fedora 45.
         install_cmd='dnf install -y -q /pkg/$(cd /pkg && ls *.rpm) \
             xorg-x11-server-Xvfb xorg-x11-xauth /usr/bin/xwininfo dbus-x11 \
-            adwaita-icon-theme >/dev/null'
+            adwaita-icon-theme gocryptfs fuse3 >/dev/null'
         ;;
     arch)
         # The package that has actually been published, and the one #236
@@ -72,7 +72,8 @@ case "$kind" in
             pacman -U --noconfirm /engine/*.pkg.tar.zst /pkg/*.pkg.tar.zst \
                 >/dev/null
             pacman -S --noconfirm --needed xorg-server-xvfb \
-                xorg-xauth xorg-xwininfo dbus adwaita-icon-theme >/dev/null'
+                xorg-xauth xorg-xwininfo dbus adwaita-icon-theme gocryptfs \
+                fuse3 >/dev/null'
         ;;
     arch-aur)
         # Same package, the other engine. Everything verified so far on
@@ -101,7 +102,8 @@ case "$kind" in
             echo "--- installing"; ls -1 /pkg/*.pkg.tar.zst
             pacman -U --noconfirm /pkg/*.pkg.tar.zst >/dev/null
             pacman -S --noconfirm --needed xorg-server-xvfb \
-                xorg-xauth xorg-xwininfo dbus adwaita-icon-theme >/dev/null'
+                xorg-xauth xorg-xwininfo dbus adwaita-icon-theme gocryptfs \
+                fuse3 >/dev/null'
         ;;
     *)
         echo "usage: $0 deb|rpm|arch|arch-aur" >&2
@@ -133,8 +135,13 @@ fi
 
 echo "verifying the $kind in $image"
 
+# /dev/fuse and SYS_ADMIN are for the encrypted gate below. Measured,
+# because the obstacle I assumed existed does not: with the device alone
+# gocryptfs gets "fusermount3: mount failed: Operation not permitted",
+# and with the capability it mounts in rootless podman.
 # shellcheck disable=SC2086  # mounts is a deliberate word-split list
-"$ENGINE" run --rm -v "$out:/pkg:ro" $mounts "$image" /bin/sh -eu -c "
+"$ENGINE" run --rm -v "$out:/pkg:ro" $mounts \
+    --device /dev/fuse --cap-add SYS_ADMIN "$image" /bin/sh -eu -c "
 $install_cmd
 
 echo \"--- what the engine resolved to\"
@@ -240,6 +247,106 @@ if restored != CANARY:
     raise SystemExit('the file came back different')
 SMOKE
 python3 /tmp/smoke.py
+
+echo \"--- the encrypted setup, on whatever engine is installed\"
+# The fifth gate (#273). Nothing had ever run the encrypted setup against
+# a real engine: the unit tests mock the engine, which cannot catch an
+# engine that renamed a parameter or moved a module. On its first run it
+# found #274 on 1.7.0 and #276 on 2.0.
+#
+# Two outcomes, both asserted, neither of them a skip. Where the app can
+# drive this engine's mounts it has to complete the whole round trip and
+# leave no plaintext behind. Where it cannot, it has to decline in a
+# sentence a person can read - that path is the one that used to raise
+# ModuleNotFoundError. A gate that quietly stops running looks exactly
+# like a gate that passes, which is how VERIFIED meant nothing for three
+# releases (#259).
+# Same rule as every block above: no escape sequences in this source.
+cat > /tmp/crypt.py <<'CRYPT'
+import pathlib
+import sys
+
+sys.argv = ['backintime-gnome']
+sys.path.insert(0, '$libdir')
+
+from bitgnome import backend
+
+CANARY = 'the encrypted file that has to come back'
+PASSWORD = 'a password nobody has to remember'
+
+backend._locate_common()
+print('the engine offers gocryptfs:', backend.supports_gocryptfs())
+print('and we can drive it:', backend.can_set_up_gocryptfs())
+
+source = pathlib.Path('/tmp/crypt-source')
+source.mkdir(parents=True, exist_ok=True)
+(source / 'secret.txt').write_text(CANARY)
+destination = pathlib.Path('/tmp/crypt-dest')
+destination.mkdir(parents=True, exist_ok=True)
+
+store = backend.Backend()
+profile = store.create_profile('crypt')
+store.set_current_profile(profile)
+store.cfg.setInclude([(str(source), 0)])
+store.cfg.save()
+
+if not backend.can_set_up_gocryptfs():
+    try:
+        store.setup_local_gocryptfs(str(destination), PASSWORD)
+    except RuntimeError as refusal:
+        print('declined:', refusal)
+        # The refusal is the product here, so it gets read like one.
+        for leak in ('MountManager', 'core_events', 'attribute', 'module'):
+            if leak in str(refusal):
+                raise SystemExit(
+                    'the refusal leaks an implementation detail instead of '
+                    'explaining anything: ' + str(refusal))
+        if 'no implementa' in str(refusal):
+            raise SystemExit(
+                'the refusal blames the engine for something this engine '
+                'does, which sends the reader after a different engine')
+        print('CRYPT_DECLINED_CLEANLY')
+        raise SystemExit(0)
+    raise SystemExit(
+        'the setup reported success on an engine whose mounts this app '
+        'cannot drive, which is worse than refusing')
+
+store.setup_local_gocryptfs(str(destination), PASSWORD)
+print('mode:', store.profile_mode())
+error = store.take_snapshot()
+print('backup error:', error)
+if error is not None:
+    raise SystemExit(error)
+
+snapshots = [sid.path() for sid in store.list_snapshots()]
+if not snapshots:
+    raise SystemExit('the encrypted backup produced no snapshot')
+copies = list(pathlib.Path(snapshots[0]).rglob('secret.txt'))
+if not copies:
+    raise SystemExit('the snapshot exists and the file is not in it')
+restored = copies[0].read_text()
+print('read back:', repr(restored))
+if restored != CANARY:
+    raise SystemExit('the encrypted file came back different')
+
+# An encrypted backup that can be read with cat is not one. Unmount
+# first, or this reads the plaintext view of the mount and passes.
+store.release_mount()
+plain = []
+for path in destination.rglob('*'):
+    if not path.is_file():
+        continue
+    try:
+        if CANARY in path.read_text(errors='ignore'):
+            plain.append(str(path))
+    except OSError:
+        continue
+print('plaintext copies in the destination:', plain)
+if plain:
+    raise SystemExit('the destination holds the file in plaintext')
+print('CRYPT_OK')
+CRYPT
+python3 /tmp/crypt.py
 
 echo \"--- the app starts and opens a window\"
 cat > /tmp/start.py <<'START'

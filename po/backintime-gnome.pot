@@ -6,9 +6,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: backintime-gnome 0.5.3\n"
+"Project-Id-Version: backintime-gnome 0.5.5\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 08:19+0100\n"
+"POT-Creation-Date: 2026-12-20 14:07+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -256,8 +256,9 @@ msgstr ""
 
 #: bitgnome/backend.py bitgnome/wizard.py
 msgid ""
-"Esta versión de Back In Time no implementa gocryptfs, así que el cifrado "
-"guiado no está disponible."
+"Esta aplicación todavía no puede preparar copias cifradas con el núcleo de "
+"Back In Time que tienes instalado. Las copias sin cifrar funcionan con "
+"normalidad."
 msgstr ""
 
 #: bitgnome/backend.py

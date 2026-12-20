@@ -203,7 +203,7 @@ class VerifyCoversEveryPackageTests(unittest.TestCase):
             'shell resolves before Python ever sees it')
         # Every heredoc in the body is inside the same double-quoted
         # shell string and carries the same trap.
-        for name in ('SMOKE', 'START'):
+        for name in ('SMOKE', 'CRYPT', 'START'):
             with self.subTest(heredoc=name):
                 # Asserted, not split blindly: a missing heredoc has to
                 # say so, not raise IndexError from a list comprehension.
@@ -269,6 +269,112 @@ class VerifyCoversEveryPackageTests(unittest.TestCase):
             "<<'SMOKE'", body,
             'the backup check sits inside a per-distribution branch, so a '
             'package can be verified without ever copying anything')
+
+    def crypt(self):
+        """The encrypted check, asserted into existence before being read."""
+        self.assertIn(
+            "<<'CRYPT'", self.script,
+            'nothing runs the encrypted setup, which is the second largest '
+            'flow in the program and the one that reached users broken in '
+            'five releases: the unit tests mock the engine, and an engine '
+            'that renamed a parameter or moved a module is precisely what a '
+            'mock cannot catch')
+        return self.script.split("<<'CRYPT'", 1)[1].split('\nCRYPT\n', 1)[0]
+
+    def test_the_encrypted_setup_is_actually_executed(self):
+        """The fifth gate (#273).
+
+        Not "does the engine report local_gocryptfs" - the app asked that
+        and offered the feature on the answer, which is how someone got
+        told the backup failed with "module 'mount' has no attribute
+        'MountManager'". Executed.
+        """
+        crypt = self.crypt()
+        self.assertIn(
+            'setup_local_gocryptfs', crypt,
+            'the check never calls the setup, so it measures nothing')
+        self.assertIn(
+            'take_snapshot', crypt,
+            'the encrypted check stops at setting encryption up, and a '
+            'destination that is configured is not a backup that happened')
+
+    def test_the_encrypted_check_never_simply_skips(self):
+        """Both outcomes assert. A silent skip reads like a pass.
+
+        That is not a hypothetical in this repository: VERIFIED_arch and
+        VERIFIED_rpm meant nothing for three releases because the engine
+        probe printed its result and did not act on it (#259).
+        """
+        crypt = self.crypt()
+        self.assertIn(
+            'CRYPT_DECLINED_CLEANLY', crypt,
+            'an engine this app cannot drive produces no verdict at all, '
+            'so the gate goes quiet exactly where it has something to say')
+        self.assertIn(
+            'CRYPT_OK', crypt,
+            'there is no verdict for the engine where encryption works')
+        # The refusal is the product on those engines, so it gets read
+        # like one rather than merely counted.
+        for leak in ('MountManager', 'core_events'):
+            with self.subTest(leak=leak):
+                self.assertIn(
+                    leak, crypt,
+                    f'nothing checks that the refusal keeps {leak} out of a '
+                    f'sentence meant for a person')
+
+    def test_an_encrypted_backup_is_not_readable_in_the_destination(self):
+        """Otherwise it is a backup with a password field.
+
+        And the unmount has to come first: read while the store is
+        mounted, every file is plaintext through the mount and the check
+        passes for the wrong reason.
+        """
+        crypt = self.crypt()
+        self.assertIn(
+            'release_mount', crypt,
+            'the destination is inspected while the encrypted store is '
+            'still mounted, so it is read through the plaintext view and '
+            'anything at all would pass')
+        self.assertIn(
+            'plaintext copies in the destination', crypt,
+            'nothing looks for the file in the destination, so an '
+            'encrypted backup is taken on trust')
+        self.assertLess(
+            crypt.index('release_mount'),
+            crypt.index('plaintext copies in the destination'),
+            'the destination is read before the unmount, which reads the '
+            'mount rather than the disk')
+
+    def test_the_encrypted_check_runs_for_every_distribution(self):
+        """In the shared body, written once, like the other four."""
+        self.assertEqual(
+            self.script.count("<<'CRYPT'"), 1,
+            'the encrypted check is duplicated, so the copies can drift')
+        body = self.script.split('esac', 1)[1]
+        self.assertIn(
+            "<<'CRYPT'", body,
+            'the encrypted check sits inside a per-distribution branch, so '
+            'a package can be verified without it')
+
+    def test_every_distribution_can_actually_mount_an_encrypted_store(self):
+        """A gate needs its tools, and the container needs permission.
+
+        Measured rather than assumed: with the device alone gocryptfs
+        gets "fusermount3: mount failed: Operation not permitted", and
+        with the capability it mounts in rootless podman.
+        """
+        installs = self.script.split('esac', 1)[0]
+        self.assertEqual(
+            installs.count('gocryptfs'), 4,
+            'gocryptfs is not installed for all four distributions, so the '
+            'encrypted gate refuses for want of a binary and reports it as '
+            'the app refusing')
+        for flag in ('--device /dev/fuse', '--cap-add SYS_ADMIN'):
+            with self.subTest(flag=flag):
+                self.assertIn(
+                    flag, self.script,
+                    f'the container cannot mount FUSE without {flag}, so the '
+                    f'encrypted gate cannot run at all')
 
     def test_the_engine_modes_are_reported(self):
         """Capability, not version, is what the app branches on.
