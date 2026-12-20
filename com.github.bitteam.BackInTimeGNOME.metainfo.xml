@@ -80,6 +80,27 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="0.5.6" date="2026-12-20">
+      <description>
+        <p>Encrypted backups could not be set up on any of the Back In Time
+           engines that distributions actually package. The app offered the
+           option because the engine reported that it supports encryption,
+           and then the setup stopped with a message about a missing Python
+           module.</p>
+        <p>Those engines do support encryption through their own interface;
+           what they do not have is the mounting interface this app is
+           written against. So the option is no longer offered where it
+           cannot work, and the explanation now says that this application
+           cannot do it with the engine installed, rather than blaming the
+           engine for something it does. Unencrypted backups are unaffected,
+           and encryption keeps working where the engine allows it.</p>
+        <p>Turning encryption on could also stop with the claim that the
+           destination was still mounted, naming a folder that does not
+           exist. A mount path that had not been filled in was read as the
+           current directory, which counts as mounted on every machine, so
+           the setup refused and asked for a disk that was never involved.</p>
+      </description>
+    </release>
     <release version="0.5.5" date="2026-12-20">
       <description>
         <p>The first backup of a new profile failed on every version of the
