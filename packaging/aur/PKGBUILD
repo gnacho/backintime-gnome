@@ -1,9 +1,9 @@
 # Maintainer: gnacho <hnacho@proton.me>
 
 pkgname=backintime-gnome
-pkgver=0.5.2
+pkgver=0.5.3
 pkgrel=1
-_commit=e49e1a6e1def4cd5a242a293296acec81d5e93ed
+_commit=4402263ce8b3e40af6c5b6d4098d73d1924c8e33
 pkgdesc="Native GNOME (GTK4 + libadwaita) frontend for Back In Time"
 arch=(any)
 url="https://github.com/gnacho/backintime-gnome"
@@ -17,7 +17,7 @@ optdepends=('backintime: udev-based schedules with Back In Time 1.6.x'
 depends=(backintime-cli gtk4 libadwaita python-gobject python-cairo)
 makedepends=(gettext)
 source=("$pkgname-$pkgver.tar.gz::$url/archive/$_commit.tar.gz")
-sha256sums=('3806881c037f85fae5831980e8e84db4fcfcf62f038518789a1861b3fd0c16a4')
+sha256sums=('31b85a56548d003fb38897bdd6ecb3b6920a7a8c9e7028d65f8bea141ffc0250')
 
 package() {
   cd "$pkgname-$_commit"
