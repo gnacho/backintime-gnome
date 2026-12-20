@@ -338,6 +338,20 @@ RETENTION_UNITS = (
 )
 RETENTION_SUPPORTED = ('DAY', 'WEEK', 'YEAR')
 
+
+class RetentionUnit(int):
+    """A retention unit every engine accepts when it is written (#320).
+
+    1.5.5 stores ``str(unit)``, 1.7.0 stores ``unit.value`` and 2.0 passes
+    the value to ``bitbase.TimeUnit(unit)``. An ``int`` is the number 1.5.5
+    needs and the value 2.0 takes, and ``.value`` gives 1.7.0 the number it
+    reads. ``str()`` stays the number, as the two older engines require.
+    """
+
+    @property
+    def value(self):
+        return int(self)
+
 #: Every schedule mode, as (the name the app uses, the names a Config has
 #: for it). The first is the member name in common/bitbase.py, which is what
 #: MODE_LABELS, SCHEDULE_KEYS and SCHEDULE_NAMES are all keyed by; the rest
@@ -494,19 +508,18 @@ def retention_unit_label(value):
 
 
 def retention_unit_for(name):
-    """The number to store for a unit named here, or None.
+    """The value to store for a unit named here, or None.
 
-    The one to write with. Handing setRemoveOldSnapshots() a TimeUnit member
-    works on 2.0, which calls TimeUnit(unit) on it, and corrupts the config
-    file on 1.5.5, where the same argument reaches an int setter that does
-    str(value): the file ends up with unit=TimeUnit.WEEK, which reads back
-    as the default of a year, so copies asked to go after two weeks were
-    kept for two (#307). A number satisfies both, since TimeUnit(30) is
-    TimeUnit.WEEK.
+    The one to write with. A TimeUnit member corrupts the config file on
+    1.5.5, where the argument reaches an int setter that does str(value) and
+    unit=TimeUnit.WEEK reads back as the default of a year (#307), and a
+    plain number raises on 1.7.0, whose setter reads ``unit.value`` (#320).
+    ``RetentionUnit`` is the number both of them store and still answers
+    ``.value``; 2.0 takes either.
     """
     for unit_name, unit_value, _label in RETENTION_UNITS:
         if unit_name == name:
-            return unit_value
+            return RetentionUnit(unit_value)
     return None
 
 
