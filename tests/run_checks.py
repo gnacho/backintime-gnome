@@ -102,16 +102,9 @@ CHECKS = [
     [sys.executable, '-m', 'compileall', '-q', 'bitgnome'],
 ]
 
-failed = []
 for command in CHECKS:
     result = subprocess.run(command, cwd=ROOT, env=ENV)
     if result.returncode:
-        failed.append(command[-1])
-
-if failed:
-    print('TEMPORARY_SURVEY_FAILED_SUITES')
-    for suite in failed:
-        print(f'  {suite}')
-    raise SystemExit(1)
+        raise SystemExit(result.returncode)
 
 print('REGRESSION_CHECKS_PASSED')
