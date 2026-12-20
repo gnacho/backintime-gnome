@@ -30,17 +30,19 @@ because doing it on every shot would cost a second and a half each and
 disturb a window that was fine.
 """
 import itertools
+import struct
 import sys
 import tempfile
 import time
 import unittest
+import zlib
 from pathlib import Path
 
 import gi
 
 gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
-from gi.repository import Adw, GdkPixbuf, Gio, GLib, Gtk   # noqa: E402
+from gi.repository import Adw, Gio, GLib, Gtk   # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -54,6 +56,78 @@ from bitgnome.window import MainWindow              # noqa: E402
 from helpers import isolated_home                   # noqa: E402
 
 SIZE = (1160, 780)
+
+
+def read_png(path):
+    """The pixels of a PNG, without an image library. (width, height, rows)
+
+    GdkPixbuf is the obvious way and cannot be used here. It delegates to
+    glycin, which decodes inside ``bwrap --unshare-all``, and a container
+    without privileges cannot create those namespaces, so the loader dies
+    before it reads anything: "Loader process exited early with status 1".
+    The file is fine, and the capture that wrote it never goes through
+    glycin, so only reading it back was broken.
+
+    What the tests ask of a capture is its size and how varied it is, and
+    neither needs a decoder in the general case. GTK writes 8-bit
+    non-interlaced RGBA, which is the easy corner of the format: inflate
+    the IDAT chunks and undo the per-row filter. Anything else raises
+    rather than guessing, so this stays honest if that ever changes.
+    """
+    data = Path(path).read_bytes()
+    if data[:8] != b'\x89PNG\r\n\x1a\n':
+        raise ValueError(f'{path} is not a PNG')
+    at, idat, header = 8, bytearray(), None
+    while at < len(data):
+        length, kind = struct.unpack('>I4s', data[at:at + 8])
+        body = data[at + 8:at + 8 + length]
+        if kind == b'IHDR':
+            header = struct.unpack('>IIBBBBB', body)
+        elif kind == b'IDAT':
+            idat += body
+        elif kind == b'IEND':
+            break
+        at += length + 12
+    width, height, depth, colour, _compression, _filter, interlace = header
+    if depth != 8 or interlace or colour not in (2, 6):
+        raise ValueError(
+            f'{path} is not 8-bit non-interlaced RGB(A): depth={depth} '
+            f'colour type={colour} interlace={interlace}')
+    channels = 4 if colour == 6 else 3
+    raw = zlib.decompress(bytes(idat))
+    stride = width * channels
+    rows, previous, at = [], bytearray(stride), 0
+    for _y in range(height):
+        how = raw[at]
+        row = bytearray(raw[at + 1:at + 1 + stride])
+        at += 1 + stride
+        for x in range(stride):
+            left = row[x - channels] if x >= channels else 0
+            above = previous[x]
+            above_left = previous[x - channels] if x >= channels else 0
+            if how == 1:                              # Sub
+                row[x] = (row[x] + left) & 0xFF
+            elif how == 2:                            # Up
+                row[x] = (row[x] + above) & 0xFF
+            elif how == 3:                            # Average
+                row[x] = (row[x] + ((left + above) >> 1)) & 0xFF
+            elif how == 4:                            # Paeth
+                estimate = left + above - above_left
+                to_left = abs(estimate - left)
+                to_above = abs(estimate - above)
+                to_corner = abs(estimate - above_left)
+                if to_left <= to_above and to_left <= to_corner:
+                    nearest = left
+                elif to_above <= to_corner:
+                    nearest = above
+                else:
+                    nearest = above_left
+                row[x] = (row[x] + nearest) & 0xFF
+            elif how:                                 # 0 is None
+                raise ValueError(f'{path} uses PNG filter {how}')
+        rows.append(bytes(row))
+        previous = row
+    return width, height, channels, rows
 
 
 def pump(seconds=0.5):
@@ -115,15 +189,13 @@ class CaptureToolingTests(unittest.TestCase):
         A page that was never laid out is not blank, it is one flat
         gradient, so counting colours says more than counting bytes.
         """
-        pixbuf = GdkPixbuf.Pixbuf.new_from_file(str(path))
-        pixels = pixbuf.get_pixels()
-        stride = pixbuf.get_rowstride()
-        channels = pixbuf.get_n_channels()
+        width, height, channels, rows = read_png(path)
         seen = set()
-        for y in range(0, pixbuf.get_height(), 7):
-            for x in range(0, pixbuf.get_width(), 7):
-                start = y * stride + x * channels
-                seen.add(bytes(pixels[start:start + 3]))
+        for y in range(0, height, 7):
+            row = rows[y]
+            for x in range(0, width, 7):
+                start = x * channels
+                seen.add(row[start:start + 3])
         return len(seen)
 
     def test_a_window_that_paints_is_captured(self):
@@ -148,8 +220,8 @@ class CaptureToolingTests(unittest.TestCase):
         self.off_screen()
         written, path = self.capture('content')
         self.assertTrue(written, 'nothing to paint')
-        pixbuf = GdkPixbuf.Pixbuf.new_from_file(str(path))
-        self.assertEqual((pixbuf.get_width(), pixbuf.get_height()), SIZE,
+        width, height, _channels, _rows = read_png(path)
+        self.assertEqual((width, height), SIZE,
                          'the capture is not the size that was asked for')
         found = self.colours(path)
         self.assertGreater(
@@ -158,17 +230,26 @@ class CaptureToolingTests(unittest.TestCase):
             f'background and little else: the window was painted before it '
             f'was laid out')
 
+    def allocation(self):
+        return (self.window.get_width(), self.window.get_height())
+
     def test_the_window_is_left_usable(self):
         """The next capture in the run has to work too."""
+        before = self.allocation()
         self.off_screen()
         self.capture('first')
         self.assertTrue(
             self.window.get_visible(),
             'the window was left hidden, so every later capture in the run '
             'depends on it being woken again')
+        # Against what it measured before being hidden, not against SIZE.
+        # SIZE is what set_default_size asked for, and a window does not get
+        # to keep that on a virtual screen smaller than it: the runner hands
+        # back 767x480 and the suite failed there while passing here. What
+        # this is checking is in the message, that the window came back as it
+        # was, and that holds on any screen.
         self.assertEqual(
-            (self.window.get_allocated_width(),
-             self.window.get_allocated_height()), SIZE,
+            self.allocation(), before,
             'the window came back a different size, so the captures would '
             'not match each other')
         written, _path = self.capture('second')
