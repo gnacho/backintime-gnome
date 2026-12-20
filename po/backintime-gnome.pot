@@ -6,9 +6,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: backintime-gnome 0.5.2\n"
+"Project-Id-Version: backintime-gnome 0.5.3\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 01:11+0100\n"
+"POT-Creation-Date: 2026-12-20 08:19+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -254,10 +254,10 @@ msgid ""
 "equipo se ha dejado como estaba, pero la carpeta remota ya no está vacía."
 msgstr ""
 
-#: bitgnome/backend.py
+#: bitgnome/backend.py bitgnome/wizard.py
 msgid ""
-"Esta versión de Back In Time no implementa gocryptfs: el cifrado guiado "
-"necesita la serie 2.0."
+"Esta versión de Back In Time no implementa gocryptfs, así que el cifrado "
+"guiado no está disponible."
 msgstr ""
 
 #: bitgnome/backend.py
@@ -2992,12 +2992,6 @@ msgstr ""
 
 #: bitgnome/wizard.py
 msgid "Cifrar la copia"
-msgstr ""
-
-#: bitgnome/wizard.py
-msgid ""
-"El cifrado guiado necesita Back In Time 2.0; este equipo tiene una versión "
-"anterior."
 msgstr ""
 
 #: bitgnome/wizard.py

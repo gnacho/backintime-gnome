@@ -106,9 +106,9 @@ class BackInTimeApp(Adw.Application):
     def _engine_line():
         """Which Back In Time is driving this, for the About window.
 
-        The app behaves differently on the two series - 2.0 is where the
-        guided encrypted setup exists at all - and until now there was no
-        way to see which one was loaded.
+        The app behaves differently depending on what the engine can do,
+        and engines differ more than their version numbers suggest, so
+        naming the loaded one is the only way to read a bug report.
 
         Degrades honestly rather than printing None: Debian packages the
         engine without its VERSION file, so "found but unnamed" is a real

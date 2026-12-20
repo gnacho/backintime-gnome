@@ -26,6 +26,7 @@ separates nothing. The class marker that does is
 check for EncFS.
 """
 import os
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -64,7 +65,11 @@ def core_supports_gocryptfs():
     return config is not None and hasattr(config.Config, GOCRYPTFS_MARKER)
 
 OFFER = 'Cifrar la copia'
-EXPLANATION = 'El cifrado guiado necesita Back In Time 2.0'
+EXPLANATION = 'no implementa gocryptfs'
+
+# Any version number in the explanation is the bug of #248: the app knows
+# this engine cannot do it and does not know which release could.
+A_VERSION_NUMBER = re.compile(r'\b\d+\.\d+')
 
 
 class EncryptionOfferTests(unittest.TestCase):
@@ -165,10 +170,37 @@ class EncryptionOfferTests(unittest.TestCase):
             self.app.backend.setup_local_gocryptfs(
                 str(destination), 'irrelevant')
         self.assertIn(
-            '2.0', str(caught.exception),
+            'gocryptfs', str(caught.exception),
             f'the setup refused, but for the wrong reason: it got as far as '
             f'looking at the destination instead of noticing that this core '
             f'has no gocryptfs at all ({caught.exception})')
+        self.assertIsNone(
+            A_VERSION_NUMBER.search(str(caught.exception)),
+            f'the refusal names a version, which is the mistake of #248 '
+            f'({caught.exception})')
+
+    def test_no_user_facing_string_names_a_version(self):
+        """Naming 2.0 was wrong advice, not just imprecise wording (#248).
+
+        Measured in clean containers, gocryptfs arrived during 1.x::
+
+            1.5.5  : local, ssh, local_encfs, ssh_encfs
+            1.7.0  : local, local_gocryptfs, ssh, local_encfs, ssh_encfs
+            2.0rc2 : local, local_gocryptfs, ssh, ssh_gocryptfs
+
+        So someone on 1.5.5 was told to fetch a release candidate when
+        1.7.0, which the AUR and Fedora both ship, would have done. The
+        app cannot know which release helps, only that this one cannot,
+        and the accurate option is to say less.
+        """
+        _wizard, texts = self.destination_page(gocryptfs=False)
+        said = [text for text in texts if EXPLANATION in text]
+        self.assertTrue(said, f'the explanation is gone entirely: {texts}')
+        for text in said:
+            self.assertIsNone(
+                A_VERSION_NUMBER.search(text),
+                f'the wizard still explains the missing option by naming a '
+                f'version: {text!r}')
 
     def test_the_marker_read_is_the_one_that_separates_the_series(self):
         """SNAPSHOT_MODES is an instance attribute, so the class says nothing.

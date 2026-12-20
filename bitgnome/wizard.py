@@ -338,9 +338,15 @@ class FirstRunWizard(Adw.Window):
             # something that could not be delivered. Said out loud rather
             # than hidden: the option disappearing with no explanation
             # looks like a bug.
+            # No version number here on purpose. Saying "needs 2.0" was
+            # wrong: 1.7.0 implements gocryptfs too, measured in a clean
+            # container, so the advice sent people to an rc they did not
+            # need. The app knows this engine cannot do it and does not
+            # know which release would, so it says only the first part.
             missing = Gtk.Label(
-                label=_('El cifrado guiado necesita Back In Time 2.0; este '
-                        'equipo tiene una versión anterior.'),
+                label=_('Esta versión de Back In Time no implementa '
+                        'gocryptfs, así que el cifrado guiado no está '
+                        'disponible.'),
                 xalign=0, wrap=True)
             missing.add_css_class('rw-wiz-sub')
             box.append(missing)

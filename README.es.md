@@ -9,12 +9,19 @@ cliente Qt.
 
 ## Compatibilidad
 
-Funciona con las dos series del núcleo:
+Funciona con las dos series del núcleo. Lo que un núcleo sabe hacer no se deduce
+de su número de versión, así que estos son los motores realmente medidos, cada
+uno en un contenedor limpio:
 
-| Núcleo | Estado | Perfiles cifrados |
+| Núcleo | De dónde sale | Modos de instantánea que ofrece |
 |---|---|---|
-| 1.6.x | estable, probado contra 1.6.2 | EncFS |
-| 2.0.x | release candidate, probado contra 2.0.0-rc2 | Gocryptfs |
+| 1.5.5 | Debian 13 | local, ssh, local_encfs, ssh_encfs |
+| 1.7.0 | AUR, Fedora 45 | local, local_gocryptfs, ssh, local_encfs, ssh_encfs |
+| 2.0.0-rc2 | tag de upstream, `packaging/backintime-cli-2.0` | local, local_gocryptfs, ssh, ssh_gocryptfs |
+
+Gocryptfs llegó durante la serie 1.x, no con la 2.0, y 1.7.0 lo ofrece sobre
+rutas locales pero no sobre SSH, así que la interfaz le pregunta al núcleo qué
+implementa y nunca compara versiones.
 
 La interfaz detecta el núcleo al arrancar: ofrece los modos de instantánea que
 el núcleo soporta, monta el destino con el gestor de montajes de 2.0 cuando
@@ -63,7 +70,7 @@ El paquete de la interfaz vive en `packaging/aur` y depende de `backintime-cli`,
 que aporta el motor `common/` sin la interfaz Qt6. Hay tres formas de conseguir
 ese motor.
 
-**1. Este repositorio, serie 2.0** (el AUR solo distribuye 1.6.x hoy):
+**1. Este repositorio, serie 2.0** (el AUR distribuye 1.7.0 hoy):
 
 ```bash
 git clone https://github.com/gnacho/backintime-gnome
@@ -78,12 +85,17 @@ tag de upstream). Declara `provides`, `conflicts` y `replaces` sobre
 `backintime-cli`, así que satisface la dependencia de la interfaz y sustituye al
 paquete estable.
 
-**2. AUR, 1.6.x estable**:
+**2. AUR, 1.7.0 estable**:
 
 ```bash
 paru -S --asdeps backintime-cli
 makepkg -si        # desde packaging/aur
 ```
+
+Allí `backintime-cli` es un paquete *split*: su repositorio del AUR está vacío y
+el `PKGBUILD` vive en el paquete base `backintime`, así que sin ayudante es
+`git clone https://aur.archlinux.org/backintime.git`. Este motor ofrece perfiles
+cifrados sobre rutas locales, pero no sobre SSH.
 
 **3. Rama git del AUR**: `paru -S --asdeps backintime-cli-git` sigue `dev` y
 también declara `provides` y `conflicts` sobre `backintime-cli`.
@@ -102,7 +114,7 @@ Los paquetes opcionales habilitan los modos de programación automática:
   instalarlo, hay que habilitar su servicio con
   `sudo systemctl enable --now cronie.service`.
 - `backintime` aporta el servicio D-Bus para las programaciones basadas en udev
-  con el núcleo estable 1.6.x. También instala la interfaz Qt6, así que no hace
+  con el núcleo estable 1.x. También instala la interfaz Qt6, así que no hace
   falta salvo que se use ese modo.
 
 ## Ejecución

@@ -5,8 +5,10 @@ reimplemented: we import ``common/`` from an installed Back In Time (or a
 checkout pointed by ``BACKINTIME_COMMON``) and drive ``config.Config``,
 ``snapshots.Snapshots`` and friends exactly like the Qt GUI does.
 
-Works with Back In Time 1.6.x (EncFS modes) and 2.0.x (Gocryptfs modes,
-mount manager). The differences are detected at runtime.
+Works with the Back In Time 1.x and 2.x engines. Every difference is
+detected at runtime by capability and never by version number: gocryptfs
+appeared during 1.x (1.5.5 has none, 1.7.0 has it over local paths) and
+2.0 dropped EncFS, so a version range describes none of it (#248).
 """
 import configparser
 import contextlib
@@ -192,13 +194,18 @@ def supports_encfs():
 def supports_gocryptfs():
     """True when the loaded core implements the gocryptfs modes.
 
-    Asked positively, because the two series implement different engines
-    and neither knows the other's modes::
+    Asked positively, because this is not a version range. Measured in
+    clean containers, three engines disagree three ways::
 
         1.5.5  : local, ssh, local_encfs, ssh_encfs
+        1.7.0  : local, local_gocryptfs, ssh, local_encfs, ssh_encfs
         2.0rc2 : local, local_gocryptfs, ssh, ssh_gocryptfs
 
-    A 1.x core writes ``local_gocryptfs`` down without complaining even
+    So gocryptfs arrived during the 1.x series, not with 2.0, and 1.7.0
+    offers it over local paths but not over SSH. Hard-coding "2.0 or
+    newer" anywhere would have been wrong (#248).
+
+    A core without it writes ``local_gocryptfs`` down without complaining even
     though it is not in that list, so asking the core to validate the
     mode is no protection at all. ``SNAPSHOT_MODES`` is an instance
     attribute and reading it means building a Config, hence the class
@@ -1079,8 +1086,8 @@ class Backend:
             # a 1.x core accepts the mode string without implementing it,
             # so nothing below would have stopped this.
             raise RuntimeError(
-                _('Esta versión de Back In Time no implementa gocryptfs: '
-                  'el cifrado guiado necesita la serie 2.0.'))
+                _('Esta versión de Back In Time no implementa gocryptfs, '
+                  'así que el cifrado guiado no está disponible.'))
         previous_mode = self.profile_mode()
         if previous_mode not in ('local', 'local_gocryptfs'):
             raise RuntimeError(

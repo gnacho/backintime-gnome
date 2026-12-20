@@ -9,14 +9,20 @@ exactly like the Qt client does.
 
 ## Compatibility
 
-Both core series work:
+Both core series work. What a core can do does not follow from its version
+number, so these are the engines actually measured, each in a clean container:
 
-| Core | State | Encrypted profiles |
+| Core | Where it comes from | Snapshot modes it offers |
 |---|---|---|
-| 1.6.x | stable, tested against 1.6.2 | EncFS |
-| 2.0.x | release candidate, tested against 2.0.0-rc2 | Gocryptfs |
+| 1.5.5 | Debian 13 | local, ssh, local_encfs, ssh_encfs |
+| 1.7.0 | AUR, Fedora 45 | local, local_gocryptfs, ssh, local_encfs, ssh_encfs |
+| 2.0.0-rc2 | upstream tag, `packaging/backintime-cli-2.0` | local, local_gocryptfs, ssh, ssh_gocryptfs |
 
-The frontend detects the core at startup: it exposes the snapshot modes the core
+Gocryptfs arrived during the 1.x series rather than with 2.0, and 1.7.0 offers it
+over local paths but not over SSH, so the frontend asks the core what it
+implements and never compares versions.
+
+The core is detected at startup: the frontend exposes the snapshot modes the core
 offers, mounts the destination through the 2.0 mount manager when it exists, and
 loads the config with the core's own CLI helper so that 2.0 can migrate profiles
 from older versions. Gocryptfs profiles need the `gocryptfs` binary installed.
@@ -62,7 +68,7 @@ The frontend package lives in `packaging/aur` and depends on `backintime-cli`,
 which provides the `common/` engine without the Qt6 interface. Three ways to get
 that engine.
 
-**1. This repository, 2.0 series** (the AUR only ships 1.6.x today):
+**1. This repository, 2.0 series** (the AUR ships 1.7.0 today):
 
 ```bash
 git clone https://github.com/gnacho/backintime-gnome
@@ -76,12 +82,17 @@ The core package is `backintime-cli-2.0` (2.0.0-rc2, built from the upstream
 tag). It declares `provides`, `conflicts` and `replaces` for `backintime-cli`, so
 it satisfies the frontend dependency and swaps out the stable package.
 
-**2. AUR, 1.6.x stable**:
+**2. AUR, 1.7.0 stable**:
 
 ```bash
 paru -S --asdeps backintime-cli
 makepkg -si        # from packaging/aur
 ```
+
+`backintime-cli` is a split package there: its own AUR repository is empty and
+the `PKGBUILD` lives in the `backintime` package base, so without a helper it is
+`git clone https://aur.archlinux.org/backintime.git`. This engine offers
+encrypted profiles over local paths but not over SSH.
 
 **3. AUR git branch**: `paru -S --asdeps backintime-cli-git` follows `dev` and
 also provides and conflicts with `backintime-cli`.
@@ -99,7 +110,7 @@ Optional packages enable the automatic scheduling modes:
 - `cronie` provides `crontab` for cron-based schedules. After installing it,
   enable its service with `sudo systemctl enable --now cronie.service`.
 - `backintime` provides the D-Bus service helper for udev-based schedules with
-  the stable 1.6.x core. It also installs the Qt6 interface, so it is not needed
+  the stable 1.x core. It also installs the Qt6 interface, so it is not needed
   unless that scheduling mode is used.
 
 ## Run
