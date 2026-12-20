@@ -75,11 +75,20 @@ class RealMountTests(unittest.TestCase):
         self.addCleanup(self.force_unmount)
 
     def force_unmount(self):
-        """Leave nothing mounted behind, whatever the test decided."""
+        """Leave nothing mounted behind, whatever the test decided.
+
+        Through the backend's own helper rather than a bare ``fusermount``.
+        That name is the FUSE2 binary and FUSE3 ships ``fusermount3``, so
+        the literal call only worked on a machine with ``fuse2`` installed
+        for unrelated reasons and raised FileNotFoundError everywhere else,
+        the runner included. ``_fusermount`` resolves either binary, which
+        is what the app does when it unmounts for real, and it is bounded
+        in time, which matters for a cleanup that runs after a test has
+        already wedged the mount on purpose.
+        """
         for layer in self.layers:
             if Backend._still_mounted(layer):
-                subprocess.run(['fusermount', '-uz', layer],
-                               capture_output=True)
+                Backend._fusermount(layer, lazy=True)
 
     def mounted(self):
         return [layer for layer in self.layers
