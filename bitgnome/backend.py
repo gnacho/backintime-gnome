@@ -189,6 +189,25 @@ def supports_encfs():
     return config is not None and hasattr(config.Config, 'localEncfsPath')
 
 
+def supports_gocryptfs():
+    """True when the loaded core implements the gocryptfs modes.
+
+    Asked positively, because the two series implement different engines
+    and neither knows the other's modes::
+
+        1.5.5  : local, ssh, local_encfs, ssh_encfs
+        2.0rc2 : local, local_gocryptfs, ssh, ssh_gocryptfs
+
+    A 1.x core writes ``local_gocryptfs`` down without complaining even
+    though it is not in that list, so asking the core to validate the
+    mode is no protection at all. ``SNAPSHOT_MODES`` is an instance
+    attribute and reading it means building a Config, hence the class
+    marker, which mirrors ``supports_encfs`` above.
+    """
+    return config is not None and hasattr(config.Config,
+                                          'localGocryptfsPath')
+
+
 def snapshot_modes():
     """(mode ids, labels) offered by the loaded core."""
     if supports_encfs():
@@ -1055,6 +1074,13 @@ class Backend:
 
         if self.cfg is None:
             raise RuntimeError(self.error or _('Núcleo no disponible'))
+        if not supports_gocryptfs():
+            # Checked here too, and not only where the option is offered:
+            # a 1.x core accepts the mode string without implementing it,
+            # so nothing below would have stopped this.
+            raise RuntimeError(
+                _('Esta versión de Back In Time no implementa gocryptfs: '
+                  'el cifrado guiado necesita la serie 2.0.'))
         previous_mode = self.profile_mode()
         if previous_mode not in ('local', 'local_gocryptfs'):
             raise RuntimeError(

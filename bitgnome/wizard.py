@@ -326,15 +326,27 @@ class FirstRunWizard(Adw.Window):
                   'Ajustes.').format(mode=self.backend.profile_mode()))
         self.destination_note = note
         box.append(note)
-        if self.backend.profile_mode() in ('local', 'local_gocryptfs'):
+        local = self.backend.profile_mode() in ('local', 'local_gocryptfs')
+        if local and _backend.supports_gocryptfs():
             encrypt = Gtk.CheckButton(label=_('Cifrar la copia'))
             encrypt.set_active(self.encrypt)
             encrypt.connect('toggled', self._on_encrypt_toggled)
             box.append(encrypt)
+        elif local:
+            # The guided setup is gocryptfs only, and a 1.x core has no
+            # gocryptfs at all, so offering encryption here promised
+            # something that could not be delivered. Said out loud rather
+            # than hidden: the option disappearing with no explanation
+            # looks like a bug.
+            missing = Gtk.Label(
+                label=_('El cifrado guiado necesita Back In Time 2.0; este '
+                        'equipo tiene una versión anterior.'),
+                xalign=0, wrap=True)
+            missing.add_css_class('rw-wiz-sub')
+            box.append(missing)
         if self.encrypt:
-            backend = 'EncFS' if _backend.supports_encfs() else 'Gocryptfs'
             detail = Gtk.Label(label=_('Cifrado con {engine}').format(
-                engine=backend), xalign=0)
+                engine='Gocryptfs'), xalign=0)
             detail.add_css_class('rw-wiz-sub')
             box.append(detail)
             box.append(Gtk.Label(label=_('Contraseña'), xalign=0))
@@ -411,8 +423,10 @@ class FirstRunWizard(Adw.Window):
                 (_('Frecuencia'), freq.get(self.frequency, '')),
                 (_('Destino'), self.destination or _('sin configurar'))]
         if self.encrypt:
-            backend = 'EncFS' if _backend.supports_encfs() else 'Gocryptfs'
-            rows.append((_('Cifrado'), backend))
+            # Always Gocryptfs: it is the only setup the app has, and
+            # saying EncFS on a 1.x core named an engine it was never
+            # going to use.
+            rows.append((_('Cifrado'), 'Gocryptfs'))
         rows.append((_('Conservación'), _('2 años (limpieza automática)')))
         for title, value in rows:
             box.append(ui.row(title, value))

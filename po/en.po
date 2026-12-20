@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.3.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 22:31+0100\n"
+"POT-Creation-Date: 2026-12-20 01:04+0100\n"
 "PO-Revision-Date: 2026-11-14 09:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: English\n"
@@ -252,6 +252,14 @@ msgid ""
 msgstr ""
 "{error} The encrypted store was created in \"{path}\" on the server: this "
 "machine was left as it was, but the remote folder is no longer empty."
+
+#: bitgnome/backend.py
+msgid ""
+"Esta versión de Back In Time no implementa gocryptfs: el cifrado guiado "
+"necesita la serie 2.0."
+msgstr ""
+"This version of Back In Time does not implement gocryptfs: the guided "
+"encrypted setup needs the 2.0 series."
 
 #: bitgnome/backend.py
 msgid "El alta guiada solo está disponible para perfiles locales"
@@ -3141,6 +3149,14 @@ msgstr "This profile uses mode {mode}: the destination is changed in Settings."
 #: bitgnome/wizard.py
 msgid "Cifrar la copia"
 msgstr "Encrypt the backup"
+
+#: bitgnome/wizard.py
+msgid ""
+"El cifrado guiado necesita Back In Time 2.0; este equipo tiene una versión "
+"anterior."
+msgstr ""
+"The guided encrypted setup needs Back In Time 2.0; this machine has an older "
+"version."
 
 #: bitgnome/wizard.py
 #, python-brace-format
