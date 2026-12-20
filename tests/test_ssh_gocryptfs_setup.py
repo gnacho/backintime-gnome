@@ -27,7 +27,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from bitgnome import backend as backend_module
-from bitgnome.backend import Backend, tools
+from bitgnome.backend import Backend
 from bitgnome.prefs import PreferencesWindow
 
 from helpers import TestApp, isolated_home, widget_texts
@@ -247,7 +247,7 @@ class SetupGuardTests(unittest.TestCase):
     def _force_cleanup_mounts(self):
         root = Path(self.home.name, '.local/share/backintime/mnt')
         for path in sorted(root.glob('*/*'), reverse=True):
-            if tools.is_mounted(path):
+            if Backend._still_mounted(path):
                 subprocess.run(['fusermount3', '-u', '-z', str(path)],
                                check=False)
 
@@ -666,7 +666,7 @@ class RemoteMountTests(unittest.TestCase):
     def _force_cleanup_mounts(self):
         root = Path(self.home.name, '.local/share/backintime/mnt')
         for path in sorted(root.glob('*/*'), reverse=True):
-            if tools.is_mounted(path):
+            if Backend._still_mounted(path):
                 subprocess.run(['fusermount3', '-u', '-z', str(path)],
                                check=False)
 
@@ -686,7 +686,7 @@ class RemoteMountTests(unittest.TestCase):
         # Both layers released: the sshfs one used to be left mounted
         # because only manager.path was ever checked (#193).
         root = Path(self.home.name, '.local/share/backintime/mnt')
-        left = [path for path in root.glob('*/*') if tools.is_mounted(path)]
+        left = [path for path in root.glob('*/*') if Backend._still_mounted(path)]
         self.assertFalse(left, f'left mounted: {left}')
 
 

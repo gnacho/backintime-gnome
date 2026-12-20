@@ -245,6 +245,30 @@ restored = copies[0].read_text()
 print('read back:', repr(restored))
 if restored != CANARY:
     raise SystemExit('the file came back different')
+
+# Can this app tell a mounted path from an unmounted one on this engine?
+# It used to ask the engine tools.is_mounted(), which exists only on the
+# 2.0 one. On the engines these packages install against, the call raised
+# AttributeError, a bare except answered False, and every caller read
+# that as nothing being mounted: encrypted stores were left mounted with
+# their cleartext view readable while the log said the destination had
+# been released (#288).
+#
+# Asked here rather than in the encrypted gate because it has nothing to
+# do with encryption: it is one question put to whichever engine this
+# package found. / is a mount point wherever this runs.
+mounted = backend.Backend._still_mounted('/')
+ordinary = backend.Backend._still_mounted('/tmp/smoke-source')
+print('sees / as mounted:', mounted)
+print('sees an ordinary directory as mounted:', ordinary)
+if not mounted:
+    raise SystemExit(
+        'the app cannot see a mount that the kernel lists, so every '
+        'unmount fallback will decide there is nothing to clear')
+if ordinary:
+    raise SystemExit(
+        'the app calls an ordinary directory a mount point, so it will '
+        'try to unmount things that were never mounted')
 SMOKE
 python3 /tmp/smoke.py
 
@@ -351,6 +375,21 @@ if restored != CANARY:
 # An encrypted backup that can be read with cat is not one. Unmount
 # first, or this reads the plaintext view of the mount and passes.
 store.release_mount()
+
+# And releasing has to mean it. The app believed it had let go of the
+# destination while the store was still mounted, because it asked an
+# engine function that only one engine has whether anything was mounted
+# (#288). The kernel is asked here instead of the app, so that the gate
+# cannot agree with the app's own mistake.
+kernel = pathlib.Path('/proc/self/mountinfo').read_text('utf-8')
+left = [row.split()[4] for row in kernel.splitlines()
+        if len(row.split()) > 4 and 'gocryptfs' in row]
+print('mounts the kernel still lists:', left)
+if left:
+    raise SystemExit(
+        'the app reported the destination released and the kernel still '
+        'lists it as mounted at ' + left[0] + ', so its cleartext view '
+        'outlives the app')
 plain = []
 for path in destination.rglob('*'):
     if not path.is_file():

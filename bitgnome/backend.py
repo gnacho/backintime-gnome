@@ -2006,13 +2006,79 @@ class Backend:
         return True, None
 
     @staticmethod
-    def _still_mounted(path):
-        """True when the path is a live mount point, False when unsure."""
-        from pathlib import Path
+    def _in_mountinfo(path):
+        """True when the kernel lists this exact path as a mount point.
+
+        Field 5 of each row is the mount point. Read rather than
+        stat'ed on purpose: a wedged FUSE mount blocks anything that
+        touches it, and a wedged mount is the main reason to ask.
+        """
         try:
-            return bool(tools.is_mounted(Path(path)))
+            rows = pathlib.Path('/proc/self/mountinfo').read_text(
+                'utf-8').splitlines()
+        except OSError:
+            return None
+        for row in reversed(rows):
+            parts = row.split()
+            if len(parts) > 4 and parts[4] == str(path):
+                return True
+        return False
+
+    @classmethod
+    def _still_mounted(cls, path):
+        """True when the path is a live mount point, False when unsure.
+
+        This used to ask the engine::
+
+            tools.is_mounted(Path(path))
+
+        and that function exists **only on the 2.0 engine**. On 1.5.5
+        and 1.7.0 the call raised ``AttributeError``, the bare except
+        answered False, and every caller read that as "nothing is
+        mounted": the unmount fallbacks found no layers to clear and an
+        encrypted store was left mounted with its cleartext view
+        readable, while the logs said the destination had been released
+        (#288). Measured, not reasoned about - ``mount(8)`` listed the
+        gocryptfs mount in the same breath as this returned False.
+
+        There is no equivalent function to call on those engines. They
+        ask ``os.path.ismount`` inline, so the question is answered here
+        for every engine instead of being delegated to one of them.
+
+        ``is_mount()`` alone is a false positive on btrfs subvolumes
+        (upstream #2487), hence the agreement with the kernel's own
+        list.
+        """
+        try:
+            candidate = pathlib.Path(path)
+        except TypeError:
+            return False
+        listed = cls._in_mountinfo(candidate)
+        if listed is None:
+            # Without the kernel's list there is only the stat, which is
+            # what the older engines use anyway.
+            try:
+                return bool(candidate.is_mount())
+            except OSError:
+                # "Transport endpoint is not connected": the daemon is
+                # gone but the mount is still in the way, which is
+                # precisely something to unmount.
+                return True
+            except Exception:             # noqa: BLE001
+                return False
+        if listed:
+            return True
+        # The resolved name is what the kernel records, so a symlinked
+        # path needs a second look before being called unmounted.
+        try:
+            resolved = candidate.resolve()
+        except OSError:
+            return True
         except Exception:                 # noqa: BLE001
             return False
+        if resolved != candidate:
+            return bool(cls._in_mountinfo(resolved))
+        return False
 
     @classmethod
     def _fusermount(cls, path, lazy=False):
@@ -2232,6 +2298,45 @@ class Backend:
         self._mount_manager = None
         return True
 
+    def release_engine_mount(self):
+        """Unmount what the engine left behind, without the engine's help.
+
+        Written because the previous version of this asked the engine for
+        its manager::
+
+            manager = getattr(sn, 'mount_manager', None)
+
+        ``Snapshots.mount_manager`` exists only on the 2.0 engine, so on
+        every engine a distribution ships that answered None and nothing
+        was unmounted - while looking like a careful guard. The store
+        stayed mounted and its cleartext view stayed readable after the
+        app believed it had let go of the destination (#288).
+
+        A manager is built here instead. The mountpoint is derived from
+        the destination, not from the state of a mount, so this works
+        precisely when the mount state is the thing that is broken, which
+        is the only reason to be here at all.
+
+        Returns True when there is nothing left mounted.
+        """
+        if self.cfg is None:
+            return True
+        manager = create_mount_manager(self.cfg, self.profile_mode())
+        if manager is None:
+            return True
+        try:
+            self.unmount_manager(manager)
+        except Exception as exc:              # noqa: BLE001
+            logger.debug(f'Could not let go of the destination: {exc}')
+        self._mount_manager = None
+        self._snapshots = None
+        stuck = [layer for layer in self.manager_layers(manager)
+                 if self._still_mounted(layer)]
+        if stuck:
+            logger.warning(f'The destination is still mounted at {stuck[0]}')
+            return False
+        return True
+
     @contextlib.contextmanager
     def mounted(self):
         """Yield the path where the destination is mounted, or None.
@@ -2250,13 +2355,33 @@ class Backend:
         if manager is None:
             yield None
             return
+        # Somebody else's mount is not ours to take down. The engine
+        # itself holds one during a backup, and tearing it out from under
+        # the backup is both rude and, on an engine whose unmount cannot
+        # run, impossible (#288).
+        already = self._still_mounted(manager.path)
+        if already:
+            yield manager.path
+            return
         with self._mount_lock:
             self.ensure_mount_root()
             manager.mount()
         try:
             yield manager.path
         finally:
-            self.unmount_manager(manager)
+            # A failure here must not destroy a reading that already
+            # succeeded. The engine unmounts by calling a binary that
+            # does not exist on FUSE3-only systems, so the exception
+            # arrived from the cleanup and took the snapshot list with
+            # it: the app reported "no snapshots" with the backup on
+            # disk. The problem is recorded where the app can show it
+            # rather than thrown over a result (#288).
+            try:
+                self.unmount_manager(manager)
+            except Exception as exc:          # noqa: BLE001
+                self.last_unmount_error = str(exc)
+                logger.warning(
+                    f'Read the destination but could not unmount it: {exc}')
 
     # -- snapshots ------------------------------------------------------
     def list_snapshots_strict(self):
@@ -2467,15 +2592,17 @@ class Backend:
             if 'fusermount' not in str(exc):
                 self._snapshots = None
                 return self._mount_error_text(exc)
-            manager = getattr(sn, 'mount_manager', None)
-            if manager is not None:
-                try:
-                    self.unmount_manager(manager)
-                except Exception as unmount_error:  # noqa: BLE001
-                    logger.debug(f'Backup unmount fallback: {unmount_error}')
+            # Read the result first, while the engine's mount is still
+            # alive, then let go of the destination. The other order was
+            # measured and gets both halves wrong: the listing is taken
+            # through a mount that is in the middle of being torn down, so
+            # a backup that had just been written came back as a failure
+            # with the snapshot sitting on disk (#288).
             self._snapshots = None
             after = [sid.path() for sid in self.list_snapshots()]
-            if after and (not before or after[0] != before[0]):
+            created = bool(after) and (not before or after[0] != before[0])
+            self.release_engine_mount()
+            if created:
                 return None
             return self._mount_error_text(exc)
         except Exception as exc:          # noqa: BLE001

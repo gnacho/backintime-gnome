@@ -214,5 +214,18 @@ class LegacyGocryptfsManager:
         return self._hash_id
 
     def umount(self):
-        """Unmount through the controller, which reads the umount info."""
-        self._controller.umount(self._hash_id)
+        """Unmount through the controller, which reads the umount info.
+
+        The hash is taken from the backend when this manager did not do
+        the mounting itself, because that is the interesting case: a
+        manager built afterwards, to let go of a destination the engine
+        left mounted (#288). ``Mount.umount(None)`` falls back to
+        ``config.current_hash_id``, which is whatever the last operation
+        happened to leave there, so it is not a safe default here.
+
+        ``setDefaultArgs()`` computes the hash from the destination when
+        the backend is constructed, so it is already correct and does not
+        depend on anything having been mounted.
+        """
+        hash_id = self._hash_id or getattr(self._backend, 'hash_id', None)
+        self._controller.umount(hash_id)

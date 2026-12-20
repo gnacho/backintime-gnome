@@ -6,7 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from bitgnome.backend import Backend, tools
+from bitgnome.backend import Backend
 
 from helpers import isolated_home
 
@@ -22,7 +22,7 @@ class EncryptionIntegrationTests(unittest.TestCase):
     def _force_cleanup_mounts(self):
         mount_root = Path(self.home.name, '.local/share/backintime/mnt')
         for path in mount_root.glob('*/mountpoint'):
-            if tools.is_mounted(path):
+            if Backend._still_mounted(path):
                 subprocess.run(['fusermount3', '-u', str(path)], check=False)
 
     def test_initialize_an_encrypted_profile_without_plaintext_secrets(self):
@@ -37,7 +37,7 @@ class EncryptionIntegrationTests(unittest.TestCase):
         mountpoints = Path(
             self.home.name, '.local/share/backintime/mnt').glob('*/mountpoint')
         self.assertFalse([path for path in mountpoints
-                          if tools.is_mounted(path)])
+                          if Backend._still_mounted(path)])
 
     def test_wrong_password_does_not_replace_the_encrypted_store(self):
         self.backend.setup_local_gocryptfs(

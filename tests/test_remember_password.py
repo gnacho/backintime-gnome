@@ -244,10 +244,14 @@ class ForgetPasswordTests(unittest.TestCase):
     def _unmount_leftovers(self):
         import subprocess
 
-        from bitgnome.backend import tools
+        # Backend._still_mounted rather than tools.is_mounted, which
+        # exists only on the 2.0 engine: this cleanup used to raise
+        # AttributeError on the engines distributions ship, so the test
+        # errored instead of running (#288).
+        from bitgnome.backend import Backend
         root = Path(self.home.name, '.local/share/backintime/mnt')
         for path in root.glob('*/mountpoint'):
-            if tools.is_mounted(path):
+            if Backend._still_mounted(path):
                 subprocess.run(['fusermount3', '-u', str(path)], check=False)
 
 
