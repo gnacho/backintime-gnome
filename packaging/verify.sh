@@ -8,17 +8,19 @@
 # actually opened under Xvfb. A package that installs but cannot start
 # has not been verified.
 #
-# Usage: packaging/verify.sh deb|rpm
+# Usage: packaging/verify.sh deb|rpm|arch
 set -eu
 
 ENGINE=${ENGINE:-podman}
 root=$(cd "$(dirname "$0")/.." && pwd)
 kind=${1:-}
+mounts=''
 
 case "$kind" in
     deb)
         image=${IMAGE:-docker.io/library/debian:stable-slim}
         out=$root/packaging/deb/out
+        libdir=/usr/share/backintime-gnome
         install_cmd='apt-get update -qq
             apt-get install -y -qq --no-install-recommends \
                 /pkg/$(cd /pkg && ls *.deb) xvfb xauth x11-utils dbus-x11 \
@@ -27,26 +29,77 @@ case "$kind" in
     rpm)
         image=${IMAGE:-docker.io/library/fedora:latest}
         out=$root/packaging/rpm/out
+        libdir=/usr/share/backintime-gnome
         # xwininfo by path, not by package name: the package that used to
         # carry it (xorg-x11-utils) is gone from Fedora 45.
         install_cmd='dnf install -y -q /pkg/$(cd /pkg && ls *.rpm) \
             xorg-x11-server-Xvfb xorg-x11-xauth /usr/bin/xwininfo dbus-x11 \
             adwaita-icon-theme >/dev/null'
         ;;
+    arch)
+        # The package that has actually been published, and the one #236
+        # was fixed in by inference because this script did not cover it.
+        # python-cairo is an optdepend of python-gobject here, so a
+        # developer machine nearly always has it for some unrelated
+        # reason and an incomplete depends() array looks fine locally.
+        image=${IMAGE:-docker.io/library/archlinux:latest}
+        out=$root/packaging/aur
+        libdir=/usr/lib/backintime-gnome
+        # The engine is not in the official repositories, so the locally
+        # built backintime-cli-2.0 goes in with it. It is given to pacman
+        # as a package, not copied into place, so pacman still has to
+        # satisfy every declared dependency of both from the repos.
+        engine_out=$root/packaging/backintime-cli-2.0
+        engines=$(ls "$engine_out"/*.pkg.tar.zst 2>/dev/null || true)
+        if [ -z "$engines" ]; then
+            echo "no engine package in $engine_out: run makepkg there first" >&2
+            exit 1
+        fi
+        if [ "$(echo "$engines" | wc -l)" -ne 1 ]; then
+            echo "more than one engine package in $engine_out, so the app" >&2
+            echo "would be tested against whichever one sorts last:" >&2
+            echo "$engines" >&2
+            exit 1
+        fi
+        mounts="-v $engine_out:/engine:ro"
+        install_cmd='echo "--- installing"; ls -1 /engine/*.pkg.tar.zst /pkg/*.pkg.tar.zst
+            pacman -Sy --noconfirm >/dev/null
+            pacman -U --noconfirm /engine/*.pkg.tar.zst /pkg/*.pkg.tar.zst \
+                >/dev/null
+            pacman -S --noconfirm --needed xorg-server-xvfb \
+                xorg-xauth xorg-xwininfo dbus adwaita-icon-theme >/dev/null'
+        ;;
     *)
-        echo "usage: $0 deb|rpm" >&2
+        echo "usage: $0 deb|rpm|arch" >&2
         exit 2
         ;;
 esac
 
-if [ -z "$(ls "$out" 2>/dev/null)" ]; then
-    echo "nothing built in $out: run packaging/$kind/build.sh first" >&2
+case "$kind" in
+    arch) built=$(ls "$out"/*.pkg.tar.zst 2>/dev/null || true)
+          hint="run makepkg in packaging/aur first" ;;
+    *)    built=$(ls "$out" 2>/dev/null || true)
+          hint="run packaging/$kind/build.sh first" ;;
+esac
+if [ -z "$built" ]; then
+    echo "nothing built in $out: $hint" >&2
+    exit 1
+fi
+# Exactly one, or the wrong package gets verified while the report names
+# the build you had in mind. Found the hard way: two builds were sitting
+# in packaging/aur and the older one was the one under test.
+count=$(echo "$built" | wc -l)
+if [ "$count" -ne 1 ]; then
+    echo "$count packages in $out, so it is not clear which one is under" >&2
+    echo "test. Remove the ones you are not verifying:" >&2
+    echo "$built" >&2
     exit 1
 fi
 
 echo "verifying the $kind in $image"
 
-"$ENGINE" run --rm -v "$out:/pkg:ro" "$image" /bin/sh -eu -c "
+# shellcheck disable=SC2086  # mounts is a deliberate word-split list
+"$ENGINE" run --rm -v "$out:/pkg:ro" $mounts "$image" /bin/sh -eu -c "
 $install_cmd
 
 echo \"--- what the engine resolved to\"
@@ -61,7 +114,7 @@ import subprocess
 out = subprocess.run(['python3', '-c', '''
 import sys
 sys.argv = [\"backintime-gnome\"]
-sys.path.insert(0, \"/usr/share/backintime-gnome\")
+sys.path.insert(0, \"$libdir\")
 import bitgnome
 print(\"version:\", bitgnome.__version__)
 from bitgnome import backend
