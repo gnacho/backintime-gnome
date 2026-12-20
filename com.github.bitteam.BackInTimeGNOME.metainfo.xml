@@ -84,16 +84,16 @@
       <description>
         <p>Encrypted backups now work with the Back In Time engines that
            distributions actually package. The previous release stopped
-           offering encryption where it could not work; this one makes it
-           work. Debian's engine has no encryption of this kind at all, so
-           there the option is still explained rather than offered, and the
-           explanation now points at the engine instead of asking the user
-           to wait for an update to this application.</p>
-        <p>Finishing an encrypted backup could leave the destination
-           mounted, which means its decrypted contents stayed readable
-           after the application believed it had closed them. A backup that
-           had been written correctly could also be reported as a failure,
-           and then not appear in the list of backups at all.</p>
+           offering encryption where it could not work, which was honest
+           but left almost everyone without it: the setup had been written
+           against an engine that no distribution ships.</p>
+        <p>An encrypted destination can now be created and read with the
+           engines on Fedora and on Arch as well, and every copy taken
+           during testing was checked to leave no readable file outside the
+           encrypted store. Debian's engine carries no encryption of this
+           kind at all, so there the option is still explained rather than
+           offered, and the explanation now points at the engine instead of
+           asking the user to wait for an update to this application.</p>
       </description>
     </release>
     <release version="0.5.6" date="2026-12-20">
