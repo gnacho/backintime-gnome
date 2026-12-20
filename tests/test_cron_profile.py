@@ -7,10 +7,16 @@ errors, so with two profiles, scheduling the second one and failing to
 write was reported as scheduled because the first profile's line was still
 there. No copy of the second profile ever ran.
 
-The obvious fix is wrong: the core adds `--profile <id>` only for profiles
-other than the first (config.py:_cron_cmd), so looking for `--profile 1`
-matches nothing at all. The first profile is the line that names no
+The obvious fix is wrong: the core adds the argument only for profiles
+other than the first (config.py:_cron_cmd), so looking for a line that says
+`1` matches nothing at all. The first profile is the line that names no
 profile.
+
+And the engines disagree on the name of that argument: 1.5.5 writes
+`--profile-id`, 1.7.0 and 2.0 write `--profile`. These tests were written
+from the second spelling only, matching a regex that read the second
+spelling only, so both files were wrong about Debian in the same direction
+and the tests confirmed the reading rather than the behaviour (#302).
 """
 import sys
 import unittest
@@ -35,6 +41,43 @@ class CronLineTests(unittest.TestCase):
         self.assertIn("if profile_id != '1':", text,
                       'the core changed how it names profiles in cron')
 
+    def test_both_spellings_the_engines_use_are_recognised(self):
+        """The premise this file was wrong about (#302).
+
+        The engines do not agree on the name of the argument::
+
+            1.5.5   cmd += '--profile-id %s ' % profile_id
+            1.7.0   cmd += '--profile %s ' % profile_id
+            2.0     cmd += '--profile %s ' % profile_id
+
+        The old regex read the second and not the first, so it was right
+        on the engine this is developed against and blind on the one
+        Debian ships. These tests agreed with it because they were
+        written from the same source: the docstring of the function under
+        test, which named a spelling and got it wrong for 1.5.5.
+
+        Whatever the installed engine writes, both have to be read: the
+        app loads whichever core is there, and #248 is about not deciding
+        this from a version number.
+        """
+        for spelling in ('--profile-id 2', '--profile 2'):
+            with self.subTest(spelling=spelling):
+                self.assertTrue(
+                    self.matches(f'*/30 * * * * {BIT} {spelling} backup', '2'),
+                    'a schedule the engine installed correctly is denied')
+
+    def test_the_installed_core_writes_one_of_those_two(self):
+        """And if it ever writes a third, this fails instead of lying."""
+        source = Path('/usr/share/backintime/common/config.py')
+        if not source.exists():
+            self.skipTest('the Back In Time core is not installed')
+        text = source.read_text()
+        self.assertTrue(
+            "cmd += '--profile %s ' % profile_id" in text
+            or "cmd += '--profile-id %s ' % profile_id" in text,
+            'the core names the profile in cron some third way, so the '
+            'line this app looks for is not the line the core writes')
+
     def test_the_first_profile_is_the_line_with_no_profile_argument(self):
         line = f'*/30 * * * * {BIT} backup --background'
         self.assertTrue(self.matches(line, '1'))
@@ -42,12 +85,44 @@ class CronLineTests(unittest.TestCase):
                          'the first profile line was read as the second')
 
     def test_another_profile_needs_its_own_id(self):
-        line = f'*/30 * * * * {BIT} --profile 2 backup --background'
+        line = f'*/30 * * * * {BIT} --profile-id 2 backup --background'
         self.assertTrue(self.matches(line, '2'))
         self.assertFalse(
             self.matches(line, '1'),
             'another profile\'s line was read as the first profile\'s')
         self.assertFalse(self.matches(line, '3'))
+
+    def test_a_line_naming_another_profile_is_not_the_first_profiles(self):
+        """The regression that looked like the fix for the one above.
+
+        With `--profile-id` unreadable, every line looked like a line
+        that names no profile, so profile 1 was reported as scheduled by
+        profile 2's entry - the exact failure this file was written to
+        prevent, back in the other direction and passing all of it.
+        """
+        for spelling in ('--profile-id 2', '--profile-id=2', '--profile 2'):
+            with self.subTest(spelling=spelling):
+                line = f'*/30 * * * * {BIT} {spelling} backup --background'
+                self.assertFalse(
+                    self.matches(line, '1'),
+                    'profile 1 was reported as scheduled by another '
+                    'profile\'s crontab line')
+                self.assertTrue(self.matches(line, '2'))
+
+    def test_the_real_line_from_a_debian_crontab(self):
+        """Copied out of `crontab -l` in a debian:stable-slim container.
+
+        Verbatim, nice and ionice included, because every line in these
+        tests before this one was composed by hand from a reading of the
+        source and that reading was wrong.
+        """
+        line = ('0 0 * * * /usr/bin/nice -n19 /usr/bin/ionice -c2 -n7 '
+                '/usr/bin/backintime --profile-id 2 backup-job '
+                '>/dev/null 2>&1')
+        self.assertTrue(
+            self.matches(line, '2'),
+            'the app denies a schedule the engine installed correctly')
+        self.assertFalse(self.matches(line, '1'))
 
     def test_a_commented_line_is_not_a_schedule(self):
         marker = ('#Back In Time system entry, this will be edited by '
@@ -63,11 +138,11 @@ class CronLineTests(unittest.TestCase):
         self.assertFalse(self.matches(None, '1'))
 
     def test_a_backintime_line_that_is_not_a_backup_does_not_count(self):
-        line = f'0 4 * * * {BIT} --profile 2 snapshots-list'
+        line = f'0 4 * * * {BIT} --profile-id 2 snapshots-list'
         self.assertFalse(self.matches(line, '2'))
 
     def test_the_config_argument_does_not_confuse_the_match(self):
-        line = (f'*/30 * * * * {BIT} --profile 2 '
+        line = (f'*/30 * * * * {BIT} --profile-id 2 '
                 '--config /home/nacho/.config/backintime/config '
                 'backup --background')
         self.assertTrue(self.matches(line, '2'))

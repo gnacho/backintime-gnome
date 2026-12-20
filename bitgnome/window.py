@@ -1287,10 +1287,9 @@ class MainWindow(Adw.ApplicationWindow):
             return _('sin programación')
         when = None
         if mode == 'DAY':
-            try:
-                when = self.cfg.scheduleHourMinute()
-            except Exception:  # noqa: BLE001
-                when = None
+            # Via the backend: scheduleHourMinute() is absent on 1.5.5, so
+            # this said "every day" with no time on Debian (#301).
+            when = self.backend.schedule_hour_minute()
         return next_copy_text(mode, when)
 
     def _retention_text(self):

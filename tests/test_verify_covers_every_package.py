@@ -491,6 +491,86 @@ class VerifyCoversEveryPackageTests(unittest.TestCase):
             'the Arch branch puts files into place itself, which tests the '
             'file list and nothing else')
 
+    def sched_source(self):
+        """The schedule gate's Python, up to the end of its heredoc.
+
+        Split on the terminator and not on the word, the same trap the
+        encrypted gate hit: the body says SCHED_OK and SCHED_INSTALLED_OK
+        before the heredoc ends.
+        """
+        self.assertIn(
+            "<<'SCHED'", self.script,
+            'verify.sh has no schedule gate, so a package can be declared '
+            'VERIFIED without anything having checked that it can take a '
+            'backup on its own - which is the only reason to leave a '
+            'backup tool installed (#301)')
+        body = self.script.split("<<'SCHED'", 1)[1]
+        return body.split(chr(10) + 'SCHED' + chr(10), 1)[0]
+
+    def test_a_schedule_is_actually_installed(self):
+        """The gate for the thing the app is for (#301).
+
+        Five gates covered installing, starting, loading the engine,
+        copying a file and encrypting one. None of them scheduled
+        anything, so Debian shipped three releases in which a schedule
+        was accepted, stored, reported as supported and never written to
+        the crontab - because the app drove it through a method name
+        1.5.5 does not have, and caught the AttributeError.
+        """
+        source = self.sched_source()
+        self.assertIn(
+            'apply_automation()', source,
+            'the gate never asks the app to install a schedule')
+        self.assertRegex(
+            source, r'subprocess\.run\(\[crontab',
+            'the gate does not read the real crontab, so it can only ask '
+            'the app whether the app succeeded - which is exactly what '
+            'answered True on Debian for three releases')
+
+    def test_the_gate_does_not_use_the_apps_own_parser(self):
+        """Independence, because the parser had a bug of its own (#302).
+
+        ``cron_line_runs_profile()`` could not read the spelling 1.5.5
+        writes, so a gate built on it would have confirmed the app's
+        wrong answer with the app's wrong reading. The match is written
+        in the gate instead.
+        """
+        source = self.sched_source()
+        self.assertNotIn(
+            'cron_line_runs_profile', source,
+            'the gate checks the crontab with the same function the app '
+            'uses, so a bug in that function hides itself')
+        self.assertIn(
+            '--profile(-id)?', source,
+            'the gate does not accept both spellings of the profile '
+            'argument, so it passes on one engine and fails on the other '
+            'for a schedule that is correctly installed')
+
+    def test_an_engine_that_cannot_schedule_is_asserted_too(self):
+        """Both outcomes, neither of them a skip.
+
+        Same rule as the encrypted gate: a gate that quietly stops
+        running looks exactly like a gate that passes, which is how
+        VERIFIED meant nothing for three releases (#259). An engine with
+        no installer has to make the app decline, not offer.
+        """
+        source = self.sched_source()
+        self.assertIn('SCHED_DECLINED_CLEANLY', source)
+        self.assertIn('SCHED_INSTALLED_OK', source)
+        self.assertIn(
+            'the app offers a schedule it cannot install', source,
+            'the gate lets an engine with no installer pass without '
+            'checking that the app admits it')
+
+    def test_the_crontab_binary_is_installed_everywhere(self):
+        """A gate needs its tools, for all four packages."""
+        installs = self.script.split('esac', 1)[0]
+        self.assertEqual(
+            installs.count('cron'), 4,
+            'a crontab implementation is not installed for all four '
+            'distributions, so the schedule gate reports the container as '
+            'the app failing to schedule')
+
 
 if __name__ == '__main__':
     result = unittest.main(exit=False)

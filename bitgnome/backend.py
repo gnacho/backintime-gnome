@@ -1359,6 +1359,55 @@ class Backend:
             if manager is not None:
                 self.unmount_after_setup(manager)
 
+    def _automation_installer(self):
+        """The engine's \"write the crontab\" method, under either name.
+
+        1.5.5 calls it setupCron(); 1.7.0 and 2.0 renamed it to
+        setup_automation(). Same operation, same bool return. Asking for
+        the new name only meant that on Debian the schedule was stored,
+        reported as supported, and never installed - with
+        "'Config' object has no attribute 'setup_automation'" as the
+        explanation the user got (#301).
+        """
+        for name in ('setup_automation', 'setupCron'):
+            method = getattr(self.cfg, name, None)
+            if method is not None:
+                return method
+        return None
+
+    def schedule_hour_minute(self):
+        """The scheduled time as (hour, minute), on any engine.
+
+        scheduleHourMinute() does not exist on 1.5.5, and on 1.7.0 it is
+        sugar over a method all three have::
+
+            def scheduleHourMinute(self, profile_id=None):
+                the_time = self.scheduleTime(profile_id)
+                return (the_time // 100, the_time % 100)
+
+        So the arithmetic is done here, over scheduleTime(), rather than
+        depending on which engine wrapped it. Returns None when even that
+        is unavailable, which the callers already handle.
+        """
+        if self.cfg is None:
+            return None
+        wrapper = getattr(self.cfg, 'scheduleHourMinute', None)
+        if wrapper is not None:
+            try:
+                hour, minute = wrapper()
+                return int(hour), int(minute)
+            except Exception as problem:  # noqa: BLE001
+                logger.debug(f'scheduleHourMinute failed: {problem}')
+        reader = getattr(self.cfg, 'scheduleTime', None)
+        if reader is None:
+            return None
+        try:
+            stamp = int(reader())
+        except Exception as problem:      # noqa: BLE001
+            logger.debug(f'scheduleTime failed: {problem}')
+            return None
+        return stamp // 100, stamp % 100
+
     def automation_supported(self):
         """Whether the loaded core can install the schedule for this mode."""
         try:
@@ -1367,6 +1416,12 @@ class Backend:
             return True
         if mode in ('DISABLED', 'UDEV'):
             return True
+        # The question in the name, both halves of it. A crontab binary
+        # with an engine that cannot write to it is not support, and
+        # answering True there is how Debian spent three releases
+        # accepting schedules it never installed (#301).
+        if self._automation_installer() is None:
+            return False
         return bool(shutil.which('crontab') or shutil.which('fcrontab'))
 
     def apply_automation(self):
@@ -1383,7 +1438,12 @@ class Backend:
                 self.last_automation_error = 'no crontab installed'
                 return False
             try:
-                self.cfg.setup_automation()
+                installer = self._automation_installer()
+                if installer is None:
+                    self.last_automation_error = (
+                        'this engine has no way to install a schedule')
+                    return False
+                installer()
             except Exception as exc:      # noqa: BLE001
                 self.last_automation_error = str(exc)
                 return False
@@ -2865,17 +2925,34 @@ def cron_line_runs_profile(line, profile_id):
     error) was reported as scheduled because the first profile's line was
     still there, and no copy of the second ever ran.
 
-    The core writes `--profile <id>` only for profiles other than the first
+    The core writes the argument only for profiles other than the first
     (config.py:_cron_cmd), so for profile 1 the line is the one *without*
-    that argument. Matching `--profile 1` instead, as the obvious fix would,
-    never matches anything.
+    it. Matching an argument that says `1` instead, as the obvious fix
+    would, never matches anything.
+
+    The spelling of that argument is not the same on every engine::
+
+        1.5.5   cmd += '--profile-id %s ' % profile_id
+        1.7.0   cmd += '--profile %s ' % profile_id
+        2.0     cmd += '--profile %s ' % profile_id
+
+    This used to look for `--profile` followed by `=` or a space, which
+    `-id` is neither. Correct on the engine this is developed against and
+    blind on the one Debian ships, where half the answers were wrong: a
+    scheduled second profile reported as unscheduled, and an unscheduled
+    first profile reported as scheduled the moment any other profile had
+    a line, since a line whose profile argument cannot be read looks
+    exactly like a line that names none (#302). Both spellings are
+    accepted, rather than the one belonging to a detected version, for
+    the reason #248 exists.
     """
     low = (line or '').strip().lower()
     if not low or low.startswith('#'):
         return False
     if 'backintime' not in low or 'backup' not in low:
         return False
-    found = re.search(r'--profile[=\s]+[\'"]?(\S+?)[\'"]?(?:\s|$)', low)
+    found = re.search(r'--profile(?:-id)?[=\s]+[\'"]?(\S+?)[\'"]?(?:\s|$)',
+                      low)
     wanted = str(profile_id or '1')
     if wanted != '1':
         return found is not None and found.group(1) == wanted

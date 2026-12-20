@@ -29,7 +29,7 @@ case "$kind" in
         install_cmd='apt-get update -qq
             apt-get install -y -qq --no-install-recommends \
                 /pkg/$(cd /pkg && ls *.deb) xvfb xauth x11-utils dbus-x11 \
-                adwaita-icon-theme gocryptfs fuse3 >/dev/null'
+                adwaita-icon-theme gocryptfs fuse3 cron >/dev/null'
         ;;
     rpm)
         image=${IMAGE:-docker.io/library/fedora:latest}
@@ -39,7 +39,7 @@ case "$kind" in
         # carry it (xorg-x11-utils) is gone from Fedora 45.
         install_cmd='dnf install -y -q /pkg/$(cd /pkg && ls *.rpm) \
             xorg-x11-server-Xvfb xorg-x11-xauth /usr/bin/xwininfo dbus-x11 \
-            adwaita-icon-theme gocryptfs fuse3 >/dev/null'
+            adwaita-icon-theme gocryptfs fuse3 cronie >/dev/null'
         ;;
     arch)
         # The package that has actually been published, and the one #236
@@ -73,7 +73,7 @@ case "$kind" in
                 >/dev/null
             pacman -S --noconfirm --needed xorg-server-xvfb \
                 xorg-xauth xorg-xwininfo dbus adwaita-icon-theme gocryptfs \
-                fuse3 >/dev/null'
+                fuse3 cronie >/dev/null'
         ;;
     arch-aur)
         # Same package, the other engine. Everything verified so far on
@@ -103,7 +103,7 @@ case "$kind" in
             pacman -U --noconfirm /pkg/*.pkg.tar.zst >/dev/null
             pacman -S --noconfirm --needed xorg-server-xvfb \
                 xorg-xauth xorg-xwininfo dbus adwaita-icon-theme gocryptfs \
-                fuse3 >/dev/null'
+                fuse3 cronie >/dev/null'
         ;;
     *)
         echo "usage: $0 deb|rpm|arch|arch-aur" >&2
@@ -509,6 +509,117 @@ print('CRYPT_FALLBACK_OK')
 print('CRYPT_OK')
 CRYPT
 python3 /tmp/crypt.py
+
+echo \"--- a schedule, asked of crontab rather than of the app\"
+# The sixth gate (#301). The five above install the package, start it,
+# load the engine, copy a file and encrypt one - everything except the
+# thing that makes this a backup application rather than a file copier.
+# A backup you have to remember to ask for is not a backup.
+#
+# Debian went three releases accepting schedules it never installed: the
+# app wrote the crontab through setup_automation(), a name 1.5.5 does not
+# have, caught the AttributeError and filed it in last_automation_error.
+# Nothing failed loudly and no copy ever ran on its own.
+#
+# So the question is put to crontab, with a check written here rather
+# than with the app's own parser - the app reporting on itself is what
+# said True on Debian for three releases, and the parser had its own bug
+# underneath (#302).
+# Same rule as every block above: no escape sequences in this source.
+cat > /tmp/sched.py <<'SCHED'
+import pathlib
+import re
+import shutil
+import subprocess
+import sys
+
+sys.argv = ['backintime-gnome']
+sys.path.insert(0, '$libdir')
+
+from bitgnome import backend
+
+backend._locate_common()
+cfg_names = ('setup_automation', 'setupCron', 'scheduleHourMinute',
+             'scheduleTime')
+
+crontab = shutil.which('crontab') or shutil.which('fcrontab')
+print('a crontab binary exists:', crontab)
+
+store = backend.Backend()
+if store.cfg is None:
+    raise SystemExit('the engine did not load, so nothing below is a test')
+for name in cfg_names:
+    print('the engine has', name + ':', hasattr(store.cfg, name))
+
+if store._automation_installer() is None:
+    # An engine with no way to write a crontab at all. The app has to say
+    # so instead of offering the setting, which is the other half of the
+    # same bug.
+    print('this engine cannot install a schedule')
+    if store.automation_supported():
+        raise SystemExit('the app offers a schedule it cannot install')
+    print('SCHED_DECLINED_CLEANLY')
+    print('SCHED_OK')
+    raise SystemExit(0)
+
+source = pathlib.Path('/tmp/sched-source')
+source.mkdir(parents=True, exist_ok=True)
+(source / 'a-file.txt').write_text('something worth copying')
+destination = pathlib.Path('/tmp/sched-dest')
+destination.mkdir(parents=True, exist_ok=True)
+
+profile = store.create_profile('scheduled')
+store.set_current_profile(profile)
+store.set_destination_path(str(destination))
+store.cfg.setInclude([(str(source), 0)])
+store.cfg.save()
+print('profile under test:', store.current_profile())
+
+# Every day at 13:45: the most ordinary schedule a person sets.
+store.cfg.setScheduleMode(20)
+store.cfg.setScheduleTime(1345)
+store.cfg.save()
+print('the app can schedule:', store.automation_supported())
+print('the time it reads back:', store.schedule_hour_minute())
+if store.schedule_hour_minute() != (13, 45):
+    raise SystemExit('the scheduled time does not survive being read, so '
+                     'opening the settings would overwrite it')
+
+installed = store.apply_automation()
+print('apply_automation returned:', installed)
+print('and reported:', repr(store.last_automation_error))
+
+listing = subprocess.run([crontab, '-l'], capture_output=True, text=True)
+lines = [line for line in listing.stdout.splitlines()
+         if 'backintime' in line and not line.strip().startswith('#')]
+print('backintime lines in the real crontab:', len(lines))
+for line in lines:
+    print('  ', line)
+if not lines:
+    raise SystemExit('no scheduled backup was installed, so the app takes '
+                     'copies only when a person remembers to ask')
+
+# Independent of the app: this profile is not the first one, so the
+# engine names it on the line, under whichever of the two spellings that
+# engine uses.
+wanted = str(store.current_profile())
+named = [line for line in lines
+         if re.search('--profile(-id)?[= ]+' + re.escape(wanted) + '($| )',
+                      line)]
+print('lines naming profile', wanted + ':', len(named))
+if not named:
+    raise SystemExit('the crontab holds a backintime line that is not this '
+                     'profile, so this profile still never runs')
+if not installed:
+    raise SystemExit('the schedule was installed and the app denies it, '
+                     'which is what the user is shown')
+if store.last_automation_error:
+    raise SystemExit('the app reported a problem for a schedule that is '
+                     'correctly installed')
+print('SCHED_INSTALLED_OK')
+print('SCHED_OK')
+SCHED
+python3 /tmp/sched.py
 
 echo \"--- the app starts and opens a window\"
 cat > /tmp/start.py <<'START'

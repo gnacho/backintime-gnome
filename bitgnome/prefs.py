@@ -575,10 +575,13 @@ class PreferencesWindow(Adw.PreferencesWindow):
 
         # Hour of the day. Only read by the core for DAY, WEEK, MONTH and
         # YEAR (config.scheduleTime's own note).
-        try:
-            hour, minute = cfg.scheduleHourMinute()
-        except Exception:  # noqa: BLE001
-            hour, minute = 0, 0
+        # Through the backend, which reads scheduleTime() where the newer
+        # scheduleHourMinute() is missing. Falling back to 00:00 here
+        # meant that on Debian opening this page showed midnight for a
+        # schedule set to any other time, and saving wrote midnight back:
+        # the setting was lost by looking at it (#301).
+        when = self.backend.schedule_hour_minute()
+        hour, minute = when if when else (0, 0)
         self.schedule_time_row = Adw.ActionRow(title=_('Hora'))
         self.schedule_hour_spin = Gtk.SpinButton(
             adjustment=Gtk.Adjustment(value=hour, lower=0, upper=23,

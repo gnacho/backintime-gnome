@@ -52,6 +52,7 @@ CHECKS = [
     [sys.executable, 'tests/test_legacy_gocryptfs_mount.py'],
     [sys.executable, 'tests/test_cron_status.py'],
     [sys.executable, 'tests/test_cron_profile.py'],
+    [sys.executable, 'tests/test_schedule_on_old_engines.py'],
     [sys.executable, 'tests/test_schedule_controls.py'],
     [sys.executable, 'tests/test_destination.py'],
     [sys.executable, 'tests/test_no_duplicates.py'],
