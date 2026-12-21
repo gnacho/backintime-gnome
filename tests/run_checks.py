@@ -74,6 +74,7 @@ CHECKS = [
     [sys.executable, 'tests/test_delete_and_created.py'],
     [sys.executable, 'tests/test_app_actions.py'],
     [sys.executable, 'tests/test_app_smoke.py'],
+    [sys.executable, 'tests/test_display_guard.py'],
     [sys.executable, 'tests/test_snapshot_name.py'],
     [sys.executable, 'tests/test_stop_timers.py'],
     [sys.executable, 'tests/test_main_thread_work.py'],
@@ -120,6 +121,14 @@ CHECKS = [
     [sys.executable, 'tests/test_timeline_geometry.py'],
     [sys.executable, '-m', 'compileall', '-q', 'bitgnome'],
 ]
+
+# Before anything opens a window. The suite draws on whatever display GTK
+# finds, and finding the developer's own is both silent and expensive: it
+# took the session down twice before the check existed (#336).
+sys.path.insert(0, str(ROOT / 'tests'))
+from display_guard import refuse_unless_isolated  # noqa: E402
+
+refuse_unless_isolated()
 
 # The premise suites read the older engines from a cache, which this
 # fills once per checkout. Done here rather than inside the tests so that

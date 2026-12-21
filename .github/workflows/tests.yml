@@ -83,5 +83,13 @@ jobs:
         run: runuser -u builder -- python tests/fetch_engine_sources.py
 
       # GTK needs a display: the suite builds real windows and dialogs.
+      # GDK_BACKEND=x11 is what actually pins the backend to the Xvfb -
+      # DISPLAY is inert on Wayland and unsetting WAYLAND_DISPLAY is too,
+      # since GDK finds the socket by its default name. This runner has no
+      # compositor, so it is the same command either way; it matches what
+      # tests/display_guard.py tells a developer to run, which is the
+      # point (#336).
       - name: Run the regression suite
-        run: runuser -u builder -- xvfb-run -a python tests/run_checks.py
+        run: >-
+          runuser -u builder -- xvfb-run -a env GDK_BACKEND=x11
+          python tests/run_checks.py
