@@ -15,8 +15,12 @@ from . import ui  # noqa: E402
 from .i18n import _  # noqa: E402
 from .settings_sheet import MODE_LABELS  # noqa: E402
 
-def mode_lists():
+def mode_lists(cfg=None):
     """A fresh (mode ids, labels) pair for one window.
+
+    The config travels with the question: the modes a core implements live
+    in ``cfg.SNAPSHOT_MODES``, an instance attribute, so asking without it
+    falls back to coarser markers (see ``backend.core_modes``).
 
     These used to be module globals that _mode_index() appended to. The
     combo model is built from the labels once, while the appends happen
@@ -24,7 +28,7 @@ def mode_lists():
     in the same session and _on_mode_changed() indexed the list with the
     row's selection. Per window, there is nothing to drift from.
     """
-    return _backend.snapshot_modes()
+    return _backend.snapshot_modes(cfg)
 
 
 # Resolved at import time on purpose: this is a base class, so there is no
@@ -50,7 +54,7 @@ class PreferencesWindow(_BASE):
         self.cfg = app.backend.cfg
         # How many rows each group actually got: see _add_if_filled().
         self._group_rows = {}
-        self._modes, self._mode_labels = mode_lists()
+        self._modes, self._mode_labels = mode_lists(self.cfg)
         from bitgnome import ui as _ui
         _ui.apply_theme(self)
 
@@ -253,7 +257,10 @@ class PreferencesWindow(_BASE):
         try:
             return self._mode_labels[self._modes.index(mode)]
         except (ValueError, IndexError):
-            return str(mode)
+            # A mode that is no longer offered is still a mode a profile
+            # can be in, and the row has to name it rather than print the
+            # config value (#333).
+            return _backend.snapshot_mode_label(mode)
 
     def _fill_profiles(self, group=None):
         """(Re)build one row per profile, in place."""
@@ -769,12 +776,13 @@ class PreferencesWindow(_BASE):
         the list or the selection stops meaning the same thing.
         """
         if mode and mode not in self._modes:
+            label = _backend.snapshot_mode_label(mode)
             self._modes.append(mode)
-            self._mode_labels.append(mode)
+            self._mode_labels.append(label)
             row = getattr(self, 'mode_row', None)
             model = row.get_model() if row is not None else None
             if model is not None:
-                model.append(mode)
+                model.append(label)
         return self._modes.index(mode) if mode in self._modes else 0
 
     def _on_mode_changed(self, row, *_args):

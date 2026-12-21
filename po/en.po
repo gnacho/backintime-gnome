@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.3.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 20:42+0100\n"
+"POT-Creation-Date: 2026-12-21 18:49+0100\n"
 "PO-Revision-Date: 2026-11-14 09:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: English\n"
@@ -92,20 +92,20 @@ msgstr ""
 "have installed. Unencrypted backups work as usual."
 
 #: bitgnome/backend.py
-msgid "Local cifrado (encfs)"
-msgstr "Encrypted local (encfs)"
-
-#: bitgnome/backend.py
-msgid "SSH cifrado (encfs)"
-msgstr "Encrypted SSH (encfs)"
-
-#: bitgnome/backend.py
 msgid "Local cifrado (gocryptfs)"
 msgstr "Encrypted local (gocryptfs)"
 
 #: bitgnome/backend.py
 msgid "SSH cifrado (gocryptfs)"
 msgstr "Encrypted SSH (gocryptfs)"
+
+#: bitgnome/backend.py
+msgid "Local cifrado (EncFS, heredado)"
+msgstr "Local encrypted (EncFS, legacy)"
+
+#: bitgnome/backend.py
+msgid "SSH cifrado (EncFS, heredado)"
+msgstr "SSH encrypted (EncFS, legacy)"
 
 #: bitgnome/backend.py bitgnome/prefs.py
 msgid "horas"

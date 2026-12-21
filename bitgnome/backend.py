@@ -305,15 +305,100 @@ def create_mount_manager(cfg, mode, password=None):
         mount, cfg, password=password)
 
 
-def snapshot_modes():
-    """(mode ids, labels) offered by the loaded core."""
+def _mode_labels():
+    """Every snapshot mode this app can name, in the order it shows them.
+
+    Separate from what it *offers*: a profile already configured in a mode
+    the app no longer offers still has to be named in the interface, and
+    naming it ``local_encfs`` in a row that reads like a label is how the
+    profile list ended up showing a raw config value.
+    """
+    return {
+        'local': 'Local',
+        'ssh': 'SSH',
+        'local_gocryptfs': _('Local cifrado (gocryptfs)'),
+        'ssh_gocryptfs': _('SSH cifrado (gocryptfs)'),
+        'local_encfs': _('Local cifrado (EncFS, heredado)'),
+        'ssh_encfs': _('SSH cifrado (EncFS, heredado)'),
+    }
+
+
+def snapshot_mode_label(mode):
+    """The name for a mode id, offered or not, or the id itself."""
+    return _mode_labels().get(str(mode), str(mode))
+
+
+# Modes this app declines to offer for a new or changed profile, whatever
+# the core says. EncFS is not a taste: upstream finished removing it
+# (bit-team/backintime#1734, PR #2492) and the 2.0 core deletes those
+# profiles at startup, so offering the format would mean handing someone a
+# destination whose only future is being deleted by their next upgrade.
+# Existing EncFS profiles are still read, named and restored from.
+_NEVER_OFFERED = ('encfs',)
+
+
+def core_modes(cfg=None):
+    """Every snapshot mode the loaded core implements, by id.
+
+    Asked of the core's own table, because that table is the only place
+    where the answer is complete: 1.7.0 implements ``local_gocryptfs`` and
+    not ``ssh_gocryptfs``, and no class marker says so.
+
+    ``SNAPSHOT_MODES`` is built inside ``Config.__init__`` in all three
+    engines (measured in 1.5.5, 1.7.0 and 2.0.0-rc2), so it needs an
+    instance. Without one - the core failed to load, or a caller that has
+    no config - the class markers answer as before, minus the SSH
+    gocryptfs mode, which cannot be told apart that way.
+    """
+    table = getattr(cfg, 'SNAPSHOT_MODES', None)
+    if isinstance(table, dict) and table:
+        return list(table)
+    ids = ['local', 'ssh']
     if supports_encfs():
-        return (['local', 'ssh', 'local_encfs', 'ssh_encfs'],
-                ['Local', 'SSH', _('Local cifrado (encfs)'),
-                 _('SSH cifrado (encfs)')])
-    return (['local', 'ssh', 'local_gocryptfs', 'ssh_gocryptfs'],
-            ['Local', 'SSH', _('Local cifrado (gocryptfs)'),
-             _('SSH cifrado (gocryptfs)')])
+        ids += ['local_encfs', 'ssh_encfs']
+    if supports_gocryptfs():
+        ids.append('local_gocryptfs')
+    return ids
+
+
+def _core_deprecates(cfg, mode):
+    """True when the core's own table marks the mode as deprecated.
+
+    1.7.0 labels its gocryptfs mode ``DEPRECATED - Local encrypted (via
+    gocryptfs forward mount)`` and both EncFS modes the same way. That is
+    the core telling the frontends not to offer it, and it is cheaper to
+    read than to track upstream's plans: 1.5.5 marks nothing, 2.0.0-rc2
+    marks nothing.
+    """
+    table = getattr(cfg, 'SNAPSHOT_MODES', None)
+    if not isinstance(table, dict):
+        return False
+    entry = table.get(mode)
+    if not isinstance(entry, (tuple, list)) or len(entry) < 2:
+        return False
+    return str(entry[1]).strip().upper().startswith('DEPRECATED')
+
+
+def snapshot_modes(cfg=None):
+    """(mode ids, labels) this app offers for a new or changed profile.
+
+    The intersection of what the core implements and what this app can
+    actually drive, minus the formats nobody should be given. Offering a
+    mode the app cannot carry through is the bug of #274, and offering one
+    the core marks deprecated is the same mistake pointed the other way.
+    """
+    labels = _mode_labels()
+    available = core_modes(cfg)
+    ids = []
+    for mode in labels:
+        if mode not in available:
+            continue
+        if any(marker in mode for marker in _NEVER_OFFERED):
+            continue
+        if _core_deprecates(cfg, mode):
+            continue
+        ids.append(mode)
+    return (ids, [labels[mode] for mode in ids])
 
 
 def _list_snapshots_needs_mount_path():
@@ -1123,7 +1208,7 @@ class Backend:
         # user got ModuleNotFoundError instead of the explanation.
         if self.cfg is None:
             raise RuntimeError(self.error or _('Núcleo no disponible'))
-        if 'ssh_gocryptfs' not in snapshot_modes()[0]:
+        if 'ssh_gocryptfs' not in core_modes(self.cfg):
             raise RuntimeError(
                 _('Este núcleo de Back In Time no admite SSH cifrado con '
                   'Gocryptfs'))

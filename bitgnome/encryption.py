@@ -151,7 +151,7 @@ class EncryptionSetupDialog(Adw.Window):
         # has the mode: 1.6.x has no ssh_gocryptfs, and an app that offers a
         # destination the core cannot write is worse than one that does not.
         self.remote_supported = (
-            'ssh_gocryptfs' in _backend.snapshot_modes()[0]
+            'ssh_gocryptfs' in _backend.core_modes(self.backend.cfg)
             and (not self.existing or 'ssh' in mode))
         self.remote = Gtk.Switch(valign=Gtk.Align.CENTER)
         # ``remote`` is what the caller asked for (the mode picked in the

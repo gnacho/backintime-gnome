@@ -23,8 +23,18 @@ Gocryptfs llegó durante la serie 1.x, no con la 2.0, y 1.7.0 lo ofrece sobre
 rutas locales pero no sobre SSH, así que la interfaz le pregunta al núcleo qué
 implementa y nunca compara versiones.
 
-La interfaz detecta el núcleo al arrancar: ofrece los modos de instantánea que
-el núcleo soporta, monta el destino con el gestor de montajes de 2.0 cuando
+Lo que la interfaz ofrece para un perfil **nuevo** es más estrecho que esa tabla,
+y a propósito: los modos que el núcleo implementa, menos los que no sabe
+conducir, menos EncFS, menos lo que el propio núcleo etiqueta como `DEPRECATED`
+en su tabla. Upstream terminó de retirar EncFS
+([#1734](https://github.com/bit-team/backintime/issues/1734)) y el núcleo 2.0
+borra esos perfiles al arrancar; 1.7.0 marca su propio modo gocryptfs como un
+montaje directo obsoleto. Así que en un núcleo 1.x un perfil nuevo es local o
+SSH. Los perfiles EncFS existentes se siguen listando, nombrando y restaurando:
+quitar un formato de la oferta no es lo mismo que abandonar a quien ya lo usa.
+
+La interfaz detecta el núcleo al arrancar: monta el destino con el gestor de
+montajes de 2.0 cuando
 existe y carga la configuración con el propio ayudante de línea de órdenes del
 núcleo, para que 2.0 pueda migrar perfiles de versiones anteriores. Los perfiles
 Gocryptfs necesitan el binario `gocryptfs` instalado.

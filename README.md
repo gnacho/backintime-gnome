@@ -22,8 +22,18 @@ Gocryptfs arrived during the 1.x series rather than with 2.0, and 1.7.0 offers i
 over local paths but not over SSH, so the frontend asks the core what it
 implements and never compares versions.
 
-The core is detected at startup: the frontend exposes the snapshot modes the core
-offers, mounts the destination through the 2.0 mount manager when it exists, and
+What the frontend offers for a **new** profile is narrower than that table, on
+purpose: the modes the core implements, minus the ones it cannot drive, minus
+EncFS, minus anything the core labels `DEPRECATED` in its own table. Upstream
+finished removing EncFS ([#1734](https://github.com/bit-team/backintime/issues/1734))
+and the 2.0 core deletes those profiles at startup, and 1.7.0 marks its own
+gocryptfs mode as a deprecated forward mount, so on a 1.x core a new profile is
+local or SSH. Existing EncFS profiles are still listed, named and restored from:
+removing a format from the offer is not the same as dropping the people already
+using it.
+
+The core is detected at startup: the frontend mounts the destination through the
+2.0 mount manager when it exists, and
 loads the config with the core's own CLI helper so that 2.0 can migrate profiles
 from older versions. Gocryptfs profiles need the `gocryptfs` binary installed.
 
