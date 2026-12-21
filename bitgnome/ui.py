@@ -6,7 +6,7 @@ import gi
 
 gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
-from gi.repository import Adw, Gdk, GLib, Gtk, Pango  # noqa: E402
+from gi.repository import Adw, Gdk, GLib, GObject, Gtk, Pango  # noqa: E402
 
 from bitgnome.i18n import _, ngettext  # noqa: E402
 
@@ -213,6 +213,20 @@ def segmented(options, current, on_change):
     return box
 
 
+def alert_class():
+    """``Adw.AlertDialog`` where libadwaita has it, ``Adw.MessageDialog``
+    where it does not.
+
+    Sixteen call sites ask for this, so it is worth being exact about why
+    it is a function and not a module constant: ``bitgnome.ui`` is
+    imported before the tests get a chance to substitute either class, and
+    a constant resolved at import time cannot be intercepted afterwards.
+    Asking each time also means one suite can pretend to be libadwaita 1.2
+    without the rest of the run inheriting it.
+    """
+    return getattr(Adw, 'AlertDialog', Adw.MessageDialog)
+
+
 def about_class():
     """``Adw.AboutDialog`` where libadwaita has it, ``Adw.AboutWindow`` where
     it does not.
@@ -256,14 +270,61 @@ def present_dialog(dialog, parent, modal=True):
     return dialog
 
 
+def dismiss(dialog):
+    """Take a dialog off the screen without asking it anything.
+
+    Used from inside a response handler, where the dialog has already
+    answered and the only thing left is for it to go away. ``close()`` is
+    the wrong call there: on both classes it emits a response, so a
+    handler that closed its own dialog would be answered twice.
+
+    ``Adw.MessageDialog`` is a window and is torn down with ``destroy()``,
+    which ``Adw.AlertDialog`` does not have at all - it is not a window:
+
+        AttributeError: 'AlertDialog' object has no attribute 'destroy'
+
+    That would have been an exception on the path where someone quits
+    while a backup is running, on every libadwaita from 1.5 up, which is
+    all of them but Debian 12's. The matching call there is
+    ``force_close()``, and asking the object which one it has keeps both
+    working (#316).
+
+    The two do not behave the same, though, which is the part worth
+    writing down - measured, with a handler connected:
+
+        MessageDialog.destroy()      emits nothing
+        AlertDialog.force_close()    emits the close response
+
+    So closing one of the new dialogs from outside its own handler would
+    answer it on the way out. Here that is the path where a backup
+    finishes while the "quit when it is done" question is still on
+    screen: the question is taken away, and a bare ``force_close()``
+    would then deliver a ``cancel`` to the handler and undo the quit the
+    user had already asked for. The response is blocked for the duration
+    so that taking a dialog away stays silent on both.
+    """
+    closer = getattr(dialog, 'force_close', None)
+    if closer is None:
+        dialog.destroy()
+        return
+    signal_id = GObject.signal_lookup('response', type(dialog))
+    GObject.signal_handlers_block_matched(
+        dialog, GObject.SignalMatchType.ID, signal_id, 0, None, None, None)
+    try:
+        closer()
+    finally:
+        GObject.signal_handlers_unblock_matched(
+            dialog, GObject.SignalMatchType.ID, signal_id, 0, None, None,
+            None)
+
+
 def confirm(parent, heading, body, label, on_confirm, on_cancel=None):
     """Ask before accepting something the user probably did not mean.
 
     Shared so the three destination choosers warn with the same words
     instead of each one inventing its own, or none of them warning at all.
     """
-    dialog = Adw.MessageDialog(transient_for=parent, modal=True,
-                               heading=heading, body=body)
+    dialog = alert_class()(heading=heading, body=body)
     dialog.add_response('cancel', _('Cancelar'))
     dialog.add_response('confirm', label)
     dialog.set_response_appearance('confirm',
@@ -281,8 +342,7 @@ def confirm(parent, heading, body, label, on_confirm, on_cancel=None):
             on_cancel()
 
     dialog.connect('response', on_response)
-    dialog.present()
-    return dialog
+    return present_dialog(dialog, parent)
 
 
 def ask_name(parent, heading, body, value, label, on_name):
@@ -293,8 +353,7 @@ def ask_name(parent, heading, body, value, label, on_name):
     still in it. Retyping a name because one character was wrong is the
     kind of thing that makes people give up on renaming anything.
     """
-    dialog = Adw.MessageDialog(transient_for=parent, modal=True,
-                               heading=heading, body=body)
+    dialog = alert_class()(heading=heading, body=body)
     entry = Gtk.Entry(hexpand=True)
     entry.set_text(value or '')
     entry.set_activates_default(True)
@@ -319,8 +378,7 @@ def ask_name(parent, heading, body, value, label, on_name):
             ask_name(parent, heading, problem, text, label, on_name)
 
     dialog.connect('response', on_response)
-    dialog.present()
-    return dialog
+    return present_dialog(dialog, parent)
 
 
 def ask_host_key(parent, host, fingerprints, on_trust):
@@ -332,8 +390,7 @@ def ask_host_key(parent, host, fingerprints, on_trust):
     passed ``StrictHostKeyChecking=accept-new``, which took the decision
     silently in favour of whoever answered the first connection.
     """
-    dialog = Adw.MessageDialog(
-        transient_for=parent, modal=True,
+    dialog = alert_class()(
         heading=_('¿Confiar en {host}?').format(host=host),
         body=_('Compara esta huella con la del servidor antes de '
                'aceptarla. Si no coincide, alguien puede estar '
@@ -352,8 +409,7 @@ def ask_host_key(parent, host, fingerprints, on_trust):
             on_trust()
 
     dialog.connect('response', answered)
-    dialog.present()
-    return dialog
+    return present_dialog(dialog, parent)
 
 
 def destination_warning(path, source):

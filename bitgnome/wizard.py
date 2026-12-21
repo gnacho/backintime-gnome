@@ -771,8 +771,7 @@ class FirstRunWizard(Adw.Window):
         if not self._running:
             self._notify()
             return False
-        dialog = Adw.MessageDialog(
-            transient_for=self, modal=True,
+        dialog = ui.alert_class()(
             heading=_('La primera copia sigue en marcha'),
             body=_('Si cierras ahora, la copia se quedará a medias.'))
         dialog.add_response('cancel', _('Cancelar'))
@@ -790,7 +789,7 @@ class FirstRunWizard(Adw.Window):
             self._stop_backup()
 
         dialog.connect('response', on_response)
-        dialog.present()
+        ui.present_dialog(dialog, self)
         return True
 
     def _toast(self, message):

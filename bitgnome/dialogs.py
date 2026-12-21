@@ -226,8 +226,7 @@ class RestoreDialog(Adw.Window):
             body += '\n\n' + _('Además has desactivado la copia de '
                                'seguridad de los archivos existentes, así '
                                'que no quedará ningún archivo .backup.')
-        dialog = Adw.MessageDialog(
-            transient_for=self, modal=True,
+        dialog = _ui.alert_class()(
             heading=_('¿Borrar los archivos que no están en la '
                       'instantánea?'),
             body=body)
@@ -241,9 +240,12 @@ class RestoreDialog(Adw.Window):
             'response',
             lambda _dlg, response: (self._do_restore(restore_to)
                                     if response == 'restore' else None))
-        # Kept so a test can answer it; nothing else reads it.
+        # Kept so a test can answer it; nothing else reads it. It matters
+        # more than usual here: this is the only confirmation standing
+        # between a click and deleting the user's files, so the suite
+        # answers this object rather than hunting for a window.
         self._delete_confirmation = dialog
-        dialog.present()
+        _ui.present_dialog(dialog, self)
 
     def _do_restore(self, restore_to):
         if self.on_confirm:

@@ -385,12 +385,16 @@ class MainWindow(Adw.ApplicationWindow):
         text = cron_fix_text(self._cron_status)
         if not text:
             return
-        dialog = Adw.MessageDialog(
-            transient_for=self, heading=_('Copias automáticas'), body=text)
+        dialog = ui.alert_class()(
+            heading=_('Copias automáticas'), body=text)
         dialog.add_css_class('rw-dialog')
         dialog.add_response('close', _('Cerrar'))
         dialog.set_default_response('close')
-        dialog.present()
+        # The only one of the sixteen that was never modal: this is the
+        # automatic backup schedule, read while looking at the window
+        # behind it. Making it modal here would be a behaviour change
+        # smuggled in behind a deprecation fix (#316).
+        ui.present_dialog(dialog, self, modal=False)
         self._cron_dialog = dialog
 
     def _build_hero(self):
@@ -1981,7 +1985,7 @@ class MainWindow(Adw.ApplicationWindow):
             state['closing'] = True
             dialog.close()
             if self._close_dialog is not None:
-                self._close_dialog.destroy()
+                ui.dismiss(self._close_dialog)
                 self._close_dialog = None
             def after():
                 """Read the result of the backup, off the main thread.
@@ -2067,8 +2071,7 @@ class MainWindow(Adw.ApplicationWindow):
             return False
         if self._close_dialog is not None:
             return True
-        dialog = Adw.MessageDialog(
-            transient_for=self, modal=True,
+        dialog = ui.alert_class()(
             heading=_('Hay una copia en curso'),
             body=_('Si sales ahora, la copia se quedará a medias.'))
         dialog.add_response('cancel', _('Cancelar'))
@@ -2080,7 +2083,7 @@ class MainWindow(Adw.ApplicationWindow):
         dialog.set_close_response('cancel')
         dialog.connect('response', self._on_close_response)
         self._close_dialog = dialog
-        dialog.present()
+        ui.present_dialog(dialog, self)
         return True
 
     def _foreign_backup_close(self):
@@ -2088,8 +2091,7 @@ class MainWindow(Adw.ApplicationWindow):
         its worker, so it can only ask or stop it."""
         if self._close_dialog is not None:
             return True
-        dialog = Adw.MessageDialog(
-            transient_for=self, modal=True,
+        dialog = ui.alert_class()(
             heading=_('Hay una copia en curso'),
             body=_('La está ejecutando el asistente. Si sales ahora se '
                    'quedará a medias.'))
@@ -2101,7 +2103,7 @@ class MainWindow(Adw.ApplicationWindow):
 
         def on_response(dlg, response):
             self._close_dialog = None
-            dlg.destroy()
+            ui.dismiss(dlg)
             if response != 'stop':
                 return
             self.backend.stop_snapshot()
@@ -2110,14 +2112,13 @@ class MainWindow(Adw.ApplicationWindow):
 
         dialog.connect('response', on_response)
         self._close_dialog = dialog
-        dialog.present()
+        ui.present_dialog(dialog, self)
         return True
 
     def _operation_close(self):
         if self._close_dialog is not None:
             return True
-        dialog = Adw.MessageDialog(
-            transient_for=self, modal=True,
+        dialog = ui.alert_class()(
             heading=_('Hay una operación en curso'),
             body=_('Se está ejecutando una {operation}. Si sales ahora '
                    'se quedará a medias.').format(operation=self._busy_label))
@@ -2131,7 +2132,7 @@ class MainWindow(Adw.ApplicationWindow):
 
         def on_response(dlg, response):
             self._close_dialog = None
-            dlg.destroy()
+            ui.dismiss(dlg)
             if response == 'cancel':
                 self._quit_when_done = False
                 return
@@ -2144,7 +2145,7 @@ class MainWindow(Adw.ApplicationWindow):
 
         dialog.connect('response', on_response)
         self._close_dialog = dialog
-        dialog.present()
+        ui.present_dialog(dialog, self)
         return True
 
     def _escalate_operation(self):
@@ -2166,7 +2167,7 @@ class MainWindow(Adw.ApplicationWindow):
 
     def _on_close_response(self, dialog, response):
         self._close_dialog = None
-        dialog.destroy()
+        ui.dismiss(dialog)
         if response == 'cancel':
             self._quit_when_done = False
             return
@@ -2445,8 +2446,7 @@ class MainWindow(Adw.ApplicationWindow):
         when = self.backend.snapshot_label(sid)
         label = ui.short_label(when) if isinstance(when, datetime.datetime) \
             else str(sid)
-        dialog = Adw.MessageDialog(
-            transient_for=self, modal=True,
+        dialog = ui.alert_class()(
             heading=_('Nombrar este punto en el tiempo'),
             body=_('Un punto con nombre no se elimina automáticamente por '
                    'antigüedad. Deja el nombre vacío para quitarle la '
@@ -2465,7 +2465,7 @@ class MainWindow(Adw.ApplicationWindow):
         dialog.set_close_response('cancel')
         self.name_entry = entry
         dialog.connect('response', self._on_name_response, sid, entry)
-        dialog.present()
+        ui.present_dialog(dialog, self)
 
     def _on_name_response(self, _dialog, response, sid, entry):
         if response != 'save':
@@ -2499,8 +2499,7 @@ class MainWindow(Adw.ApplicationWindow):
         when = self.backend.snapshot_label(sid)
         label = ui.short_label(when) if isinstance(when, datetime.datetime) \
             else str(sid)
-        dialog = Adw.MessageDialog(
-            transient_for=self, modal=True,
+        dialog = ui.alert_class()(
             heading=_('¿Eliminar este punto en el tiempo?'),
             body=_('Se eliminará permanentemente la instantánea del {label}. '
                    'Esta acción no se puede deshacer.').format(label=label))
@@ -2509,7 +2508,7 @@ class MainWindow(Adw.ApplicationWindow):
         dialog.set_response_appearance('delete',
                                        Adw.ResponseAppearance.DESTRUCTIVE)
         dialog.connect('response', self._on_delete_response, sid)
-        dialog.present()
+        ui.present_dialog(dialog, self)
 
     def _on_delete_response(self, _dialog, response, sid):
         if response != 'delete':

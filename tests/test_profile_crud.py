@@ -499,15 +499,23 @@ class AskNameTests(unittest.TestCase):
             def connect(self, _signal, handler):
                 self.handler = handler
 
-            def present(self):
-                pass
+            def present(self, parent=None):
+                # Optional because Adw.AlertDialog takes the parent here
+                # and Adw.MessageDialog took it in the constructor (#316).
+                self.parent = parent
 
             def close(self):
                 self.closed = True
 
-        patch = mock.patch.object(ui_module.Adw, 'MessageDialog', FakeDialog)
-        patch.start()
-        self.addCleanup(patch.stop)
+        # Both names: ui.alert_class() answers AlertDialog on libadwaita
+        # 1.5 and newer and MessageDialog on Debian 12, so patching only
+        # one leaves the suite opening real dialogs on whichever machine
+        # has the other.
+        for name in ('MessageDialog', 'AlertDialog'):
+            patch = mock.patch.object(ui_module.Adw, name, FakeDialog,
+                                      create=True)
+            patch.start()
+            self.addCleanup(patch.stop)
 
     def test_a_refused_name_is_asked_again_with_the_text_kept(self):
         seen = []

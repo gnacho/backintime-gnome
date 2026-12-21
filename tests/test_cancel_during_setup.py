@@ -107,12 +107,51 @@ class CancelTests(unittest.TestCase):
         return dialog, finished
 
     def warning(self, dialog):
-        """The message dialog a close attempt put on screen, if any."""
+        """The message dialog a close attempt put on screen, if any.
+
+        Asked two ways because the answer lives in two places since #316.
+        An Adw.AlertDialog is not a window, so it never appears among the
+        toplevels; it is presented inside its parent and Adw.Window knows
+        it as its visible dialog, a method that arrived in libadwaita 1.5
+        alongside the class itself. On Debian 12 the old Adw.MessageDialog
+        is still a toplevel with a transient parent, which is the second
+        branch.
+        """
+        visible = getattr(dialog, 'get_visible_dialog', None)
+        if visible is not None:
+            return visible()
         for window in Gtk.Window.get_toplevels():
             if isinstance(window, Adw.MessageDialog) and \
                     window.get_transient_for() is dialog:
                 return window
         return None
+
+    @staticmethod
+    def answer(warning, response):
+        """Press one of the warning's buttons, as the user would.
+
+        Adw.MessageDialog.response() is the old class's emitter and
+        Adw.AlertDialog does not have it, so each class is driven the way
+        it can be. Measured rather than guessed, because the two differ in
+        more than the method name:
+
+            MessageDialog.response('ok')   emits, dialog stays visible
+            AlertDialog.force_close()      emits the close response,
+                                           dialog is already gone when
+                                           the handler runs
+
+        Emitting the signal by hand on the new class is not equivalent and
+        made these tests fail: a presented Adw.Dialog keeps its parent
+        window from closing, so the setup window stayed open after the
+        warning had been answered - which is a fact about the toolkit, not
+        about the code under test. The old dialog is a separate toplevel
+        and never blocked anything, which is why nobody had to know this.
+        """
+        if hasattr(warning, 'force_close'):
+            warning.set_close_response(response)
+            warning.force_close()
+        else:
+            warning.response(response)
 
     def test_an_idle_dialog_closes_with_no_fuss(self):
         """The floor: the guard must not get in the way of Cancel."""
@@ -169,7 +208,7 @@ class CancelTests(unittest.TestCase):
         pump(0.4)
         warning = self.warning(dialog)
         self.assertIsNotNone(warning, 'no warning to answer')
-        warning.response('wait')
+        self.answer(warning, 'wait')
         pump(0.3)
         self.assertTrue(
             dialog._working,
@@ -194,7 +233,7 @@ class CancelTests(unittest.TestCase):
         pump(0.4)
         warning = self.warning(dialog)
         self.assertIsNotNone(warning, 'no warning to answer')
-        warning.response('close')
+        self.answer(warning, 'close')
         pump(0.5)
         self.assertFalse(
             dialog.get_visible(),

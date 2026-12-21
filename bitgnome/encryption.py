@@ -285,8 +285,7 @@ class EncryptionSetupDialog(Adw.Window):
         """
         if not self._working or self._abandoned:
             return False
-        dialog = Adw.MessageDialog(
-            transient_for=self, modal=True,
+        dialog = ui.alert_class()(
             heading=_('El cifrado ya se está preparando'),
             body=_('Cerrar ahora no lo deshace: el almacén cifrado se está '
                    'creando y el perfil se va a quedar cifrado igualmente. '
@@ -304,7 +303,7 @@ class EncryptionSetupDialog(Adw.Window):
             self.close()
 
         dialog.connect('response', on_response)
-        dialog.present()
+        ui.present_dialog(dialog, self)
         return True
 
     def remote_wanted(self):

@@ -153,14 +153,13 @@ class PreferencesWindow(Adw.PreferencesWindow):
         except Exception as exc:  # noqa: BLE001
             # Silent failures left the screen showing a value the config
             # never got.
-            dialog = Adw.MessageDialog(
-                transient_for=self, modal=True,
+            dialog = ui.alert_class()(
                 heading=_('No se pudo guardar la configuración'),
                 body=_('El cambio se ve en pantalla pero no se ha guardado: '
                        '{error}').format(error=exc))
             dialog.add_response('close', _('Cerrar'))
             dialog.set_default_response('close')
-            dialog.present()
+            ui.present_dialog(dialog, self)
             self._save_dialog = dialog
             return False
 
@@ -780,11 +779,10 @@ class PreferencesWindow(Adw.PreferencesWindow):
             # not ask for.
             problem = _backend.Backend.encryption_side_problem(current, mode)
             if problem:
-                dialog = Adw.MessageDialog(
-                    transient_for=self, modal=True,
+                dialog = ui.alert_class()(
                     heading=_('Cambiar el cifrado de sitio'), body=problem)
                 dialog.add_response('close', _('Cerrar'))
-                dialog.present()
+                ui.present_dialog(dialog, self)
                 return
             from .encryption import EncryptionSetupDialog
             # The mode is not written here: an encrypted profile needs a
@@ -799,14 +797,13 @@ class PreferencesWindow(Adw.PreferencesWindow):
             # Only EncFS can get here now, and only on a 1.x core: 2.0
             # deletes those profiles at startup.
             row.set_selected(self._mode_index(current))
-            dialog = Adw.MessageDialog(
-                transient_for=self, modal=True,
+            dialog = ui.alert_class()(
                 heading=_('Cifrado EncFS'),
                 body=_('Este modo necesita un flujo guiado que todavía no está '
                        'disponible. Usa Gestionar perfiles con un perfil '
                        'existente o crea uno nuevo antes de cambiar el modo.'))
             dialog.add_response('close', _('Cerrar'))
-            dialog.present()
+            ui.present_dialog(dialog, self)
             return
         self.cfg.setSnapshotsMode(mode)
         self._save()
@@ -860,11 +857,10 @@ class PreferencesWindow(Adw.PreferencesWindow):
               'un perfil nuevo para conservar las copias anteriores.'))
 
     def _destination_problem(self, message):
-        dialog = Adw.MessageDialog(
-            transient_for=self, modal=True,
+        dialog = ui.alert_class()(
             heading=_('No se pudo cambiar el destino'), body=message)
         dialog.add_response('ok', _('Entendido'))
-        dialog.present()
+        ui.present_dialog(dialog, self)
 
     def _restore_destination_entry(self):
         """Put the entry back on the destination that is actually stored."""
