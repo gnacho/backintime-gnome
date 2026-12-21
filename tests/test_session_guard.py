@@ -443,10 +443,19 @@ class AdviceTests(unittest.TestCase):
         import tempfile
         handle = tempfile.NamedTemporaryFile(
             'w', suffix='.py', prefix='rewind-probe-', delete=False)
+        # The verdict is reached in the child, not here. Its Xvfb dies with
+        # it, and xvfb_displays() reads /proc, so judging the answer
+        # afterwards asks whether a server that has already exited is
+        # running: master went red on exactly that (#346), while passing
+        # locally because an Xvfb from an earlier run happened to still
+        # hold the same display number. Borrowed evidence, again.
         handle.write('import sys\n'
                      'sys.path.insert(0, %r)\n'
                      'import session_guard\n'
-                     'print(*session_guard.probe_display())\n'
+                     'kind, name = session_guard.probe_display()\n'
+                     'verdict = session_guard.verdict(\n'
+                     '    kind, name, session_guard.xvfb_displays())\n'
+                     'print(kind, name, verdict if verdict else "-")\n'
                      % str(ROOT / 'tests'))
         handle.close()
         self.addCleanup(os.unlink, handle.name)
@@ -461,16 +470,15 @@ class AdviceTests(unittest.TestCase):
         result = subprocess.run(command, cwd=ROOT, capture_output=True,
                                 text=True, env=env)
         self.assertEqual(result.returncode, 0, result.stderr[-400:])
-        reported = result.stdout.strip().splitlines()[-1].split()
+        reported = result.stdout.strip().splitlines()[-1].split(None, 2)
         self.assertEqual(
             reported[0], 'X11Display',
             'the invocation this guard recommends did not reach an X '
             'display: %r' % result.stdout)
-        self.assertIsNone(
-            session_guard.verdict(reported[0], reported[1],
-                                  session_guard.xvfb_displays()),
+        self.assertEqual(
+            reported[2], '-',
             'the guard would refuse the very command it tells people to '
-            'use: %r' % reported)
+            'use: %s' % reported[2])
 
 
     def test_the_invocation_it_prints_really_isolates_the_bus(self):
