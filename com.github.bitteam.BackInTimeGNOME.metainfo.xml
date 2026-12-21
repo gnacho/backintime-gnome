@@ -80,6 +80,24 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="0.6.0" date="2026-12-21">
+      <description>
+        <p>On Debian 12 and Ubuntu 22.04 the application installed and then
+           did not start: the window never appeared and nothing explained
+           why. It asked those systems for parts of GNOME they do not
+           have, while saying it only needed older ones, so the package
+           installed happily and the application stopped before drawing
+           anything. It now says what it actually needs, so those systems
+           either get a version that works or are told plainly that this
+           one is not for them.</p>
+        <p>Dialogs now follow the current GNOME style on systems new
+           enough to have it. Asking a question, showing the preferences
+           or opening the about box appears attached to the window it came
+           from instead of floating in a separate one, which also means
+           they can no longer end up behind it. Older systems keep the
+           previous appearance, and nothing was dropped to do this.</p>
+      </description>
+    </release>
     <release version="0.5.9" date="2026-12-20">
       <description>
         <p>On the version of Back In Time that Debian packages, asking for
