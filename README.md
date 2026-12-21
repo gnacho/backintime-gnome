@@ -276,5 +276,10 @@ Spanish interface: `capturas/es/`, used by [README.es.md](README.es.md).
 
 - **GTK 4.8 / libadwaita 1.2** baseline (Debian 12): it does not use
   `AdwDialog`, `AdwToolbarView`, `AdwAlertDialog` or `AdwSpinRow` (those need
-  GTK 4.10 / Adw 1.4+). Migration is trivial once the baseline moves up.
+  GTK 4.10 / Adw 1.5+). The baseline is checked rather than remembered:
+  `tests/ui_floor.py` reads the version every GTK and libadwaita symbol the
+  code uses out of the GIRs, and the suite fails if the packages declare a
+  floor lower than what is really needed. It went unchecked for nine
+  releases, during which the packages installed on Debian 12 and crashed
+  before showing a window.
 - License: GPL-2.0+ (same as Back In Time).

@@ -280,8 +280,13 @@ class MainWindow(Adw.ApplicationWindow):
         brand.append(titles)
         header.pack_start(brand)
 
-        self.search = Gtk.SearchEntry()
-        self.search.set_placeholder_text(_('Buscar en el tiempo…'))
+        # Through the property rather than set_placeholder_text(), which
+        # Gtk.SearchEntry only grew in 4.10 while the property has been
+        # there all along. The setter crashed the whole window on the GTK
+        # this frontend states as its baseline, and the crash was in
+        # _build_ui, so the app died before showing anything (#324).
+        self.search = Gtk.SearchEntry(
+            placeholder_text=_('Buscar en el tiempo…'))
         ui.a11y(self.search, _('Buscar en el tiempo'))
         self.search.add_css_class('rw-search')
         self.search.set_width_chars(18)

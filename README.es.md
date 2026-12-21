@@ -282,5 +282,9 @@ viajan ya cifradas:
 
 - **Base GTK 4.8 / libadwaita 1.2** (Debian 12): no usa `AdwDialog`,
   `AdwToolbarView`, `AdwAlertDialog` ni `AdwSpinRow` (esos piden GTK 4.10 /
-  Adw 1.4+). La migración es trivial cuando suba la base.
+  Adw 1.5+). La base se comprueba, no se recuerda: `tests/ui_floor.py` lee de
+  los GIR la versión en la que apareció cada símbolo de GTK y libadwaita que
+  usa el código, y la suite falla si los paquetes declaran un mínimo menor
+  que el necesario. Estuvo sin comprobar nueve versiones, durante las cuales
+  los paquetes se instalaban en Debian 12 y morían antes de abrir ventana.
 - Licencia: GPL-2.0+ (la misma que Back In Time).

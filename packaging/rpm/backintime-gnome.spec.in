@@ -18,8 +18,8 @@ Requires:       python3-gobject
 # the progress ring need the pycairo bridge, and without it they stay
 # blank instead of failing.
 Requires:       python3-cairo
-Requires:       gtk4 >= 4.6
-Requires:       libadwaita >= 1.1
+Requires:       gtk4 >= 4.8
+Requires:       libadwaita >= 1.2
 Requires:       hicolor-icon-theme
 # The engine shells out to the which binary while being imported
 # (common/schedule.py), and Fedora does not ship it. Without this the

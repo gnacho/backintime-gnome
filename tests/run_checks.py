@@ -45,6 +45,7 @@ CHECKS = [
     [sys.executable, 'tests/test_screenshot_tooling.py'],
     [sys.executable, 'tests/test_preferences_a11y.py'],
     [sys.executable, 'tests/test_packaging_deps.py'],
+    [sys.executable, 'tests/test_ui_floor.py'],
     [sys.executable, 'tests/test_encryption_offer.py'],
     [sys.executable, 'tests/test_about_engine.py'],
     [sys.executable, 'tests/test_verify_covers_every_package.py'],

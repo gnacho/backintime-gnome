@@ -1,0 +1,20 @@
+# What GTK and libadwaita the application needs, measured from
+# the GIRs by tests/ui_floor.py. Regenerate with:
+#     python3 tests/ui_floor.py --refresh
+# never from the suite: see the module docstring.
+#
+# namespace  symbol  version-it-arrived-in
+Adw MessageDialog.set_response_appearance() 1.2
+Adw MessageDialog.set_extra_child() 1.2
+Adw MessageDialog.set_default_response() 1.2
+Adw MessageDialog.set_close_response() 1.2
+Adw MessageDialog.add_response() 1.2
+Adw EntryRow.set_show_apply_button() 1.2
+Adw EntryRow.add_suffix() 1.2
+Adw Adw.ResponseAppearance 1.2
+Adw Adw.MessageDialog 1.2
+Adw Adw.EntryRow 1.2
+Adw Adw.AboutWindow 1.2
+Adw AboutWindow.set_debug_info() 1.2
+Adw PreferencesGroup.set_header_suffix() 1.1
+Gtk FlowBox.append() 4.6
