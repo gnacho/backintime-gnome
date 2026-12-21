@@ -41,11 +41,13 @@ jobs:
             exit 1
           fi
 
+      # The same script the suite and verify.sh run, rather than a second
+      # copy of the comparison: this check had drifted out of date for
+      # five releases and a divergent reimplementation is how it would
+      # happen again (#332). runuser because makepkg refuses to run as
+      # root, which is why the script cannot simply be called directly.
       - name: Check that .SRCINFO is current
-        run: |
-          cd packaging/aur
-          runuser -u builder -- makepkg --printsrcinfo > /tmp/.SRCINFO
-          diff -u .SRCINFO /tmp/.SRCINFO
+        run: runuser -u builder -- sh packaging/srcinfo-check.sh packaging/aur
 
       - name: Verify sources and build the package
         run: |

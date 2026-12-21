@@ -133,6 +133,18 @@ if [ "$count" -ne 1 ]; then
     exit 1
 fi
 
+# The AUR is the only channel where this file is read, and it is read by
+# aurweb rather than by anything here: it regenerates .SRCINFO on push and
+# refuses an inconsistent one, so a stale copy in this repository is
+# invisible until someone reads it. It was stale for five releases (#332).
+# Attached to verification rather than to a rule, which is what #290
+# settled on for the release notes and for the same reason.
+case "$kind" in
+    arch|arch-aur)
+        sh "$root/packaging/srcinfo-check.sh" "$root/packaging/aur"
+        ;;
+esac
+
 echo "verifying the $kind in $image"
 
 # /dev/fuse and SYS_ADMIN are for the encrypted gate below. Measured,

@@ -36,6 +36,7 @@ CHECKS = [
     [sys.executable, 'tests/test_mountpoint_lock.py'],
     [sys.executable, 'tests/test_mount_state_detection.py'],
     [sys.executable, 'tests/test_release_notes_gate.py'],
+    [sys.executable, 'tests/test_srcinfo_current.py'],
     [sys.executable, 'tests/test_ssh_user_shape.py'],
     [sys.executable, 'tests/test_unmount_notice.py'],
     [sys.executable, 'tests/test_wizard_text_contrast.py'],
