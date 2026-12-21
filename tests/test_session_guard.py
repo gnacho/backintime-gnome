@@ -433,6 +433,31 @@ class AdviceTests(unittest.TestCase):
         self.assertIn('org.gnome.Shell', guard_out.getvalue())
 
     def test_the_invocation_it_prints_really_isolates_a_display(self):
+        """The verdict is reached in the child, where the server is alive.
+
+        The first version of this test probed in the child and judged in
+        the parent, which is a race it lost on CI (#346): `xvfb-run` kills
+        its `Xvfb` when the command finishes, so by the time
+        `subprocess.run` returns there is nothing left to vouch for the
+        display the child reported, and a correct invocation is judged a
+        real X server.
+
+        It passed anyway, and not for the reason first supposed. Measured
+        here with a wait inserted between the two steps:
+
+            wait=0.00s  child=:99   parent sees [':99']  -> allowed
+            wait=0.05s  child=:100  parent sees []       -> refused
+            wait=0.20s  child=:99   parent sees []       -> refused
+
+        What the parent saw was the child's own `Xvfb`, signalled but not
+        yet reaped, still carrying a readable /proc/<pid>/cmdline. The
+        witness was the corpse, and 50 ms was enough to lose it. The CI
+        runner reaps inside that window; this machine does not.
+
+        So the judging moves to where `refuse_unless_isolated()` actually
+        does it - inside the invocation - which is both faithful and
+        race-free. The parent checks the answer instead of recomputing it.
+        """
         if not shutil_which('xvfb-run'):
             self.skipTest('xvfb-run is not installed here')
         words = session_guard.GOOD_INVOCATION.split()
@@ -443,10 +468,18 @@ class AdviceTests(unittest.TestCase):
         import tempfile
         handle = tempfile.NamedTemporaryFile(
             'w', suffix='.py', prefix='rewind-probe-', delete=False)
-        handle.write('import sys\n'
+        handle.write('import json\n'
+                     'import sys\n'
                      'sys.path.insert(0, %r)\n'
                      'import session_guard\n'
-                     'print(*session_guard.probe_display())\n'
+                     'kind, name = session_guard.probe_display()\n'
+                     'servers = session_guard.xvfb_displays()\n'
+                     'print("REWIND_VERDICT " + json.dumps({\n'
+                     '    "kind": kind, "name": name,\n'
+                     '    "servers": sorted(servers),\n'
+                     '    "verdict": session_guard.verdict(kind, name,\n'
+                     '                                     servers),\n'
+                     '}))\n'
                      % str(ROOT / 'tests'))
         handle.close()
         self.addCleanup(os.unlink, handle.name)
@@ -461,16 +494,27 @@ class AdviceTests(unittest.TestCase):
         result = subprocess.run(command, cwd=ROOT, capture_output=True,
                                 text=True, env=env)
         self.assertEqual(result.returncode, 0, result.stderr[-400:])
-        reported = result.stdout.strip().splitlines()[-1].split()
+        reported = [line for line in result.stdout.splitlines()
+                    if line.startswith('REWIND_VERDICT ')]
+        self.assertTrue(
+            reported,
+            'the probe printed no verdict at all: %r' % result.stdout[-400:])
+        import json
+        answer = json.loads(reported[-1].split(' ', 1)[1])
         self.assertEqual(
-            reported[0], 'X11Display',
+            answer['kind'], 'X11Display',
             'the invocation this guard recommends did not reach an X '
-            'display: %r' % result.stdout)
+            'display: %r' % answer)
         self.assertIsNone(
-            session_guard.verdict(reported[0], reported[1],
-                                  session_guard.xvfb_displays()),
+            answer['verdict'],
             'the guard would refuse the very command it tells people to '
-            'use: %r' % reported)
+            'use: %r' % answer)
+        # The point of the move, asserted rather than assumed: the server
+        # that cleared the display was running at the time it cleared it.
+        self.assertIn(
+            session_guard.screen_of(answer['name']), answer['servers'],
+            'the display was allowed without a live Xvfb behind it, which '
+            'is the hole this test was supposed to cover: %r' % answer)
 
 
     def test_the_invocation_it_prints_really_isolates_the_bus(self):
