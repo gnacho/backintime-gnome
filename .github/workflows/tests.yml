@@ -85,11 +85,17 @@ jobs:
       # GTK needs a display: the suite builds real windows and dialogs.
       # GDK_BACKEND=x11 is what actually pins the backend to the Xvfb -
       # DISPLAY is inert on Wayland and unsetting WAYLAND_DISPLAY is too,
-      # since GDK finds the socket by its default name. This runner has no
-      # compositor, so it is the same command either way; it matches what
-      # tests/display_guard.py tells a developer to run, which is the
-      # point (#336).
+      # since GDK finds the socket by its default name (#336). The bus
+      # address points at nothing on purpose: the suite mounts, unmounts
+      # and registers notifications, and on a desktop that went through
+      # the session's own bus until its per-UID quota was gone (#339).
+      #
+      # This runner has no compositor and no session bus, so it is the
+      # same command either way. It is spelled out because it has to match
+      # what tests/session_guard.py tells a developer to run: CI quietly
+      # running something else is how the documented command rots.
       - name: Run the regression suite
         run: >-
           runuser -u builder -- xvfb-run -a env GDK_BACKEND=x11
+          DBUS_SESSION_BUS_ADDRESS=unix:path=/nonexistent/bus
           python tests/run_checks.py
