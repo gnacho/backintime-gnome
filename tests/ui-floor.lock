@@ -15,6 +15,5 @@ Adw Adw.ResponseAppearance 1.2
 Adw Adw.MessageDialog 1.2
 Adw Adw.EntryRow 1.2
 Adw Adw.AboutWindow 1.2
-Adw AboutWindow.set_debug_info() 1.2
 Adw PreferencesGroup.set_header_suffix() 1.1
 Gtk FlowBox.append() 4.6

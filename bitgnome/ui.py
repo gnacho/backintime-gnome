@@ -213,6 +213,49 @@ def segmented(options, current, on_change):
     return box
 
 
+def about_class():
+    """``Adw.AboutDialog`` where libadwaita has it, ``Adw.AboutWindow`` where
+    it does not.
+
+    Asked rather than assumed so that Debian 12, which ships libadwaita
+    1.2 and has no ``Adw.AboutDialog`` at all, keeps working. Declaring
+    1.5 instead would drop it, and handing bookworm a package it cannot
+    start is the bug #324 was about.
+    """
+    return getattr(Adw, 'AboutDialog', Adw.AboutWindow)
+
+
+def present_dialog(dialog, parent, modal=True):
+    """Show a dialog, handing the parent over the way its class wants it.
+
+    libadwaita 1.5 replaced the dialog windows with ``Adw.Dialog``, which
+    is not a window at all: it has neither a transient-for nor a modal
+    property, and it takes the parent in ``present()`` instead of in the
+    constructor. So this is not a rename of the class - every call site
+    has to move the parent, which is why #316 touches eighteen of them.
+
+    Which shape it is gets decided by what the object is and not by a
+    version number: the deprecated ones are ``Gtk.Window`` subclasses and
+    the replacements are not. That single question answers for all three
+    families - alert, about and preferences - and cannot fall out of step
+    with whichever libadwaita is installed, which a version comparison
+    eventually would.
+
+    ``modal`` only reaches the old classes. The new ones are modal within
+    the window they are presented in by construction, with no property to
+    turn that off, so passing it would be describing something that is
+    not happening.
+    """
+    if isinstance(dialog, Gtk.Window):
+        if parent is not None:
+            dialog.set_transient_for(parent)
+        dialog.set_modal(modal)
+        dialog.present()
+    else:
+        dialog.present(parent)
+    return dialog
+
+
 def confirm(parent, heading, body, label, on_confirm, on_cancel=None):
     """Ask before accepting something the user probably did not mean.
 

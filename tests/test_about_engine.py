@@ -58,8 +58,11 @@ class FakeAboutWindow:
     def set_debug_info(self, text):
         self.debug_info = text
 
-    def present(self):
-        pass
+    def present(self, parent=None):
+        # The parent is optional because Adw.AboutDialog takes it here
+        # while Adw.AboutWindow took it in the constructor, and this
+        # stands in for whichever of the two libadwaita offers (#316).
+        self.parent = parent
 
     def text(self):
         parts = [str(value) for value in self.kwargs.values()
@@ -76,11 +79,22 @@ class AboutEngineTests(unittest.TestCase):
         self._version = _backend.bit_version
         self._path = _backend.common_path
         self._about_window = _app.Adw.AboutWindow
+        # Both names, because which one the app reaches for depends on the
+        # installed libadwaita: 1.5 and newer have AboutDialog, Debian 12
+        # only has AboutWindow (#316). Still intercepted at construction,
+        # so a tree that builds neither fails the count below rather than
+        # raising from a helper this suite went looking for.
+        self._about_dialog = getattr(_app.Adw, 'AboutDialog', None)
         _app.Adw.AboutWindow = FakeAboutWindow
+        _app.Adw.AboutDialog = FakeAboutWindow
         FakeAboutWindow.built = []
 
     def tearDown(self):
         _app.Adw.AboutWindow = self._about_window
+        if self._about_dialog is None:
+            del _app.Adw.AboutDialog
+        else:
+            _app.Adw.AboutDialog = self._about_dialog
         _backend.bit_version = self._version
         _backend.common_path = self._path
 

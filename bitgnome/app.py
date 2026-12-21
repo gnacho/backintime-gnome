@@ -126,10 +126,14 @@ class BackInTimeApp(Adw.Application):
 
     def _about(self, *_args):
         from bitgnome import backend as engine
+        from bitgnome import ui
         from bitgnome.ui import has_icon
         icon = 'rewind' if has_icon('rewind') else 'document-revert-symbolic'
-        dialog = Adw.AboutWindow(
-            transient_for=self.get_active_window(),
+        # Adw.AboutDialog on libadwaita 1.5 and newer, Adw.AboutWindow on
+        # Debian 12, which has no such class. The parent is handed over by
+        # ui.present_dialog instead of in the constructor, because the new
+        # one is not a window and has no transient-for (#316).
+        dialog = ui.about_class()(
             application_name='Rewind',
             application_icon=icon,
             version=__version__,
@@ -147,7 +151,10 @@ class BackInTimeApp(Adw.Application):
             self._engine_line(),
             f'common/: {engine.common_path() or "-"}',
         )))
-        dialog.present()
+        # Not modal: the About box was never modal here, and the point of
+        # Troubleshooting is copying a path out of it while looking at the
+        # window behind.
+        ui.present_dialog(dialog, self.get_active_window(), modal=False)
 
     def _shortcuts(self, *_args):
         builder = Gtk.Builder()
