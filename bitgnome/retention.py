@@ -19,6 +19,16 @@ from bitgnome.i18n import _, ngettext
 MAX_PATHS = 200000
 NEVER = datetime.date(1, 1, 1)
 
+# Returned where None used to be when the policy could not be read at all,
+# because None already meant "read it, there is nothing to report" and the
+# one caller could not tell the two apart. It told the user "the engine
+# will not delete any snapshot" - a statement about their data, made on
+# the strength of having established nothing (#342). Three engine
+# generations are supported here and the config API has moved between
+# them, so "cannot read the policy" is a real state and not a theoretical
+# one.
+UNREADABLE = object()
+
 
 def _unit_label(unit_name, value):
     """'2 años' for the unit the profile uses, singular or plural."""
@@ -64,11 +74,22 @@ def _sid_name(sid):
 
 
 def state(cfg):
-    """Retention as the core will apply it, or None when disabled."""
+    """Retention as the core will apply it.
+
+    ``None`` when the profile has the age rule switched off, and
+    ``UNREADABLE`` when the engine would not answer - deliberately not the
+    same value, because the only caller turned both into a promise that
+    nothing would be deleted (#342).
+    """
     try:
         enabled, value, unit = cfg.removeOldSnapshots()
-    except Exception:  # noqa: BLE001
-        return None
+    except Exception as exc:  # noqa: BLE001
+        # The engine's logger, when the core imported. Guarded the way
+        # backend.py guards it: it is None until _locate_common() runs,
+        # and a retention audit must not be what crashes on that.
+        if backend.logger is not None:
+            backend.logger.debug(f'Retention policy unreadable: {exc}')
+        return UNREADABLE
     if not enabled:
         return None
     unit_name = backend.retention_unit_name(unit)
@@ -212,11 +233,21 @@ def audit(cfg, sids, budget=MAX_PATHS):
     free inodes, so those rules are reported instead of claiming that
     nothing is ever removed. The scan itself only models the age rule, and
     the result says so.
+
+    Returns ``UNREADABLE`` when the engine would not answer at all, which
+    is a different thing from having nothing to report and has to stay
+    different: the caller used to turn both into "the engine will not
+    delete any snapshot" (#342).
     """
     rules = space_rules(cfg)
     info = state(cfg)
     if not sids:
         return None
+    if info is UNREADABLE:
+        # Before anything else that would read the same configuration. The
+        # caller gets to say "could not check" rather than inventing an
+        # answer out of the one thing that is known: nothing.
+        return UNREADABLE
     if info is None:
         if not rules:
             return None

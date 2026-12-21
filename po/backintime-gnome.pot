@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.6.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 18:49+0100\n"
+"POT-Creation-Date: 2026-12-21 20:46+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2562,6 +2562,10 @@ msgstr ""
 
 #: bitgnome/window.py
 msgid "Todavía no hay instantáneas"
+msgstr ""
+
+#: bitgnome/window.py
+msgid "No se pudo comprobar qué borraría el motor"
 msgstr ""
 
 #: bitgnome/window.py

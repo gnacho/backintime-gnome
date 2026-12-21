@@ -75,6 +75,7 @@ CHECKS = [
     [sys.executable, 'tests/test_app_actions.py'],
     [sys.executable, 'tests/test_app_smoke.py'],
     [sys.executable, 'tests/test_session_guard.py'],
+    [sys.executable, 'tests/test_retention_unreadable.py'],
     [sys.executable, 'tests/test_snapshot_name.py'],
     [sys.executable, 'tests/test_stop_timers.py'],
     [sys.executable, 'tests/test_main_thread_work.py'],

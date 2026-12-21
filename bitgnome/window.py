@@ -1817,9 +1817,18 @@ class MainWindow(Adw.ApplicationWindow):
             return retention.audit(self.cfg, sids)
 
         def done(result, error):
+            from bitgnome import retention
             if token != self._retention_token:
                 return False
-            if error or result is None:
+            if error or result is retention.UNREADABLE:
+                # Not the sentence below. These two mean the policy could
+                # not be read, and saying that nothing will be deleted is
+                # a claim about the user's data made from no evidence at
+                # all - on an app that supports three engine generations
+                # whose config API has moved between them (#342).
+                self.toast(_('No se pudo comprobar qué borraría el motor'))
+                return False
+            if result is None:
                 self.toast(_('El motor no borrará ninguna instantánea'))
                 return False
             self._retention_result = result
