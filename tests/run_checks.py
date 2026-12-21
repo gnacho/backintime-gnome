@@ -120,6 +120,7 @@ CHECKS = [
     [sys.executable, 'tests/test_catalogue_fresh.py'],
     [sys.executable, 'tests/test_plurals.py'],
     [sys.executable, 'tests/test_timeline_geometry.py'],
+    [sys.executable, 'tests/test_cairo_bridge.py'],
     [sys.executable, '-m', 'compileall', '-q', 'bitgnome'],
 ]
 

@@ -30,8 +30,16 @@ jobs:
     steps:
       - name: Install the toolchain and the GTK stack
         run: |
+          # python-cairo is only an optdepend of python-gobject, so it has
+          # to be asked for by name. Without it every draw function in the
+          # app raises "Couldn't find foreign struct converter for
+          # 'cairo.Context'" - 48 times in one run - and the suite stays
+          # green, because a draw function that raises prints to stderr and
+          # leaves the widget blank (#348). Every package definition
+          # declares it already; the runner was the one configuration that
+          # did not honour them.
           pacman -Sy --noconfirm --needed base-devel git python python-gobject \
-            gtk4 libadwaita xorg-server-xvfb gocryptfs fuse3 cronie \
+            python-cairo gtk4 libadwaita xorg-server-xvfb gocryptfs fuse3 cronie \
             asciidoctor man-db pandoc gettext \
             openssh python-dbus python-keyring python-packaging rsync sshfs
 
