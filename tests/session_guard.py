@@ -83,6 +83,13 @@ DESKTOP_NAMES = (
     'org.gnome.Shell',
     'org.kde.KWin',
     'org.freedesktop.Notifications',
+    # Not here for the quota, which is what the rest of this guards. The
+    # engine saves backup passwords through the keyring, so a suite that
+    # reaches this bus writes into somebody's real one.
+    'org.freedesktop.secrets',
+    # Cheap, and it answers on a session whose shell is neither of the two
+    # above.
+    'org.gnome.SessionManager',
 )
 
 _BUS_PROBE = (
@@ -169,7 +176,7 @@ def xvfb_displays(proc='/proc'):
     return found
 
 
-def probe_bus(env=None):
+def probe_bus(env=None, timeout=20):
     """Names of the given list a live desktop owns on the session bus.
 
     In a child process for the same reason the display is: this process
@@ -177,10 +184,26 @@ def probe_bus(env=None):
     connection to the session bus is cached for the life of the process
     once it exists. Empty when the bus is unreachable or absent, which is
     what the recommended invocation and CI both produce.
+
+    The timeout is not decoration. ``Gio.bus_get_sync`` blocks, and the
+    2000 ms on each ``NameHasOwner`` never gets the chance to apply, so a
+    socket that accepts the connection and then says nothing hangs this
+    forever - measured at 90 s and still going, against a listener that
+    accepted and kept quiet. Being before every suite, that is the whole
+    run hanging with nothing printed to explain it, which is worse than
+    either verdict. A stale socket in XDG_RUNTIME_DIR after a crash, a
+    half-dead dbus-daemon or a forwarded socket whose far end went away
+    all look like this. Timing out reads as "no desktop answered": a bus
+    that cannot answer in twenty seconds is not the session anyone is
+    using, and the display check still has its own say.
     """
-    result = subprocess.run([sys.executable, '-c', _BUS_PROBE],
-                            capture_output=True, text=True,
-                            env=env if env is not None else os.environ)
+    try:
+        result = subprocess.run([sys.executable, '-c', _BUS_PROBE],
+                                capture_output=True, text=True,
+                                timeout=timeout,
+                                env=env if env is not None else os.environ)
+    except subprocess.TimeoutExpired:
+        return ()
     return tuple(line.strip() for line in result.stdout.splitlines()
                  if line.strip() in DESKTOP_NAMES)
 

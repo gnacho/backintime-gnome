@@ -143,6 +143,20 @@ class BusVerdictTests(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertIsNotNone(session_guard.bus_verdict((name,)))
 
+    def test_the_keyring_is_watched(self):
+        """Different damage from the quota, and the reason it is listed.
+
+        The engine saves backup passwords through the keyring, so a suite
+        that reaches this bus writes into a real one rather than merely
+        spending somebody's connection allowance. Measured on this
+        desktop: org.freedesktop.secrets answers alongside the shell.
+        """
+        self.assertIn('org.freedesktop.secrets', session_guard.DESKTOP_NAMES)
+        self.assertIsNotNone(
+            session_guard.bus_verdict(('org.freedesktop.secrets',)),
+            'the keyring answering is enough on its own: nothing else has '
+            'to be on the bus for the suite to write into it')
+
     def test_the_advice_does_not_recommend_dbus_run_session(self):
         """The obvious answer, and the wrong one here.
 
@@ -234,6 +248,67 @@ class MeasurementTests(unittest.TestCase):
                          'a bus with no desktop on it was refused, so the '
                          'check is measuring reachability instead of '
                          'ownership')
+
+    def test_a_bus_that_accepts_and_never_answers_does_not_hang(self):
+        """The failure mode with no verdict at all.
+
+        Gio.bus_get_sync blocks, and the 2000 ms on each NameHasOwner
+        never gets a chance to apply, so a socket that accepts the
+        connection and then says nothing stops the guard dead - measured
+        at 90 s and still going before the timeout existed. Since this
+        runs before every suite, that is the whole run hanging with
+        nothing printed to say why, which is worse than either answer.
+
+        Run in a child with an outer limit on purpose: without it, the
+        defect this covers would hang the suite instead of failing it, and
+        a gate that hangs is not a gate.
+        """
+        import socket
+        import tempfile
+        directory = tempfile.mkdtemp(prefix='rewind-deaf-bus-')
+        path = os.path.join(directory, 'bus')
+        listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        # Bound and listening, never accepted: the client connects into
+        # the backlog, sends its greeting and waits for a reply forever.
+        listener.bind(path)
+        listener.listen(1)
+        self.addCleanup(shutil_rmtree, directory)
+        self.addCleanup(listener.close)
+        script = ('import sys, time\n'
+                  'sys.path.insert(0, %r)\n'
+                  'import session_guard\n'
+                  'start = time.monotonic()\n'
+                  'owned = session_guard.probe_bus(timeout=5)\n'
+                  'print(owned, round(time.monotonic() - start, 1))\n'
+                  % str(ROOT / 'tests'))
+        env = dict(os.environ,
+                   DBUS_SESSION_BUS_ADDRESS='unix:path=%s' % path)
+        try:
+            result = subprocess.run([sys.executable, '-c', script],
+                                    capture_output=True, text=True,
+                                    timeout=60, env=env)
+        except subprocess.TimeoutExpired:
+            self.fail('the probe never came back from a bus that accepts '
+                      'and does not answer, so the guard hangs every suite '
+                      'it is supposed to protect')
+        self.assertEqual(result.returncode, 0, result.stderr[-400:])
+        reported = result.stdout.strip().splitlines()[-1]
+        self.assertTrue(reported.startswith('()'),
+                        'a bus that never answered was read as a desktop: '
+                        '%r' % reported)
+
+    def test_asking_does_not_leave_this_process_on_the_bus(self):
+        # The probe runs in a child precisely so the guard does not become
+        # one more connection against the quota it exists to protect.
+        # Nothing else in this file notices if that moves in-process.
+        #
+        # Checked by module name: written once as a comprehension over
+        # gi.repository modules looking for 'Gio', it could only ever
+        # contain 'gi', and so could never fail.
+        session_guard.probe_bus()
+        self.assertTrue('gi.repository.Gio' not in sys.modules,
+                        'the guard imported a bus client into the runner, so '
+                        'asking the question joins the bus it refuses')
 
     def test_an_x_server_that_does_not_exist_is_reported_as_nothing(self):
         env = dict(os.environ, DISPLAY=':81', GDK_BACKEND='x11')
@@ -440,6 +515,11 @@ class AdviceTests(unittest.TestCase):
 def shutil_which(name):
     import shutil
     return shutil.which(name)
+
+
+def shutil_rmtree(path):
+    import shutil
+    shutil.rmtree(path, ignore_errors=True)
 
 
 if __name__ == '__main__':
