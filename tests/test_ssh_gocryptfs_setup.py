@@ -558,14 +558,37 @@ class RsyncPortTests(unittest.TestCase):
     def test_a_bare_rsync_does_not_reach_the_configured_port(self):
         """The premise, measured, not assumed.
 
-        Skips if a future rsync starts reading the ssh config or the port
-        some other way, at which point the variable is belt and braces.
+        Measured by whether the file arrived, not by what ssh said about
+        why it did not. Looking for '22' in stderr only worked while
+        nothing was listening there (#351):
+
+            connect to host localhost port 22: Connection refused
+
+        On a machine with its own sshd the connection is made and
+        refused one layer later, on the host key, and no port is
+        printed - so the premise held and the assertion could not see
+        it. CI has no sshd, so it only ever failed on a developer's
+        machine, and it failed with 'Host key verification failed' in a
+        test about ports.
+
+        Skips if a future rsync starts reading the ssh config or the
+        port some other way, at which point the variable is belt and
+        braces.
         """
         done = self.bare_rsync()
         if done.returncode == 0:
-            self.skipTest('a bare rsync already reaches this server')
-        self.assertIn('22', done.stderr or '',
-                      'rsync failed for some other reason than the port')
+            # Deliberately only a skip. An sshd on port 22 of this same
+            # machine serves the same filesystem, so a bare rsync that
+            # succeeds puts the file at exactly the path the throwaway
+            # server would have: arrival cannot tell the two apart here,
+            # and asserting on it would fail for the wrong reason.
+            self.skipTest('a bare rsync already reaches port 22 of this '
+                          'host, so the premise cannot be measured here')
+        self.assertFalse(
+            (self.target / 'a').exists(),
+            'the transfer failed and the file arrived anyway, which '
+            'means this test is not measuring what it thinks: %s'
+            % (done.stderr or '')[:200])
 
     def rsh(self):
         """The context manager, or say why its absence is the bug."""
