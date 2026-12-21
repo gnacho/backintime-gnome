@@ -35,6 +35,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from bitgnome import backend as _backend
 from bitgnome.backend import Backend
 from bitgnome.prefs import PreferencesWindow
+from bitgnome import ui as _ui
 
 from helpers import TestApp, isolated_home
 
@@ -146,7 +147,7 @@ class DialogKeyTests(unittest.TestCase):
         self.app.backend.cfg.setSshSnapshotsPath('/copias')
         self.app.backend.cfg.setSshPrivateKeyFile(OLD_KEY)
         self.window = PreferencesWindow(self.app)
-        self.addCleanup(self.window.destroy)
+        self.addCleanup(_ui.dismiss, self.window)
 
     def open(self):
         from bitgnome.encryption import EncryptionSetupDialog

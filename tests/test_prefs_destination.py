@@ -21,6 +21,7 @@ gi.require_version('Adw', '1')
 gi.require_version('Gtk', '4.0')
 
 from bitgnome.prefs import PreferencesWindow  # noqa: E402
+from bitgnome import ui as _ui  # noqa: E402
 
 from helpers import TestApp, isolated_home  # noqa: E402
 
@@ -36,7 +37,7 @@ class PrefsDestinationTests(unittest.TestCase):
     def prefs(self, mode):
         self.backend.profile_mode = lambda: mode
         window = PreferencesWindow(self.app)
-        self.addCleanup(window.destroy)
+        self.addCleanup(_ui.dismiss, window)
         window._update_ssh_visibility(mode)
         return window
 

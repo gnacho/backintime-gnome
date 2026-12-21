@@ -213,6 +213,70 @@ def segmented(options, current, on_change):
     return box
 
 
+def window_for(widget):
+    """The ``Gtk.Window`` a widget belongs to, or ``None``.
+
+    Needed because not everything that can be a parent is a window any
+    more. A ``Gtk.Window`` is its own answer; an ``Adw.Dialog`` is inside
+    one, and ``get_root()`` is how it says which:
+
+        Adw.PreferencesDialog.get_root()
+          before present()  -> None
+          after present(w)  -> w
+
+    This is what the file choosers and the windows this application
+    defines itself need, because they really do take a ``Gtk.Window`` and
+    say so:
+
+        TypeError: argument self: Expected Gtk.Window, but got
+                   bitgnome.prefs.PreferencesWindow
+
+    which is what opening the destination chooser from Preferences became
+    the moment Preferences stopped being a window (#316). ``None`` is a
+    valid answer and means unparented, which is what an unpresented dialog
+    can honestly say.
+    """
+    if isinstance(widget, Gtk.Window):
+        return widget
+    root = widget.get_root() if widget is not None else None
+    return root if isinstance(root, Gtk.Window) else None
+
+
+def preferences_base():
+    """``Adw.PreferencesDialog`` where libadwaita has it, the window where
+    it does not.
+
+    Unlike the other two families this one is a base class, so it is
+    resolved once when ``bitgnome.prefs`` is imported and cannot be
+    intercepted afterwards: a class statement runs at import time. That is
+    a property of Python and not a shortcut taken here, which is why the
+    tests for this one reload the module instead of patching.
+    """
+    return getattr(Adw, 'PreferencesDialog', Adw.PreferencesWindow)
+
+
+def size_kwargs(cls, width, height):
+    """How to ask ``cls`` for a size, since the two spell it differently.
+
+    A window has ``default-width``/``default-height``, inherited from
+    ``Gtk.Window``. An ``Adw.Dialog`` has ``content-width`` and
+    ``content-height`` instead, which are not the same idea - they size
+    the content and let the dialog decide the rest.
+
+    Neither accepts the other's spelling, and both say so loudly, which is
+    a relief after a day of properties that are accepted and ignored:
+
+        AdwPreferencesDialog doesn't support property default_width
+        AdwPreferencesWindow doesn't support property content_width
+
+    So the size cannot be passed blind. Measured off ``Gtk.Window`` rather
+    than off a version number, the same question the rest of #316 asks.
+    """
+    if issubclass(cls, Gtk.Window):
+        return {'default_width': width, 'default_height': height}
+    return {'content_width': width, 'content_height': height}
+
+
 def alert_class():
     """``Adw.AlertDialog`` where libadwaita has it, ``Adw.MessageDialog``
     where it does not.
@@ -308,6 +372,14 @@ def dismiss(dialog):
         dialog.destroy()
         return
     signal_id = GObject.signal_lookup('response', type(dialog))
+    if not signal_id:
+        # Not every Adw.Dialog answers with a response: Adw.PreferencesDialog
+        # has no such signal at all and the lookup returns zero. Blocking by
+        # an id of zero turns out to be harmless here - measured, it neither
+        # raises nor warns - so this is about saying what is meant rather
+        # than about a crash: there is no response to silence, so close.
+        closer()
+        return
     GObject.signal_handlers_block_matched(
         dialog, GObject.SignalMatchType.ID, signal_id, 0, None, None, None)
     try:
@@ -433,7 +505,13 @@ def _choose(parent, title, pick, action, on_path):
 
     The old class is kept for GTK 4.8, the baseline this frontend states,
     where ``Gtk.FileDialog`` does not exist yet.
+
+    Both shapes want a ``Gtk.Window`` and refuse anything else, so the
+    parent is resolved rather than passed through: since #316 the caller
+    can be Preferences, which is an ``Adw.Dialog`` and lives inside a
+    window instead of being one.
     """
+    parent = window_for(parent)
     if not hasattr(Gtk, 'FileDialog'):
         dialog = Gtk.FileChooserNative(title=title, transient_for=parent,
                                        action=action)

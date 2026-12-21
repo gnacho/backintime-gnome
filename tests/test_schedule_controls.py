@@ -22,14 +22,15 @@ gi.require_version('Gtk', '4.0')
 from gi.repository import Adw, Gtk  # noqa: E402
 
 from bitgnome.prefs import PreferencesWindow  # noqa: E402
+from bitgnome import ui as _ui  # noqa: E402
 
-from helpers import TestApp, isolated_home  # noqa: E402
+from helpers import TestApp, first_child, isolated_home  # noqa: E402
 
 
 def find_widget(widget, predicate):
     if predicate(widget):
         return widget
-    child = widget.get_first_child()
+    child = first_child(widget)
     while child is not None:
         found = find_widget(child, predicate)
         if found is not None:
@@ -48,7 +49,7 @@ def spins_in(widget, found=None):
     found = [] if found is None else found
     if isinstance(widget, Gtk.SpinButton):
         found.append(widget)
-    child = widget.get_first_child()
+    child = first_child(widget)
     while child is not None:
         spins_in(child, found)
         child = child.get_next_sibling()
@@ -114,7 +115,7 @@ class ScheduleControlTests(unittest.TestCase):
     def _open(self, mode_name='DAY'):
         self.cfg.setScheduleMode(getattr(self.cfg, mode_name))
         window = PreferencesWindow(self.app)
-        self.addCleanup(window.destroy)
+        self.addCleanup(_ui.dismiss, window)
         return window
 
     # ------------------------------------------------------------- hour

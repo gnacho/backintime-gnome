@@ -26,8 +26,9 @@ gi.require_version('Gtk', '4.0')
 
 from bitgnome import prefs as prefs_module  # noqa: E402
 from bitgnome.prefs import PreferencesWindow  # noqa: E402
+from bitgnome import ui as _ui  # noqa: E402
 
-from helpers import TestApp, isolated_home  # noqa: E402
+from helpers import TestApp, first_child, isolated_home  # noqa: E402
 
 # A mode no core offers, so it has to be added to the list either way. It
 # has to be a different one per test: with the old module globals the
@@ -48,7 +49,7 @@ def find_widget(widget, predicate):
     """
     if predicate(widget):
         return widget
-    child = widget.get_first_child()
+    child = first_child(widget)
     while child is not None:
         found = find_widget(child, predicate)
         if found is not None:
@@ -77,7 +78,7 @@ class ModeListTests(unittest.TestCase):
         if mode is not None:
             self.app.backend.cfg.snapshotsMode = lambda *_a, **_k: mode
         window = PreferencesWindow(self.app)
-        self.addCleanup(window.destroy)
+        self.addCleanup(_ui.dismiss, window)
         return window
 
     def test_the_model_and_the_id_list_agree(self):

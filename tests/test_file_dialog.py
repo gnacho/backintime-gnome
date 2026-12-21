@@ -27,6 +27,7 @@ sys.path.insert(0, str(ROOT))
 
 from bitgnome import prefs as prefs_module  # noqa: E402
 from bitgnome import ui as ui_module  # noqa: E402
+from bitgnome import ui as _ui  # noqa: E402
 from tests.helpers import TestApp, isolated_home  # noqa: E402
 
 GIR = Path('/usr/share/gir-1.0/Gtk-4.0.gir')
@@ -168,7 +169,7 @@ class PrefsRoutingTests(DialogBase):
         self.home = isolated_home(self)
         self.app = TestApp()
         self.window = prefs_module.PreferencesWindow(self.app)
-        self.addCleanup(self.window.destroy)
+        self.addCleanup(_ui.dismiss, self.window)
 
     def test_the_destination_button_opens_a_file_dialog(self):
         self.window._choose_snapshot_path()

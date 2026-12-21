@@ -38,6 +38,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from bitgnome.backend import Backend
 from bitgnome.prefs import PreferencesWindow
 from bitgnome.window import MainWindow
+from bitgnome import ui as _ui
 
 from helpers import TestApp, isolated_home, pump_until, widget_texts
 
@@ -153,7 +154,7 @@ class PrefsNoticeTests(unittest.TestCase):
         self.home = isolated_home(self)
         self.app = TestApp()
         self.window = PreferencesWindow(self.app)
-        self.addCleanup(self.window.destroy)
+        self.addCleanup(_ui.dismiss, self.window)
         self.toasts = []
         patch = mock.patch.object(
             type(self.window), '_profile_toast',

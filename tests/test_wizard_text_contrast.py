@@ -36,6 +36,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from bitgnome.backend import Backend                  # noqa: E402
 from bitgnome.encryption import EncryptionSetupDialog  # noqa: E402
 from bitgnome.window import MainWindow                # noqa: E402
+from bitgnome import ui as _ui  # noqa: E402
 
 from helpers import isolated_home, pump_until          # noqa: E402
 
@@ -244,7 +245,7 @@ class PreferencesLabelTests(ContrastBase):
         from bitgnome.prefs import PreferencesWindow
         self.scheme(dark=False)
         window = PreferencesWindow(self.app)
-        self.addCleanup(window.destroy)
+        self.addCleanup(_ui.dismiss, window)
         window.present()
         pump_until(window.get_mapped, limit=5)
         label = getattr(window, 'schedule_custom_error', None)

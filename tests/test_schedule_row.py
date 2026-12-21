@@ -37,8 +37,9 @@ from gi.repository import Adw  # noqa: E402
 
 from bitgnome.prefs import PreferencesWindow  # noqa: E402
 from bitgnome.settings_sheet import MODE_LABELS  # noqa: E402
+from bitgnome import ui as _ui  # noqa: E402
 
-from helpers import TestApp, isolated_home  # noqa: E402
+from helpers import TestApp, first_child, isolated_home  # noqa: E402
 
 # What the Debian engine's Config carries, as numbers, in the order
 # prefs._schedule_modes() builds its fallback list in.
@@ -49,7 +50,7 @@ DAILY = 20
 def find_widget(widget, predicate):
     if predicate(widget):
         return widget
-    child = widget.get_first_child()
+    child = first_child(widget)
     while child is not None:
         found = find_widget(child, predicate)
         if found is not None:
@@ -87,7 +88,7 @@ class ScheduleRowOnAnUnnamedEngineTests(unittest.TestCase):
 
     def window(self):
         window = PreferencesWindow(self.app)
-        self.addCleanup(window.destroy)
+        self.addCleanup(_ui.dismiss, window)
         return window
 
     def test_the_row_is_not_a_column_of_numbers(self):
@@ -134,7 +135,7 @@ class ScheduleRowOnANamedEngineTests(unittest.TestCase):
 
     def test_the_row_lists_names_people_recognise(self):
         window = PreferencesWindow(self.app)
-        self.addCleanup(window.destroy)
+        self.addCleanup(_ui.dismiss, window)
         labels = row_labels(the_schedule_row(window))
         self.assertIn(MODE_LABELS['DISABLED'], labels)
         for label in labels:

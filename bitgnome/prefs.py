@@ -27,11 +27,24 @@ def mode_lists():
     return _backend.snapshot_modes()
 
 
-class PreferencesWindow(Adw.PreferencesWindow):
+# Resolved at import time on purpose: this is a base class, so there is no
+# later moment at which it could be decided (#316).
+_BASE = ui.preferences_base()
+
+
+class PreferencesWindow(_BASE):
+    """The profile manager.
+
+    Named after the window it used to be. Since libadwaita 1.5 this is an
+    Adw.Dialog where one is available, so it is no longer a Gtk.Window and
+    takes its parent in present() - ui.present_dialog() handles both, and
+    the name is left alone because twenty test files and every call site
+    use it.
+    """
+
     def __init__(self, app):
-        super().__init__(transient_for=app.get_active_window(), modal=True,
-                         title=_('Gestionar perfiles'),
-                         default_width=820, default_height=640)
+        super().__init__(title=_('Gestionar perfiles'),
+                         **ui.size_kwargs(_BASE, 820, 640))
         self.app = app
         self.backend = app.backend
         self.cfg = app.backend.cfg

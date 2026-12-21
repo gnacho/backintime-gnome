@@ -41,6 +41,7 @@ sys.path.insert(0, str(ROOT / 'tests'))
 
 from bitgnome.backend import Backend                # noqa: E402
 from bitgnome.prefs import PreferencesWindow        # noqa: E402
+from bitgnome import ui as _ui  # noqa: E402
 
 from helpers import isolated_home                   # noqa: E402
 
@@ -87,7 +88,7 @@ class PreferencesNamesTests(unittest.TestCase):
         self.app.backend.cfg.setInclude(includes)
         self.app.backend.cfg.setExclude(list(PATTERNS))
         self.window = PreferencesWindow(self.app)
-        self.addCleanup(self.window.destroy)
+        self.addCleanup(_ui.dismiss, self.window)
         self.window.present()
         pump(1.2)
         self.window._fill_include()

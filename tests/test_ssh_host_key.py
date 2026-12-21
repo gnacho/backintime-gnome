@@ -22,6 +22,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from bitgnome import backend as _backend  # noqa: E402
+from bitgnome import ui as _ui  # noqa: E402
 
 from helpers import TestApp, isolated_home  # noqa: E402
 
@@ -239,7 +240,7 @@ class TrustButtonTests(unittest.TestCase):
         if self.app.backend.cfg is None:
             self.skipTest('the Back In Time core is not available')
         self.window = PreferencesWindow(self.app)
-        self.addCleanup(self.window.destroy)
+        self.addCleanup(_ui.dismiss, self.window)
 
     def test_the_button_is_hidden_until_a_host_is_unknown(self):
         self.assertFalse(self.window.ssh_trust_btn.get_visible())

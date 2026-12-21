@@ -75,6 +75,32 @@ def isolated_home(test):
     return home
 
 
+def first_child(widget):
+    """Where this widget's children start.
+
+    Normally ``get_first_child()``, except on an ``Adw.Dialog`` that has
+    not been presented yet, where it is ``None`` and the content hangs off
+    ``get_child()`` instead. Measured, with a page and a group added:
+
+        Adw.PreferencesWindow.get_first_child()   AdwDialogHost
+        Adw.PreferencesDialog.get_first_child()   None
+        Adw.PreferencesDialog.get_child()         AdwToastOverlay
+        ...and after present(), get_first_child()  AdwBreakpointBin
+
+    Since #316 Preferences is an Adw.Dialog where libadwaita has one, and
+    the suites that walk it for labels do not present it - they never
+    presented the window either. Without this they walk nothing at all and
+    pass every assertion phrased as "this text is absent".
+    """
+    child = widget.get_first_child()
+    if child is None and hasattr(widget, 'get_child'):
+        try:
+            return widget.get_child()
+        except TypeError:
+            return None
+    return child
+
+
 def find_widget_by_label(widget, label):
     """Find the first widget with an exact label or text."""
     for method in ('get_label', 'get_text'):
@@ -83,7 +109,7 @@ def find_widget_by_label(widget, label):
                 return widget
         except (AttributeError, TypeError):
             pass
-    child = widget.get_first_child()
+    child = first_child(widget)
     while child is not None:
         found = find_widget_by_label(child, label)
         if found is not None:
@@ -102,7 +128,7 @@ def widget_texts(widget):
             continue
         if value:
             texts.append(str(value))
-    child = widget.get_first_child()
+    child = first_child(widget)
     while child is not None:
         texts.extend(widget_texts(child))
         child = child.get_next_sibling()

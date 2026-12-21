@@ -35,6 +35,7 @@ from bitgnome import wizard as wizard_module  # noqa: E402
 from bitgnome.prefs import PreferencesWindow  # noqa: E402
 from bitgnome.settings_sheet import SettingsSheet  # noqa: E402
 from bitgnome.wizard import FirstRunWizard  # noqa: E402
+from bitgnome import ui as _ui  # noqa: E402
 
 from helpers import TestApp, isolated_home  # noqa: E402
 
@@ -284,7 +285,7 @@ class PreferencesTests(ChooserTestCase):
 
     def prefs(self):
         window = PreferencesWindow(self.app)
-        self.addCleanup(window.destroy)
+        self.addCleanup(_ui.dismiss, window)
         self.problems = []
         window._destination_problem = self.problems.append
         window._save = lambda *a, **kw: True

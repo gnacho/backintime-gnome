@@ -101,7 +101,10 @@ def write_probe(path):
 class EncryptionSetupDialog(Adw.Window):
 
     def __init__(self, parent, on_done=None, remote=None):
-        super().__init__(transient_for=parent, modal=True,
+        # Resolved, not passed through: this is still a Gtk.Window and one
+        # of its two callers is Preferences, which since #316 is an
+        # Adw.Dialog and would be refused with a TypeError (#316).
+        super().__init__(transient_for=ui.window_for(parent), modal=True,
                          title=_('Cifrar copia'), default_width=520,
                          default_height=480)
         # The one call every other window makes. Without it the stylesheet

@@ -20,6 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from bitgnome.backend import Backend  # noqa: E402
 from bitgnome.prefs import PreferencesWindow  # noqa: E402
+from bitgnome import ui as _ui  # noqa: E402
 
 from helpers import TestApp, isolated_home, widget_texts  # noqa: E402
 
@@ -31,7 +32,7 @@ class PrefsGroupTests(unittest.TestCase):
         if self.app.backend.cfg is None:
             self.skipTest('the Back In Time core is not available')
         self.window = PreferencesWindow(self.app)
-        self.addCleanup(self.window.destroy)
+        self.addCleanup(_ui.dismiss, self.window)
 
     def test_the_core_really_has_no_full_rsync(self):
         # The premise of the empty group, checked rather than assumed.

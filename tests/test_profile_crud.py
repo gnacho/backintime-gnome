@@ -42,6 +42,7 @@ from bitgnome import ui as ui_module  # noqa: E402
 from bitgnome.backend import Backend  # noqa: E402
 from bitgnome.prefs import PreferencesWindow  # noqa: E402
 from bitgnome.window import MainWindow  # noqa: E402
+from bitgnome import ui as _ui  # noqa: E402
 
 from helpers import isolated_home  # noqa: E402
 
@@ -309,7 +310,7 @@ class PreferencesProfileTests(unittest.TestCase):
         self.app.activate_action = lambda name, _p=None: self.reopened.append(
             name)
         self.prefs = PreferencesWindow(self.app)
-        self.addCleanup(self.prefs.destroy)
+        self.addCleanup(_ui.dismiss, self.prefs)
 
     def rows(self):
         rows = getattr(self.prefs, '_profile_rows', None)

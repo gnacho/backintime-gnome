@@ -23,6 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from bitgnome.backend import Backend
 from bitgnome.prefs import PreferencesWindow
+from bitgnome import ui as _ui
 
 from helpers import TestApp, isolated_home
 
@@ -90,7 +91,7 @@ class DialogTests(unittest.TestCase):
         self.home = isolated_home(self)
         self.app = TestApp()
         self.window = PreferencesWindow(self.app)
-        self.addCleanup(self.window.destroy)
+        self.addCleanup(_ui.dismiss, self.window)
         self.calls = []
 
     def encrypted(self, mode):
@@ -178,7 +179,7 @@ class PreferencesTests(unittest.TestCase):
         self.home = isolated_home(self)
         self.app = TestApp()
         self.window = PreferencesWindow(self.app)
-        self.addCleanup(self.window.destroy)
+        self.addCleanup(_ui.dismiss, self.window)
 
     def choose(self, mode):
         if mode not in self.window._modes:

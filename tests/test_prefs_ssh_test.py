@@ -19,8 +19,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from bitgnome import prefs as prefs_module  # noqa: E402
 from bitgnome.prefs import PreferencesWindow  # noqa: E402
+from bitgnome import ui as _ui  # noqa: E402
 
-from helpers import TestApp, isolated_home  # noqa: E402
+from helpers import TestApp, first_child, isolated_home  # noqa: E402
 
 
 def find_widget(widget, predicate):
@@ -33,7 +34,7 @@ def find_widget(widget, predicate):
     """
     if predicate(widget):
         return widget
-    child = widget.get_first_child()
+    child = first_child(widget)
     while child is not None:
         found = find_widget(child, predicate)
         if found is not None:
@@ -89,7 +90,7 @@ class SshProbeTests(unittest.TestCase):
         self.addCleanup(self._restore)
 
         self.window = PreferencesWindow(self.app)
-        self.addCleanup(self.window.destroy)
+        self.addCleanup(_ui.dismiss, self.window)
 
         self.probed = []
         self.window.backend.check_ssh_destination = (
