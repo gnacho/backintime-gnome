@@ -87,9 +87,19 @@ jobs:
       # DISPLAY is inert on Wayland and unsetting WAYLAND_DISPLAY is too,
       # since GDK finds the socket by its default name. This runner has no
       # compositor, so it is the same command either way; it matches what
-      # tests/display_guard.py tells a developer to run, which is the
+      # tests/session_guard.py tells a developer to run, which is the
       # point (#336).
+      #
+      # The bus clause is here for the same reason and is not decoration
+      # on a runner with no desktop: it keeps this command identical to
+      # the advice, so the advice is exercised rather than described. A
+      # developer who drops it keeps a working display and reaches the
+      # bus that ended two sessions (#339). Deliberately not
+      # dbus-run-session: on a fresh bus the engine blocks 25 s importing
+      # common/tools.py (bit-team/backintime#2687), while an address that
+      # connects to nothing costs nothing and reaches nothing.
       - name: Run the regression suite
         run: >-
           runuser -u builder -- xvfb-run -a env GDK_BACKEND=x11
+          DBUS_SESSION_BUS_ADDRESS=unix:path=/nonexistent/bus
           python tests/run_checks.py

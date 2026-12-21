@@ -1,4 +1,4 @@
-"""Refuse to run the suite on the display the developer is looking at (#336).
+"""Refuse to run the suite on the session the developer is using (#336, #339).
 
 These tests open real GTK windows, on purpose: several of them exist
 because a dialog appeared with the wrong parent, or did not appear at all.
@@ -36,15 +36,74 @@ display safe is that it belongs to a throwaway server we started, so that
 is what gets checked: an ``Xvfb`` serving that display number. Anything
 else - a nested Xephyr, a real Xorg - is refused with the invocation that
 works, rather than quietly drawing on someone's screen.
+
+The session bus is the other half, and it is the half that actually ended
+those two sessions (#339). Windows on the wrong screen are a nuisance;
+what logged the user out was a run launched under ``xvfb-run`` alone,
+which isolates the X display and not the bus. The process inherited
+``DBUS_SESSION_BUS_ADDRESS`` from the real session, so
+``test_mountpoint_lock.py`` mounted, unmounted and registered
+notifications against the live bus until it exhausted the per-UID quota
+``dbus-broker`` enforces however generous the global limits are.
+
+That question is not asked of the environment either, for the same reason:
+an address can be set and still be the real bus by another route. The bus
+itself is asked who owns the names only a running desktop owns, with
+``NameHasOwner``, which activates nothing and answers in 0.0 s. Measured:
+
+    the session's own bus              org.gnome.Shell owned     refused
+    dbus-run-session                   nothing owned             permitted
+    unix:path=/nonexistent/bus         does not connect          permitted
+    CI, with no bus at all             does not connect          permitted
+
+``dbus-run-session`` is the obvious way to get the second line and it is
+the wrong one here: on a fresh bus the engine blocks for a 25 s D-Bus
+activation while importing ``common/tools.py``, so a suite that imports it
+goes from 1.9 s to 50 s and fails on timeouts unrelated to what it asserts
+(upstream bit-team/backintime#2687; ``backintime --version`` alone takes
+25.4 s there against 0.23 s on an unreachable address). An address that
+connects to nothing is both faster and stricter, since no route reaches
+the real bus from it.
 """
 import os
 import subprocess
 import sys
 
 # Printed verbatim when the guard refuses, and executed by
-# tests/test_display_guard.py so it cannot rot into advice that no longer
-# isolates anything.
-GOOD_INVOCATION = 'xvfb-run -a env GDK_BACKEND=x11 python3 tests/run_checks.py'
+# tests/test_session_guard.py - both halves of it - so it cannot rot into
+# advice that no longer isolates anything.
+GOOD_INVOCATION = ('xvfb-run -a env GDK_BACKEND=x11 '
+                   'DBUS_SESSION_BUS_ADDRESS=unix:path=/nonexistent/bus '
+                   'python3 tests/run_checks.py')
+
+# Names that only a running desktop owns. Not an exhaustive list of
+# desktops and it does not need to be: one this misses is still caught by
+# its display, since it has to be drawing somewhere.
+DESKTOP_NAMES = (
+    'org.gnome.Shell',
+    'org.kde.KWin',
+    'org.freedesktop.Notifications',
+)
+
+_BUS_PROBE = (
+    'import sys\n'
+    'from gi.repository import Gio, GLib\n'
+    'try:\n'
+    '    bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)\n'
+    'except GLib.Error:\n'
+    '    sys.exit(0)\n'
+    'for name in %r:\n'
+    '    try:\n'
+    '        answer = bus.call_sync(\n'
+    '            "org.freedesktop.DBus", "/org/freedesktop/DBus",\n'
+    '            "org.freedesktop.DBus", "NameHasOwner",\n'
+    '            GLib.Variant("(s)", (name,)), GLib.VariantType("(b)"),\n'
+    '            Gio.DBusCallFlags.NONE, 2000, None)\n'
+    '    except GLib.Error:\n'
+    '        continue\n'
+    '    if answer.unpack()[0]:\n'
+    '        print(name)\n'
+) % (DESKTOP_NAMES,)
 
 _PROBE = (
     'import gi\n'
@@ -110,6 +169,37 @@ def xvfb_displays(proc='/proc'):
     return found
 
 
+def probe_bus(env=None):
+    """Names of the given list a live desktop owns on the session bus.
+
+    In a child process for the same reason the display is: this process
+    must not open a connection to the bus it is about to refuse, and a
+    connection to the session bus is cached for the life of the process
+    once it exists. Empty when the bus is unreachable or absent, which is
+    what the recommended invocation and CI both produce.
+    """
+    result = subprocess.run([sys.executable, '-c', _BUS_PROBE],
+                            capture_output=True, text=True,
+                            env=env if env is not None else os.environ)
+    return tuple(line.strip() for line in result.stdout.splitlines()
+                 if line.strip() in DESKTOP_NAMES)
+
+
+def bus_verdict(owned=()):
+    """Why this session bus must not be used, or ``None`` when it is fine.
+
+    Pure, like ``verdict``, so the live-desktop case can be checked
+    wherever the tests happen to run.
+    """
+    if not owned:
+        return None
+    return ('The session bus is a running desktop\'s: %s has an owner on '
+            'it. The suites mount, unmount and notify, and against that '
+            'bus they have exhausted its per-UID quota and ended the '
+            'session twice - which is how this is worse than the windows, '
+            'not better.' % owned[0])
+
+
 def verdict(kind, name, xvfb=()):
     """Why this display must not be used, or ``None`` when it is fine.
 
@@ -138,26 +228,36 @@ def verdict(kind, name, xvfb=()):
 
 
 def refuse_unless_isolated(out=None, exit_on_failure=True):
-    """Check the display, and stop the run when it is someone's desktop."""
+    """Check display and bus, and stop the run when either is the user's.
+
+    Both are reported together rather than one at a time: an invocation
+    missing the bus clause fixes the first complaint and earns a second,
+    and a guard that drip-feeds its reasons teaches people to add clauses
+    until it shuts up.
+    """
     out = out if out is not None else sys.stderr
     kind, name = probe_display()
-    reason = verdict(kind, name, xvfb_displays())
-    if reason is None:
+    reasons = [reason for reason in (verdict(kind, name, xvfb_displays()),
+                                     bus_verdict(probe_bus()))
+               if reason is not None]
+    if not reasons:
         return True
     print('\n'.join((
         '',
-        'Refusing to run: this suite opens real windows.',
+        'Refusing to run: this suite opens real windows and talks to the '
+        'session bus.',
         '',
-        reason,
-        '',
+    ) + tuple('\n'.join((reason, '')) for reason in reasons) + (
         'Run it like this instead:',
         '',
         '    %s' % GOOD_INVOCATION,
         '',
-        'Asking DISPLAY is not enough and never was: on Wayland it is read '
-        'by nobody, and unsetting WAYLAND_DISPLAY does not help either '
-        'because GDK finds the socket by its default name. See '
-        'tests/display_guard.py for the measurements.',
+        'Asking the environment is not enough and never was: on Wayland '
+        'DISPLAY is read by nobody, unsetting WAYLAND_DISPLAY does not help '
+        'either because GDK finds the socket by its default name, and an '
+        'address is not proof of which bus is reachable. See '
+        'tests/session_guard.py for the measurements, and note that '
+        'dbus-run-session is deliberately not the advice here.',
         '',
     )), file=out)
     if exit_on_failure:
