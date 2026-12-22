@@ -18,6 +18,7 @@ ENV = dict(os.environ, BACKINTIME_GNOME_LANG='es')
 CHECKS = [
     [sys.executable, 'tests/test_log_view_tags.py'],
     [sys.executable, 'tests/test_log_unreadable.py'],
+    [sys.executable, 'tests/test_diff_unreadable.py'],
     [sys.executable, 'tests/test_log_view_cap.py'],
     [sys.executable, 'tests/test_folder_cap.py'],
     [sys.executable, 'tests/test_cap_comment.py'],
