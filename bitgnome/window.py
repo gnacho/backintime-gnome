@@ -26,9 +26,8 @@ from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango  # noqa: E402
 
 from bitgnome import ui  # noqa: E402
 from bitgnome.backend import (Worker, format_size, newest_snapshot_path,
-                              retention_unit_name,
                               snapshot_was_created)  # noqa: E402
-from bitgnome.i18n import _, ngettext  # noqa: E402
+from bitgnome.i18n import _  # noqa: E402
 from bitgnome.timeline import Timeline  # noqa: E402
 
 FILE_ICONS = {
@@ -1457,25 +1456,33 @@ class MainWindow(Adw.ApplicationWindow):
         return next_copy_text(mode, when)
 
     def _retention_text(self):
-        try:
-            enabled, value, unit = self.cfg.removeOldSnapshots()
-        except Exception:  # noqa: BLE001
+        """What the engine would remove, in one line.
+
+        Asked of ``retention.state()`` rather than re-read here. That
+        function keeps "the rule is off" and "the engine would not answer"
+        apart on purpose, because conflating them turns a failed read into
+        a promise that nothing will be deleted (#342), and this card used
+        to make exactly that conflation - measured, an unreadable policy
+        and a disabled one produced the same "sin límite" (#400).
+
+        The age rule is also not the only one. ``space_rules()`` exists
+        because the core runs three more and ships two of them enabled
+        (``minFreeSpace() -> (True, 1, 20)`` on a clean config), so "sin
+        límite" over an armed destination was the same false reassurance
+        its docstring describes this frontend having given before.
+        """
+        from bitgnome import retention
+        state = retention.state(self.cfg)
+        if state is retention.UNREADABLE:
+            return _('Retención · <b>no se pudo leer</b>')
+        if state is None:
+            if retention.space_rules(self.cfg):
+                return _('Retención · <b>solo por espacio libre</b>')
             return _('Retención · <b>sin límite</b>')
-        if not enabled:
-            return _('Retención · <b>sin límite</b>')
-        forms = {
-            'HOUR': ngettext('{n} hora', '{n} horas', value),
-            'DAY': ngettext('{n} día', '{n} días', value),
-            'WEEK': ngettext('{n} semana', '{n} semanas', value),
-            'MONTH': ngettext('{n} mes', '{n} meses', value),
-            'YEAR': ngettext('{n} año', '{n} años', value),
-        }
-        # One table, in the backend, rather than a copy of the numbers
-        # here: this one was right and retention.py's was a second copy of
-        # the same fact, while settings_sheet had neither (#307).
-        unit_name = retention_unit_name(unit) or 'DAY'
-        label = forms.get(unit_name, forms['DAY']).format(n=value)
-        return _('Retención · <b>{label}</b>').format(label=label)
+        # One table, in retention.py, rather than a copy of the numbers
+        # here: this card used to carry a second copy of the same ngettext
+        # forms, which is the shape of mistake #307 was about.
+        return _('Retención · <b>{label}</b>').format(label=state['label'])
 
     def _draw_ring(self, area, cr, width, height):
         state = getattr(self, 'ring_state', 'warn')
