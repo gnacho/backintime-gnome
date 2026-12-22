@@ -369,14 +369,31 @@ class LogViewDialog(Adw.Window):
         """
         kept = collections.deque(maxlen=self.MAX_LINES)
         total = 0
+        # Every line the log had, before the filter. `total` answers about
+        # the chip; this answers about the file, and "the log is empty" is
+        # a claim about the file - with the chip's count it would have said
+        # "empty" for a log full of info lines under «Errores».
+        seen = 0
         wanted = self.filter
         for line in self.backend.snapshot_log():
+            seen += 1
             level = self._level(line)
             if wanted != 'all' and level != wanted:
                 continue
             total += 1
             kept.append((line, level))
-        return list(kept), total
+        # Asked on the worker thread, with the read, because it opens the
+        # file: see Backend.snapshot_log_problem for why the read itself
+        # cannot answer this.
+        problem = None
+        try:
+            problem = self.backend.snapshot_log_problem()
+        except Exception:                 # noqa: BLE001
+            # A viewer that cannot even check must still show the log.
+            problem = None
+        if problem is None and not seen:
+            problem = ('empty', None)
+        return list(kept), total, problem
 
     def _load(self):
         buf = self.view.get_buffer()
@@ -395,10 +412,29 @@ class LogViewDialog(Adw.Window):
         tags = self._tags
         end = buf.get_end_iter()
         if error or result is None:
-            lines, total = [(_('No se pudo leer el registro: {error}')
-                             .format(error=error), 'E')], 0
+            lines, total, problem = [(_('No se pudo leer el registro: '
+                                       '{error}').format(error=error), 'E')], \
+                0, None
         else:
-            lines, total = result
+            lines, total, problem = result
+        if problem is not None:
+            # Said outside the filter, like the truncation notice below and
+            # for the same reason: no chip may turn a read that failed into
+            # an empty panel. The engine's own message for this arrives as
+            # an Info line and "Errores" drops it (#404).
+            kind, detail = problem
+            if kind == 'missing':
+                notice, tag = _('Todavía no hay registro: no se ha hecho '
+                                'ninguna copia aún'), 'W'
+            elif kind == 'empty':
+                # Readable and genuinely empty, which is neither of the
+                # other two.
+                notice, tag = _('El registro está vacío'), 'W'
+            else:
+                notice, tag = _('No se pudo leer el registro: {error}')\
+                    .format(error=detail), 'E'
+            buf.insert_with_tags(end, notice + '\n\n', tags.get(tag))
+            end = buf.get_bounds()[1]
         if total > len(lines):
             # Said out loud rather than truncated quietly. The problem
             # with a limit is not that it exists (#354).

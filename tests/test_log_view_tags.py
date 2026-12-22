@@ -41,9 +41,23 @@ class LogViewTagTests(unittest.TestCase):
         self.home = isolated_home(self)
         self.app = TestApp()
         self.app.backend.snapshot_log = lambda: list(LINES)
+        # The lines come from the stub, but the viewer also asks whether
+        # the log file is there, and says so when it is not (#404). With
+        # no file this fixture asked for a log that does not exist while
+        # handing back three lines of it, and the notice - correctly - was
+        # painted above them, which is not what this test is measuring.
+        self._have_a_log_file()
         self.dialog = LogViewDialog(None, self.app.backend)
         self.addCleanup(self.dialog.destroy)
         self.assertTrue(pump_until(self._loaded), 'the log never loaded')
+
+    def _have_a_log_file(self):
+        cfg = self.app.backend.cfg
+        if cfg is None:
+            self.skipTest('the Back In Time core is not available')
+        path = Path(cfg.takeSnapshotLogFile(cfg.currentProfile()))
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text('\n'.join(LINES) + '\n')
 
     def _loaded(self):
         buffer = self.dialog.view.get_buffer()

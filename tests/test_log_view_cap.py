@@ -66,6 +66,17 @@ class LogViewCapTests(unittest.TestCase):
             yield from lines
 
         self.app.backend.snapshot_log = snapshot_log
+        # The lines come from the stub, but the viewer also asks whether
+        # the log file is there and says so when it is not (#404). Without
+        # this, the fixture asked for a log that does not exist while
+        # serving thousands of lines of it, and the notice - correctly -
+        # went above them, where these checks look for the cap notice.
+        cfg = self.app.backend.cfg
+        if cfg is None:
+            self.skipTest('the Back In Time core is not available')
+        log = Path(cfg.takeSnapshotLogFile(cfg.currentProfile()))
+        log.parent.mkdir(parents=True, exist_ok=True)
+        log.write_text('[I] copia iniciada\n')
         self.dialog = LogViewDialog(None, self.app.backend)
         self.addCleanup(self.dialog.destroy)
         self.assertTrue(pump_until(self._loaded, limit=30),
