@@ -643,13 +643,34 @@ class FirstRunWizard(Adw.Window):
             self._fail(
                 _('Ya hay otra copia en curso. Espera a que termine.'))
             return
-        self._newest_before = _backend.newest_snapshot_path(
-            self.backend.list_snapshots())
+        self._newest_before = None
+        self._fresh_after = []
         self._running = True
         self.backend.busy_backup = True
         self.backend.busy_owner = 'wizard'
         self._pulse = GLib.timeout_add(400, self._tick)
-        Worker(self.backend.take_snapshot, self._done)
+
+        def work():
+            # Asked here rather than above because list_snapshots() enters
+            # `with self.mounted()` and scans the destination, and the
+            # destination was configured seconds ago in this very wizard -
+            # if it is remote, this is the first and slowest time anything
+            # mounts it. On the UI thread it held the window for the whole
+            # call, and the pulse below had not been installed yet, so the
+            # first backup opened with a frozen window and a still bar.
+            # _done runs after this returns, so it still sees the value.
+            self._newest_before = _backend.newest_snapshot_path(
+                self.backend.list_snapshots())
+            try:
+                return self.backend.take_snapshot()
+            finally:
+                # The same question _done used to ask on the UI thread, and
+                # it has to be asked whether or not the backup raised: the
+                # point of it is finding out whether a snapshot was left
+                # behind anyway. In the `finally` so a failure still answers.
+                self._fresh_after = self.backend.list_snapshots()
+
+        Worker(work, self._done)
 
     def _tick(self):
         self.bar.pulse()
@@ -698,7 +719,7 @@ class FirstRunWizard(Adw.Window):
             self.backend.busy_backup = False
             self.backend.busy_owner = None
         stopped = getattr(self, '_stop_requested', False)
-        fresh = self.backend.list_snapshots()
+        fresh = self._fresh_after
         created = _backend.snapshot_was_created(
             self._newest_before, fresh)
         if stopped and created:
