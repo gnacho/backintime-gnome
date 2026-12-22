@@ -85,6 +85,7 @@ CHECKS = [
     [sys.executable, 'tests/test_main_thread_work.py'],
     [sys.executable, 'tests/test_delta_cache.py'],
     [sys.executable, 'tests/test_delta_repaint.py'],
+    [sys.executable, 'tests/test_failed_count.py'],
     [sys.executable, 'tests/test_retention_state.py'],
     [sys.executable, 'tests/test_retention_unreadable_date.py'],
     [sys.executable, 'tests/test_retention_units.py'],

@@ -208,6 +208,9 @@ class MainWindow(Adw.ApplicationWindow):
         self._delta_cache = {}
         self._delta_pending = set()
         self._delta_token = 0
+        self._failed_count = 0        # snapshots marked failed, counted
+        self._failed_key = None       # for the list it was counted over
+        self._failed_pending = None   # a count already on its way
         self._reload_token = 0        # the reload whose result may land
         self._disk_free = None        # last measured, refreshed off-thread
         self._disk_total = None
@@ -1324,8 +1327,16 @@ class MainWindow(Adw.ApplicationWindow):
         except Exception:  # noqa: BLE001
             includes = []
         failed = bool(getattr(self._last_sid(), 'failed', False)) if count else False
-        failed_count = sum(1 for sid in self.chrono
-                           if getattr(sid, 'failed', False))
+        # Counted in a worker, not here (#381). SID.failed is a property
+        # that stats a marker file, so the comprehension this replaces was
+        # one filesystem call per snapshot on the UI thread, every refresh:
+        # 17 ms for 17520 snapshots on a local disk, but 41-85 us per call
+        # over sshfs against loopback - 40 to 80 times the local cost with
+        # no network latency at all, and _update_hero runs again on every
+        # reload, settings change and disk refresh. The one above stays:
+        # it is a single stat and it drives the warning on this page.
+        self._schedule_failed_count()
+        failed_count = self._failed_count
         overdue = self._schedule_overdue() if count else None
 
         problem = getattr(self.backend, 'destination_problem', None)
@@ -1654,6 +1665,53 @@ class MainWindow(Adw.ApplicationWindow):
                 # The cache is still written, so nothing recomputes.
                 if any(result):
                     self.render_files()
+            return False
+
+        Worker(work, done)
+
+    def _schedule_failed_count(self):
+        """Count the failed snapshots in a worker instead of on this thread.
+
+        ``SID.failed`` is a property that stats a marker file, so counting
+        them is one filesystem call per snapshot. Reading the identifiers
+        to build the key is plain attribute access, no syscalls, so the
+        part that stays here does not touch the destination at all.
+        """
+        chrono = self.chrono
+        if not chrono:
+            self._failed_count = 0
+            self._failed_key = ()
+            return
+        # Hash, not the tuple: the key is kept for the lifetime of the
+        # window and there can be tens of thousands of snapshots.
+        try:
+            key = hash(tuple(getattr(sid, 'sid', id(sid)) for sid in chrono))
+        except Exception:  # noqa: BLE001
+            key = None
+        if key is not None and key in (self._failed_key, self._failed_pending):
+            return
+        self._failed_pending = key
+        sids = list(chrono)
+
+        def work():
+            return sum(1 for sid in sids
+                       if getattr(sid, 'failed', False))
+
+        def done(result, error):
+            if self._failed_pending == key:
+                self._failed_pending = None
+            if error or result is None:
+                return False
+            changed = result != self._failed_count
+            self._failed_count = result
+            self._failed_key = key
+            # Only redraw when the number is new (#377): _update_hero
+            # rewrites the front page, and calling it again when the count
+            # has not moved repaints it to produce the same pixels. It
+            # also calls back into here, where the key now matches and
+            # stops the walk, so this cannot loop.
+            if changed:
+                self._update_hero()
             return False
 
         Worker(work, done)
