@@ -1100,11 +1100,26 @@ class PreferencesWindow(_BASE):
         cfg = self.cfg
 
         old_group = Adw.PreferencesGroup(title=_('Antigüedad'))
+        unreadable = False
         try:
             enabled, value, unit = cfg.removeOldSnapshots()
         except Exception:  # noqa: BLE001
-            enabled, value, unit = True, 10, 80
+            # Not (True, 10, 80). That drew a switch that was on, a spin at
+            # 10 and "años", indistinguishable from a profile really set
+            # that way - and `save_old` below hangs off all three controls,
+            # so a single touch wrote a ten-year deletion rule nobody had
+            # chosen (#402). The switch stays off instead, so a stray touch
+            # falls to the side that deletes nothing, and the row says the
+            # values on screen are not the stored ones.
+            enabled, value, unit = False, 10, 80
+            unreadable = True
         row = Adw.ActionRow(title=_('Eliminar instantáneas más antiguas de'))
+        if unreadable:
+            row.set_subtitle(
+                _('No se pudo leer la política guardada de este perfil: lo '
+                  'que se muestra aquí no es tu configuración. Elige una '
+                  'para escribirla.'))
+            row.add_css_class('warning')
         sw = Gtk.Switch(active=enabled, valign=Gtk.Align.CENTER)
         # lower was 1 while the core stores 0 perfectly well, so a stored 0
         # was shown as 1 and written back as 1 at the first touch.
