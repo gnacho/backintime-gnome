@@ -89,6 +89,7 @@ CHECKS = [
     [sys.executable, 'tests/test_retention_state.py'],
     [sys.executable, 'tests/test_retention_unreadable_date.py'],
     [sys.executable, 'tests/test_retention_docstring.py'],
+    [sys.executable, 'tests/test_copy_created_nothing.py'],
     [sys.executable, 'tests/test_retention_units.py'],
     [sys.executable, 'tests/test_retention_space.py'],
     [sys.executable, 'tests/test_password.py'],

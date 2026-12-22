@@ -2334,6 +2334,25 @@ class MainWindow(Adw.ApplicationWindow):
                     # The backend already writes a full sentence and knows
                     # whether the snapshot exists or not.
                     self.toast(error_message)
+                elif not created:
+                    # The engine does not write a snapshot identical to the
+                    # previous one: it removes the candidate and reports
+                    # success (2.0.0-rc2, snapshots.py:1049-1082). Saying
+                    # "point in time created" there is false, and the list
+                    # shows nothing new, so the user cannot tell a lie from
+                    # a broken backup. `created` was already computed above.
+                    #
+                    # A read that failed also leaves `created` False, and
+                    # "nothing changed" would be a second false claim on top
+                    # of a failure - but that case belongs to the branch
+                    # above: list_snapshots() returns [] rather than None,
+                    # so `fresh is None` only happens when the worker
+                    # raised, which sets discard_error. Guarding for it here
+                    # was tried and its check could not fail, which is the
+                    # definition of speculative code. The order is what
+                    # holds, and there is a check for the order.
+                    self.toast(_('Nada que copiar: no ha cambiado nada '
+                                 'desde la última copia'))
                 else:
                     self.toast(_('Punto en el tiempo creado'), _('Ver ahora'),
                                lambda: self.set_snapshot(None))
