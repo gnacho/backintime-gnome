@@ -2876,16 +2876,6 @@ class Backend:
         except Exception:                 # noqa: BLE001
             return None
 
-    def snapshot_created_since(self, before):
-        """Whether a new snapshot appeared since ``before``.
-
-        See ``newest_snapshot_path``: counting instead of comparing gets the
-        answer wrong whenever the count does not move, and the count does not
-        move when a snapshot was removed in the same pass (retention, free
-        space, or the user forgetting a point while the copy runs).
-        """
-        return snapshot_was_created(before, self.list_snapshots())
-
     def snapshot_name(self, sid):
         """The name given to a snapshot, or ''.
 
