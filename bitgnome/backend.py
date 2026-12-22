@@ -3320,6 +3320,37 @@ class Backend:
             logger.debug(f'Could not read the snapshot log: {exc}')
             return
 
+    def snapshot_log_problem(self):
+        """Why the log cannot be shown, as ``(kind, detail)``, or ``None``.
+
+        ``snapshot_log()`` cannot answer this, and neither can the engine:
+        ``SnapshotLog.get()`` catches its own failure and *yields the
+        message as log content* (2.0.0-rc2, ``snapshotlog.py:227``), so a
+        read that failed arrives as ordinary lines with no error attached.
+        Those lines do not start with ``[E]``, so the viewer's level filter
+        files them as Info and the "Errores" chip drops them - an
+        unreadable log then looks exactly like a log with no errors in it,
+        which is the one thing it must not look like (#404).
+
+        The file is cheap to ask about directly, so this asks. ``missing``
+        is not a failure at all: it is what every profile looks like before
+        its first backup, and it was being reported as ``[Errno 2]``.
+        """
+        try:
+            path = self.cfg.takeSnapshotLogFile(self.cfg.currentProfile())
+        except Exception as exc:          # noqa: BLE001
+            return ('unreadable', str(exc))
+        if not path:
+            return ('unreadable', _('el motor no dice dónde está'))
+        if not os.path.exists(path):
+            return ('missing', None)
+        try:
+            with open(path, 'rb') as handle:
+                handle.read(1)
+        except Exception as exc:          # noqa: BLE001
+            return ('unreadable', str(exc))
+        return None
+
     @staticmethod
     def _mount_error_text(exc):
         """The core writes user facing messages in MountError.gui_msg."""
