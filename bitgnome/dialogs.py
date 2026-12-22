@@ -492,9 +492,31 @@ class DiffDialog(Adw.Window):
         limit = 2 * 1024 * 1024
 
         def read(p):
+            """The lines, or why not: 'absent', 'too-big' or None.
+
+            This used to answer None both for a file that was not there
+            and for a file that could not be opened, and the caller turned
+            both into "no existía en la instantánea anterior (es nuevo)" -
+            telling someone their previous backup lacked a file that is
+            sitting in it (#406). `OSError` is not only absence: it is
+            also `PermissionError` on the 0600 files rsync -a faithfully
+            reproduces inside the snapshots, `EIO` on a failing disk and
+            `ENOTCONN` when an sshfs destination has dropped.
+
+            Absence is `FileNotFoundError` and nothing else. `os.path.
+            exists()` would have been the obvious way to ask and the wrong
+            one: it answers False when the *parent* cannot be searched,
+            which is the very case this is here to tell apart.
+            """
             try:
-                if os.path.getsize(p) > limit:
-                    return 'too-big'
+                size = os.path.getsize(p)
+            except FileNotFoundError:
+                return 'absent'
+            except OSError:
+                return None
+            if size > limit:
+                return 'too-big'
+            try:
                 with open(p, encoding='utf-8', errors='replace') as f:
                     return f.readlines()
             except OSError:
@@ -508,7 +530,9 @@ class DiffDialog(Adw.Window):
                 _('El archivo es demasiado grande para el diff interno '
                   '(más de 2 MB).'))
             return
-        if new_lines is None:
+        if new_lines is None or new_lines == 'absent':
+            # Already honest: it does not claim anything about what the
+            # backup contains, which is the whole of #406.
             buf.set_text(_('No se puede leer el archivo en la instantánea.'))
             return
         if prev_sid is None:
@@ -516,9 +540,16 @@ class DiffDialog(Adw.Window):
                 _('No hay una instantánea anterior con la que comparar: '
                   'este es el punto más antiguo.'))
             return
-        if old_lines is None:
+        if old_lines == 'absent':
             buf.set_text(_('El archivo no existía en la instantánea anterior '
                            '(es nuevo).'))
+            return
+        if old_lines is None:
+            # "(es nuevo)" is a statement about the previous backup, and
+            # this is the case where there is no evidence for it (#406).
+            buf.set_text(_('El archivo está en la instantánea anterior, pero '
+                           'no se puede abrir, así que no se sabe qué ha '
+                           'cambiado.'))
             return
 
         diff = difflib.unified_diff(old_lines, new_lines,
