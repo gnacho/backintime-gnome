@@ -6,9 +6,15 @@ on:
       - master
   pull_request:
 
-# A second push to the same branch makes the previous run pointless.
+# A second push to the same pull request makes the previous run pointless. A
+# second push to master does not: the commit before it is on master too, and
+# the release checks master is green before tagging. So master commits each get
+# their own group - nothing is ever in the same group as anything else - and
+# neither the running nor the queued run can be taken away from them. Dropping
+# `cancel-in-progress` on master would not be enough; a queued run is cancelled
+# and replaced by the next one regardless of that setting.
 concurrency:
-  group: tests-${{ github.ref }}
+  group: tests-${{ github.ref }}-${{ github.ref == 'refs/heads/master' && github.sha || '' }}
   cancel-in-progress: true
 
 jobs:

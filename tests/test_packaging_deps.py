@@ -371,6 +371,80 @@ class WorkflowTests(unittest.TestCase):
             'the checkout fetches no tags, so the check that the package '
             'matches the release silently skips in every run')
 
+    def _concurrency_group(self, ref, sha):
+        """The `concurrency.group` of tests.yml as one event would render it.
+
+        Matching the line with a regex would only say the expression
+        mentions `github.sha`, and what has to hold is a property of the
+        groups themselves: two commits on master must not land in the same
+        one. So the expression is evaluated, for the two operators it is
+        written with. Anything else fails loudly rather than passing
+        vacuously - a check that cannot read the condition is not reporting
+        on it.
+        """
+        text = (ROOT / '.github/workflows/tests.yml').read_text(encoding='utf-8')
+        declaration = re.search(
+            r'^concurrency:\n(?:[ ]+[^\n]*\n)*?[ ]+group:[ ]*([^\n]*)',
+            text, re.MULTILINE)
+        self.assertIsNotNone(declaration, 'the workflow declares no concurrency group')
+
+        def evaluate(match):
+            body = match.group(1)
+            body = body.replace('github.ref', repr(ref)).replace('github.sha', repr(sha))
+            body = body.replace('&&', ' and ').replace('||', ' or ')
+            try:
+                return str(eval(body, {'__builtins__': {}}, {}))  # noqa: S307
+            except Exception as error:
+                self.fail(
+                    f'the concurrency group is written with syntax this check '
+                    f'cannot evaluate ({body.strip()}: {error}), so it no '
+                    f'longer says whether master commits share a group')
+
+        return re.sub(r'\$\{\{(.*?)\}\}', evaluate, declaration.group(1).strip())
+
+    def test_two_commits_on_master_do_not_share_a_concurrency_group(self):
+        """A merge used to be able to end with no completed run at all.
+
+        `61e6698` is on master and has exactly one run, cancelled after
+        3m59s by the merge that followed it; two of the twenty master runs
+        around it are in that state. The release recipe reads master's
+        colour before tagging, and "green" must not be able to mean "the
+        run was cancelled and the one before it passed".
+        """
+        first = self._concurrency_group('refs/heads/master', 'a' * 40)
+        second = self._concurrency_group('refs/heads/master', 'b' * 40)
+        self.assertNotEqual(
+            first, second,
+            'both master commits queue in the group ' + first + ', so the '
+            'second one takes the first one\'s run away')
+
+    def test_two_pushes_to_a_pull_request_share_a_concurrency_group(self):
+        """Cancelling is right where it was right: on a branch under review,
+        a push makes the previous run pointless, and paying for both is
+        paying twice to learn about a tree nobody will merge.
+        """
+        first = self._concurrency_group('refs/pull/42/merge', 'a' * 40)
+        second = self._concurrency_group('refs/pull/42/merge', 'b' * 40)
+        self.assertEqual(
+            first, second,
+            'each push to a pull request now runs in its own group, so a '
+            'superseded run keeps a runner busy to the end')
+
+    def test_a_superseded_pull_request_run_is_cancelled_rather_than_queued(self):
+        """Sharing the group only supersedes anything while the cancellation
+        is still switched on; without it the older run finishes first and the
+        new one waits behind it, which is the slowest of the three options.
+        """
+        text = (ROOT / '.github/workflows/tests.yml').read_text(encoding='utf-8')
+        declaration = re.search(
+            r'^concurrency:\n(?:[ ]+[^\n]*\n)*?[ ]+cancel-in-progress:[ ]*([^\n]*)',
+            text, re.MULTILINE)
+        self.assertIsNotNone(
+            declaration, 'the workflow no longer cancels superseded runs')
+        self.assertEqual(
+            declaration.group(1).strip(), 'true',
+            'superseded pull request runs are no longer cancelled')
+
 
 if __name__ == '__main__':
     result = unittest.main(exit=False)
