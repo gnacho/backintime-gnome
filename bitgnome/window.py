@@ -1276,6 +1276,7 @@ class MainWindow(Adw.ApplicationWindow):
         failed = bool(getattr(self._last_sid(), 'failed', False)) if count else False
         failed_count = sum(1 for sid in self.chrono
                            if getattr(sid, 'failed', False))
+        overdue = self._schedule_overdue() if count else None
 
         problem = getattr(self.backend, 'destination_problem', None)
         if problem:
@@ -1296,6 +1297,18 @@ class MainWindow(Adw.ApplicationWindow):
             self.hero_sub.set_text(
                 _('{count} puntos en el tiempo · revisa el registro').format(
                     count=count))
+            self.ring_check.set_from_icon_name('dialog-warning-symbolic')
+            self.ring_state = 'warn'
+        elif overdue is not None:
+            # The failure this interface was worst at showing: nothing
+            # went wrong, so everything looked fine, and the copies just
+            # got older. A schedule set to daily that had not run in a
+            # month still read «Todo protegido» (#360).
+            self.hero_title.set_text(_('La copia programada no se ejecuta'))
+            self.hero_sub.set_text(
+                _('Última copia {last} · la programación debería haberla '
+                  'hecho ya · revisa la configuración').format(
+                      last=self._last_copy_text()))
             self.ring_check.set_from_icon_name('dialog-warning-symbolic')
             self.ring_state = 'warn'
         else:
@@ -1344,6 +1357,22 @@ class MainWindow(Adw.ApplicationWindow):
 
     def _last_sid(self):
         return self.chrono[-1] if self.chrono else None
+
+    def _schedule_overdue(self):
+        """Seconds the schedule is late by, or None when nothing is known.
+
+        Kept apart from the hero so the decision can be measured without
+        a window, and so the hero keeps its single job of saying what the
+        backend already worked out.
+        """
+        sid = self._last_sid()
+        when = self.backend.snapshot_label(sid) if sid is not None else None
+        try:
+            return self.backend.schedule_overdue(when)
+        except Exception:  # noqa: BLE001
+            # The hero is drawn on every reload. A profile whose schedule
+            # cannot be read must not take the whole screen down with it.
+            return None
 
     def _last_copy_text(self):
         sid = self._last_sid()

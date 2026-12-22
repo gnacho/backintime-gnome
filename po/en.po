@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.3.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 05:47+0100\n"
+"POT-Creation-Date: 2026-12-22 08:19+0100\n"
 "PO-Revision-Date: 2026-11-14 09:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: English\n"
@@ -2641,6 +2641,19 @@ msgstr "Last backup had errors"
 #, python-brace-format
 msgid "{count} puntos en el tiempo · revisa el registro"
 msgstr "{count} points in time · check the log"
+
+#: bitgnome/window.py
+msgid "La copia programada no se ejecuta"
+msgstr "The scheduled copy is not running"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid ""
+"Última copia {last} · la programación debería haberla hecho ya · revisa la "
+"configuración"
+msgstr ""
+"Last copy {last} · the schedule should have made one by now · check the "
+"settings"
 
 #: bitgnome/window.py
 msgid "Todo protegido"

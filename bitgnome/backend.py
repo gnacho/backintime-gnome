@@ -12,6 +12,7 @@ appeared during 1.x (1.5.5 has none, 1.7.0 has it over local paths) and
 """
 import configparser
 import contextlib
+import datetime
 import inspect
 import json
 import os
@@ -434,6 +435,29 @@ RETENTION_SUPPORTED = ('DAY', 'WEEK', 'YEAR')
 #: Backend.schedule_mode_name() reads them off whatever Config the machine
 #: loaded, so an engine that renumbers a mode still resolves and this table
 #: cannot go stale the way #302's docstring did.
+# How often each schedule mode is meant to run, in seconds.
+#
+# Only the modes whose interval is fixed and knowable are listed. The ones
+# left out are left out on purpose, because no honest number exists for
+# them: AT_EVERY_BOOT and UDEV depend on the user plugging something in,
+# CUSTOM_HOUR and REPEATEDLY carry their period in separate settings, and
+# DISABLED has no period at all. A profile on one of those is never
+# reported as overdue, which is better than guessing at it (#360).
+SCHEDULE_INTERVAL_SECONDS = {
+    'MINUTES_5': 5 * 60,
+    'MINUTES_10': 10 * 60,
+    'MINUTES_30': 30 * 60,
+    'HOUR': 60 * 60,
+    'HOURS_2': 2 * 60 * 60,
+    'HOURS_4': 4 * 60 * 60,
+    'HOURS_6': 6 * 60 * 60,
+    'HOURS_12': 12 * 60 * 60,
+    'DAY': 24 * 60 * 60,
+    'WEEK': 7 * 24 * 60 * 60,
+    'MONTH': 30 * 24 * 60 * 60,
+    'YEAR': 365 * 24 * 60 * 60,
+}
+
 SCHEDULE_MODE_NAMES = (
     ('DISABLED', ('DISABLED', 'NONE')),
     ('AT_EVERY_BOOT', ('AT_EVERY_BOOT',)),
@@ -1674,6 +1698,40 @@ class Backend:
         if self._automation_installer() is None:
             return False
         return bool(shutil.which('crontab') or shutil.which('fcrontab'))
+
+    # How many intervals may go by before a schedule is called overdue.
+    # Three, so that a machine switched off over a long weekend does not
+    # accuse its own schedule, while a cron entry that was never installed
+    # is caught within days instead of never. A warning that fires on a
+    # laptop's ordinary week would be turned off, and then it would not be
+    # there on the day it mattered.
+    OVERDUE_FACTOR = 3
+
+    def schedule_overdue(self, last, now=None):
+        """How late a scheduled copy is, in seconds, or None.
+
+        None means *nothing can be said*, which is not the same as "on
+        time" and is the answer in every case where a number would be
+        invented: no schedule, a schedule with no knowable period, or no
+        dated snapshot to count from. The caller must keep saying what it
+        said before in that case - a warning that appears always stops
+        meaning anything.
+
+        Counted from the last snapshot rather than from cron's own records
+        because that is the thing the user cares about. A cron entry that
+        runs nightly and fails nightly is just as overdue as one that was
+        never installed, and the interface should say so either way (#360).
+        """
+        interval = SCHEDULE_INTERVAL_SECONDS.get(self.schedule_mode_name())
+        if not interval or not isinstance(last, datetime.datetime):
+            return None
+        now = now if isinstance(now, datetime.datetime) \
+            else datetime.datetime.now()
+        late = (now - last).total_seconds()
+        # A snapshot dated in the future is a clock that moved, not a
+        # schedule that stopped: the subtraction goes negative and this
+        # says nothing, which is the honest answer.
+        return late if late >= interval * self.OVERDUE_FACTOR else None
 
     def apply_automation(self):
         """Install or refresh the cron/udev entry for the schedule.
