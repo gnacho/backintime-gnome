@@ -1645,7 +1645,15 @@ class MainWindow(Adw.ApplicationWindow):
                 return False
             if key not in self._delta_cache:
                 self._delta_cache[key] = result
-                self.render_files()
+                # Only repaint if there is something new to draw (#377).
+                # The first paint already ran with no badges, because
+                # _deltas() returns empty sets on a cache miss, so an
+                # empty answer means the repaint would rebuild every row
+                # - up to MAX_RENDERED_ENTRIES of them, measured at 137
+                # ms for 2000 in list view - to produce the same pixels.
+                # The cache is still written, so nothing recomputes.
+                if any(result):
+                    self.render_files()
             return False
 
         Worker(work, done)
