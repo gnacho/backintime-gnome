@@ -390,6 +390,120 @@ class TheBackgroundCheckTests(unittest.TestCase):
             'the feature')
 
 
+class AnUnreadableDestinationTests(unittest.TestCase):
+    """The third shape of the same bug (#396).
+
+    #342 was a promise about the user's data made from no evidence. #392
+    was a policy that could not be read being reported as a readable one.
+    This is a destination that could not be read being reported as a
+    destination with nothing in it.
+
+    `list_snapshots()` swallows a destination that will not answer: it
+    sets `backend.destination_problem` and returns `[]`
+    (`backend.py:2855-2866`). So an empty list means either "no backups" or
+    "cannot see the backups". `_update_hero` already refuses to confuse the
+    two, in as many words - "saying that over a disk with years of
+    snapshots on it is a lie". Measured in the state an unplugged disk
+    leaves behind, in the same window at the same moment:
+
+        el heroe dice            : 'No se puede leer el destino'
+        "Revisar retencion" dice : 'Todavía no hay instantáneas'
+
+    One of those is false, and it is the one answering a direct question
+    about what is about to be deleted.
+    """
+
+    serial = 0
+
+    def setUp(self):
+        self.home = isolated_home(self)
+        self.original_worker = window_module.Worker
+        self.workers = []
+        test = self
+
+        class CapturedWorker:
+            def __init__(self, work, done=None, *args, **kwargs):
+                test.workers.append((work, done))
+
+            def start(self):
+                return None
+
+        window_module.Worker = CapturedWorker
+        self.addCleanup(self._restore)
+
+        AnUnreadableDestinationTests.serial += 1
+        self.app = Adw.Application(
+            application_id=('org.test.BitGnomeUnreadableDestination%d'
+                            % AnUnreadableDestinationTests.serial),
+            flags=Gio.ApplicationFlags.NON_UNIQUE)
+        self.app.register(None)
+        self.app.backend = Backend()
+        if self.app.backend.cfg is None:
+            self.skipTest('the Back In Time core is not available')
+        self.win = MainWindow(self.app)
+        self.addCleanup(self.win.destroy)
+
+        self.said = []
+        self.win.toast = lambda text, *a, **k: self.said.append(text)
+        self.win._retention_result = None
+        self.win.backend.destination_problem = None
+
+    def _restore(self):
+        window_module.Worker = self.original_worker
+
+    def _review(self, sids, problem):
+        self.win.sids = list(sids)
+        self.win.backend.destination_problem = problem
+        self.said.clear()
+        self.workers.clear()
+        self.win.review_retention()
+        return ' | '.join(self.said)
+
+    def test_an_unreadable_destination_is_not_reported_as_an_empty_one(self):
+        said = self._review([], 'No se pudo montar el destino')
+        self.assertNotIn(
+            'Todavía no hay instantáneas', said,
+            'the app told the user their destination was empty when it '
+            'could not read it at all: %r' % said)
+        self.assertTrue(
+            said, 'it said nothing, so the button looks broken instead')
+
+    def test_the_two_states_do_not_say_the_same_thing(self):
+        """The property worth holding, rather than a particular wording.
+
+        #342 came back in a second caller because what was pinned was a
+        sentence and not the distinction.
+        """
+        unreadable = self._review([], 'No se pudo montar el destino')
+        empty = self._review([], None)
+        self.assertNotEqual(
+            unreadable, empty,
+            'an unreadable destination and an empty one produce the same '
+            'sentence, which is the bug with extra steps')
+
+    def test_a_genuinely_empty_destination_still_says_so(self):
+        """The honest version of the message has to survive the fix."""
+        said = self._review([], None)
+        self.assertIn(
+            'Todavía no hay instantáneas', said,
+            'a destination that really is empty stopped being reported as '
+            'empty: %r' % said)
+
+    def test_a_stale_problem_does_not_block_a_destination_that_answered(self):
+        """The cost of the fix, if it were written as `if problem:`.
+
+        `destination_problem` is sticky - it is cleared on the next
+        successful read - so a guard that ignores whether the snapshots
+        arrived would refuse to audit a destination that just answered.
+        """
+        self._review([Sid(), Sid()], 'No se pudo montar el destino')
+        self.assertTrue(
+            self.workers,
+            'the audit never started for a destination that returned '
+            'snapshots, because a stale problem was treated as the whole '
+            'answer')
+
+
 if __name__ == '__main__':
     result = unittest.main(exit=False)
     if result.result.wasSuccessful():
