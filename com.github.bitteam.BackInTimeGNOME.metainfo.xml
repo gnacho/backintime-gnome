@@ -80,6 +80,35 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="0.7.0" date="2026-12-22">
+      <description>
+        <p>Opening a folder with thousands of files no longer freezes the
+           window. It used to build a row for every single entry before
+           drawing anything, so a folder of twenty thousand files stopped
+           the application for about three seconds with nothing to
+           indicate it was still working. It now draws the first two
+           thousand and says so, which takes well under half a second,
+           and the notice tells you how many entries the folder really
+           has instead of quietly pretending that is all of them.</p>
+        <p>Viewing the log of a backup no longer freezes the window
+           either, and walking into a folder inside a backup is now drawn
+           once instead of twice.</p>
+        <p>Several things the application used to claim are now true. A
+           restore that wrote nothing no longer reports that your files
+           were restored: it says plainly that nothing was put back, or
+           how much of it was. A folder that cannot be read is no longer
+           described as empty, which on a backup tool reads as "this was
+           never backed up". A destination that cannot be read is no
+           longer shown as a profile with no backups in it. A search that
+           stopped before reaching the end no longer says a file is not
+           there, only that it stopped looking. And automatic backups
+           that had silently stopped running are no longer reported as
+           "everything protected".</p>
+        <p>New profiles are no longer offered encryption modes that
+           Back In Time itself has deprecated, so a profile created today
+           will not have to be rebuilt later.</p>
+      </description>
+    </release>
     <release version="0.6.0" date="2026-12-21">
       <description>
         <p>On Debian 12 and Ubuntu 22.04 the application installed and then
