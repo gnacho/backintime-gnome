@@ -55,6 +55,33 @@ def _icon_for(name, is_dir):
     return FILE_ICONS.get(ext, 'text-x-generic-symbolic')
 
 
+# How many entries a folder listing really builds (#368).
+#
+# Gtk.ListBox and Gtk.FlowBox are not virtualised: every child is really
+# constructed and really laid out, and the layout is the larger half.
+# Measured on the real window under xvfb, construction against the moment
+# the main loop comes back:
+#
+#     1000 entradas -> construir   48 ms | total   610 ms
+#     5000 entradas -> construir  210 ms | total   699 ms
+#    10000 entradas -> construir  543 ms | total  1512 ms
+#    20000 entradas -> construir 1102 ms | total  3069 ms
+#
+# Reading the folder is not what costs: _iter_dir over 20 000 real files
+# takes 88 ms, so moving this to a thread would buy nothing. Same
+# conclusion as #366.
+#
+# 2000 keeps the worst case near 200 ms. On a home directory of 926 779
+# files only 23 visible folders hold more than that, and the ones that do
+# are the case this is for: a camera dump of 5 207 entries was 700 ms of
+# dead window.
+#
+# Not a migration to Gtk.ListView with a model, which would remove the
+# ceiling entirely: that rewrites both renderers, the selection handling
+# and the badges, and these numbers do not justify the risk on their own.
+MAX_RENDERED_ENTRIES = 2000
+
+
 AUTOMATION_ERRORS = {
     'no crontab installed': _('No hay cron instalado'),
     'cron service not running': _('El servicio de cron no está corriendo'),
@@ -1165,6 +1192,19 @@ class MainWindow(Adw.ApplicationWindow):
         self.render_files()
         self._refresh_search()
 
+    def _browse_hint(self):
+        """The hint under the section title while browsing, in one place.
+
+        Two callers need the same answer: `_apply_mode` sets it when the
+        mode changes, and `render_files` has to put it back after a capped
+        folder replaced it with its own notice (#368). Written once so the
+        two cannot drift, which is how the capped notice would otherwise
+        survive a walk into a small folder.
+        """
+        if self.index is not None:
+            return _('Lo que cambió después lleva etiqueta')
+        return _('Doble clic para entrar')
+
     def _apply_mode(self):
         in_time = self.index is not None
         if in_time:
@@ -1183,8 +1223,7 @@ class MainWindow(Adw.ApplicationWindow):
             if isinstance(when, datetime.datetime):
                 self.title_sub.set_text(_('Viajando en el tiempo'))
                 self.section_title.set_text(_('Así se veían tus carpetas'))
-                self.section_hint.set_text(
-                    _('Lo que cambió después lleva etiqueta'))
+                self.section_hint.set_text(self._browse_hint())
                 self.date_big.set_text(ui.day_label(when))
                 self.date_rel.set_markup(
                     _('Así estaba todo <b>{ago}</b> a las {time}').format(
@@ -1202,8 +1241,7 @@ class MainWindow(Adw.ApplicationWindow):
                 name = getattr(sid, 'displayName', None) or ''
                 self.title_sub.set_text(_('Viajando en el tiempo'))
                 self.section_title.set_text(_('Así se veían tus carpetas'))
-                self.section_hint.set_text(
-                    _('Lo que cambió después lleva etiqueta'))
+                self.section_hint.set_text(self._browse_hint())
                 self.date_big.set_text(_('Fecha desconocida'))
                 self.date_rel.set_text(
                     _('No se pudo leer la fecha de este punto'))
@@ -1212,7 +1250,7 @@ class MainWindow(Adw.ApplicationWindow):
         else:
             self.title_sub.set_text(_('Copias de seguridad'))
             self.section_title.set_text(_('Tus carpetas protegidas'))
-            self.section_hint.set_text(_('Doble clic para entrar'))
+            self.section_hint.set_text(self._browse_hint())
             self.tl_label.set_text(_('Ahora'))
             self.tl_sub.set_text(_('Estado actual de tus archivos'))
         if self._snap_worker_running:
@@ -1691,6 +1729,20 @@ class MainWindow(Adw.ApplicationWindow):
                              else _('Carpeta vacía en este momento.'))
             return
 
+        # The cap is announced, never applied quietly (#354, #366): the
+        # problem with a limit is not that it exists, it is that it is
+        # invisible. Here the FIRST entries are the right ones to keep,
+        # unlike a log where the end is what matters, because a listing is
+        # sorted by name and the user is looking for something.
+        total = len(entries)
+        if total > MAX_RENDERED_ENTRIES:
+            entries = entries[:MAX_RENDERED_ENTRIES]
+            self.section_hint.set_text(
+                _('Primeros {count} de {total}').format(
+                    count=MAX_RENDERED_ENTRIES, total=total))
+        else:
+            self.section_hint.set_text(self._browse_hint())
+
         self.stack.set_visible_child_name(self.view)
         if self.view == 'grid':
             self._render_grid(entries, changed, gone)
@@ -1719,6 +1771,11 @@ class MainWindow(Adw.ApplicationWindow):
             self.file_list.remove(row)
         self.empty_title.set_text(title)
         self.empty_hint.set_text(hint)
+        # Walking from a capped folder into an empty one would otherwise
+        # keep the previous folder's «Primeros N de M» over a list with
+        # nothing in it (#368). `_show_results` sets its own scope right
+        # after calling this, so search is not affected.
+        self.section_hint.set_text(self._browse_hint())
         self.stack.set_visible_child_name('empty')
         self.selected = None
         self._update_actionbar()
