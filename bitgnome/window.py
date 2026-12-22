@@ -2079,6 +2079,17 @@ class MainWindow(Adw.ApplicationWindow):
             self._show_retention()
             return
         sids = list(self.sids)
+        problem = getattr(self.backend, 'destination_problem', None)
+        if problem and not sids:
+            # list_snapshots() swallows a destination that will not answer:
+            # it sets destination_problem and returns []. So an empty list
+            # is either "no backups" or "cannot see the backups", and the
+            # front page already refuses to confuse the two
+            # (_update_hero). Saying "no snapshots yet" about an external
+            # disk with years of history on it is a lie, and this is the
+            # button someone presses to ask what is about to be deleted.
+            self.toast(_('No se puede leer el destino'))
+            return
         if not sids or self.cfg is None:
             self.toast(_('Todavía no hay instantáneas'))
             return
