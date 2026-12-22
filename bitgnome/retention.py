@@ -1,8 +1,12 @@
 """Retention audit: what the engine would remove, and what that would cost.
 
 The cutoff and the deletion rules are taken from the core, not re-invented:
-``Config.removeOldSnapshotsDate()`` decides the date, the oldest snapshot is
-never removed, and named snapshots are kept when the profile says so.
+``Config.removeOldSnapshotsDate()`` decides the date, the newest snapshot is
+never removed, and named snapshots are kept when the profile says so. The
+oldest is the first to go: the core lists oldest first and deletes from the
+front under its own ``# Keep min one backup`` guard, so the one left
+standing is the newest (1.7.0, ``snapshots.py:1978-2017``). This paragraph
+said "oldest" and had it backwards, which is why it has a check of its own.
 
 Two different things are reported separately: a unit the core does not
 support (months and hours, which fall through to ``date(1, 1, 1)``) and an
