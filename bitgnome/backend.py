@@ -3112,11 +3112,80 @@ class Backend:
         calls it from two places with different arities: ``restoreCallback``
         with one argument and ``tools.Execute`` with ``(line, user_data)``,
         so whatever is handed in has to take the second one as optional.
+
+        Returns ``(missing, checked)``: the paths that are not at their
+        destination once the engine says it has finished, and how many of
+        them could be checked at all. The core does not report failure -
+        it calls ``tools.Execute.run()``, which *returns* rsync's exit
+        code, as a bare statement and drops it - so a restore that wrote
+        nothing raised nothing, and the window said «Restaurado» over a
+        file that never came back (#361). Measured: rsync answers 23 and
+        prints the reason, and none of it reaches here.
+
+        Asked of the destination rather than of the engine's log, because
+        the log format is not ours and the question is simple enough to
+        ask directly.
         """
         sn = snapshots.Snapshots(self.cfg)
         with self.mounted():
             sn.restore(sid, paths, callback=callback, restore_to=restore_to,
                        delete=delete, backup=backup, only_new=only_new)
+            return self._restore_misses(sid, paths, restore_to)
+
+    @staticmethod
+    def _restore_misses(sid, paths, restore_to=''):
+        """Which of ``paths`` are not at their destination, and how many
+        of them were checkable.
+
+        Compared against the snapshot, not merely tested for existence:
+        the case that produced #361 is a file whose original location now
+        holds a *directory* of the same name, which does exist, is not
+        the file, and which rsync refuses to replace.
+
+        A path that is not in the snapshot is skipped rather than
+        reported, since nothing was promised about it.
+
+        With ``restore_to`` the layout belongs to the engine, so both
+        conventions are accepted. Measured on 2.0.0-rc2: the file lands
+        directly in the given root, with the folders above it dropped.
+        Asking "did anything by this name arrive" instead of testing one
+        computed path keeps this from inventing failures on an engine
+        that lays the tree out the other way.
+
+        It does not detect a partially written file, and does not claim
+        to. Saying something true about the detectable case is worth more
+        than a guarantee that cannot be kept, which is where #354 landed
+        as well.
+        """
+        wanted = ([paths] if isinstance(paths, str)
+                  else [p for p in (paths or ()) if p])
+        try:
+            backup_root = sid.pathBackup()
+        except Exception:                 # noqa: BLE001
+            return [], 0
+        missing = []
+        checked = 0
+        for path in wanted:
+            text = str(path)
+            inside = os.path.join(backup_root, text.lstrip('/'))
+            if os.path.isdir(inside):
+                arrived = os.path.isdir
+            elif os.path.exists(inside):
+                arrived = os.path.isfile
+            else:
+                continue
+            checked += 1
+            if restore_to:
+                candidates = [
+                    os.path.join(restore_to,
+                                 os.path.basename(text.rstrip('/'))),
+                    os.path.join(restore_to, text.lstrip('/')),
+                ]
+            else:
+                candidates = [text]
+            if not any(arrived(candidate) for candidate in candidates):
+                missing.append(text)
+        return missing, checked
 
     def rsync_progress(self):
         """What rsync reports while it runs: percent, speed and eta.

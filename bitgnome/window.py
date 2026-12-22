@@ -2432,11 +2432,11 @@ class MainWindow(Adw.ApplicationWindow):
             GLib.idle_add(show)
 
         def work():
-            self.backend.restore(sid, rel, restore_to=restore_to,
-                                 delete=delete, backup=backup,
-                                 only_new=only_new, callback=report)
+            return self.backend.restore(sid, rel, restore_to=restore_to,
+                                        delete=delete, backup=backup,
+                                        only_new=only_new, callback=report)
 
-        def done(_result, error):
+        def done(result, error):
             state['finished'] = True
             for source in list(state['sources']):
                 GLib.source_remove(source)
@@ -2448,12 +2448,27 @@ class MainWindow(Adw.ApplicationWindow):
             if error:
                 self.toast(_('Error al restaurar: {error}').format(
                     error=error))
-            elif state['stopped']:
+                return
+            if state['stopped']:
                 # Honest about what a stopped restore leaves behind: the
                 # core does not undo the files rsync already wrote.
                 self.toast(_('Restauración detenida. Los archivos ya '
                              'restaurados se quedan como están'),
                            _('Ver registro'), self.show_log)
+                return
+            missing, checked = result if result else ([], 0)
+            if missing and len(missing) >= checked:
+                # The engine raised nothing and wrote nothing. Saying
+                # «Restaurado» here is the one lie this application must
+                # not tell: the user stops looking (#361).
+                self.toast(_('No se ha restaurado nada: los archivos no '
+                             'están en su sitio'),
+                           _('Ver registro'), self.show_log)
+            elif missing:
+                self.toast(
+                    _('Restaurado a medias: {count} de {total} no han '
+                      'vuelto').format(count=len(missing), total=checked),
+                    _('Ver registro'), self.show_log)
             else:
                 self.toast(_('Restaurado'), _('Ver registro'), self.show_log)
 

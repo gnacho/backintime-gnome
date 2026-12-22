@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.3.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 05:31+0100\n"
+"POT-Creation-Date: 2026-12-22 05:47+0100\n"
 "PO-Revision-Date: 2026-11-14 09:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: English\n"
@@ -2920,6 +2920,15 @@ msgstr "Restore stopped. The files already restored stay as they are"
 #: bitgnome/window.py
 msgid "Ver registro"
 msgstr "See log"
+
+#: bitgnome/window.py
+msgid "No se ha restaurado nada: los archivos no están en su sitio"
+msgstr "Nothing was restored: the files are not in place"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Restaurado a medias: {count} de {total} no han vuelto"
+msgstr "Partly restored: {count} of {total} did not come back"
 
 #: bitgnome/window.py
 msgid "Restaurado"
