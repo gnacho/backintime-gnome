@@ -13,6 +13,7 @@ The freeze is measured here, not inferred: the fakes sleep, and a main
 thread that waits for them fails the assertion.
 """
 import itertools
+import os
 import sys
 import time
 import unittest
@@ -41,6 +42,26 @@ class FakeSid:
 
     def path(self, *_args, **_kwargs):
         return '/destino/20260101-000000/backup'
+
+
+class StattingSid:
+    """A snapshot whose `failed` hits the filesystem, like the real one.
+
+    `SID.failed` is a property that stats a marker file, which is why a
+    comprehension over the snapshot list is a call per snapshot on
+    whatever thread reads it (#381).
+    """
+
+    def __init__(self, name, root):
+        self.sid = name
+        self._marker = os.path.join(root, name, 'failed')
+
+    @property
+    def failed(self):
+        return os.path.isfile(self._marker)
+
+    def path(self, *_args, **_kwargs):
+        return os.path.join(os.path.dirname(self._marker), 'backup')
 
 
 class CapturedWorker:
@@ -171,6 +192,76 @@ class MainThreadWorkTests(unittest.TestCase):
         _fn, done = CapturedWorker.jobs[0]
         done((1024, 4096), None)
         self.assertEqual(self.window._disk_usage(), (1024, 4096))
+
+    # The tests above measure delay: the fakes sleep and a main thread
+    # that waits for them fails. That shape cannot see work that is cheap
+    # per item and unbounded in count, which is what #381 was - a stat per
+    # snapshot, 0.9 us each on a local disk and 41 us over sshfs, so 8760
+    # of them never block long enough for a timing test to notice. The
+    # ones below count instead of timing (#386).
+
+    def _stat_calls_during_a_refresh(self, how_many):
+        """Filesystem calls the front page makes for `how_many` snapshots.
+
+        `Worker` is the captured one here, so nothing the window hands to
+        a thread actually runs: every call counted is one the UI thread
+        made itself.
+        """
+        root = os.path.join(self.home.name, 'instantaneas')
+        self.window.chrono = [StattingSid('2026010%d-00000%d' % (i % 9 + 1,
+                                                                 i % 9), root)
+                              for i in range(how_many)]
+        self.window.sids = list(reversed(self.window.chrono))
+        self.window.index = None
+        # A count already remembered would make the second size look free
+        # for the wrong reason.
+        self.window._failed_key = None
+        self.window._failed_pending = None
+        # And the free-space worker must be out of the way in both runs,
+        # or its one-off job counts in whichever run goes first.
+        self.window._disk_worker = True
+
+        calls = []
+        real_isfile = os.path.isfile
+
+        def counting_isfile(path):
+            calls.append(path)
+            return real_isfile(path)
+
+        CapturedWorker.jobs = []
+        os.path.isfile = counting_isfile
+        try:
+            self.window._update_hero()
+        finally:
+            os.path.isfile = real_isfile
+        return calls, CapturedWorker.jobs
+
+    def test_a_refresh_does_not_stat_once_per_snapshot(self):
+        few, _jobs = self._stat_calls_during_a_refresh(10)
+        many, _jobs = self._stat_calls_during_a_refresh(1000)
+        self.assertEqual(
+            len(few), len(many),
+            'the front page made %d filesystem calls for 10 snapshots and '
+            '%d for 1000, so the destination is touched once per snapshot '
+            'on the thread that draws the window: 41 us apiece over sshfs, '
+            'and the page refreshes on every reload, every settings change '
+            'and after every disk check' % (len(few), len(many)))
+
+    def test_a_refresh_still_checks_the_newest_snapshot(self):
+        """The cheap repair - check nothing - would pass the test above."""
+        few, _jobs = self._stat_calls_during_a_refresh(10)
+        self.assertEqual(
+            len(few), 1,
+            'expected exactly the newest snapshot to be checked here, got '
+            '%d calls: %s' % (len(few), few[:3]))
+
+    def test_the_count_is_still_asked_for(self):
+        """And the other cheap repair - stop counting - would pass both."""
+        _few, jobs = self._stat_calls_during_a_refresh(10)
+        self.assertEqual(
+            len(jobs), 1,
+            'no work was handed to a thread, so the number of failed '
+            'snapshots on the page is never filled in')
 
 
 if __name__ == '__main__':
