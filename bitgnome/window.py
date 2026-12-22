@@ -1439,11 +1439,33 @@ class MainWindow(Adw.ApplicationWindow):
         return entries
 
     def _iter_dir(self, base):
+        """The entries, and whether the directory could be read at all.
+
+        It used to return [] for both, and the caller turned an empty
+        list into "Carpeta vacía en este momento" - so a folder we could
+        not open was reported as a folder with nothing in it (#355). For
+        a backup tool that is the worst possible wording: the user opens
+        a folder in a snapshot, is told it is empty, and concludes the
+        backup never covered it. Restore is not even offered, because
+        there is nothing to select.
+
+        Reachable without anything unusual happening. rsync -a keeps the
+        original modes, so a profile that backs up /etc as root and is
+        browsed as a normal user meets 0700 directories inside its own
+        snapshots:
+
+            os.path.isdir(sub)  -> True   (so the guard above lets it through)
+            os.scandir(sub)     -> PermissionError
+
+        The check in render_files() only stats the directory, which
+        succeeds on the parent's permissions; the failure happens one
+        level further in, when its contents are listed.
+        """
         try:
             with os.scandir(base) as it:
                 entries = list(it)
         except OSError:
-            return []
+            return [], False
         out = []
         for entry in entries:
             try:
@@ -1456,7 +1478,7 @@ class MainWindow(Adw.ApplicationWindow):
             except OSError:
                 continue
         out.sort(key=lambda e: (not e['is_dir'], e['name'].lower()))
-        return out
+        return out, True
 
     def _delta_key(self):
         sid = self._current_sid()
@@ -1605,12 +1627,15 @@ class MainWindow(Adw.ApplicationWindow):
         if self.rel:
             base = self._current_dir()
             if not base or not os.path.isdir(base):
-                self._show_empty(
-                    _('Carpeta no disponible'),
-                    _('No existe o no hay permisos: {path}').format(
-                        path=self._display_path(self.rel)))
+                self._show_unavailable()
                 return
-            entries = self._iter_dir(base)
+            entries, readable = self._iter_dir(base)
+            if not readable:
+                # The folder exists and we cannot look inside it, which
+                # is the same answer as above and emphatically not an
+                # empty folder (#355).
+                self._show_unavailable()
+                return
         else:
             entries = self._root_entries()
 
@@ -1644,6 +1669,19 @@ class MainWindow(Adw.ApplicationWindow):
             self._render_list(entries, changed, gone)
         self.selected = None
         self._update_actionbar()
+
+    def _show_unavailable(self):
+        """The folder is there and its contents are not available to us.
+
+        One wording for both reasons on purpose: from the user's side
+        "it is not there" and "I am not allowed to look" are the same
+        situation, and the one thing that must not be said is that the
+        folder is empty.
+        """
+        self._show_empty(
+            _('Carpeta no disponible'),
+            _('No existe o no hay permisos: {path}').format(
+                path=self._display_path(self.rel)))
 
     def _show_empty(self, title, hint):
         while child := self.grid.get_first_child():
