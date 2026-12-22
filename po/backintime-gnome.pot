@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.6.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 05:18+0100\n"
+"POT-Creation-Date: 2026-12-22 05:31+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -443,6 +443,11 @@ msgstr ""
 
 #: bitgnome/backend.py
 msgid "El destino no respondió al desmontarlo y sigue montado."
+msgstr ""
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "No se puede abrir la carpeta de destino: {error}"
 msgstr ""
 
 #: bitgnome/backend.py

@@ -2749,16 +2749,62 @@ class Backend:
         with self.mounted() as mounted_path:
             if wants_path and mounted_path is not None:
                 kwargs['mounted_path'] = mounted_path
-            return list(snapshots.listSnapshots(self.cfg, **kwargs))
+            unreadable = self._unreadable_destination(
+                mounted_path or self.destination_path())
+            if unreadable is not None:
+                raise OSError(
+                    _('No se puede abrir la carpeta de destino: {error}')
+                    .format(error=unreadable.strerror or unreadable))
+            listed = list(snapshots.listSnapshots(self.cfg, **kwargs))
+        # We just read the destination, so whatever was wrong with it is
+        # not wrong now. Without this the warning sticks: the first
+        # measurement of the fix showed the snapshots coming back and the
+        # window still saying «No se puede leer el destino», which is the
+        # same lie pointing the other way.
+        self.destination_problem = None
+        return listed
+
+    @staticmethod
+    def _unreadable_destination(path):
+        """The error from opening ``path``, or None if it opened.
+
+        Asked by opening it, not by asking os.access(), which answers
+        from the permission bits and gets ACLs and root wrong.
+
+        A path that does not exist is deliberately *not* reported here:
+        that is a new profile whose destination has yet to be created,
+        and the mount validation above already refuses the cases where
+        a missing directory is the actual fault (#358).
+        """
+        if not path:
+            return None
+        try:
+            with os.scandir(path) as listing:
+                next(iter(listing), None)
+        except FileNotFoundError:
+            return None
+        except OSError as exc:
+            return exc
+        return None
 
     def list_snapshots(self):
-        """List of SID objects, newest first. Empty list on error."""
+        """List of SID objects, newest first. Empty list on error.
+
+        The empty list is also recorded as a destination problem when
+        nothing else has explained it, because the window cannot tell
+        the two apart and used to show "Sin copias todavía - crea la
+        primera copia" over a disk with snapshots on it (#358).
+        """
         if not self.cfg:
             return []
         try:
             return self.list_snapshots_strict()
         except Exception as exc:          # noqa: BLE001
             logger.debug(f'listSnapshots failed: {exc}')
+            if not self.destination_problem:
+                # Only when the mount layer has not already said
+                # something more specific: that text is better.
+                self.destination_problem = self._mount_error_text(exc)
             return []
 
     def snapshot_label(self, sid):

@@ -107,6 +107,7 @@ CHECKS = [
     [sys.executable, 'tests/test_search_work.py'],
     [sys.executable, 'tests/test_search_limits.py'],
     [sys.executable, 'tests/test_unreadable_folder.py'],
+    [sys.executable, 'tests/test_destination_unreadable.py'],
     [sys.executable, 'tests/test_unknown_date.py'],
     [sys.executable, 'tests/test_theme.py'],
     [sys.executable, 'tests/test_wizard_dismiss.py'],
