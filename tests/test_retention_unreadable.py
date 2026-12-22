@@ -30,6 +30,7 @@ gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
 from gi.repository import Adw, Gio  # noqa: E402
 
+import bitgnome.dialogs as dialogs  # noqa: E402
 import bitgnome.window as window_module  # noqa: E402
 from bitgnome import retention  # noqa: E402
 from bitgnome.backend import Backend  # noqa: E402
@@ -200,6 +201,193 @@ class WhatTheUserIsToldTests(unittest.TestCase):
             unreadable, nothing,
             'both outcomes produce the same sentence, which is the bug '
             'with extra steps')
+
+
+class TheBackgroundCheckTests(unittest.TestCase):
+    """The other caller of audit(), which #342 left behind (#392).
+
+    `review_retention` above handles all three answers. The periodic check
+    in `_schedule_retention` handled two: `UNREADABLE` is an `object()`,
+    not `None`, so it went past `if error or result is None` and was then
+    subscripted. Measured with a config whose `removeOldSnapshots()`
+    raises:
+
+        el callback de fondo reviento   : TypeError: 'object' object is
+                                          not subscriptable
+        _retention_result quedo en      : el CENTINELA UNREADABLE
+        "Revisar retencion" reviento    : AttributeError: 'object' object
+                                          has no attribute 'get'
+        avisos mostrados al usuario     : []
+
+    Two failures, and the second is the one that reached the user. The
+    first happens inside a `GLib.idle_add` callback, so it prints a
+    traceback and is otherwise swallowed - but the sentinel was stored on
+    the line before it, so `review_retention` saw a non-None cache, decided
+    the answer was already known, and handed the sentinel to
+    `RetentionDialog`. Clicking "Revisar retención" produced no dialog and
+    no message at all, when there was a perfectly good sentence for the
+    situation one branch away.
+    """
+
+    serial = 0
+
+    def setUp(self):
+        self.home = isolated_home(self)
+        self.original_worker = window_module.Worker
+        self.workers = []
+        test = self
+
+        class CapturedWorker:
+            def __init__(self, work, done=None, *args, **kwargs):
+                test.workers.append((work, done))
+
+            def start(self):
+                return None
+
+        window_module.Worker = CapturedWorker
+        self.addCleanup(self._restore)
+
+        TheBackgroundCheckTests.serial += 1
+        self.app = Adw.Application(
+            application_id=('org.test.BitGnomeRetentionBackground%d'
+                            % TheBackgroundCheckTests.serial),
+            flags=Gio.ApplicationFlags.NON_UNIQUE)
+        self.app.register(None)
+        self.app.backend = Backend()
+        if self.app.backend.cfg is None:
+            self.skipTest('the Back In Time core is not available')
+        self.win = MainWindow(self.app)
+        self.addCleanup(self.win.destroy)
+
+        self.said = []
+        self.win.toast = lambda text, *a, **k: self.said.append(text)
+        self.win.cfg = Hostile()
+        self.win.sids = [Sid(), Sid()]
+        self.win._retention_result = None
+        self.win._retention_last = 0
+
+        self.opened = []
+        self.original_dialog = dialogs.RetentionDialog
+        dialogs.RetentionDialog = self._spy_dialog
+        self.addCleanup(self._restore_dialog)
+
+    def _restore(self):
+        window_module.Worker = self.original_worker
+
+    def _restore_dialog(self):
+        dialogs.RetentionDialog = self.original_dialog
+
+    def _spy_dialog(self, parent, result, on_settings=None):
+        self.opened.append(result)
+
+        class Opened:
+            def present(self_inner):
+                return None
+
+        return Opened()
+
+    def _background_pass(self, result=retention.UNREADABLE, error=None):
+        """Run the periodic check and hand it ``result``, as Worker would."""
+        self.workers.clear()
+        self.win._schedule_retention(force=True)
+        self.assertTrue(self.workers, 'the periodic check never started')
+        _work, done = self.workers[-1]
+        self.assertIsNotNone(done, 'the periodic check has no callback')
+        try:
+            done(result, error)
+        except Exception as exc:  # noqa: BLE001
+            self.fail(
+                'the periodic check raised %s: %s. It runs inside a '
+                'GLib.idle_add callback, so this is a traceback on stderr '
+                'and a half-updated window, not a crash anyone sees'
+                % (type(exc).__name__, exc))
+
+    def test_the_audit_really_does_answer_unreadable_here(self):
+        """The premise, so the rest cannot pass against a straw man."""
+        self.win._schedule_retention(force=True)
+        self.assertTrue(self.workers)
+        work, _done = self.workers[-1]
+        self.assertIs(
+            work(), retention.UNREADABLE,
+            'this fixture does not reproduce the state the guard is for')
+
+    def test_the_background_check_survives_an_unreadable_policy(self):
+        self._background_pass()
+
+    def test_an_unreadable_policy_is_not_cached_as_a_report(self):
+        self._background_pass()
+        self.assertIsNone(
+            self.win._retention_result,
+            'the sentinel was cached as if it were a report, so the next '
+            'reader takes it for one')
+
+    def test_the_background_check_does_not_interrupt_with_it(self):
+        """Deliberate: this check only speaks when it has something to say.
+
+        "Could not read the policy" is not worth a toast every five
+        minutes, and an empty cache is what lets the explicit review ask
+        again and say it once, when the user asks.
+        """
+        self._background_pass()
+        self.assertEqual(
+            self.said, [],
+            'the periodic check started interrupting with something it was '
+            'not asked about: %r' % (self.said,))
+
+    def test_the_user_still_gets_an_answer_after_the_background_check(self):
+        """The end of the measured chain, which is what the user saw.
+
+        Before: silence. The background pass poisoned the cache,
+        review_retention read it as a cached report, and the dialog died on
+        `.get`.
+        """
+        self._background_pass()
+        self.win.review_retention()
+        work, done = self.workers[-1]
+        done(work(), None)
+        self.assertTrue(
+            self.said,
+            'the user clicked "Revisar retención" and was told nothing at '
+            'all - no dialog, no message')
+        self.assertEqual(
+            self.opened, [],
+            'a dialog was opened on an answer that was never read')
+
+    def test_the_dialog_is_never_opened_on_the_sentinel(self):
+        """Second line of defence, and the one the dialog depends on.
+
+        `review_retention` gates on `is not None` alone, so whatever ends
+        up in the cache reaches `RetentionDialog`, which reads it as a
+        mapping (`dialogs.py:532`).
+        """
+        self.win._retention_result = retention.UNREADABLE
+        try:
+            self.win._show_retention()
+        except Exception as exc:  # noqa: BLE001
+            self.fail('showing the report raised %s: %s'
+                      % (type(exc).__name__, exc))
+        self.assertEqual(
+            self.opened, [],
+            'the sentinel was handed to the dialog, which reads it as a '
+            'mapping and fails on .get')
+        self.assertTrue(self.said, 'it said nothing either')
+        self.assertNotIn(
+            'No hay instantáneas fuera de retención', self.said,
+            'an unreadable policy was reported as a readable one with '
+            'nothing in it, which is #342 in the other caller')
+
+    def test_a_real_report_still_opens_the_dialog(self):
+        """The guards must not swallow the case they sit in front of."""
+        report = {'age_disabled': False, 'engine_inert': False, 'label': '',
+                  'cutoff': None, 'doomed': ['a'], 'lost': [], 'superseded': 0,
+                  'scanned': 1, 'complete': True, 'reason': None,
+                  'space_rules': []}
+        self.win._retention_result = report
+        self.win._show_retention()
+        self.assertEqual(
+            self.opened, [report],
+            'a real report no longer reaches the dialog, so the fix cost '
+            'the feature')
 
 
 if __name__ == '__main__':
