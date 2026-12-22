@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ENV = dict(os.environ, BACKINTIME_GNOME_LANG='es')
 CHECKS = [
     [sys.executable, 'tests/test_log_view_tags.py'],
+    [sys.executable, 'tests/test_log_view_cap.py'],
     [sys.executable, 'tests/test_no_dead_code.py'],
     [sys.executable, 'tests/test_desktop_entry.py'],
     [sys.executable, 'tests/test_metainfo.py'],

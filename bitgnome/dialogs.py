@@ -1,5 +1,6 @@
 """Restore, log-view and diff dialogs."""
 import difflib
+import collections
 import os
 
 import gi
@@ -324,35 +325,91 @@ class LogViewDialog(Adw.Window):
                 b.set_active(False)
         self._load()
 
+    #: How many lines are painted at most.
+    #:
+    #: Measured here, painting with insert_with_tags line by line:
+    #:
+    #:      5 000 ->  40 ms      50 000 -> 264 ms
+    #:     10 000 ->  69 ms     100 000 -> 534 ms
+    #:     20 000 -> 141 ms   1 000 000 -> 5 580 ms
+    #:
+    #: 20 000 keeps it under the tenth of a second where a window starts
+    #: to feel stuck, and is already far more log than anyone reads. The
+    #: engine's default log level is 3, which records every file, so the
+    #: first copy of a home directory is the large end of that table
+    #: rather than the small one (#366).
+    MAX_LINES = 20000
+
+    @staticmethod
+    def _level(line):
+        """'E', 'W' or 'I' for a log line."""
+        if line.startswith('[E]') or 'ERROR' in line:
+            return 'E'
+        if line.startswith('[W]') or 'WARNING' in line:
+            return 'W'
+        return 'I'
+
+    def _read(self):
+        """Read and filter the log. Runs on the worker thread.
+
+        This used to be ``Worker(self.backend.snapshot_log, ...)``, and
+        snapshot_log is a *generator function*, so the thread returned a
+        generator without reading anything and the whole read happened in
+        _fill, on the main loop. Measured: the callback ran on the main
+        thread and the window was unresponsive for the duration (#366).
+
+        Filtered here rather than while painting so the chips keep
+        answering about the whole log. Each chip press reloads, so the
+        work is done again with the new filter instead of being done once
+        over an already-truncated view - a cap that silently changed what
+        «Errores» means would be worse than no cap.
+
+        Returns ``(lines, total)`` with the *last* MAX_LINES of them: a
+        copy that went wrong went wrong at the end.
+        """
+        kept = collections.deque(maxlen=self.MAX_LINES)
+        total = 0
+        wanted = self.filter
+        for line in self.backend.snapshot_log():
+            level = self._level(line)
+            if wanted != 'all' and level != wanted:
+                continue
+            total += 1
+            kept.append((line, level))
+        return list(kept), total
+
     def _load(self):
         buf = self.view.get_buffer()
         buf.set_text(_('cargando…'))
         from bitgnome.backend import Worker
         token = getattr(self, '_load_token', 0) + 1
         self._load_token = token
-        Worker(self.backend.snapshot_log,
-               lambda lines, error: self._fill(lines, error, token))
+        Worker(self._read,
+               lambda result, error: self._fill(result, error, token))
 
-    def _fill(self, lines, error, token):
+    def _fill(self, result, error, token):
         if token != getattr(self, '_load_token', 0):
             return False
         buf = self.view.get_buffer()
         buf.set_text('')
         tags = self._tags
         end = buf.get_end_iter()
-        if error or lines is None:
-            lines = [_('No se pudo leer el registro: {error}').format(error=error)]
+        if error or result is None:
+            lines, total = [(_('No se pudo leer el registro: {error}')
+                             .format(error=error), 'E')], 0
         else:
-            lines = list(lines)
-        for line in lines:
-            lv = 'I'
-            if line.startswith('[E]') or 'ERROR' in line:
-                lv = 'E'
-            elif line.startswith('[W]') or 'WARNING' in line:
-                lv = 'W'
-            if self.filter != 'all' and lv != self.filter:
-                continue
-            buf.insert_with_tags(end, line + '\n', tags.get(lv))
+            lines, total = result
+        if total > len(lines):
+            # Said out loud rather than truncated quietly. The problem
+            # with a limit is not that it exists (#354).
+            buf.insert_with_tags(
+                end,
+                _('Mostrando las últimas {shown} líneas de {total}.')
+                .format(shown=len(lines), total=total) + '\n\n',
+                tags.get('W'))
+            end = buf.get_bounds()[1]
+        for line, level in lines:
+            buf.insert_with_tags(end, line + '\n', tags.get(level))
             end = buf.get_bounds()[1]
         return False
 
