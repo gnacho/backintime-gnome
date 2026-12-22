@@ -367,13 +367,21 @@ class SettingsSheet(Adw.Window):
 
     # ------------------------------------------------------------ retention
     def _build_retention(self):
+        from . import retention
         self.body.append(ui.group_title(_('Conservación')))
-        enabled, value, unit = self._retention()
+        policy = self._retention()
+        unreadable = policy is retention.UNREADABLE
+        enabled, value, unit = (False, 0, None) if unreadable else policy
         # Named rather than read off the unit: 1.5.5 answers a bare int, so
         # this was '' for every unit alike and a retention that had been set
         # was shown as "custom" with no unit in the subtitle (#307).
         unit_name = _backend.retention_unit_name(unit)
-        if not enabled:
+        if unreadable:
+            # No option selected: ui.segmented leaves every button off for
+            # a value none of them carries, which is the only honest state
+            # for a policy that could not be read.
+            current = None
+        elif not enabled:
             current = 'forever'
         elif unit_name == 'WEEK' and value == 2:
             current = '2w'
@@ -390,7 +398,10 @@ class SettingsSheet(Adw.Window):
         self._retention_control = control
         self._retention_key = current
         subtitle = _('Las más antiguas se eliminan solas para hacer hueco')
-        if current == 'custom':
+        if unreadable:
+            subtitle = _('No se pudo leer la política guardada de este '
+                         'perfil. Elige una para escribirla')
+        elif current == 'custom':
             subtitle = _('Ahora: {count} {unit}').format(
                 count=value, unit=UNIT_NAMES.get(unit_name, '')).strip()
             if unit_name in RETENTION_UNSUPPORTED:
@@ -398,10 +409,21 @@ class SettingsSheet(Adw.Window):
         self.body.append(ui.row(_('Conservar copias durante'), subtitle, control))
 
     def _retention(self):
+        """What the profile keeps, or ``UNREADABLE`` when it cannot be read.
+
+        This used to answer ``(False, 0, None)``, which lands on
+        ``current = 'forever'`` and selects "Siempre": a policy nobody
+        could read, presented as a promise that nothing will be deleted
+        (#342, and #400 on the front-page card). Worse here than on a
+        label, because this is a control - someone who wants "Siempre"
+        sees it already chosen and correctly concludes there is nothing to
+        do (#402).
+        """
+        from . import retention
         try:
             return self.cfg.removeOldSnapshots()
         except Exception:  # noqa: BLE001
-            return (False, 0, None)
+            return retention.UNREADABLE
 
     def _revert_retention(self, message):
         """Undo the selection on screen and say why it did not apply.

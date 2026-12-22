@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.3.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 23:24+0100\n"
+"POT-Creation-Date: 2026-12-22 23:38+0100\n"
 "PO-Revision-Date: 2026-11-14 09:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: English\n"
@@ -1493,6 +1493,14 @@ msgid "Eliminar instantáneas más antiguas de"
 msgstr "Delete snapshots older than"
 
 #: bitgnome/prefs.py
+msgid ""
+"No se pudo leer la política guardada de este perfil: lo que se muestra aquí "
+"no es tu configuración. Elige una para escribirla."
+msgstr ""
+"The policy stored for this profile could not be read: what is shown here is "
+"not your configuration. Choose one to write it."
+
+#: bitgnome/prefs.py
 #, python-brace-format
 msgid ""
 "Este perfil usa {unit} y el motor no borra con esa unidad: no se eliminará "
@@ -1919,6 +1927,13 @@ msgstr "Always"
 #: bitgnome/settings_sheet.py
 msgid "Las más antiguas se eliminan solas para hacer hueco"
 msgstr "The oldest ones are deleted automatically to make room"
+
+#: bitgnome/settings_sheet.py
+msgid ""
+"No se pudo leer la política guardada de este perfil. Elige una para "
+"escribirla"
+msgstr ""
+"The policy stored for this profile could not be read. Choose one to write it"
 
 #: bitgnome/settings_sheet.py
 #, python-brace-format
