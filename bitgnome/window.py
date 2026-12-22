@@ -968,10 +968,11 @@ class MainWindow(Adw.ApplicationWindow):
         def work():
             return self._search_tree(text.lower())
 
-        def done(results, error):
+        def done(payload, error):
             if error or token != self._search_token:
                 return False
-            self._show_results(results, text)
+            results, limits = payload
+            self._show_results(results, text, limits)
             return False
 
         Worker(work, done)
@@ -988,8 +989,27 @@ class MainWindow(Adw.ApplicationWindow):
         return rel
 
     def _search_tree(self, query, max_results=200, max_depth=8):
+        """Matches, and what was left unlooked at getting them (#354).
+
+        Both limits are deliberate: this runs on every keystroke after a
+        250 ms debounce, over a FUSE mount when the backup is encrypted,
+        so walking a whole snapshot per keystroke is not an option. What
+        was wrong is that they were invisible, and the caller could not
+        tell "there is nothing" from "I stopped looking" - so the window
+        said the file was not there. On a real home directory that is a
+        claim about roughly a third of the files:
+
+            find . -type f            -> 926779
+            find . -mindepth 10 -type f -> 342209
+
+        The second return value is what the walk knows and used to throw
+        away. None of it changes the search; it changes what we are
+        willing to state.
+        """
         sid = self._current_sid()
         results = []
+        limits = {'max_results': max_results, 'max_depth': max_depth,
+                  'capped': False, 'deeper': False, 'unreadable': 0}
         for path, ftype in self._include_roots():
             if ftype != 0:
                 continue
@@ -1006,9 +1026,13 @@ class MainWindow(Adw.ApplicationWindow):
                 try:
                     entries = sorted(os.scandir(dir_path), key=lambda e: e.name)
                 except OSError:
+                    # A folder we could not open is also a folder we did
+                    # not search, which is the whole point of this dict.
+                    limits['unreadable'] += 1
                     continue
                 for entry in entries:
                     if len(results) >= max_results:
+                        limits['capped'] = True
                         break
                     try:
                         is_dir = entry.is_dir(follow_symlinks=False)
@@ -1019,25 +1043,64 @@ class MainWindow(Adw.ApplicationWindow):
                                         'rel': f'{dir_rel}/{entry.name}',
                                         'parent_rel': dir_rel, 'size': None,
                                         'mtime': 0})
-                    if is_dir and depth < max_depth:
-                        stack.append((entry.path, f'{dir_rel}/{entry.name}',
-                                      depth + 1))
-        return results
+                    if is_dir:
+                        if depth < max_depth:
+                            stack.append((entry.path,
+                                          f'{dir_rel}/{entry.name}',
+                                          depth + 1))
+                        else:
+                            limits['deeper'] = True
+            if stack:
+                # Left the loop with folders still queued, which only
+                # happens on the result cap.
+                limits['capped'] = True
+        return results, limits
 
-    def _show_results(self, results, text):
+    def _show_results(self, results, text, limits=None):
         while row := self.file_list.get_first_child():
             self.file_list.remove(row)
         while child := self.grid.get_first_child():
             self.grid.remove(child)
+        limits = limits or {}
+        depth = limits.get('max_depth')
         if not results:
-            self._show_empty(
-                _('Sin resultados'),
-                _('Nada llamado «{text}» en este punto.').format(text=text))
-            self.section_hint.set_text(_('Búsqueda en todo el perfil'))
+            if limits.get('deeper'):
+                hint = _('Nada llamado «{text}» en los primeros {depth} '
+                         'niveles de carpetas. Más abajo no se ha '
+                         'mirado.').format(text=text, depth=depth)
+                scope = _('Búsqueda hasta {depth} niveles de '
+                          'carpetas').format(depth=depth)
+            elif limits.get('unreadable'):
+                hint = _('Nada llamado «{text}» en lo que se ha podido '
+                         'leer: {count} carpetas no se han podido '
+                         'abrir.').format(text=text,
+                                          count=limits['unreadable'])
+                # Not "the whole profile", which is what this said while
+                # the body text admitted the opposite.
+                scope = _('Búsqueda incompleta')
+            else:
+                hint = _('Nada llamado «{text}» en este punto.').format(
+                    text=text)
+                scope = _('Búsqueda en todo el perfil')
+            self._show_empty(_('Sin resultados'), hint)
+            self.section_hint.set_text(scope)
             return
-        self.section_hint.set_text(
-            _('Resultados en todo el perfil ({count})').format(
-                count=len(results)))
+        if limits.get('capped'):
+            self.section_hint.set_text(
+                _('Primeros {count} resultados; hay más').format(
+                    count=len(results)))
+        elif limits.get('deeper'):
+            self.section_hint.set_text(
+                _('Resultados hasta {depth} niveles de carpetas '
+                  '({count})').format(depth=depth, count=len(results)))
+        elif limits.get('unreadable'):
+            self.section_hint.set_text(
+                _('Resultados ({count}); {missing} carpetas sin leer')
+                .format(count=len(results), missing=limits['unreadable']))
+        else:
+            self.section_hint.set_text(
+                _('Resultados en todo el perfil ({count})').format(
+                    count=len(results)))
         self.stack.set_visible_child_name('list')
         for entry in results:
             row = Gtk.ListBoxRow()

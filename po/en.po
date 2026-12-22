@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.3.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 20:46+0100\n"
+"POT-Creation-Date: 2026-12-22 05:05+0100\n"
 "PO-Revision-Date: 2026-11-14 09:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: English\n"
@@ -2519,8 +2519,27 @@ msgstr ""
 "Wait for the operation to finish before changing profile or destination"
 
 #: bitgnome/window.py
-msgid "Sin resultados"
-msgstr "No results"
+#, python-brace-format
+msgid ""
+"Nada llamado «{text}» en los primeros {depth} niveles de carpetas. Más abajo "
+"no se ha mirado."
+msgstr "Nothing called \"{text}\" in the first {depth} levels of folders. It has not looked below that."
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Búsqueda hasta {depth} niveles de carpetas"
+msgstr "Searched {depth} folder levels down"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid ""
+"Nada llamado «{text}» en lo que se ha podido leer: {count} carpetas no se "
+"han podido abrir."
+msgstr "Nothing called \"{text}\" in what could be read: {count} folders could not be opened."
+
+#: bitgnome/window.py
+msgid "Búsqueda incompleta"
+msgstr "Incomplete search"
 
 #: bitgnome/window.py
 #, python-brace-format
@@ -2530,6 +2549,25 @@ msgstr "Nothing called \"{text}\" at this point."
 #: bitgnome/window.py
 msgid "Búsqueda en todo el perfil"
 msgstr "Search across the whole profile"
+
+#: bitgnome/window.py
+msgid "Sin resultados"
+msgstr "No results"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Primeros {count} resultados; hay más"
+msgstr "First {count} results; there are more"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Resultados hasta {depth} niveles de carpetas ({count})"
+msgstr "Results down to {depth} folder levels ({count})"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Resultados ({count}); {missing} carpetas sin leer"
+msgstr "Results ({count}); {missing} folders unread"
 
 #: bitgnome/window.py
 #, python-brace-format
