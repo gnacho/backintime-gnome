@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.3.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 23:05+0100\n"
+"POT-Creation-Date: 2026-12-22 23:24+0100\n"
 "PO-Revision-Date: 2026-11-14 09:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: English\n"
@@ -1641,35 +1641,35 @@ msgstr "Redirect stderr to /dev/null in cron"
 msgid "No copiar con batería"
 msgstr "Do not back up on battery"
 
-#: bitgnome/retention.py bitgnome/window.py
+#: bitgnome/retention.py
 #, python-brace-format
 msgid "{n} semana"
 msgid_plural "{n} semanas"
 msgstr[0] "{n} week"
 msgstr[1] "{n} weeks"
 
-#: bitgnome/retention.py bitgnome/window.py
+#: bitgnome/retention.py
 #, python-brace-format
 msgid "{n} año"
 msgid_plural "{n} años"
 msgstr[0] "{n} year"
 msgstr[1] "{n} years"
 
-#: bitgnome/retention.py bitgnome/window.py
+#: bitgnome/retention.py
 #, python-brace-format
 msgid "{n} mes"
 msgid_plural "{n} meses"
 msgstr[0] "{n} month"
 msgstr[1] "{n} months"
 
-#: bitgnome/retention.py bitgnome/window.py
+#: bitgnome/retention.py
 #, python-brace-format
 msgid "{n} hora"
 msgid_plural "{n} horas"
 msgstr[0] "{n} hour"
 msgstr[1] "{n} hours"
 
-#: bitgnome/retention.py bitgnome/window.py
+#: bitgnome/retention.py
 #, python-brace-format
 msgid "{n} día"
 msgid_plural "{n} días"
@@ -2710,6 +2710,14 @@ msgstr "no date"
 #, python-brace-format
 msgid "{ago} a las {time}"
 msgstr "{ago} at {time}"
+
+#: bitgnome/window.py
+msgid "Retención · <b>no se pudo leer</b>"
+msgstr "Retention · <b>could not be read</b>"
+
+#: bitgnome/window.py
+msgid "Retención · <b>solo por espacio libre</b>"
+msgstr "Retention · <b>by free space only</b>"
 
 #: bitgnome/window.py
 msgid "Retención · <b>sin límite</b>"
