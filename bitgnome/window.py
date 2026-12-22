@@ -60,21 +60,33 @@ def _icon_for(name, is_dir):
 # Gtk.ListBox and Gtk.FlowBox are not virtualised: every child is really
 # constructed and really laid out, and the layout is the larger half.
 # Measured on the real window under xvfb, construction against the moment
-# the main loop comes back:
+# the main loop comes back. Medians of three passes, warming the renderer
+# with 50 rows before each timing. Both of those matter: without the
+# warm-up the first size pays for CSS and the theme, and a single pass of
+# 2000 entries came out anywhere between 350 and 546 ms. Measuring once,
+# cold, is how this comment came to claim 200 ms for 2000 entries (#373).
 #
-#     1000 entradas -> construir   48 ms | total   610 ms
-#     5000 entradas -> construir  210 ms | total   699 ms
-#    10000 entradas -> construir  543 ms | total  1512 ms
-#    20000 entradas -> construir 1102 ms | total  3069 ms
+#      500 entradas -> construir    31 ms | total     97 ms
+#     1000 entradas -> construir    60 ms | total    206 ms
+#     2000 entradas -> construir    97 ms | total    378 ms
+#     3000 entradas -> construir   163 ms | total    481 ms
+#     5000 entradas -> construir   243 ms | total    774 ms
+#    10000 entradas -> construir   481 ms | total   1762 ms
+#    20000 entradas -> construir   985 ms | total   3156 ms
 #
 # Reading the folder is not what costs: _iter_dir over 20 000 real files
 # takes 88 ms, so moving this to a thread would buy nothing. Same
 # conclusion as #366.
 #
-# 2000 keeps the worst case near 200 ms. On a home directory of 926 779
-# files only 23 visible folders hold more than that, and the ones that do
-# are the case this is for: a camera dump of 5 207 entries was 700 ms of
-# dead window.
+# So 2000 is a judgement call on those numbers, not a free win: it costs a
+# visible pause of 378 ms. 500 is the only cap that stays under 100 ms and
+# 1000 is already 206 ms, and on a home directory of 926 779 files both
+# truncate the same 59 visible folders while 2000 truncates 23. The cap is
+# here to turn a three-second freeze into a short wait, not to make every
+# large folder instant, so halving it would double how often the notice
+# appears without getting back under the threshold where a pause goes
+# unnoticed. The folders that do hit it are the case this is for: a camera
+# dump of 5 207 entries is about 774 ms of dead window.
 #
 # Not a migration to Gtk.ListView with a model, which would remove the
 # ceiling entirely: that rewrites both renderers, the selection handling
