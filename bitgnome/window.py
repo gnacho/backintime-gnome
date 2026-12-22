@@ -2024,9 +2024,17 @@ class MainWindow(Adw.ApplicationWindow):
             return retention.audit(self.cfg, sids)
 
         def done(result, error):
+            from bitgnome import retention
             if token != self._retention_token:
                 return False
-            if error or result is None:
+            if error or result is None \
+                    or result is retention.UNREADABLE:
+                # UNREADABLE is a sentinel object(), not a dict, so leaving
+                # it in meant storing it and then subscripting it. No toast
+                # for it either: this check only speaks when it has
+                # something to report, and an empty cache is what lets
+                # review_retention ask again and say "could not check"
+                # instead of opening a dialog on a sentinel.
                 self._retention_result = None
                 return False
             self._retention_result = result
@@ -2103,7 +2111,15 @@ class MainWindow(Adw.ApplicationWindow):
         Worker(work, done)
 
     def _show_retention(self):
+        from bitgnome import retention
         result = self._retention_result
+        if result is retention.UNREADABLE:
+            # The same sentence review_retention says, and for the same
+            # reason (#342): the policy could not be read, so "nothing is
+            # out of retention" would be a claim about the user's data
+            # made from no evidence.
+            self.toast(_('No se pudo comprobar qué borraría el motor'))
+            return
         if result is None:
             self.toast(_('No hay instantáneas fuera de retención'))
             return
