@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.3.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 08:19+0100\n"
+"POT-Creation-Date: 2026-12-22 08:46+0100\n"
 "PO-Revision-Date: 2026-11-14 09:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: English\n"
@@ -644,6 +644,11 @@ msgstr "loading…"
 #, python-brace-format
 msgid "No se pudo leer el registro: {error}"
 msgstr "Could not read the log: {error}"
+
+#: bitgnome/dialogs.py
+#, python-brace-format
+msgid "Mostrando las últimas {shown} líneas de {total}."
+msgstr "Showing the last {shown} lines of {total}."
 
 #: bitgnome/dialogs.py
 #, python-brace-format
