@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.3.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 08:46+0100\n"
+"POT-Creation-Date: 2026-12-22 11:09+0100\n"
 "PO-Revision-Date: 2026-11-14 09:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: English\n"
@@ -2589,16 +2589,16 @@ msgid "Resultados en todo el perfil ({count})"
 msgstr "Results across the whole profile ({count})"
 
 #: bitgnome/window.py
+msgid "Lo que cambió después lleva etiqueta"
+msgstr "What changed afterwards is tagged"
+
+#: bitgnome/window.py
 msgid "Viajando en el tiempo"
 msgstr "Travelling through time"
 
 #: bitgnome/window.py
 msgid "Así se veían tus carpetas"
 msgstr "This is how your folders looked"
-
-#: bitgnome/window.py
-msgid "Lo que cambió después lleva etiqueta"
-msgstr "What changed afterwards is tagged"
 
 #: bitgnome/window.py
 #, python-brace-format
@@ -2731,6 +2731,11 @@ msgstr "Try another name."
 #: bitgnome/window.py
 msgid "Carpeta vacía en este momento."
 msgstr "Empty folder at this point."
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Primeros {count} de {total}"
+msgstr "First {count} of {total}"
 
 #: bitgnome/window.py
 msgid "Carpeta no disponible"
