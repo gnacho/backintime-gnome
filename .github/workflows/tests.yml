@@ -44,6 +44,26 @@ jobs:
             openssh python-dbus python-keyring python-packaging rsync sshfs
 
       - uses: actions/checkout@v7
+        with:
+          # Tags, because one check needs them to mean anything:
+          # test_the_commit_built_is_the_one_the_tag_points_at reads the
+          # PKGBUILD's pkgver, looks for that tag, and skips when it is not
+          # there. A default checkout fetches no tags, so it skipped in every
+          # run this workflow has ever done, and #382 - a release whose
+          # PKGBUILD named a commit the tag does not point at - went out with
+          # the suite green. The window where the check is meaningful is after
+          # a release, when master's pkgver names a tag that now exists, and
+          # nothing was looking at it then.
+          #
+          # It does not turn release PRs red: while the PR for version N is
+          # open, vN does not exist yet and the skip still applies. The check
+          # only becomes live once the tag is there, which is also when it can
+          # still be corrected cheaply.
+          #
+          # Same shape as #332, where .SRCINFO sat six versions behind for
+          # eight consecutive runs because its workflow only fired on PRs
+          # touching those files. A check that cannot run is not a check.
+          fetch-tags: true
 
       - name: Prepare an unprivileged builder
         run: |
