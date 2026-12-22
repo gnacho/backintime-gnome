@@ -345,6 +345,33 @@ class PackageDefinitionTests(unittest.TestCase):
             f'commit it holds, so a stale one is found and kept')
 
 
+class WorkflowTests(unittest.TestCase):
+    """The check above is only a check where the runner lets it run."""
+
+    def test_the_test_workflow_fetches_the_tags(self):
+        """Without tags, `test_the_commit_built_is_the_one_the_tag_points_at`
+        skips itself, and `actions/checkout` fetches none by default. It
+        skipped in every run this workflow had ever done, so #382 - a release
+        whose PKGBUILD named a commit the tag does not point at - went out
+        with the suite green. Measured both ways: a clone made the way CI
+        makes one reports `OK (skipped=1)`, and the same tree with its tags
+        fails on exactly that mismatch.
+
+        Tied here rather than left as a comment for the reason #348 and #332
+        both gave: the condition was already declared where someone had to
+        remember it, and remembering is what failed.
+        """
+        text = (ROOT / '.github/workflows/tests.yml').read_text(encoding='utf-8')
+        checkout = re.search(r'uses: actions/checkout@[^\n]*((?:\n[ ]{8,}[^\n]*)*)', text)
+        self.assertIsNotNone(checkout, 'the checkout step changed shape')
+        options = checkout.group(1)
+        self.assertTrue(
+            re.search(r'fetch-tags:\s*true', options)
+            or re.search(r'fetch-depth:\s*0', options),
+            'the checkout fetches no tags, so the check that the package '
+            'matches the release silently skips in every run')
+
+
 if __name__ == '__main__':
     result = unittest.main(exit=False)
     if result.result.wasSuccessful():
