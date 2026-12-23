@@ -131,22 +131,32 @@ class CallbackTests(unittest.TestCase):
             def restore(self, *args, **kwargs):
                 seen['args'] = args
                 seen['kwargs'] = kwargs
+                reporter = kwargs.get('callback')
+                if reporter is not None:
+                    reporter('importante.txt')
 
+        said = []
         with mock.patch.object(backend_module.snapshots, 'Snapshots',
                                FakeSnapshots):
             try:
                 self.backend.restore('20260101-000000-000', '/etc/hosts',
-                                     callback=print)
+                                     callback=said.append)
             except TypeError as exc:
                 raise AssertionError(
                     'backend.restore() does not take a callback, so a '
                     f'restore cannot report anything: {exc}') from None
 
         self.assertIn('kwargs', seen, 'the core was never asked to restore')
-        self.assertIs(
-            seen['kwargs'].get('callback'), print,
+        self.assertIsNotNone(
+            seen['kwargs'].get('callback'),
             'backend.restore() dropped the callback, so the core reports '
             'every rsync line to nobody')
+        # Measured through what arrives rather than by identity: the lines
+        # also go into the restore's own log now (#448), so restore()
+        # wraps the callback instead of handing it over untouched.
+        self.assertEqual(
+            ['importante.txt'], said,
+            'the lines the core reported never reached the caller')
 
     def test_the_core_still_takes_a_callback(self):
         """The premise, measured against the installed core."""

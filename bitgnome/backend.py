@@ -10,6 +10,7 @@ detected at runtime by capability and never by version number: gocryptfs
 appeared during 1.x (1.5.5 has none, 1.7.0 has it over local paths) and
 2.0 dropped EncFS, so a version range describes none of it (#248).
 """
+import collections
 import configparser
 import contextlib
 import datetime
@@ -3448,10 +3449,47 @@ class Backend:
         ask directly.
         """
         sn = snapshots.Snapshots(self.cfg)
+        # Kept here rather than in the window, which is where these lines
+        # were being shown and dropped: the engine writes restores to
+        # logger.info(), never to the snapshot log, so without this the
+        # «Ver registro» offered after a failed restore opened the log of
+        # the last backup and said nothing about it (#448).
+        self._restore_log = collections.deque(maxlen=self.RESTORE_LOG_LINES)
+
+        def record(message, user_data=None):
+            text = str(message or '').rstrip()
+            if text:
+                self._restore_log.append(text)
+            if callback is None:
+                return None
+            # The core calls the callback from two places with different
+            # arities, so pass on only what was given.
+            return (callback(message) if user_data is None
+                    else callback(message, user_data))
+
         with self.mounted():
-            sn.restore(sid, paths, callback=callback, restore_to=restore_to,
+            sn.restore(sid, paths, callback=record, restore_to=restore_to,
                        delete=delete, backup=backup, only_new=only_new)
             return self._restore_misses(sid, paths, restore_to)
+
+    #: How many lines of a restore are kept for the viewer.
+    #:
+    #: rsync writes about one line per file, so a restore of a home
+    #: directory is as long as a backup of one. The last ones are the ones
+    #: kept because that is where rsync writes its verdict - measured, the
+    #: «rsync error: ... (code 23)» line arrives six lines from the end -
+    #: and 5 000 of them is about half a megabyte in the worst case, held
+    #: only while the application runs.
+    RESTORE_LOG_LINES = 5000
+
+    def restore_log(self):
+        """The lines of the last restore of this session, oldest first.
+
+        Empty before any restore has run, which is not an error: it means
+        there is nothing to tell about, and the caller must not offer a log
+        that would open blank.
+        """
+        return list(getattr(self, '_restore_log', ()) or ())
 
     @staticmethod
     def _restore_misses(sid, paths, restore_to=''):

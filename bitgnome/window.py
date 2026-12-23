@@ -2894,12 +2894,16 @@ class MainWindow(Adw.ApplicationWindow):
                 self.toast(_('Error al restaurar: {error}').format(
                     error=error))
                 return
+            # The log offered here is the restore's own: the engine writes
+            # restores to logger.info() and never to the snapshot log, so
+            # «Ver registro» used to open the log of the last backup, which
+            # has no line about the restore that just failed (#448).
             if state['stopped']:
                 # Honest about what a stopped restore leaves behind: the
                 # core does not undo the files rsync already wrote.
                 self.toast(_('Restauración detenida. Los archivos ya '
                              'restaurados se quedan como están'),
-                           _('Ver registro'), self.show_log)
+                           _('Ver registro'), self.show_restore_log)
                 return
             missing, checked = result if result else ([], 0)
             if missing and len(missing) >= checked:
@@ -2908,14 +2912,15 @@ class MainWindow(Adw.ApplicationWindow):
                 # not tell: the user stops looking (#361).
                 self.toast(_('No se ha restaurado nada: los archivos no '
                              'están en su sitio'),
-                           _('Ver registro'), self.show_log)
+                           _('Ver registro'), self.show_restore_log)
             elif missing:
                 self.toast(
                     _('Restaurado a medias: {count} de {total} no han '
                       'vuelto').format(count=len(missing), total=checked),
-                    _('Ver registro'), self.show_log)
+                    _('Ver registro'), self.show_restore_log)
             else:
-                self.toast(_('Restaurado'), _('Ver registro'), self.show_log)
+                self.toast(_('Restaurado'), _('Ver registro'),
+                           self.show_restore_log)
 
         Worker(work, done)
 
@@ -3117,6 +3122,19 @@ class MainWindow(Adw.ApplicationWindow):
     def show_log(self):
         from bitgnome.dialogs import LogViewDialog
         LogViewDialog(self, self.backend).present()
+
+    def show_restore_log(self):
+        """The log of the restore that just ran, not the backup's.
+
+        The engine logs restores through logger.info(), so the snapshot log
+        has no line about them: offering it after a restore that brought
+        nothing back sent the user to read about the last copy instead
+        (#448).
+        """
+        from bitgnome.dialogs import LogViewDialog
+        LogViewDialog(self, self.backend,
+                      source=self.backend.restore_log,
+                      title=_('Registro de la restauración')).present()
 
     def show_diff(self, rel=None):
         sid = self._current_sid()
