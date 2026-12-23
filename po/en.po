@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.3.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 20:12+0100\n"
+"POT-Creation-Date: 2026-12-23 20:30+0100\n"
 "PO-Revision-Date: 2026-11-14 09:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: English\n"
@@ -3338,6 +3338,11 @@ msgstr "back up a folder again"
 #: bitgnome/window.py
 msgid "Vuelve a estar protegida"
 msgstr "It is protected again"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "No se pudo deshacer: {error}"
+msgstr "Could not undo: {error}"
 
 #: bitgnome/window.py
 msgid "volver a copiar un archivo"
