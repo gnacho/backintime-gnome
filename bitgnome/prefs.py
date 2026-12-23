@@ -1124,21 +1124,53 @@ class PreferencesWindow(_BASE):
         group.add(add_row)
 
         size_group = Adw.PreferencesGroup(title=_('Por tamaño'))
-        try:
-            enabled = self.cfg.excludeBySizeEnabled()
-            value = self.cfg.excludeBySize()
-        except Exception:  # noqa: BLE001
-            enabled, value = False, 500
+        # Through the backend, which reads the konfig property instead of
+        # excludeBySize(): on 2.0 that reader answers the switch, so a
+        # profile storing 2000 MiB drew 1 - True is 1 in a Gtk.Adjustment
+        # - and the first touch of either control wrote that 1 back
+        # (#425).
+        enabled = self.backend.exclude_by_size_enabled()
+        value = self.backend.exclude_by_size()
+        unreadable = enabled is None or value is None
+        mangled = self.backend.engine_mangles_size_limit()
         row = Adw.ActionRow(title=_('Excluir archivos mayores de'))
-        sw = Gtk.Switch(active=enabled, valign=Gtk.Align.CENTER)
+        row.set_subtitle_lines(0)
+
+        def notes():
+            said = []
+            if mangled:
+                # Stays whatever the user does: it is about the engine,
+                # not about this value.
+                said.append(_('Este motor no sabe aplicar un límite de '
+                              'tamaño: si lo activas, la copia falla'))
+            if unreadable:
+                said.append(_('No se pudo leer esta opción: lo que se '
+                              'muestra aquí no es tu configuración'))
+            row.set_subtitle(' '.join(said))
+            if said:
+                row.add_css_class('warning')
+            else:
+                row.remove_css_class('warning')
+
+        notes()
+        sw = Gtk.Switch(active=bool(enabled), valign=Gtk.Align.CENTER)
         spin = Gtk.SpinButton(adjustment=Gtk.Adjustment(
-            value=value, lower=1, upper=999999, step_increment=50))
+            value=500 if value is None else value, lower=1, upper=999999,
+            step_increment=50))
         spin.set_valign(Gtk.Align.CENTER)
 
-        def save_size(*_):
+        # Not save_size(*_): the parameter would shadow gettext inside the
+        # body, and ruff does not see it (#420).
+        def save_size(*_args):
+            nonlocal unreadable
             self.cfg.setExcludeBySize(sw.get_active(),
                                       int(spin.get_value()))
             self._save()
+            if unreadable:
+                # What is stored is now what is on screen, so the warning
+                # would be the stale claim this time.
+                unreadable = False
+                notes()
 
         sw.connect('notify::active', save_size)
         spin.connect('value-changed', save_size)
