@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.3.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 12:20+0100\n"
+"POT-Creation-Date: 2026-12-23 12:36+0100\n"
 "PO-Revision-Date: 2026-11-14 09:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: English\n"
@@ -1446,7 +1446,7 @@ msgstr "Folder…"
 msgid "Archivo…"
 msgstr "File…"
 
-#: bitgnome/prefs.py
+#: bitgnome/prefs.py bitgnome/window.py
 msgid "No se pudo leer la lista de carpetas"
 msgstr "The list of folders could not be read"
 
@@ -1455,7 +1455,10 @@ msgid ""
 "Lo que se muestra aquí no es tu configuración: este perfil puede estar "
 "copiando carpetas que no aparecen. Revisa el archivo de configuración antes "
 "de cambiar nada."
-msgstr "What is shown here is not your configuration: this profile may be copying folders that do not appear. Check the configuration file before changing anything."
+msgstr ""
+"What is shown here is not your configuration: this profile may be copying "
+"folders that do not appear. Check the configuration file before changing "
+"anything."
 
 #: bitgnome/prefs.py bitgnome/window.py
 msgid "carpeta"
@@ -1478,7 +1481,9 @@ msgstr "Remove “{path}” from the backup"
 msgid ""
 "No se pudo leer la lista de carpetas: añadir ahora borraría las que no se "
 "han podido leer"
-msgstr "The list of folders could not be read: adding one now would delete the ones that could not be read"
+msgstr ""
+"The list of folders could not be read: adding one now would delete the ones "
+"that could not be read"
 
 #: bitgnome/prefs.py bitgnome/settings_sheet.py bitgnome/wizard.py
 msgid "Añadir a la copia"
@@ -1866,7 +1871,9 @@ msgstr "What gets backed up"
 msgid ""
 "No se pudo leer la lista de carpetas de este perfil: lo que se muestra aquí "
 "no es tu configuración"
-msgstr "The list of folders of this profile could not be read: what is shown here is not your configuration"
+msgstr ""
+"The list of folders of this profile could not be read: what is shown here is "
+"not your configuration"
 
 #: bitgnome/settings_sheet.py
 msgid "+ Añadir carpeta"
@@ -2621,6 +2628,12 @@ msgstr ""
 "Wait for the operation to finish before changing profile or destination"
 
 #: bitgnome/window.py
+msgid ""
+"No se ha podido leer la lista de carpetas copiadas, así que no se ha buscado "
+"en ninguna."
+msgstr "The list of copied folders could not be read, so none of them was searched."
+
+#: bitgnome/window.py
 #, python-brace-format
 msgid ""
 "Nada llamado «{text}» en los primeros {depth} niveles de carpetas. Más abajo "
@@ -2763,12 +2776,15 @@ msgstr " · {count} with errors"
 
 #: bitgnome/window.py
 #, python-brace-format
+msgid "{folders} carpetas vigiladas"
+msgstr "{folders} watched folders"
+
+#: bitgnome/window.py
+#, python-brace-format
 msgid ""
 "Última copia {last} · {next}\n"
-"{folders} carpetas vigiladas · {count} puntos en el tiempo{extra}"
-msgstr ""
-"Last backup {last} · {next}\n"
-"{folders} watched folders · {count} points in time{extra}"
+"{folders} · {count} puntos en el tiempo{extra}"
+msgstr "Last backup {last} · {next}\n{folders} · {count} points in time{extra}"
 
 #: bitgnome/window.py
 #, python-brace-format
@@ -3068,6 +3084,13 @@ msgstr "Restored"
 #: bitgnome/window.py
 msgid "dejar de copiar una carpeta"
 msgstr "stop backing up a folder"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid ""
+"No se pudo leer la lista de carpetas copiadas: no se puede saber si «{name}» "
+"es una de ellas"
+msgstr "The list of copied folders could not be read: there is no telling whether «{name}» is one of them"
 
 #: bitgnome/window.py
 msgid "No se pudo guardar el cambio"
@@ -3433,7 +3456,9 @@ msgstr "Choose a new or empty folder to encrypt"
 msgid ""
 "No se pudo leer la lista de carpetas de este perfil: no se ha cambiado para "
 "no borrar las que no se han podido leer"
-msgstr "The list of folders of this profile could not be read: it has been left alone so the ones that could not be read are not deleted"
+msgstr ""
+"The list of folders of this profile could not be read: it has been left "
+"alone so the ones that could not be read are not deleted"
 
 #: bitgnome/wizard.py
 #, python-brace-format

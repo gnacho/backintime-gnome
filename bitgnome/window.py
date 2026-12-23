@@ -1050,8 +1050,14 @@ class MainWindow(Adw.ApplicationWindow):
         sid = self._current_sid()
         results = []
         limits = {'max_results': max_results, 'max_depth': max_depth,
-                  'capped': False, 'deeper': False, 'unreadable': 0}
-        for path, ftype in self._include_roots():
+                  'capped': False, 'deeper': False, 'unreadable': 0,
+                  'roots_unreadable': False}
+        # `unreadable` below counts folders that could not be opened. This
+        # one is worse and was invisible: the list of folders to walk is
+        # itself unreadable, so the walk covers nothing and used to report
+        # «Nada llamado X en este punto · Búsqueda en todo el perfil».
+        roots, limits['roots_unreadable'] = self._include_roots_state()
+        for path, ftype in roots:
             if ftype != 0:
                 continue
             root_rel = path.lstrip('/')
@@ -1105,7 +1111,13 @@ class MainWindow(Adw.ApplicationWindow):
         limits = limits or {}
         depth = limits.get('max_depth')
         if not results:
-            if limits.get('deeper'):
+            if limits.get('roots_unreadable'):
+                # First, because it is the most complete failure of the
+                # three: nothing was searched at all.
+                hint = _('No se ha podido leer la lista de carpetas '
+                         'copiadas, así que no se ha buscado en ninguna.')
+                scope = _('No se pudo leer la lista de carpetas')
+            elif limits.get('deeper'):
                 hint = _('Nada llamado «{text}» en los primeros {depth} '
                          'niveles de carpetas. Más abajo no se ha '
                          'mirado.').format(text=text, depth=depth)
@@ -1321,10 +1333,16 @@ class MainWindow(Adw.ApplicationWindow):
     def _update_hero(self):
         count = len(self.chrono)
         free, total = self._disk_usage()
+        includes_unreadable = False
         try:
             includes = self.cfg.include() if self.cfg else []
         except Exception:  # noqa: BLE001
+            # len([]) is 0, and this line used to print it: a profile with
+            # three stored folders was told «0 carpetas vigiladas», on the
+            # first screen of the app and next to a ring in the ok state
+            # (#417). Same collapse as #415, one screen over.
             includes = []
+            includes_unreadable = True
         failed = bool(getattr(self._last_sid(), 'failed', False)) if count else False
         # Counted in a worker, not here (#381). SID.failed is a property
         # that stats a marker file, so the comprehension this replaces was
@@ -1375,11 +1393,19 @@ class MainWindow(Adw.ApplicationWindow):
             self.hero_title.set_text(_('Todo protegido'))
             extra = (_(' · {count} con errores').format(count=failed_count)
                      if failed_count else '')
+            if includes_unreadable:
+                # Not a figure, because there is no figure to give. Says
+                # what the folders page says, word for word, so the two
+                # screens agree and no new sentence enters the catalogue.
+                folders = _('No se pudo leer la lista de carpetas')
+            else:
+                folders = _('{folders} carpetas vigiladas').format(
+                    folders=len(includes))
             self.hero_sub.set_text(
-                _('Última copia {last} · {next}\n{folders} carpetas vigiladas'
+                _('Última copia {last} · {next}\n{folders}'
                   ' · {count} puntos en el tiempo{extra}').format(
                       last=self._last_copy_text(),
-                      next=self._next_copy_text(), folders=len(includes),
+                      next=self._next_copy_text(), folders=folders,
                       count=count, extra=extra))
             self.ring_check.set_from_icon_name('object-select-symbolic')
             self.ring_state = 'ok'
@@ -1514,11 +1540,27 @@ class MainWindow(Adw.ApplicationWindow):
             cr.stroke()
 
     # ------------------------------------------------------------- browser
-    def _include_roots(self):
+    def _include_roots_state(self):
+        """The copied folders, and whether they could be read at all.
+
+        Kept apart from `_include_roots()` on purpose: most callers here
+        only navigate - breadcrumbs, display names, the root list - and an
+        empty list degrades them harmlessly. The two that *state* something
+        about the profile or *write* to it cannot live with that, because
+        an empty list made them say the search covered the whole profile
+        and turned "stop copying this folder" into "add an exclusion"
+        (#417). Changing the shared signature instead would have touched
+        five callers to no benefit, and that is how a tuple ends up handed
+        to something expecting a list.
+        """
         try:
-            return [(path, ftype) for path, ftype in self.cfg.include()]
+            return [(path, ftype) for path, ftype in self.cfg.include()], False
         except Exception:  # noqa: BLE001
-            return []
+            return [], True
+
+    def _include_roots(self):
+        entries, _unreadable = self._include_roots_state()
+        return entries
 
     @staticmethod
     def _sid_path(sid, rel):
@@ -2760,7 +2802,20 @@ class MainWindow(Adw.ApplicationWindow):
             return
         name = self.selected['name']
         absolute = '/' + self.selected['rel']
-        roots = {path.lstrip('/') for path, _t in self._include_roots()}
+        entries, unreadable = self._include_roots_state()
+        if unreadable:
+            # Measured: with the list unreadable this method took the other
+            # branch and wrote an exclusion for a folder that stayed in the
+            # include list, so the profile ended up copying it and
+            # excluding it at once, and the toast said «dejará de copiarse»
+            # instead of «ya no se copiará». The two branches do different
+            # things to the configuration, and which one is right cannot be
+            # decided without the list (#417).
+            self.toast(_('No se pudo leer la lista de carpetas copiadas: no '
+                         'se puede saber si «{name}» es una de ellas')
+                       .format(name=name))
+            return
+        roots = {path.lstrip('/') for path, _t in entries}
         if self.selected['rel'] in roots:
             old = list(self.cfg.include())
             new = [e for e in old if e[0].lstrip('/') != self.selected['rel']]

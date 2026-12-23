@@ -78,7 +78,10 @@ class SearchLimitTests(unittest.TestCase):
             closed.mkdir()
             (closed / 'objetivo.txt').write_text('x')
             os.chmod(closed, 0o000)
-        self.win._include_roots = lambda: [(base, 0)]
+        # Through _include_roots_state(), which is now the single
+        # read: _include_roots() delegates to it, so one stub covers
+        # both and the search sees the same folders it used to.
+        self.win._include_roots_state = lambda: ([(base, 0)], False)
         return base
 
     @staticmethod

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.7.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 12:20+0100\n"
+"POT-Creation-Date: 2026-12-23 12:36+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1339,7 +1339,7 @@ msgstr ""
 msgid "Archivo…"
 msgstr ""
 
-#: bitgnome/prefs.py
+#: bitgnome/prefs.py bitgnome/window.py
 msgid "No se pudo leer la lista de carpetas"
 msgstr ""
 
@@ -2460,6 +2460,12 @@ msgid "Espera a que termine la operación para cambiar de perfil o destino"
 msgstr ""
 
 #: bitgnome/window.py
+msgid ""
+"No se ha podido leer la lista de carpetas copiadas, así que no se ha buscado "
+"en ninguna."
+msgstr ""
+
+#: bitgnome/window.py
 #, python-brace-format
 msgid ""
 "Nada llamado «{text}» en los primeros {depth} niveles de carpetas. Más abajo "
@@ -2596,9 +2602,14 @@ msgstr ""
 
 #: bitgnome/window.py
 #, python-brace-format
+msgid "{folders} carpetas vigiladas"
+msgstr ""
+
+#: bitgnome/window.py
+#, python-brace-format
 msgid ""
 "Última copia {last} · {next}\n"
-"{folders} carpetas vigiladas · {count} puntos en el tiempo{extra}"
+"{folders} · {count} puntos en el tiempo{extra}"
 msgstr ""
 
 #: bitgnome/window.py
@@ -2894,6 +2905,13 @@ msgstr ""
 
 #: bitgnome/window.py
 msgid "dejar de copiar una carpeta"
+msgstr ""
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid ""
+"No se pudo leer la lista de carpetas copiadas: no se puede saber si «{name}» "
+"es una de ellas"
 msgstr ""
 
 #: bitgnome/window.py

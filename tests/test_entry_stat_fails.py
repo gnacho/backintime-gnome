@@ -91,7 +91,10 @@ class EntryStatTestCase(unittest.TestCase):
         self.win._current_sid = lambda: None
         self.base = Path(tempfile.mkdtemp(prefix='rewind-entry-stat-'))
         self.addCleanup(self._cleanup)
-        self.win._include_roots = lambda: [(str(self.base), 0)]
+        # Through _include_roots_state(), which is now the single
+        # read: _include_roots() delegates to it, so one stub covers
+        # both and the search sees the same folders it used to.
+        self.win._include_roots_state = lambda: ([(str(self.base), 0)], False)
         self.folder = self.base / 'etc'
         self.folder.mkdir()
         for name in NAMES:
