@@ -20,6 +20,7 @@ CHECKS = [
     [sys.executable, 'tests/test_log_unreadable.py'],
     [sys.executable, 'tests/test_diff_unreadable.py'],
     [sys.executable, 'tests/test_entry_stat_fails.py'],
+    [sys.executable, 'tests/test_deltas_unreadable.py'],
     [sys.executable, 'tests/test_log_view_cap.py'],
     [sys.executable, 'tests/test_folder_cap.py'],
     [sys.executable, 'tests/test_cap_comment.py'],
