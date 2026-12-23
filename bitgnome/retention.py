@@ -218,12 +218,20 @@ def space_rules(cfg):
               'perfil')))
     else:
         if enabled:
+            # The yearly copy belongs in the list because the engine applies
+            # it whatever the four numbers say: the four tiers each sit
+            # inside «if keep_one_per_X > 0:» and the yearly loop does not
+            # (snapshots.py 1861). Leaving it out described a policy of
+            # zeros as keeping nothing, while the engine kept the newest
+            # snapshot plus one per year, for every year that has any, so a
+            # destination taken down to reclaim space still held 2023, 2024
+            # and 2025 (#483).
             rules.append({
                 'kind': 'smart_remove',
                 'text': _('Borrado inteligente: conserva todas {keep_all} '
                           'días, una al día {per_day} días, una por semana '
-                          '{per_week} semanas y una al mes {per_month} '
-                          'meses').format(
+                          '{per_week} semanas, una al mes {per_month} '
+                          'meses y una al año, siempre').format(
                               keep_all=keep_all, per_day=per_day,
                               per_week=per_week, per_month=per_month),
             })

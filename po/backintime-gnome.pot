@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.7.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 23:25+0100\n"
+"POT-Creation-Date: 2026-12-23 23:41+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1716,7 +1716,8 @@ msgstr ""
 #, python-brace-format
 msgid ""
 "Borrado inteligente: conserva todas {keep_all} días, una al día {per_day} "
-"días, una por semana {per_week} semanas y una al mes {per_month} meses"
+"días, una por semana {per_week} semanas, una al mes {per_month} meses y una "
+"al año, siempre"
 msgstr ""
 
 #: bitgnome/settings_sheet.py
