@@ -136,6 +136,7 @@ CHECKS = [
     [sys.executable, 'tests/test_the_scope_note_names_smart_removal.py'],
     [sys.executable, 'tests/test_walks_reach_inside_the_expanders.py'],
     [sys.executable, 'tests/test_an_ssh_profile_with_no_server_says_so.py'],
+    [sys.executable, 'tests/test_preferences_keeps_what_you_type.py'],
     [sys.executable, 'tests/test_prefs_groups.py'],
     [sys.executable, 'tests/test_search_work.py'],
     [sys.executable, 'tests/test_search_limits.py'],

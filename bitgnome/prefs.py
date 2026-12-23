@@ -259,6 +259,37 @@ class PreferencesWindow(_BASE):
         return sw
 
     def _entry_row(self, group, title, get, set_, mono=True):
+        """A settings field that keeps what is typed into it.
+
+        An Adw.EntryRow only emits 'apply' on Enter, so for a long time
+        everything typed into these four SSH fields and left unconfirmed
+        stayed on screen and was never written. Measured on an isolated
+        home, with 'viejo.example' stored and 'nuevo.example' typed:
+
+            en pantalla:       'nuevo.example'
+            en configuracion:  'viejo.example'
+            tras cerrar:       'viejo.example'
+            releido de disco:  'viejo.example'
+
+        Worse than a plain loss, because _check_ssh() deliberately reads
+        the values *off the screen*: the connection test reported a green
+        result for the new server while the copy kept running against the
+        old one (#491).
+
+        Two changes, and they answer different halves of it. Writing on
+        focus-out stops the loss and matches the settings sheet, which has
+        done this since its own version of this bug
+        (settings_sheet.py:680). The apply button makes the requirement
+        visible for somebody who does press Enter at the end; the same
+        file already turns it on for the custom schedule row, so the
+        pattern was known here and simply was not applied.
+
+        Measured before trusting 'leave': it fires when the focus moves to
+        another row *and* when the window closes, so the typed text
+        survives a close too. Safe here because on_apply cannot open a
+        dialog - unlike the destination entry, which is handled on its own
+        terms.
+        """
         row = Adw.EntryRow(title=title)
         try:
             row.set_text(str(get() or ''))
@@ -273,6 +304,14 @@ class PreferencesWindow(_BASE):
                 pass
 
         row.connect('apply', on_apply)
+        row.set_show_apply_button(True)
+        focus = Gtk.EventControllerFocus()
+        # r=row and fn=on_apply are bound here on purpose: the settings
+        # sheet learnt that a bare lambda in a loop calls the last field's
+        # closure (settings_sheet.py:682). There is no loop here, but the
+        # closure is still what carries the right setter.
+        focus.connect('leave', lambda _c, r=row, fn=on_apply: fn(r))
+        row.add_controller(focus)
         group.add(row)
         return row
 
@@ -533,7 +572,45 @@ class PreferencesWindow(_BASE):
                 return
             self._set_destination(text)
 
+        def apply_path_on_blur(_controller):
+            """Save a destination typed and left without pressing Enter.
+
+            Same loss as the SSH fields (#491): measured, the entry showed
+            the new path, the config and the file on disk kept the old one,
+            and closing the window changed nothing.
+
+            Deliberately not apply_path(): that one answers with a dialog
+            when the field is empty or the profile is encrypted, and
+            'leave' fires on a window close and on giving focus to
+            «Cambiar…», both measured, so wiring it straight in would pop
+            windows nobody asked for - over a window on its way out, at
+            that. An empty field is not an intention that can be saved, and
+            an encrypted profile cannot change destination at all, so both
+            just put the stored path back and say nothing. The complaint
+            stays on Enter, which is a deliberate act.
+
+            A real change still goes through _set_destination(), dialogs
+            and all: typing a path and clicking elsewhere is the same
+            request as typing it and pressing Enter.
+            """
+            text = path_entry.get_text().strip()
+            if not text or not self._destination_editable():
+                self._restore_destination_entry()
+                return
+            try:
+                stored = str(self.cfg.snapshotsPath() or '')
+            except Exception:  # noqa: BLE001
+                # Nothing to compare against, so treat it as a change
+                # rather than dropping the text (#422).
+                stored = None
+            if stored is not None and text == stored.strip():
+                return
+            self._set_destination(text)
+
         path_entry.connect('activate', apply_path)
+        path_focus = Gtk.EventControllerFocus()
+        path_focus.connect('leave', apply_path_on_blur)
+        path_entry.add_controller(path_focus)
         path_row.add_suffix(self.path_entry)
         path_row.add_suffix(choose)
         mode_group.add(path_row)
