@@ -695,11 +695,22 @@ class PreferencesWindow(_BASE):
         self.schedule_weekday_row.set_model(Gtk.StringList.new(
             [_('lunes'), _('martes'), _('miércoles'), _('jueves'),
              _('viernes'), _('sábado'), _('domingo')]))
+        # Per value, not per row: repairing one of two settings that share
+        # a row must not clear a warning that is also about the other
+        # (#426).
+        self._schedule_unreadable = {}
+        self._schedule_marked = []
         try:
             weekday = int(cfg.scheduleWeekday())
         except Exception:  # noqa: BLE001
+            # 7 is Sunday and 1 is the first of the month, so an
+            # unreadable schedule used to be drawn as a perfectly
+            # ordinary one.
             weekday = 7
+            self._schedule_unreadable['weekday'] = True
         self.schedule_weekday_row.set_selected(min(max(weekday, 1), 7) - 1)
+        self._schedule_marked.append(
+            (self.schedule_weekday_row, ('weekday',), ''))
         self.schedule_weekday_row.connect(
             'notify::selected', self._save_schedule_weekday)
         group.add(self.schedule_weekday_row)
@@ -710,6 +721,8 @@ class PreferencesWindow(_BASE):
             day = int(cfg.scheduleDay())
         except Exception:  # noqa: BLE001
             day = 1
+            self._schedule_unreadable['day'] = True
+        self._schedule_marked.append((self.schedule_day_row, ('day',), ''))
         self.schedule_day_spin = Gtk.SpinButton(
             adjustment=Gtk.Adjustment(value=min(max(day, 1), 28), lower=1,
                                       upper=28, step_increment=1),
@@ -741,13 +754,16 @@ class PreferencesWindow(_BASE):
             period = int(cfg.scheduleRepeatedPeriod())
         except Exception:  # noqa: BLE001
             period = 1
+            self._schedule_unreadable['period'] = True
+        self._schedule_marked.append(
+            (self.schedule_repeat_row, ('period', 'unit'), ''))
         self.schedule_period_spin = Gtk.SpinButton(
             adjustment=Gtk.Adjustment(value=max(period, 1), lower=1,
                                       upper=9999, step_increment=1),
             valign=Gtk.Align.CENTER, numeric=True)
         ui.a11y(self.schedule_period_spin, _('Periodo de repetición'))
         self.schedule_period_spin.connect(
-            'value-changed', self._save_schedule_repeat)
+            'value-changed', self._save_schedule_period)
         self._repeat_units = [10, 20, 30, 40]
         self.schedule_unit_combo = Gtk.DropDown.new_from_strings(
             [_('horas'), _('días'), _('semanas'), _('meses')])
@@ -755,19 +771,42 @@ class PreferencesWindow(_BASE):
             unit = cfg.scheduleRepeatedUnit()
             unit = int(getattr(unit, 'value', unit))
         except Exception:  # noqa: BLE001
+            # This reader converts twice, TimeUnit and then int, and the
+            # fallback is days - which the combo then showed for a profile
+            # storing anything else.
             unit = 20
+            self._schedule_unreadable['unit'] = True
         self.schedule_unit_combo.set_selected(
             self._repeat_units.index(unit) if unit in self._repeat_units
             else 1)
         self.schedule_unit_combo.set_valign(Gtk.Align.CENTER)
         ui.a11y(self.schedule_unit_combo, _('Unidad de repetición'))
         self.schedule_unit_combo.connect(
-            'notify::selected', self._save_schedule_repeat)
+            'notify::selected', self._save_schedule_unit)
         self.schedule_repeat_row.add_suffix(self.schedule_period_spin)
         self.schedule_repeat_row.add_suffix(self.schedule_unit_combo)
         group.add(self.schedule_repeat_row)
 
+        self._mark_schedule()
         self._update_schedule_visibility()
+
+    def _mark_schedule(self):
+        """Say which of these the core could not read, and stop saying it.
+
+        One row carries two settings, so the note is composed from the
+        values it shows rather than kept as a flag of its own: repairing
+        the period while the unit is still unreadable has to leave the
+        warning standing (#426).
+        """
+        for row, keys, base in self._schedule_marked:
+            bad = any(self._schedule_unreadable.get(key) for key in keys)
+            said = _('No se pudo leer esta opción: lo que se muestra aquí '
+                     'no es tu configuración') if bad else ''
+            row.set_subtitle(' '.join(part for part in (base, said) if part))
+            if bad:
+                row.add_css_class('warning')
+            else:
+                row.remove_css_class('warning')
 
     def _update_schedule_visibility(self):
         """Show only the controls the chosen mode actually uses."""
@@ -785,14 +824,21 @@ class PreferencesWindow(_BASE):
         self.cfg.setScheduleTime(hour * 100 + minute)
         self._save()
 
+    def _repaired(self, key):
+        """What is stored is now what is on screen, for this value only."""
+        if self._schedule_unreadable.pop(key, None):
+            self._mark_schedule()
+
     def _save_schedule_weekday(self, *_args):
         self.cfg.setScheduleWeekday(
             self.schedule_weekday_row.get_selected() + 1)
         self._save()
+        self._repaired('weekday')
 
     def _save_schedule_day(self, *_args):
         self.cfg.setScheduleDay(self.schedule_day_spin.get_value_as_int())
         self._save()
+        self._repaired('day')
 
     def _save_custom_hours(self, *_args):
         text = self.schedule_custom_row.get_text().strip()
@@ -807,12 +853,24 @@ class PreferencesWindow(_BASE):
         self.cfg.setCustomBackupTime(text)
         self._save()
 
-    def _save_schedule_repeat(self, *_args):
+    def _save_schedule_period(self, *_args):
+        """Only the period.
+
+        This and the unit used to share one handler connected to both
+        controls, so either one wrote both settings. With the period
+        unreadable, choosing a unit stored a period the user never chose,
+        taken from a spin that was showing the fallback (#426).
+        """
         self.cfg.setScheduleRepeatedPeriod(
             self.schedule_period_spin.get_value_as_int())
+        self._save()
+        self._repaired('period')
+
+    def _save_schedule_unit(self, *_args):
         self.cfg.setScheduleRepeatedUnit(
             self._repeat_units[self.schedule_unit_combo.get_selected()])
         self._save()
+        self._repaired('unit')
 
     def _schedule_modes(self):
         """Every schedule mode the loaded core knows about."""

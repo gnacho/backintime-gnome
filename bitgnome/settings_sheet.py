@@ -739,14 +739,23 @@ class SettingsSheet(Adw.Window):
             box.append(row)
 
         level = 3
+        unreadable = False
         try:
             level = int(self.cfg.logLevel())
         except Exception:  # noqa: BLE001
-            pass
+            # «Todo» is the most reassuring of the three, and it was shown
+            # for a profile logging anything else (#426).
+            unreadable = True
         control = ui.segmented([(1, _('Solo errores')), (2, _('Cambios')),
                                 (3, _('Todo'))], level, self._set_log_level)
-        box.append(ui.row(_('Nivel de registro'), _('Detalle del takesnapshot.log'),
-                          control))
+        said = _('Detalle del takesnapshot.log')
+        if unreadable:
+            said = said + ' ' + _('No se pudo leer esta opción: lo que se '
+                                  'muestra aquí no es tu configuración')
+        self._log_row = ui.row(_('Nivel de registro'), said, control)
+        if unreadable:
+            self._log_row.add_css_class('warning')
+        box.append(self._log_row)
         return expander
 
     def _set_log_level(self, level):
@@ -754,7 +763,14 @@ class SettingsSheet(Adw.Window):
             self.cfg.setLogLevel(level)
             self._save()
         except Exception:  # noqa: BLE001
-            pass
+            return
+        row = getattr(self, '_log_row', None)
+        if row is not None and 'warning' in row.get_css_classes():
+            # Stored is now what is on screen, so the warning would be the
+            # stale claim this time (#426).
+            row.remove_css_class('warning')
+            if row.subtitle is not None:
+                row.subtitle.set_label(_('Detalle del takesnapshot.log'))
 
     def _profiles_expander(self):
         expander, box = self._expander(_('Perfiles'))
