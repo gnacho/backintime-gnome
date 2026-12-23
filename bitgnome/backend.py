@@ -1782,6 +1782,38 @@ class Backend:
                     return canonical
         return ''
 
+    def schedule_unreadable(self):
+        """Whether the stored schedule mode could not be turned into one.
+
+        `ScheduleMode(int(self['schedule.mode']))` fails two ways - `int()`
+        on anything that is not a number, and the enum on a number it does
+        not know - and `schedule_mode_name()` answers '' for both. It also
+        answers '' for a mode no engine here names, which is #303, and those
+        are different states: the first is «this profile has a schedule we
+        could not read», the second «this profile has a schedule we have no
+        word for». Only the first is a reason to warn, and conflating them
+        would report every old engine as broken.
+
+        Measured, one process per value, because the engine's config module
+        is imported once and a second Backend() in the same process carries
+        the previous case's state::
+
+            'x'  -> ValueError: invalid literal for int() with base 10: 'x'
+            '99' -> ValueError: 99 is not a valid ScheduleMode
+            ''   -> ValueError: invalid literal for int() with base 10: ''
+
+        The write survives all three, so what the user sees is the only
+        thing that is wrong, which is what makes it worth saying.
+        """
+        if self.cfg is None:
+            return False
+        try:
+            self.cfg.scheduleMode()
+        except Exception as problem:  # noqa: BLE001
+            logger.debug(f'scheduleMode unreadable: {problem}')
+            return True
+        return False
+
     def automation_supported(self):
         """Whether the loaded core can install the schedule for this mode."""
         mode = self.schedule_mode_name()
@@ -1914,7 +1946,17 @@ class Backend:
         return getattr(setup, 'isReady', None)
 
     def _needs_cron(self):
-        """Whether the current schedule mode relies on cron."""
+        """Whether the current schedule mode relies on cron, or None.
+
+        None when the mode could not be read at all. The question is about
+        a value nobody has, and answering it anyway is how the front page
+        came to say «sin programación» for a profile this same backend was
+        reporting as needing cron - and, with no crontab binary around,
+        raising «No hay cron instalado: las copias automáticas no se
+        ejecutarán» about a schedule the card said did not exist.
+        """
+        if self.schedule_unreadable():
+            return None
         mode = self.schedule_mode_name()
         # AT_EVERY_BOOT is a crontab @reboot line (common/schedule.py), so
         # it needs cron as much as the time based modes do. Only DISABLED and
@@ -1939,6 +1981,12 @@ class Backend:
             return status
         status['mode'] = self.schedule_mode_name()
         status['needs_cron'] = self._needs_cron()
+        if status['needs_cron'] is None:
+            # Not 'binary': there is nothing wrong with cron here, and
+            # accusing it would be a second invented answer on top of the
+            # first one.
+            status['problem'] = 'mode'
+            return status
         if not status['needs_cron']:
             if status['mode'] == 'UDEV' and self._udev_ready() is False:
                 status['problem'] = 'udev'

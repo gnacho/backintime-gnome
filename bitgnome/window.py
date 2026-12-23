@@ -120,14 +120,23 @@ NEXT_COPY_TEXT = {
 }
 
 
-def next_copy_text(mode_name, when=None):
+def next_copy_text(mode_name, when=None, unreadable=False):
     """Human answer for "when is the next copy" for every schedule mode.
 
     The enum names do not nest the way substring matching assumed: HOURS_2
     contains "hour" and MINUTES_5 contains nothing, so the card used to
     promise "in less than an hour" for a two hourly schedule and "no
     automatic copies" for a five minute one.
+
+    ``unreadable`` is not the same as an empty ``mode_name``, which is why
+    it is a second argument rather than a value of the first. '' means the
+    mode has no name on this engine, which is #303 and still answers «sin
+    programación»; ``unreadable`` means the stored value never became a
+    mode at all. Saying «sin programación» there described the user's
+    setting when the only thing that was certain was our own failure.
     """
+    if unreadable:
+        return _('la próxima, no se pudo leer la programación')
     mode_name = (mode_name or '').upper()
     if mode_name == 'DAY' and when:
         hour, minute = when
@@ -148,6 +157,9 @@ def cron_warning(status):
     if status['problem'] == 'udev':
         return _('El modo «al conectar la unidad» no está disponible en esta '
                  'instalación: no hay servicio udev del núcleo.')
+    if status['problem'] == 'mode':
+        return _('No se pudo leer la programación de este perfil: elige una '
+                 'en Preferencias para dejarla escrita.')
     return _('El servicio de cron está parado: las copias automáticas no se '
              'ejecutarán')
 
@@ -177,6 +189,14 @@ def cron_fix_text(status):
                    '  - Cambia la programación a una basada en cron (cada '
                    'hora, cada día o cada semana).\n'
                    '  - Instala el paquete Qt del núcleo si quieres ese modo.')
+    if status.get('problem') == 'mode':
+        return _('El valor guardado para la programación de este perfil no '
+                   'es ninguno de los modos que el núcleo conoce, así que no '
+                   'se puede saber cada cuánto debería copiarse.\n\n'
+                   'La entrada de cron, si la hay, sigue donde estaba: esto '
+                   'no la borra ni la cambia.\n\n'
+                   'Elige una frecuencia en Preferencias › General y se '
+                   'guardará encima del valor ilegible.')
     return ''
 
 
@@ -1496,7 +1516,8 @@ class MainWindow(Adw.ApplicationWindow):
             # Via the backend: scheduleHourMinute() is absent on 1.5.5, so
             # this said "every day" with no time on Debian (#301).
             when = self.backend.schedule_hour_minute()
-        return next_copy_text(mode, when)
+        return next_copy_text(mode, when,
+                              unreadable=self.backend.schedule_unreadable())
 
     def _retention_text(self):
         """What the engine would remove, in one line.

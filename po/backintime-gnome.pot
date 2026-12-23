@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.7.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 15:46+0100\n"
+"POT-Creation-Date: 2026-12-23 16:53+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1218,11 +1218,15 @@ msgid "Programación"
 msgstr ""
 
 #: bitgnome/prefs.py
+msgid "Entrada de cron gestionada por Back In Time"
+msgstr ""
+
+#: bitgnome/prefs.py
 msgid "Programar instantáneas"
 msgstr ""
 
 #: bitgnome/prefs.py
-msgid "Entrada de cron gestionada por Back In Time"
+msgid "(no se pudo leer)"
 msgstr ""
 
 #: bitgnome/prefs.py
@@ -1753,6 +1757,34 @@ msgid "Cada año"
 msgstr ""
 
 #: bitgnome/settings_sheet.py
+msgid "No se pudo comprobar el estado de cron"
+msgstr ""
+
+#: bitgnome/settings_sheet.py
+msgid "Al conectar la unidad no está disponible"
+msgstr ""
+
+#: bitgnome/settings_sheet.py
+msgid "No se pudo leer la programación"
+msgstr ""
+
+#: bitgnome/settings_sheet.py
+msgid "No depende de cron"
+msgstr ""
+
+#: bitgnome/settings_sheet.py
+msgid "No hay cron instalado: no se ejecutará"
+msgstr ""
+
+#: bitgnome/settings_sheet.py
+msgid "Cron instalado pero su servicio está parado"
+msgstr ""
+
+#: bitgnome/settings_sheet.py
+msgid "Listo: cron está activo"
+msgstr ""
+
+#: bitgnome/settings_sheet.py
 msgid "Cerrar ajustes"
 msgstr ""
 
@@ -1810,30 +1842,6 @@ msgstr ""
 
 #: bitgnome/settings_sheet.py
 msgid "Avisar si una copia falla"
-msgstr ""
-
-#: bitgnome/settings_sheet.py
-msgid "No se pudo comprobar el estado de cron"
-msgstr ""
-
-#: bitgnome/settings_sheet.py
-msgid "Al conectar la unidad no está disponible"
-msgstr ""
-
-#: bitgnome/settings_sheet.py
-msgid "No depende de cron"
-msgstr ""
-
-#: bitgnome/settings_sheet.py
-msgid "No hay cron instalado: no se ejecutará"
-msgstr ""
-
-#: bitgnome/settings_sheet.py
-msgid "Cron instalado pero su servicio está parado"
-msgstr ""
-
-#: bitgnome/settings_sheet.py
-msgid "Listo: cron está activo"
 msgstr ""
 
 #: bitgnome/settings_sheet.py
@@ -2242,6 +2250,10 @@ msgid "cuando conectes la unidad"
 msgstr ""
 
 #: bitgnome/window.py
+msgid "la próxima, no se pudo leer la programación"
+msgstr ""
+
+#: bitgnome/window.py
 #, python-brace-format
 msgid "la próxima, mañana a las {hour:02d}:{minute:02d}"
 msgstr ""
@@ -2263,6 +2275,12 @@ msgstr ""
 msgid ""
 "El modo «al conectar la unidad» no está disponible en esta instalación: no "
 "hay servicio udev del núcleo."
+msgstr ""
+
+#: bitgnome/window.py
+msgid ""
+"No se pudo leer la programación de este perfil: elige una en Preferencias "
+"para dejarla escrita."
 msgstr ""
 
 #: bitgnome/window.py
@@ -2305,6 +2323,19 @@ msgid ""
 "  - Cambia la programación a una basada en cron (cada hora, cada día o cada "
 "semana).\n"
 "  - Instala el paquete Qt del núcleo si quieres ese modo."
+msgstr ""
+
+#: bitgnome/window.py
+msgid ""
+"El valor guardado para la programación de este perfil no es ninguno de los "
+"modos que el núcleo conoce, así que no se puede saber cada cuánto debería "
+"copiarse.\n"
+"\n"
+"La entrada de cron, si la hay, sigue donde estaba: esto no la borra ni la "
+"cambia.\n"
+"\n"
+"Elige una frecuencia en Preferencias › General y se guardará encima del "
+"valor ilegible."
 msgstr ""
 
 #: bitgnome/window.py

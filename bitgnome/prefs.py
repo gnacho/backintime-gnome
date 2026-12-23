@@ -8,7 +8,7 @@ import gi
 
 gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
-from gi.repository import Adw, Gtk  # noqa: E402
+from gi.repository import Adw, GLib, Gtk  # noqa: E402
 
 from . import backend as _backend  # noqa: E402
 from . import ui  # noqa: E402
@@ -597,9 +597,15 @@ class PreferencesWindow(_BASE):
 
         # Schedule
         sched_group = Adw.PreferencesGroup(title=_('Programación'))
-        sched_row = Adw.ComboRow(
-            title=_('Programar instantáneas'),
-            subtitle=_('Entrada de cron gestionada por Back In Time'))
+        sched_base = _('Entrada de cron gestionada por Back In Time')
+        sched_row = Adw.ComboRow(title=_('Programar instantáneas'),
+                                 subtitle=sched_base)
+        # Per value, not per row: repairing one of two settings that share
+        # a row must not clear a warning that is also about the other
+        # (#426). Declared here rather than in _build_schedule_details,
+        # which runs after this row, because the mode is one of them.
+        self._schedule_unreadable = {}
+        self._schedule_marked = []
         modes = self._schedule_modes()
         # Every mode named through the backend rather than read off itself.
         # 1.5.5 has a bitbase module with no ScheduleMode in it, so
@@ -610,16 +616,85 @@ class PreferencesWindow(_BASE):
         names = [self.backend.schedule_mode_name(m) for m in modes]
         labels = [MODE_LABELS.get(name, name or str(mode))
                   for name, mode in zip(names, modes)]
+        # Entry 0 is «Manual», so a mode that could not be read was drawn as
+        # a profile with no automatic copies at all - the same silence the
+        # repeat period had when it drew 1 (#426).
+        #
+        # It gets an entry of its own rather than falling back to that one,
+        # because the fallback had a second half to it: the row showed
+        # «Manual», and choosing «Manual» - the one thing on screen, and
+        # what the warning is asking the user to do something about - is not
+        # a change, so notify::selected is never emitted and nothing is
+        # written. Measured: `elegir 0 estando ya en 0 emite -> []`. An
+        # empty selection would say it better, and Adw.ComboRow does not
+        # have one: `set_selected(Gtk.INVALID_LIST_POSITION)` is measured
+        # going straight back to 0.
+        unreadable = self.backend.schedule_unreadable()
+        if unreadable:
+            self._schedule_unreadable['mode'] = True
+            names = [''] + names
+            labels = [_('(no se pudo leer)')] + labels
+            modes = [None] + modes
         sched_row.set_model(Gtk.StringList.new(labels))
         cur = self.backend.schedule_mode_name()
-        sched_row.set_selected(names.index(cur) if cur in names else 0)
+        # Before the handler is connected, and that order is what keeps
+        # looking at this page from writing to the config: `on_sched`
+        # writes on every change, so a row that picked its value with the
+        # handler already listening would store whatever it fell back to.
+        sched_row.set_selected(
+            0 if unreadable else (names.index(cur) if cur in names else 0))
+        self._schedule_marked.append((sched_row, ('mode',), sched_base))
+
+        # What this row has written, for telling the user's choice from the
+        # echo of our own rebuild. A flag lowered afterwards does not work:
+        # the nested notify is not delivered inside the handler (#422).
+        applied = [None]
+        handler = []
 
         def on_sched(r, *_):
-            self.cfg.setScheduleMode(modes[r.get_selected()])
+            index = r.get_selected()
+            if not 0 <= index < len(modes):
+                # Gtk.INVALID_LIST_POSITION while the model is rebuilt.
+                return
+            mode = modes[index]
+            if mode is None or mode == applied[0]:
+                return
+            applied[0] = mode
+            self.cfg.setScheduleMode(mode)
             self._save()
+            self._repaired('mode')
+            if modes[0] is None:
+                # There is a real value to show now, so the entry that said
+                # there was not would be the stale claim - and re-selecting
+                # it would write nothing while showing something.
+                #
+                # Off the handler and onto an idle: replacing the model a
+                # row is in the middle of notifying about is measured
+                # crashing the process, SIGSEGV, in
+                # adw-preferences-group.c.
+                def drop_the_placeholder():
+                    if modes and modes[0] is None:
+                        modes.pop(0)
+                        labels.pop(0)
+                        # Blocked, not guarded: a new model leaves the row
+                        # on index 0, which is now a real mode, so the
+                        # handler took its own rebuild for a choice.
+                        # Measured, repairing one schedule wrote three
+                        # times - [AT_EVERY_BOOT, DISABLED, AT_EVERY_BOOT] -
+                        # so the mode the user picked was turned off and
+                        # back on again on the way past.
+                        if handler:
+                            r.handler_block(handler[0])
+                        r.set_model(Gtk.StringList.new(labels))
+                        r.set_selected(modes.index(mode))
+                        if handler:
+                            r.handler_unblock(handler[0])
+                    return False
+
+                GLib.idle_add(drop_the_placeholder)
             self._update_schedule_visibility()
 
-        sched_row.connect('notify::selected', on_sched)
+        handler.append(sched_row.connect('notify::selected', on_sched))
         sched_group.add(sched_row)
         self.schedule_row = sched_row
         self._schedule_mode_list = modes
@@ -695,11 +770,9 @@ class PreferencesWindow(_BASE):
         self.schedule_weekday_row.set_model(Gtk.StringList.new(
             [_('lunes'), _('martes'), _('miércoles'), _('jueves'),
              _('viernes'), _('sábado'), _('domingo')]))
-        # Per value, not per row: repairing one of two settings that share
-        # a row must not clear a warning that is also about the other
-        # (#426).
-        self._schedule_unreadable = {}
-        self._schedule_marked = []
+        # `_schedule_unreadable` and `_schedule_marked` are declared where
+        # the mode row is built, which is before this runs: resetting them
+        # here would drop the mode's own warning on the floor.
         try:
             weekday = int(cfg.scheduleWeekday())
         except Exception:  # noqa: BLE001
