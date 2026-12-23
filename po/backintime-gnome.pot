@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.7.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 20:22+0100\n"
+"POT-Creation-Date: 2026-12-23 20:30+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3114,6 +3114,11 @@ msgstr ""
 
 #: bitgnome/window.py
 msgid "Vuelve a estar protegida"
+msgstr ""
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "No se pudo deshacer: {error}"
 msgstr ""
 
 #: bitgnome/window.py

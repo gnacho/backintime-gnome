@@ -163,6 +163,7 @@ CHECKS = [
     [sys.executable, 'tests/test_a_copy_that_saved_nothing_says_so.py'],
     [sys.executable, 'tests/test_a_copy_with_an_unreadable_destination.py'],
     [sys.executable, 'tests/test_a_refused_save_is_not_a_save.py'],
+    [sys.executable, 'tests/test_an_undo_that_was_refused.py'],
     [sys.executable, 'tests/test_timeline_geometry.py'],
     [sys.executable, 'tests/test_cairo_bridge.py'],
     [sys.executable, '-m', 'compileall', '-q', 'bitgnome'],

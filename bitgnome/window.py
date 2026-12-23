@@ -3025,14 +3025,24 @@ class MainWindow(Adw.ApplicationWindow):
         if self._busy_guard(_('volver a copiar una carpeta')):
             return
         try:
+            # Read before writing, so a refused save can put it back. The
+            # sibling below already did this and this one did not: it
+            # announced the failure and left the folder in the list the app
+            # navigates and searches, while the file on disk did not have
+            # it, so the search said it covered a folder the next backup
+            # was not going to copy (#458).
+            previous = [(path, ftype) for path, ftype in self.cfg.include()]
             self.cfg.setInclude(entries)
             if ui.save(self.cfg):
                 self.toast(_('Vuelve a estar protegida'))
                 self.reload_snapshots()
             else:
+                self.cfg.setInclude(previous)
                 self.toast(_('No se pudo guardar el cambio'))
-        except Exception:  # noqa: BLE001
-            pass
+        except Exception as exc:  # noqa: BLE001
+            # Not `pass`: this is a button the user pressed, and swallowing
+            # the failure made it do nothing and say nothing.
+            self.toast(_('No se pudo deshacer: {error}').format(error=exc))
 
     def _undo_exclude(self, absolute):
         if self._busy_guard(_('volver a copiar un archivo')):
@@ -3045,8 +3055,10 @@ class MainWindow(Adw.ApplicationWindow):
             else:
                 self.cfg.setExclude(patterns + [absolute])
                 self.toast(_('No se pudo guardar el cambio'))
-        except Exception:  # noqa: BLE001
-            pass
+        except Exception as exc:  # noqa: BLE001
+            # Same as the sibling above: a button that does nothing and
+            # says nothing is worse than one that explains itself (#458).
+            self.toast(_('No se pudo deshacer: {error}').format(error=exc))
 
     def name_current_snapshot(self):
         """Name the selected point so retention leaves it alone.
