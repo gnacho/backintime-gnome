@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.3.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 17:16+0100\n"
+"POT-Creation-Date: 2026-12-23 17:34+0100\n"
 "PO-Revision-Date: 2026-11-14 09:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: English\n"
@@ -467,7 +467,9 @@ msgid ""
 "No se pudo leer la configuración de contraseñas de este perfil. Revisa "
 "«Guardar contraseña en el llavero» y «Usar caché de contraseña» en "
 "Preferencias."
-msgstr "This profile's password settings could not be read. Check «Save password in the keyring» and «Use password cache» in Preferences."
+msgstr ""
+"This profile's password settings could not be read. Check «Save password in "
+"the keyring» and «Use password cache» in Preferences."
 
 #: bitgnome/backend.py
 msgid ""
@@ -486,7 +488,7 @@ msgid "El destino no respondió al desmontarlo y sigue montado."
 msgstr ""
 "The destination did not answer while being unmounted and is still mounted."
 
-#: bitgnome/backend.py
+#: bitgnome/backend.py bitgnome/encryption.py bitgnome/wizard.py
 #, python-brace-format
 msgid "No se puede abrir la carpeta de destino: {error}"
 msgstr "The destination folder cannot be opened: {error}"
@@ -2671,7 +2673,9 @@ msgstr "The previous destination is still mounted: {reason}"
 msgid ""
 "No se pudo leer la configuración de contraseñas de este perfil, así que no "
 "se puede desbloquear. Revísala en Preferencias."
-msgstr "This profile's password settings could not be read, so it cannot be unlocked. Check them in Preferences."
+msgstr ""
+"This profile's password settings could not be read, so it cannot be "
+"unlocked. Check them in Preferences."
 
 #: bitgnome/window.py
 msgid "Preferencias"

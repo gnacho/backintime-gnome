@@ -19,8 +19,34 @@ PROBE_NAME = '.rewind-write-probe'
 PROBE_NAMES = (PROBE_NAME, PROBE_NAME + '.probe')
 
 
+def destination_unreadable(path):
+    """The error from listing ``path``, or None when it listed.
+
+    A separate question from "is this destination suitable", because the
+    answers lead to different places: a folder with holiday photos in it
+    is the user's to fix by picking another one, and a folder nobody can
+    read is not, so «Elige una carpeta nueva o vacía» would blame them
+    for a folder that may well be empty (#438).
+
+    Asked by listing it, like ``Backend._unreadable_destination``, and
+    not by ``os.access()``, which answers from the permission bits and
+    gets ACLs and root wrong. A path that is not there yet is not a
+    problem: that is an ordinary new profile.
+    """
+    return _backend.Backend._unreadable_destination(path)
+
+
 def destination_is_empty_or_initialized(path):
-    """Allow new directories, empty directories and existing Gocryptfs stores."""
+    """Allow new directories, empty directories and existing Gocryptfs stores.
+
+    Never raises. ``exists()`` and ``is_dir()`` answer False instead of
+    raising, so an unreadable directory used to walk past both and have
+    ``iterdir()`` raise out of whatever called this - and two of the
+    callers are button handlers, where the exception left the handler and
+    the screen simply did not move (#438). An unsuitable destination and
+    an unreadable one both answer False here; `destination_unreadable()`
+    is what tells them apart.
+    """
     if not path:
         return False
     destination = Path(path)
@@ -30,8 +56,11 @@ def destination_is_empty_or_initialized(path):
         return False
     # Our own leftovers do not make a destination "not empty": a probe file
     # left behind by a failed write used to lock the folder for good.
-    if not any(entry.name not in PROBE_NAMES
-               for entry in destination.iterdir()):
+    try:
+        entries = list(destination.iterdir())
+    except OSError:
+        return False
+    if not any(entry.name not in PROBE_NAMES for entry in entries):
         return True
     try:
         with (destination / 'gocryptfs.conf').open(encoding='utf-8') as conf:
@@ -511,6 +540,15 @@ class EncryptionSetupDialog(Adw.Window):
             return
         destination = self.destination
         password = self.password_entry.get_text()
+        unreadable = destination_unreadable(destination)
+        if unreadable is not None:
+            # Asked before the suitability check, which cannot tell this
+            # apart: a folder nobody can read is not one the user should
+            # be told to empty (#438).
+            self.error_label.set_text(
+                _('No se puede abrir la carpeta de destino: {error}')
+                .format(error=unreadable.strerror or unreadable))
+            return
         if not destination_is_empty_or_initialized(destination):
             self.error_label.set_text(
                 _('Elige una carpeta nueva o vacía, o un destino Gocryptfs '
