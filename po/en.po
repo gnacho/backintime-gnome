@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.3.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 17:34+0100\n"
+"POT-Creation-Date: 2026-12-23 18:14+0100\n"
 "PO-Revision-Date: 2026-11-14 09:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: English\n"
@@ -3049,6 +3049,10 @@ msgid "crear una copia"
 msgstr "create a backup"
 
 #: bitgnome/window.py
+msgid "No se pudo leer la configuración"
+msgstr "The configuration could not be read"
+
+#: bitgnome/window.py
 msgid "Copiando…"
 msgstr "Copying…"
 
@@ -3382,6 +3386,25 @@ msgstr ""
 "\n"
 "Install the backintime package (or backintime-common) or set "
 "BACKINTIME_COMMON to point at the common/ folder of the source code."
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid ""
+"{error}\n"
+"\n"
+"El núcleo de Back In Time está instalado: lo que no se ha podido leer es el "
+"archivo de configuración «{path}». Revisa sus permisos o restáuralo desde "
+"una copia."
+msgstr ""
+"{error}\n"
+"\n"
+"The Back In Time engine is installed: what could not be read is the "
+"configuration file “{path}”. Check its permissions or restore it from a "
+"backup."
+
+#: bitgnome/window.py
+msgid "(ruta desconocida)"
+msgstr "(unknown path)"
 
 #: bitgnome/wizard.py
 msgid "Para trabajo intenso"

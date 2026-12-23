@@ -756,7 +756,14 @@ class Backend:
         self._mount_lock = threading.RLock()
         self.last_unmount_error = None    # why the mount is still there
         self.destination_problem = None   # user facing text when unreachable
-        if not available():
+        # Whether `error` means "no engine" or "the engine is here and
+        # something else failed". Without it both became the same screen,
+        # and a config that cannot be read was answered with instructions
+        # to install a package that is already installed (#442). Frozen at
+        # construction on purpose: it describes this Backend, not whatever
+        # the module globals say later.
+        self.core_missing = not available()
+        if self.core_missing:
             self.error = _IMPORT_ERROR
             return
         try:
@@ -879,8 +886,12 @@ class Backend:
     # after every write.
     PROFILE_NAME_MAX = 64
 
-    def _config_path(self):
-        """Where the core reads the config from, or None in 1.6.x."""
+    def config_path(self):
+        """Where the core reads the config from, or None in 1.6.x.
+
+        Public because the window names this file when it is the file that
+        failed, rather than blaming the engine for it (#442).
+        """
         if bitbase is None:
             return None
         try:
@@ -890,7 +901,7 @@ class Backend:
 
     def _reload_config(self):
         """Re-read the config so the core's caches match the file."""
-        path = self._config_path()
+        path = self.config_path()
         if path is None:
             return False
         try:

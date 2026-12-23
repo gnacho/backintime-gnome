@@ -2333,7 +2333,14 @@ class MainWindow(Adw.ApplicationWindow):
         if self._busy_guard(_('crear una copia')):
             return
         if self.backend.error:
-            self.toast(_('Núcleo no disponible'))
+            # The header bar is not emptied by _show_backend_error(), so
+            # this button answers in states where the content area is
+            # already explaining the problem. Saying "no engine" when the
+            # engine is right there sent the user after the wrong fix
+            # (#442); the same wording as the screen behind it does not.
+            self.toast(_('Núcleo no disponible')
+                       if getattr(self.backend, 'core_missing', True)
+                       else _('No se pudo leer la configuración'))
             return
         self._snap_worker_running = True
         self.backend.busy_backup = True
@@ -3134,12 +3141,29 @@ class MainWindow(Adw.ApplicationWindow):
     def _show_backend_error(self, error):
         while child := self.content.get_first_child():
             self.content.remove(child)
+        if getattr(self.backend, 'core_missing', True):
+            title = _('Núcleo de Back In Time no disponible')
+            description = _('{error}\n\nInstala el paquete backintime (o '
+                            'backintime-common) o define BACKINTIME_COMMON '
+                            'apuntando a la carpeta common/ del código '
+                            'fuente.').format(error=error)
+        else:
+            # The engine imported fine and the config is what failed, so
+            # the install advice above would send the user to reinstall a
+            # package that is already there (#442). Measured causes: the
+            # file left owned by root after Back In Time's own root mode,
+            # a save cut short by a power loss or a full disk, a file
+            # replaced by a directory.
+            title = _('No se pudo leer la configuración')
+            description = _(
+                '{error}\n\nEl núcleo de Back In Time está instalado: lo '
+                'que no se ha podido leer es el archivo de configuración '
+                '«{path}». Revisa sus permisos o restáuralo desde una '
+                'copia.').format(error=error,
+                                 path=self.backend.config_path() or
+                                 _('(ruta desconocida)'))
         page = Adw.StatusPage(
-            title=_('Núcleo de Back In Time no disponible'),
-            description=_('{error}\n\nInstala el paquete backintime (o '
-                          'backintime-common) o define BACKINTIME_COMMON '
-                          'apuntando a la carpeta common/ del código '
-                          'fuente.').format(error=error),
+            title=title, description=description,
             icon_name='dialog-warning-symbolic', vexpand=True)
         self.content.append(page)
         self.hero.set_visible(False)
