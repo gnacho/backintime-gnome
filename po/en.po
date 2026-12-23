@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.3.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 20:30+0100\n"
+"POT-Creation-Date: 2026-12-23 20:39+0100\n"
 "PO-Revision-Date: 2026-11-14 09:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: English\n"
@@ -3727,6 +3727,13 @@ msgstr "Another backup is already running. Wait for it to finish."
 #: bitgnome/wizard.py
 msgid "Copia detenida. No se guardó nada."
 msgstr "Backup stopped. Nothing was saved."
+
+#: bitgnome/wizard.py
+#, python-brace-format
+msgid "Copia detenida, pero la copia incompleta sigue en el destino. {error}"
+msgstr ""
+"Backup stopped, but the incomplete backup is still in the destination. "
+"{error}"
 
 #: bitgnome/wizard.py
 #, python-brace-format

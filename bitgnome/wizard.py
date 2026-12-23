@@ -734,14 +734,24 @@ class FirstRunWizard(Adw.Window):
         fresh = self._fresh_after
         created = _backend.snapshot_was_created(
             self._newest_before, fresh)
+        discard_error = None
         if stopped and created:
             newest = fresh[0]
             if getattr(newest, 'failed', False):
                 try:
                     self.backend.delete_snapshot(newest)
                     created = False
-                except Exception:  # noqa: BLE001
-                    pass
+                except Exception as exc:  # noqa: BLE001
+                    # `created = False` lives inside this try, and
+                    # delete_snapshot() raises on purpose when the engine
+                    # removed nothing, so the one case caught here is the
+                    # one where `created` must not stay True. With a bare
+                    # `pass` it did, and a first backup the user stopped,
+                    # whose leftover could not be deleted, was announced as
+                    # «Primera copia terminada» - full bar, and the wizard
+                    # closing itself over a destination it had just failed
+                    # to clean up (#459).
+                    discard_error = str(exc)
 
         # notify after discarding the partial snapshot, or the window would
         # list a point that no longer exists on disk
@@ -751,6 +761,13 @@ class FirstRunWizard(Adw.Window):
             return
         if stopped and not created:
             self._fail(_('Copia detenida. No se guardó nada.'))
+            return
+        if discard_error:
+            # Composed with what the engine said rather than repeating it:
+            # its own message already names the two usual causes, a
+            # read-only destination and missing permissions.
+            self._fail(_('Copia detenida, pero la copia incompleta sigue en '
+                         'el destino. {error}').format(error=discard_error))
             return
         if error or error_message:
             detail = str(error or error_message)
