@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.3.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 23:01+0100\n"
+"POT-Creation-Date: 2026-12-23 23:25+0100\n"
 "PO-Revision-Date: 2026-11-14 09:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: English\n"
@@ -2118,8 +2118,8 @@ msgid "Excluir archivos o patrones"
 msgstr "Exclude files or patterns"
 
 #: bitgnome/settings_sheet.py
-msgid "*/node_modules, *.tmp…"
-msgstr "*/node_modules, *.tmp…"
+msgid "*/node_modules"
+msgstr "*/node_modules"
 
 #: bitgnome/settings_sheet.py
 msgid "Añadir"
