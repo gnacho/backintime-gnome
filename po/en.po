@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.3.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 21:22+0100\n"
+"POT-Creation-Date: 2026-12-23 22:36+0100\n"
 "PO-Revision-Date: 2026-11-14 09:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: English\n"
@@ -619,6 +619,10 @@ msgstr "Dangerous: deletes files newer than the backup"
 #: bitgnome/wizard.py
 msgid "Cancelar"
 msgstr "Cancel"
+
+#: bitgnome/dialogs.py
+msgid "Escribe la ruta completa, empezando por «/»"
+msgstr "Type the full path, starting with /"
 
 #: bitgnome/dialogs.py
 #, python-brace-format

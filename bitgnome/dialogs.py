@@ -207,6 +207,30 @@ class RestoreDialog(Adw.Window):
                 self.other_entry.set_placeholder_text(
                     _('Elige una carpeta de destino'))
                 return
+            # Typed by hand - there is no browse button here - and handed
+            # to rsync by the engine with no shell, so `~` is expanded by
+            # nobody and a relative path resolves against this process's
+            # working directory. Measured: a relative path *succeeds*
+            # there, and `_restore_misses()` joins the same relative path
+            # and finds it, so the restore is reported as done while the
+            # files are not where they were asked for (#472).
+            expanded = os.path.expanduser(restore_to)
+            if expanded != restore_to:
+                # Shown, not just used: the folder about to be written to,
+                # and named by the delete confirmation, has to be the one
+                # on screen.
+                self.other_entry.set_text(expanded)
+                restore_to = expanded
+            if not os.path.isabs(restore_to):
+                self.other_entry.add_css_class('error')
+                # On the row rather than the placeholder: what was typed
+                # stays - throwing away a long path to make room for the
+                # complaint is a worse answer - and a placeholder behind
+                # text says nothing.
+                self.other_row.set_subtitle(
+                    _('Escribe la ruta completa, empezando por «/»'))
+                return
+            self.other_row.set_subtitle('')
             self.other_entry.remove_css_class('error')
         if self.sw_delete.get_active():
             # Everything else here is recoverable; this one is not. Asking
