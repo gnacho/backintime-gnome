@@ -3934,9 +3934,43 @@ def with_include(entries, path, ftype=0):
     return entries + [item], True
 
 
+def expanded_pattern(pattern):
+    """An exclude pattern with a leading ``~`` turned into a real path.
+
+    The engine hands these to rsync as ``--exclude=<pattern>`` and rsync is
+    not a shell, so nothing expands a tilde. The transfer root is ``/`` for
+    a local profile, which is why an absolute pattern anchors and works,
+    while ``~/Descargas`` anchors nowhere and matches nothing. Measured
+    against a rebuild of the engine's own invocation: with the tilde the
+    folder was copied, rsync exited 0 and nothing was ever said (#477).
+
+    A *relative* pattern is left alone, unlike the destination (#476):
+    ``*.tmp``, ``node_modules`` and ``privado`` are all meaningful rsync
+    patterns that match at any depth.
+
+    A bare ``~`` is left alone too. Expanding it would quietly exclude the
+    whole home - everything the profile backs up - which is a far bigger
+    thing to do than the typist meant by it.
+    """
+    text = str(pattern)
+    if not text.startswith('~') or '/' not in text:
+        return text
+    expanded = os.path.expanduser(text)
+    # expanduser() answers the string unchanged when it cannot resolve the
+    # home: nothing better is available, so it is stored as typed rather
+    # than mangled.
+    return expanded
+
+
 def with_pattern(patterns, pattern):
-    """``patterns`` plus ``pattern``, and whether it was added."""
+    """``patterns`` plus ``pattern``, and whether it was added.
+
+    The tilde is expanded before the duplicate check, so adding
+    ``~/Descargas`` on top of the path it names is recognised as the same
+    exclusion rather than stored twice.
+    """
     patterns = list(patterns or ())
+    pattern = expanded_pattern(pattern)
     if pattern in patterns:
         return patterns, False
     return patterns + [pattern], True
