@@ -9,6 +9,7 @@ gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
 from gi.repository import Adw, Gtk  # noqa: E402
 
+from . import backend as _backend  # noqa: E402
 from bitgnome import ui as _ui  # noqa: E402
 from bitgnome.i18n import _, ngettext  # noqa: E402
 
@@ -230,6 +231,15 @@ class RestoreDialog(Adw.Window):
                 self.other_row.set_subtitle(
                     _('Escribe la ruta completa, empezando por «/»'))
                 return
+            overlap = self._destination_overlap(restore_to)
+            if overlap is not None:
+                self.other_entry.add_css_class('error')
+                self.other_row.set_subtitle(
+                    _('Ahí están tus copias: restaurar con borrado las '
+                      'eliminaría todas')
+                    if overlap in ('same', 'above') else
+                    _('Esa carpeta está dentro del destino de las copias'))
+                return
             self.other_row.set_subtitle('')
             self.other_entry.remove_css_class('error')
         if self.sw_delete.get_active():
@@ -240,6 +250,30 @@ class RestoreDialog(Adw.Window):
             self._ask_before_deleting(restore_to)
             return
         self._do_restore(restore_to)
+
+    def _destination_overlap(self, restore_to):
+        """Whether ``restore_to`` lands on this profile's snapshot store.
+
+        Skipped for SSH profiles: there the destination is a path on the
+        other machine, and a local folder of the same name is a different
+        place. Comparing them would refuse a restore that is perfectly
+        safe, which is worse than the warning is worth (#473).
+
+        The backend is asked rather than trusted to exist: this dialog is
+        built with whatever backend the caller has, and a profile whose
+        destination cannot be read answers None, which is "no overlap
+        known" and must not become "overlap".
+        """
+        backend = getattr(self, 'backend', None)
+        if backend is None:
+            return None
+        try:
+            if 'ssh' in str(backend.profile_mode()):
+                return None
+            destination = backend.destination_path()
+        except Exception:                     # noqa: BLE001
+            return None
+        return _backend.restore_overlaps_destination(restore_to, destination)
 
     def _ask_before_deleting(self, restore_to):
         where = restore_to or (self.rel if self.rel.startswith('/')
