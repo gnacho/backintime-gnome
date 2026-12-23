@@ -32,6 +32,10 @@ SCHEDULE_NAMES = {'HOUR': 'hour', 'DAY': 'day', 'WEEK': 'week',
 SCHEDULE_CONST = {'hour': 'HOUR', 'day': 'DAY', 'week': 'WEEK',
                   'none': 'DISABLED'}
 
+# A setting that could not be read, which is not the same as one that read
+# as None: there is nothing truthful to put back for it (#463).
+_UNREAD = object()
+
 
 def candidate_dirs():
     """(label, path) for the user's standard folders, without duplicates."""
@@ -501,6 +505,76 @@ class FirstRunWizard(Adw.Window):
         self._render()
 
     # -------------------------------------------------------------- finish
+    def _config_snapshot(self, with_destination=True):
+        """What the apply is about to overwrite, so a refusal can undo it.
+
+        The file promises that nothing is written until _apply(), and a
+        refused _apply() used to break that promise: setInclude(),
+        setScheduleMode() and setRemoveOldSnapshots() had already landed in
+        the in-memory Config when ui.save() answered that none of it could
+        be written, and the next save by any other screen would have
+        persisted them. The retention is the one that matters - it replaced
+        an existing «10 years» with «2 years», which decides when snapshots
+        get deleted (#463).
+
+        Not transplantable from backend._save_config(), which re-reads
+        instead: _reload_config() is konfig.Konfig().load(), which only
+        exists on 2.0, and 1.5.5 and 1.7.0 are exactly the engines whose
+        save() returns False.
+
+        ``with_destination`` is False for the encrypted branch, where the
+        destination belongs to setup_local_gocryptfs()'s own rollback -
+        putting it back from here would undo half of a setup that worked.
+        """
+        def ask(read):
+            try:
+                return read()
+            except Exception:  # noqa: BLE001
+                return _UNREAD
+
+        snapshot = {
+            'include': ask(lambda: [(path, ftype)
+                                    for path, ftype in self.cfg.include()]),
+            'schedule': ask(self.cfg.scheduleMode),
+            'retention': ask(self.cfg.removeOldSnapshots),
+        }
+        if with_destination:
+            snapshot['destination'] = ask(self.backend.destination_path)
+        return snapshot
+
+    def _restore_config(self, snapshot):
+        """Put back what _config_snapshot() read, after a refused apply."""
+        writers = {
+            'include': lambda value: self.cfg.setInclude(value),
+            'schedule': lambda value: self.cfg.setScheduleMode(value),
+            'retention': lambda value: self.cfg.setRemoveOldSnapshots(*value),
+            # `or ''`: destination_path() answers None for a destination
+            # that was never set, and handing that straight back raises
+            # «TypeError: option values must be strings». Measured: '' is
+            # accepted and reads back as None, so it is the same answer.
+            'destination': lambda value: self.backend.set_destination_path(
+                value or ''),
+        }
+        for name, value in snapshot.items():
+            if value is _UNREAD:
+                # Never read, so there is nothing truthful to put back, and
+                # writing a guess would be worse than leaving it alone.
+                continue
+            try:
+                writers[name](value)
+            except Exception:  # noqa: BLE001
+                # Deliberate, unlike the `pass` of #458: this runs on the
+                # way to telling the user the save failed, and that is the
+                # message they need. A rollback that cannot finish must not
+                # replace it, nor stop the other three from being undone.
+                #
+                # It is only safe because the tests assert the values that
+                # came back rather than the calls that were made: this
+                # `continue` did hide a real TypeError while this was being
+                # written, and what caught it was a failing assertion about
+                # the destination, not an exception anybody saw.
+                continue
+
     def _apply(self):
         if self._applying or self._applied:
             # The encrypted branch leaves the summary up while its worker
@@ -581,6 +655,7 @@ class FirstRunWizard(Adw.Window):
                 self.next_button.set_sensitive(False)
             Worker(self._apply_encrypted, self._apply_done)
             return True
+        snapshot = self._config_snapshot()
         try:
             entries = self._include_entries()
             if entries is None:
@@ -601,10 +676,14 @@ class FirstRunWizard(Adw.Window):
             if self._destination_editable() and self.destination:
                 self.backend.set_destination_path(self.destination)
             if not ui.save(self.cfg):
+                self._restore_config(snapshot)
                 self._toast(_('No se pudo guardar la configuración'))
                 return False
             self._applied = True
         except Exception as exc:  # noqa: BLE001
+            # The other failure of the same try: setInclude() succeeds and
+            # the next write raises, leaving the first one behind.
+            self._restore_config(snapshot)
             self._toast(_('No se pudo guardar: {error}').format(error=exc))
             return False
         Worker(self.backend.apply_automation, lambda *_: None)
@@ -620,7 +699,22 @@ class FirstRunWizard(Adw.Window):
         schedule and retention written before it would have stayed changed
         in the in-memory Config, for the next save by any other screen to
         persist. The file promises that nothing is written until _apply().
+
+        Ordering it that way closed that hole for a setup that refuses. It
+        did not close it for the save below refusing, which is the one
+        failure this branch shares with the plain one, hence the rollback
+        (#463). Without the destination: that one is the setup's to own,
+        and putting it back here would undo half of a setup that worked.
         """
+        snapshot = self._config_snapshot(with_destination=False)
+        try:
+            return self._apply_encrypted_writes()
+        except Exception:
+            self._restore_config(snapshot)
+            raise
+
+    def _apply_encrypted_writes(self):
+        """The writes themselves, so the rollback above wraps all of them."""
         self.backend.setup_local_gocryptfs(
             self.destination, self._apply_password,
             save_in_keyring=self.remember_password and bool(getattr(
