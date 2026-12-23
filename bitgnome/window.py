@@ -263,6 +263,7 @@ class MainWindow(Adw.ApplicationWindow):
         self._disk_total = None
         self._disk_checked = 0.0
         self._disk_worker = False
+        self._disk_token = 0          # the measurement whose answer may land
         self._pending_index = None
         self._seek_source = None
         self._search_source = None
@@ -943,6 +944,10 @@ class MainWindow(Adw.ApplicationWindow):
         self._on_settings_changed(reload=True)
 
     def _on_settings_changed(self, reload=False, retention=False):
+        # Before anything repaints: both branches below reach _update_hero,
+        # and a destination change inside one profile arrives here too
+        # (settings_sheet calls on_change(reload=True)).
+        self._forget_disk_usage()
         self._refresh_cron()
         if retention:
             self._retention_result = None
@@ -1388,6 +1393,32 @@ class MainWindow(Adw.ApplicationWindow):
         self._refresh_disk_usage()
         return self._disk_free, self._disk_total
 
+    def _forget_disk_usage(self):
+        """Drop the measurement, because it was about another destination.
+
+        The figure is cached for 30 s and nothing invalidated it when the
+        destination changed, so the front page of a profile that had just
+        been activated stated the free space of the disk the previous one
+        used - under the word «Destino», and for up to half a minute.
+        Measured: 900 GiB free shown over a destination with 1 GiB (#469).
+
+        That is the number a person reads before pressing «Copiar ahora»,
+        which is why it is cleared on the event rather than left to the
+        timer. The paint already has an answer for "not measured yet": it
+        shows the destination's name instead of a figure, so there is no
+        empty state to invent.
+
+        The token is for the measurement that was already in flight. It
+        finishes against the old destination and its ``done`` sets
+        ``_disk_checked``, which would lock the wrong figure in for another
+        30 s - the same reason the reloads, searches, deltas, retention and
+        cron in this file each carry one.
+        """
+        self._disk_token += 1
+        self._disk_free = None
+        self._disk_total = None
+        self._disk_checked = 0.0
+
     def _refresh_disk_usage(self):
         import time
         if self._disk_worker:
@@ -1396,6 +1427,7 @@ class MainWindow(Adw.ApplicationWindow):
         if self._disk_checked and now - self._disk_checked < 30:
             return
         self._disk_worker = True
+        token = self._disk_token
 
         def work():
             # Even asking for the path goes through the config, and the
@@ -1412,6 +1444,9 @@ class MainWindow(Adw.ApplicationWindow):
 
         def done(result, error):
             self._disk_worker = False
+            if token != self._disk_token:
+                # Measured against a destination that is no longer in force.
+                return False
             self._disk_checked = time.monotonic()
             if error or result is None:
                 return False
