@@ -3886,6 +3886,26 @@ def destination_write_problem(path):
     """
     if not path:
         return _('Elige una carpeta de destino')
+    if not os.path.isabs(str(path)):
+        # The engine documents this setting as an absolute path and stores it
+        # verbatim, so a relative one is resolved by each process against its
+        # own working directory: the window and a copy started by cron do not
+        # share one. Measured: 'copias' and './copias' were accepted whenever
+        # a folder of that name happened to sit under the current directory.
+        # Same class as #276, on the destination rather than a mount point
+        # (#476).
+        #
+        # The tilde is NOT expanded on the way in. This function only reports,
+        # it cannot rewrite what the entry shows, so expanding here would let
+        # '~/copias' pass the check and still be stored with the tilde in it,
+        # which nothing downstream expands. Refusing it with the full-path
+        # wording says what to type; the previous answer - «la carpeta de
+        # destino no existe: ~/copias» - sends someone looking for a folder
+        # they can see is there.
+        #
+        # Before isdir() for the same reason: a relative path that exists is
+        # the dangerous one, and «does not exist» would be a lie about it.
+        return _('Escribe la ruta completa, empezando por «/»')
     if not os.path.isdir(path):
         return _('La carpeta de destino no existe: {folder}').format(
             folder=path)
