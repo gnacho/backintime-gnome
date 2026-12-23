@@ -609,11 +609,17 @@ class SettingsSheet(Adw.Window):
 
     def _smart_expander(self):
         expander, box = self._expander(_('Conservación inteligente'))
-        state = self._smart()
+        state, unreadable = self._smart()
         enabled, keep_all, per_day, per_week, per_month = state
         switch = Gtk.Switch(active=enabled, valign=Gtk.Align.CENTER)
-        box.append(ui.row(_('Activa'), _('Una copia al día, otra a la semana…'),
-                          switch))
+        subtitle = _('Una copia al día, otra a la semana…')
+        if unreadable:
+            subtitle = _('No se pudo leer la política guardada de este '
+                         'perfil. Elige una para escribirla')
+        switch_row = ui.row(_('Activa'), subtitle, switch)
+        if unreadable:
+            switch_row.add_css_class('warning')
+        box.append(switch_row)
 
         spins = {}
         for key, title, value, unit in (
@@ -645,10 +651,18 @@ class SettingsSheet(Adw.Window):
         return expander
 
     def _smart(self):
+        """The stored policy, and whether it could be read at all.
+
+        The second half is the point: the numbers below are the core's
+        defaults, not this profile's, and the controls write all five of
+        them on the first touch. Returning them bare passed them off as
+        the stored policy, which is the same defect #402 fixed one screen
+        over (#413).
+        """
         try:
-            return self.cfg.smartRemove()
+            return self.cfg.smartRemove(), False
         except Exception:  # noqa: BLE001
-            return (False, 2, 7, 4, 24)
+            return (False, 2, 7, 4, 24), True
 
     def _rsync_expander(self):
         expander, box = self._expander(_('rsync y registro'))

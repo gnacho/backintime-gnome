@@ -1175,15 +1175,31 @@ class PreferencesWindow(_BASE):
             title=_('Eliminación inteligente'),
             description=_('Tras cada instantánea se aplica este patrón de '
                           'conservación.'))
+        smart_unreadable = False
         try:
             smart = cfg.smartRemove()
         except Exception:  # noqa: BLE001
+            # The same refusal the age group above makes, and for the same
+            # reason. These numbers are not the profile's, `save_smart`
+            # below hangs off the switch and all four spins, and nothing on
+            # screen said a word: measured, one touch of the months spin
+            # turned a stored (True, 5, 30, 12, 60) into
+            # (False, 2, 7, 4, 25), switch included (#413). The switch
+            # staying off is deliberate, so a stray touch falls to the side
+            # that deletes nothing.
             smart = (False, 2, 7, 4, 24)
+            smart_unreadable = True
         enabled, keep_all, keep_day, keep_week, keep_month = smart
 
         row_sw = Adw.ActionRow(
             title=_('Eliminación inteligente'),
             subtitle=_('Conservar solo lo que indica el patrón'))
+        if smart_unreadable:
+            row_sw.set_subtitle(
+                _('No se pudo leer la política guardada de este perfil: lo '
+                  'que se muestra aquí no es tu configuración. Elige una '
+                  'para escribirla.'))
+            row_sw.add_css_class('warning')
         sw = Gtk.Switch(active=enabled, valign=Gtk.Align.CENTER)
         row_sw.add_suffix(sw)
         row_sw.set_activatable_widget(sw)

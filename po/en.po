@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.3.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 11:47+0100\n"
+"POT-Creation-Date: 2026-12-23 12:03+0100\n"
 "PO-Revision-Date: 2026-11-14 09:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: English\n"
@@ -1707,13 +1707,17 @@ msgstr[1] "{n} days"
 #: bitgnome/retention.py
 msgid ""
 "No se pudo leer si este perfil borra instantáneas al quedarse sin espacio"
-msgstr "Whether this profile deletes snapshots when it runs out of space could not be read"
+msgstr ""
+"Whether this profile deletes snapshots when it runs out of space could not "
+"be read"
 
 #: bitgnome/retention.py
 msgid ""
 "Borra las instantáneas más antiguas cuando el destino se queda sin espacio, "
 "pero no se pudo leer a partir de cuánto"
-msgstr "Deletes the oldest snapshots when the destination runs out of space, but at what point could not be read"
+msgstr ""
+"Deletes the oldest snapshots when the destination runs out of space, but at "
+"what point could not be read"
 
 #: bitgnome/retention.py
 #, python-brace-format
@@ -1727,13 +1731,17 @@ msgstr ""
 #: bitgnome/retention.py
 msgid ""
 "No se pudo leer si este perfil borra instantáneas al quedarse sin inodos"
-msgstr "Whether this profile deletes snapshots when it runs out of inodes could not be read"
+msgstr ""
+"Whether this profile deletes snapshots when it runs out of inodes could not "
+"be read"
 
 #: bitgnome/retention.py
 msgid ""
 "Borra las instantáneas más antiguas cuando quedan pocos inodos libres, pero "
 "no se pudo leer a partir de cuántos"
-msgstr "Deletes the oldest snapshots when few inodes are left free, but at what point could not be read"
+msgstr ""
+"Deletes the oldest snapshots when few inodes are left free, but at what "
+"point could not be read"
 
 #: bitgnome/retention.py
 #, python-brace-format
@@ -2031,12 +2039,12 @@ msgid "Conservación inteligente"
 msgstr "Smart retention"
 
 #: bitgnome/settings_sheet.py
-msgid "Activa"
-msgstr "Enabled"
-
-#: bitgnome/settings_sheet.py
 msgid "Una copia al día, otra a la semana…"
 msgstr "One backup a day, another one a week…"
+
+#: bitgnome/settings_sheet.py
+msgid "Activa"
+msgstr "Enabled"
 
 #: bitgnome/settings_sheet.py
 msgid "Conservar todas durante"
