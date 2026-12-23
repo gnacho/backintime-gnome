@@ -213,6 +213,17 @@ class DestinationTests(unittest.TestCase):
                 return None
 
         self.backend.profile_mode = lambda: 'ssh'
+        # A server, a remote path and an sshfs to mount with, because the
+        # copy now refuses an SSH profile it can see will fail before it
+        # releases anything (#490). Pretending to be in SSH mode with none
+        # of the three is the very state that guard exists for, and this
+        # test is about the release/remount order on a profile that can
+        # actually copy.
+        self.backend.cfg.setSshHost('maquina')
+        self.backend.cfg.setSshSnapshotsPath('/copias')
+        which = _backend.shutil.which
+        self.addCleanup(setattr, _backend.shutil, 'which', which)
+        _backend.shutil.which = lambda name, *a, **k: '/usr/bin/' + str(name)
         self.backend.release_mount = lambda: calls.append('release')
         self.backend.ensure_mounted = lambda: (calls.append('mount'), (True, None))[1]
         with mock.patch.object(_backend, 'snapshots',
