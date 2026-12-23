@@ -1647,8 +1647,20 @@ class MainWindow(Adw.ApplicationWindow):
             new_dir = self._sid_path(newer, rel)
         try:
             new_entries = {e.name: e for e in os.scandir(new_dir)}
-        except OSError:
+        except FileNotFoundError:
+            # The folder really is not there any more, so its files really
+            # are gone: the loop below is right to say so.
             new_entries = {}
+        except OSError:
+            # Anything else is a folder we could not read, and «Se borró
+            # después» is a claim about what happened to the user's data
+            # after this backup. A failed read is no evidence for it, and
+            # the loop below would have made that claim about every single
+            # file in the folder - the worse the failure, the more
+            # confident the lie. The older side above already refuses to
+            # guess from the same kind of failure; this is the same
+            # refusal (#410).
+            return set(), set()
 
         changed, gone = set(), set()
         for name, entry in cur_entries.items():
