@@ -151,6 +151,7 @@ CHECKS = [
     [sys.executable, 'tests/test_harness_waits.py'],
     [sys.executable, 'tests/test_copy_links_unreadable.py'],
     [sys.executable, 'tests/test_schedule_mode_unreadable.py'],
+    [sys.executable, 'tests/test_password_settings_unreadable.py'],
     [sys.executable, 'tests/test_timeline_geometry.py'],
     [sys.executable, 'tests/test_cairo_bridge.py'],
     [sys.executable, '-m', 'compileall', '-q', 'bitgnome'],

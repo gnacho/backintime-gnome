@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.7.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 16:53+0100\n"
+"POT-Creation-Date: 2026-12-23 17:16+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -428,6 +428,13 @@ msgstr ""
 #: bitgnome/backend.py
 #, python-brace-format
 msgid "Conexión correcta con {target} · {rsync}{space} en {where}"
+msgstr ""
+
+#: bitgnome/backend.py
+msgid ""
+"No se pudo leer la configuración de contraseñas de este perfil. Revisa "
+"«Guardar contraseña en el llavero» y «Usar caché de contraseña» en "
+"Preferencias."
 msgstr ""
 
 #: bitgnome/backend.py
@@ -2478,6 +2485,16 @@ msgstr ""
 #: bitgnome/window.py
 #, python-brace-format
 msgid "El destino anterior sigue montado: {reason}"
+msgstr ""
+
+#: bitgnome/window.py
+msgid ""
+"No se pudo leer la configuración de contraseñas de este perfil, así que no "
+"se puede desbloquear. Revísala en Preferencias."
+msgstr ""
+
+#: bitgnome/window.py
+msgid "Preferencias"
 msgstr ""
 
 #: bitgnome/window.py
