@@ -744,8 +744,17 @@ class PreferencesWindow(_BASE):
         # schedule set to any other time, and saving wrote midnight back:
         # the setting was lost by looking at it (#301).
         when = self.backend.schedule_hour_minute()
+        if when is None:
+            # 00:00 is a perfectly ordinary time, which is the whole
+            # problem: the fallback drew an unreadable schedule as one set
+            # to midnight, and the first touch of the minute spinner wrote
+            # that back. The four sibling readers in this same function
+            # already mark their row; this one did not (#439).
+            self._schedule_unreadable['time'] = True
         hour, minute = when if when else (0, 0)
         self.schedule_time_row = Adw.ActionRow(title=_('Hora'))
+        self._schedule_marked.append(
+            (self.schedule_time_row, ('time',), ''))
         self.schedule_hour_spin = Gtk.SpinButton(
             adjustment=Gtk.Adjustment(value=hour, lower=0, upper=23,
                                       step_increment=1),
@@ -896,6 +905,7 @@ class PreferencesWindow(_BASE):
         minute = self.schedule_minute_spin.get_value_as_int()
         self.cfg.setScheduleTime(hour * 100 + minute)
         self._save()
+        self._repaired('time')
 
     def _repaired(self, key):
         """What is stored is now what is on screen, for this value only."""
