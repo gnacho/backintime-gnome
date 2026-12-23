@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.7.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 15:22+0100\n"
+"POT-Creation-Date: 2026-12-23 15:36+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2534,8 +2534,10 @@ msgstr ""
 
 #: bitgnome/window.py
 #, python-brace-format
-msgid "Resultados ({count}); {missing} carpetas sin leer"
-msgstr ""
+msgid "Resultados ({count}); {missing} carpeta sin leer"
+msgid_plural "Resultados ({count}); {missing} carpetas sin leer"
+msgstr[0] ""
+msgstr[1] ""
 
 #: bitgnome/window.py
 #, python-brace-format
@@ -2598,8 +2600,10 @@ msgstr ""
 
 #: bitgnome/window.py
 #, python-brace-format
-msgid "{count} puntos en el tiempo · revisa el registro"
-msgstr ""
+msgid "{count} punto en el tiempo · revisa el registro"
+msgid_plural "{count} puntos en el tiempo · revisa el registro"
+msgstr[0] ""
+msgstr[1] ""
 
 #: bitgnome/window.py
 msgid "La copia programada no se ejecuta"
@@ -2623,14 +2627,23 @@ msgstr ""
 
 #: bitgnome/window.py
 #, python-brace-format
-msgid "{folders} carpetas vigiladas"
-msgstr ""
+msgid "{folders} carpeta vigilada"
+msgid_plural "{folders} carpetas vigiladas"
+msgstr[0] ""
+msgstr[1] ""
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "{count} punto en el tiempo"
+msgid_plural "{count} puntos en el tiempo"
+msgstr[0] ""
+msgstr[1] ""
 
 #: bitgnome/window.py
 #, python-brace-format
 msgid ""
 "Última copia {last} · {next}\n"
-"{folders} · {count} puntos en el tiempo{extra}"
+"{folders} · {points}{extra}"
 msgstr ""
 
 #: bitgnome/window.py
@@ -2737,15 +2750,26 @@ msgstr ""
 #: bitgnome/window.py
 #, python-brace-format
 msgid ""
+"{count} instantánea fuera de retención; no se pudo analizar todo el contenido"
+msgid_plural ""
 "{count} instantáneas fuera de retención; no se pudo analizar todo el "
 "contenido"
-msgstr ""
+msgstr[0] ""
+msgstr[1] ""
 
 #: bitgnome/window.py
 #, python-brace-format
-msgid ""
-"{count} instantáneas fuera de retención: {lost} archivos solo existen ahí"
-msgstr ""
+msgid "{count} instantánea fuera de retención: {lost}"
+msgid_plural "{count} instantáneas fuera de retención: {lost}"
+msgstr[0] ""
+msgstr[1] ""
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "{n} archivo solo existe ahí"
+msgid_plural "{n} archivos solo existen ahí"
+msgstr[0] ""
+msgstr[1] ""
 
 #: bitgnome/window.py
 msgid "Todavía no hay instantáneas"

@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.3.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 15:22+0100\n"
+"POT-Creation-Date: 2026-12-23 15:36+0100\n"
 "PO-Revision-Date: 2026-11-14 09:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: English\n"
@@ -2710,8 +2710,10 @@ msgstr "Results down to {depth} folder levels ({count})"
 
 #: bitgnome/window.py
 #, python-brace-format
-msgid "Resultados ({count}); {missing} carpetas sin leer"
-msgstr "Results ({count}); {missing} folders unread"
+msgid "Resultados ({count}); {missing} carpeta sin leer"
+msgid_plural "Resultados ({count}); {missing} carpetas sin leer"
+msgstr[0] "Results ({count}); {missing} folder unread"
+msgstr[1] "Results ({count}); {missing} folders unread"
 
 #: bitgnome/window.py
 #, python-brace-format
@@ -2774,8 +2776,10 @@ msgstr "Last backup had errors"
 
 #: bitgnome/window.py
 #, python-brace-format
-msgid "{count} puntos en el tiempo · revisa el registro"
-msgstr "{count} points in time · check the log"
+msgid "{count} punto en el tiempo · revisa el registro"
+msgid_plural "{count} puntos en el tiempo · revisa el registro"
+msgstr[0] "{count} point in time · check the log"
+msgstr[1] "{count} points in time · check the log"
 
 #: bitgnome/window.py
 msgid "La copia programada no se ejecuta"
@@ -2801,17 +2805,26 @@ msgstr " · {count} with errors"
 
 #: bitgnome/window.py
 #, python-brace-format
-msgid "{folders} carpetas vigiladas"
-msgstr "{folders} watched folders"
+msgid "{folders} carpeta vigilada"
+msgid_plural "{folders} carpetas vigiladas"
+msgstr[0] "{folders} watched folder"
+msgstr[1] "{folders} watched folders"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "{count} punto en el tiempo"
+msgid_plural "{count} puntos en el tiempo"
+msgstr[0] "{count} point in time"
+msgstr[1] "{count} points in time"
 
 #: bitgnome/window.py
 #, python-brace-format
 msgid ""
 "Última copia {last} · {next}\n"
-"{folders} · {count} puntos en el tiempo{extra}"
+"{folders} · {points}{extra}"
 msgstr ""
 "Last backup {last} · {next}\n"
-"{folders} · {count} points in time{extra}"
+"{folders} · {points}{extra}"
 
 #: bitgnome/window.py
 #, python-brace-format
@@ -2918,16 +2931,26 @@ msgstr "See details"
 #: bitgnome/window.py
 #, python-brace-format
 msgid ""
+"{count} instantánea fuera de retención; no se pudo analizar todo el contenido"
+msgid_plural ""
 "{count} instantáneas fuera de retención; no se pudo analizar todo el "
 "contenido"
-msgstr ""
-"{count} snapshots outside retention. Not all the content could be analyzed"
+msgstr[0] "{count} snapshot outside retention. Not all the content could be analyzed"
+msgstr[1] "{count} snapshots outside retention. Not all the content could be analyzed"
 
 #: bitgnome/window.py
 #, python-brace-format
-msgid ""
-"{count} instantáneas fuera de retención: {lost} archivos solo existen ahí"
-msgstr "{count} snapshots outside retention: {lost} files exist only there"
+msgid "{count} instantánea fuera de retención: {lost}"
+msgid_plural "{count} instantáneas fuera de retención: {lost}"
+msgstr[0] "{count} snapshot outside retention: {lost}"
+msgstr[1] "{count} snapshots outside retention: {lost}"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "{n} archivo solo existe ahí"
+msgid_plural "{n} archivos solo existen ahí"
+msgstr[0] "{n} file exists only there"
+msgstr[1] "{n} files exist only there"
 
 #: bitgnome/window.py
 msgid "Todavía no hay instantáneas"

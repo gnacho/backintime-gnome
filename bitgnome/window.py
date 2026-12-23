@@ -27,7 +27,7 @@ from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango  # noqa: E402
 from bitgnome import ui  # noqa: E402
 from bitgnome.backend import (Worker, format_size, newest_snapshot_path,
                               snapshot_was_created)  # noqa: E402
-from bitgnome.i18n import _  # noqa: E402
+from bitgnome.i18n import _, ngettext  # noqa: E402
 from bitgnome.timeline import Timeline  # noqa: E402
 
 FILE_ICONS = {
@@ -1147,8 +1147,12 @@ class MainWindow(Adw.ApplicationWindow):
                 _('Resultados hasta {depth} niveles de carpetas '
                   '({count})').format(depth=depth, count=len(results)))
         elif limits.get('unreadable'):
+            # The figure in brackets has no noun after it, so only the
+            # folder count needs agreeing (#419).
             self.section_hint.set_text(
-                _('Resultados ({count}); {missing} carpetas sin leer')
+                ngettext('Resultados ({count}); {missing} carpeta sin leer',
+                         'Resultados ({count}); {missing} carpetas sin leer',
+                         limits['unreadable'])
                 .format(count=len(results), missing=limits['unreadable']))
         else:
             self.section_hint.set_text(
@@ -1373,8 +1377,10 @@ class MainWindow(Adw.ApplicationWindow):
         elif failed:
             self.hero_title.set_text(_('Última copia con errores'))
             self.hero_sub.set_text(
-                _('{count} puntos en el tiempo · revisa el registro').format(
-                    count=count))
+                ngettext(
+                    '{count} punto en el tiempo · revisa el registro',
+                    '{count} puntos en el tiempo · revisa el registro',
+                    count).format(count=count))
             self.ring_check.set_from_icon_name('dialog-warning-symbolic')
             self.ring_state = 'warn'
         elif overdue is not None:
@@ -1399,14 +1405,25 @@ class MainWindow(Adw.ApplicationWindow):
                 # screens agree and no new sentence enters the catalogue.
                 folders = _('No se pudo leer la lista de carpetas')
             else:
-                folders = _('{folders} carpetas vigiladas').format(
-                    folders=len(includes))
+                # A profile that copies only the user's home has one
+                # folder, and that is the common case rather than an edge:
+                # this sentence used to open on «1 carpetas vigiladas»
+                # (#419).
+                folders = ngettext(
+                    '{folders} carpeta vigilada',
+                    '{folders} carpetas vigiladas',
+                    len(includes)).format(folders=len(includes))
+            # Composed in rather than pluralising the whole sentence,
+            # which already carries the folder phrase and both dates.
+            points = ngettext('{count} punto en el tiempo',
+                              '{count} puntos en el tiempo',
+                              count).format(count=count)
             self.hero_sub.set_text(
                 _('Última copia {last} · {next}\n{folders}'
-                  ' · {count} puntos en el tiempo{extra}').format(
+                  ' · {points}{extra}').format(
                       last=self._last_copy_text(),
                       next=self._next_copy_text(), folders=folders,
-                      count=count, extra=extra))
+                      points=points, extra=extra))
             self.ring_check.set_from_icon_name('object-select-symbolic')
             self.ring_state = 'ok'
 
@@ -2167,17 +2184,30 @@ class MainWindow(Adw.ApplicationWindow):
                   'instantáneas').format(label=result['label']),
                 _('Ver detalle'), self._show_retention)
             return
+        doomed = len(result['doomed'])
         if not result.get('complete', True):
             self.toast(
-                _('{count} instantáneas fuera de retención; no se pudo '
-                  'analizar todo el contenido').format(
-                      count=len(result['doomed'])),
+                ngettext(
+                    '{count} instantánea fuera de retención; no se pudo '
+                    'analizar todo el contenido',
+                    '{count} instantáneas fuera de retención; no se pudo '
+                    'analizar todo el contenido',
+                    doomed).format(count=doomed),
                 _('Ver detalle'), self._show_retention)
             return
+        # Two figures in one sentence, and gettext agrees on one number at
+        # a time. The file clause is composed in as a whole phrase, with
+        # its own verb, so the outer sentence keeps its punctuation and
+        # word order in the catalogue (#419).
+        lost = len(result['lost'])
         self.toast(
-            _('{count} instantáneas fuera de retención: {lost} archivos solo '
-              'existen ahí').format(count=len(result['doomed']),
-                                    lost=len(result['lost'])),
+            ngettext('{count} instantánea fuera de retención: {lost}',
+                     '{count} instantáneas fuera de retención: {lost}',
+                     doomed).format(
+                         count=doomed,
+                         lost=ngettext('{n} archivo solo existe ahí',
+                                       '{n} archivos solo existen ahí',
+                                       lost).format(n=lost)),
             _('Ver detalle'), self._show_retention)
 
     def review_retention(self):
