@@ -974,6 +974,55 @@ class Backend:
                     name=name)
         return None
 
+    def _save_config(self):
+        """Write the configuration, raising when the engine refused.
+
+        The engines distributions ship answer a failed write with a return
+        value and no exception: ConfigFile.save() catches the OSError, logs
+        it, calls notifyError() and returns False (1.7.0 and 1.5.5,
+        common/configfile.py), and Config.save() forwards that. Callers
+        here read "no exception" as success and then returned one, so a
+        profile that was never written was announced as created, renamed or
+        deleted - and _reload_config() reads the file back, so the change
+        was not even left on screen (#455).
+
+        Raising is what these callers already do with a problem they can
+        name: the three of them raise ValueError for a bad profile name,
+        and prefs.py turns that into a sentence.
+
+        Asked as `is False` so an engine that returns None is not called a
+        refusal, which would be the same lie pointing the other way.
+
+        The config is re-read before raising, because the change is still
+        sitting in the engine's own objects: measured, raising without this
+        left «Fantasma» in profiles() right after the app had said it could
+        not be created, which is the same disagreement between screen and
+        disk read from the other side. On the 2.0 engine that re-read is
+        what _reload_config() does. On the older engines it cannot: they
+        have no konfig module, and their ConfigFileWithProfiles.load() also
+        resets the current profile to 1, a side effect that is not worth
+        trading for this and that cannot be measured without one of those
+        engines installed. There the sentence is all the user gets.
+
+        Two callers keep a bare save() on purpose, because raising would
+        cost more than it tells:
+
+        * `_load_config()`, which writes the first profile at startup.
+          Raising there would refuse to open the app over a home it can
+          still read, and the user meets the refusal the moment they change
+          anything.
+        * `set_profile_password()`. The password is already in the core's
+          in-memory store by then, so the session works; what a refusal
+          loses is the keyring or cache preference, and raising would skip
+          _prepare_profile() and leave the profile locked for a session
+          that could have been unlocked.
+        """
+        if self.cfg.save() is False:
+            self._reload_config()
+            raise RuntimeError(
+                _('El motor no pudo escribir la configuración. Revisa los '
+                  'permisos y el espacio libre en tu carpeta personal.'))
+
     def create_profile(self, name):
         """Create a profile and return its id. Does not switch to it."""
         problem = self.profile_name_problem(name)
@@ -982,7 +1031,7 @@ class Backend:
         pid = self.cfg.addProfile(name.strip())
         if pid is None:
             raise ValueError(_('El núcleo no pudo crear el perfil'))
-        self.cfg.save()
+        self._save_config()
         self._reload_config()
         return str(pid)
 
@@ -1000,7 +1049,7 @@ class Backend:
             # writes profile<N>.name, which is the same field the property
             # reads.
             self.cfg.get_profile(pid)['name'] = name
-        self.cfg.save()
+        self._save_config()
         self._reload_config()
         return True
 
@@ -1049,7 +1098,7 @@ class Backend:
             prefix = f'profile{pid}.'
             for key in [k for k in list(raw.keys()) if k.startswith(prefix)]:
                 del raw[key]
-        self.cfg.save()
+        self._save_config()
         self._reload_config()
         return True
 
@@ -1437,7 +1486,11 @@ class Backend:
             self.cfg.setPasswordSave(save_in_keyring, mode=mode)
             self.cfg.setPasswordUseCache(use_ram_cache, mode=mode)
             self.cfg.setPassword(password, mode=mode, pw_id=2)
-            self.cfg.save()
+            # Through _save_config(), so a refusal reaches the rollback
+            # below instead of walking past it: with a bare save() the try
+            # completed and an encryption profile that was never written
+            # was reported as set up (#455).
+            self._save_config()
         except Exception as exc:
             try:
                 # Every slot this mode declares, not just the first. The
@@ -1604,7 +1657,11 @@ class Backend:
             self.cfg.setPasswordSave(save_in_keyring, mode=mode)
             self.cfg.setPasswordUseCache(use_ram_cache, mode=mode)
             self.cfg.setPassword(password, mode=mode, pw_id=1)
-            self.cfg.save()
+            # Through _save_config(), so a refusal reaches the rollback
+            # below instead of walking past it: with a bare save() the try
+            # completed and an encryption profile that was never written
+            # was reported as set up (#455).
+            self._save_config()
         except Exception as exc:
             try:
                 # Before anything is restored: the password typed for the

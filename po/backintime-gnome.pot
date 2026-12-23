@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.7.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 19:58+0100\n"
+"POT-Creation-Date: 2026-12-23 20:22+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -152,6 +152,12 @@ msgstr ""
 #: bitgnome/backend.py
 #, python-brace-format
 msgid "Ya hay un perfil que se llama «{name}»"
+msgstr ""
+
+#: bitgnome/backend.py
+msgid ""
+"El motor no pudo escribir la configuración. Revisa los permisos y el espacio "
+"libre en tu carpeta personal."
 msgstr ""
 
 #: bitgnome/backend.py
@@ -1047,13 +1053,19 @@ msgstr ""
 msgid "Hay un problema"
 msgstr ""
 
-#: bitgnome/prefs.py bitgnome/settings_sheet.py bitgnome/wizard.py
-msgid "No se pudo guardar la configuración"
+#: bitgnome/prefs.py
+msgid ""
+"El motor no pudo escribir la configuración. El cambio se ve en pantalla pero "
+"no se ha guardado."
 msgstr ""
 
 #: bitgnome/prefs.py
 #, python-brace-format
 msgid "El cambio se ve en pantalla pero no se ha guardado: {error}"
+msgstr ""
+
+#: bitgnome/prefs.py bitgnome/settings_sheet.py bitgnome/wizard.py
+msgid "No se pudo guardar la configuración"
 msgstr ""
 
 #: bitgnome/prefs.py bitgnome/window.py bitgnome/wizard.py

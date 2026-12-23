@@ -42,9 +42,24 @@ DAYS = [_('lunes'), _('martes'), _('miércoles'), _('jueves'), _('viernes'),
 
 
 def save(cfg):
+    """True when the configuration was written, as the engine reports it.
+
+    Watching only for an exception read "the engine refused" as success.
+    The engines distributions ship answer a failed write with a *return
+    value*: ConfigFile.save() catches the OSError, logs it, calls
+    notifyError() and returns False (1.7.0 and 1.5.5,
+    common/configfile.py), and Config.save() forwards that. Its docstring
+    says so - «Returns bool: True if successful». The 2.0 engine hides it,
+    because Konfig.save() ends in `return True` and lets write_text()
+    raise, so the try was enough there and nowhere else (#455).
+
+    Asked as `is not False` rather than `bool(...)`: this reacts to the
+    refusal the engines document and does not invent a failure out of an
+    engine that returns None, which would be the same lie pointing the
+    other way.
+    """
     try:
-        cfg.save()
-        return True
+        return cfg.save() is not False
     except Exception:  # noqa: BLE001
         return False
 

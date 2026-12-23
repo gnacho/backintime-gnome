@@ -165,20 +165,36 @@ class PreferencesWindow(_BASE):
 
     def _save(self):
         try:
-            self.cfg.save()
+            if self.cfg.save() is False:
+                # Silent failures left the screen showing a value the
+                # config never got - and this was one of them, because
+                # only an exception was watched for. The engines
+                # distributions ship answer a failed write with a return
+                # value: ConfigFile.save() catches the OSError, logs it and
+                # returns False (#455). Asked as `is False` so an engine
+                # that returns None is not called a refusal.
+                return self._save_failed(
+                    _('El motor no pudo escribir la configuración. El '
+                      'cambio se ve en pantalla pero no se ha guardado.'))
             return True
         except Exception as exc:  # noqa: BLE001
-            # Silent failures left the screen showing a value the config
-            # never got.
-            dialog = ui.alert_class()(
-                heading=_('No se pudo guardar la configuración'),
-                body=_('El cambio se ve en pantalla pero no se ha guardado: '
-                       '{error}').format(error=exc))
-            dialog.add_response('close', _('Cerrar'))
-            dialog.set_default_response('close')
-            ui.present_dialog(dialog, self)
-            self._save_dialog = dialog
-            return False
+            return self._save_failed(
+                _('El cambio se ve en pantalla pero no se ha guardado: '
+                  '{error}').format(error=exc))
+
+    def _save_failed(self, body):
+        """Say it on screen, and answer False so the caller knows too.
+
+        One place for both ways the engine has of refusing, so the dialog
+        cannot drift between them.
+        """
+        dialog = ui.alert_class()(
+            heading=_('No se pudo guardar la configuración'), body=body)
+        dialog.add_response('close', _('Cerrar'))
+        dialog.set_default_response('close')
+        ui.present_dialog(dialog, self)
+        self._save_dialog = dialog
+        return False
 
     # ------------------------------------------------------------- helpers
     def _switch_row(self, group, title, subtitle, get, set_):
