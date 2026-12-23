@@ -159,6 +159,7 @@ CHECKS = [
     [sys.executable, 'tests/test_refused_schedule_is_not_installed.py'],
     [sys.executable, 'tests/test_engine_messages_are_translated.py'],
     [sys.executable, 'tests/test_a_failed_restore_has_its_own_log.py'],
+    [sys.executable, 'tests/test_trust_dialog_shows_what_it_asks_about.py'],
     [sys.executable, 'tests/test_timeline_geometry.py'],
     [sys.executable, 'tests/test_cairo_bridge.py'],
     [sys.executable, '-m', 'compileall', '-q', 'bitgnome'],

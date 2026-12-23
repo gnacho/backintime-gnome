@@ -439,7 +439,12 @@ class EncryptionSetupDialog(Adw.Window):
                 probe['problem'] = problem
                 return probe
             probe['lines'] = lines
-            probe['prints'] = self.backend.ssh_key_fingerprints(lines)
+            # Falls back to the raw known_hosts lines, as the probe in
+            # backend.py and the one in prefs.py already did: without this
+            # a key ssh-keygen cannot fingerprint left the trust dialog
+            # asking about an empty space (#449). What gets written is
+            # still probe['lines']; this is only what is shown.
+            probe['prints'] = self.backend.ssh_key_fingerprints(lines) or lines
             return probe
         # The host can be talked to, so ask what is in the folder. The
         # setup asks again before writing anything, and this costs one
