@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.3.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 13:09+0100\n"
+"POT-Creation-Date: 2026-12-23 13:35+0100\n"
 "PO-Revision-Date: 2026-11-14 09:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: English\n"
@@ -1018,6 +1018,12 @@ msgstr ""
 "It is kept in the keyring and in Back In Time's password process. If you "
 "turn this off you will have to type it for every backup, and scheduled "
 "backups will not be able to run on their own."
+
+#: bitgnome/encryption.py
+msgid ""
+"No se pudo leer el puerto guardado de este perfil: comprueba el que se "
+"muestra antes de continuar"
+msgstr "The stored port of this profile could not be read: check the one shown here before going on"
 
 #: bitgnome/encryption.py
 msgid "Activar cifrado"

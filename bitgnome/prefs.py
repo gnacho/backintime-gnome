@@ -534,12 +534,32 @@ class PreferencesWindow(_BASE):
         port_spin = Gtk.SpinButton(adjustment=Gtk.Adjustment(
             value=22, lower=1, upper=65535, step_increment=1),
             valign=Gtk.Align.CENTER)
+        port_unreadable = False
         try:
             port_spin.set_value(int(self.cfg.sshPort()))
         except Exception:  # noqa: BLE001
-            pass
-        port_spin.connect('value-changed', lambda r: (
-            self.cfg.setSshPort(str(r.get_value_as_int())), self._save()))
+            # 22 is the worst default available here: it is the commonest
+            # port there is, so it cannot be told apart from a profile
+            # that really uses it, and a port the core cannot parse is
+            # already breaking the scheduled backups this screen was
+            # meant to explain (#422).
+            port_unreadable = True
+            port_row.set_subtitle(_('No se pudo leer esta opción: lo que se '
+                                    'muestra aquí no es tu configuración'))
+            port_row.add_css_class('warning')
+
+        def on_port(spin):
+            nonlocal port_unreadable
+            self.cfg.setSshPort(str(spin.get_value_as_int()))
+            self._save()
+            if port_unreadable:
+                # Now it is the user's port, so the warning would be the
+                # stale claim this time.
+                port_row.set_subtitle('')
+                port_row.remove_css_class('warning')
+                port_unreadable = False
+
+        port_spin.connect('value-changed', on_port)
         port_row.add_suffix(port_spin)
         self.ssh_port_spin = port_spin
         self.ssh_group.add(port_row)
