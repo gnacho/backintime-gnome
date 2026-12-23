@@ -48,6 +48,35 @@ bitbase = None
 bitbase_module = None   # raw module in both 1.x and 2.x (TimeUnit lives here)
 
 
+def _prime_engine_translations():
+    """Leave a translation function in ``builtins`` before the core loads.
+
+    ``tools.py`` and ``config.py`` guard against being imported outside a
+    normal Back In Time run with::
+
+        try:
+            _('Warning')
+        except NameError:
+            _ = lambda val: val
+
+    A module that takes that branch keeps an identity function for the rest
+    of the process, and no catalogue installed afterwards reaches it. Asking
+    ``tools`` for ``initiate_translation()`` means importing it first, so
+    _init_translations() below always arrived too late and every message the
+    core wrote reached the window in English on a translated system - the
+    read-only destination warning among them (#446).
+
+    An empty catalogue is enough: it only has to exist, so the guard does
+    not fire. The real one is installed right after, over the same name,
+    and the core modules read it on every call from there on.
+    """
+    import builtins
+    if getattr(builtins, '_', None) is not None:
+        return
+    import gettext
+    gettext.NullTranslations().install(names=['ngettext'])
+
+
 def _init_translations(tools_module):
     """Load the core's catalogue with the language of the session.
 
@@ -104,6 +133,8 @@ def _locate_common():
     else:
         _IMPORT_ERROR = _('No se encontró el núcleo de Back In Time (common/).')
         return
+
+    _prime_engine_translations()
 
     try:
         import tools as _tools_first      # noqa: F401
