@@ -182,19 +182,59 @@ class PreferencesWindow(_BASE):
 
     # ------------------------------------------------------------- helpers
     def _switch_row(self, group, title, subtitle, get, set_):
+        unreadable = False
         try:
             value = bool(get())
         except Exception:  # noqa: BLE001
+            # Not a silent default. The core parses booleans with a dict
+            # lookup - {'true': True, 'false': False}[value.lower()] - so
+            # any other stored value raises KeyError, and this drew the
+            # switch off: measured, a profile with the pre-restore backup
+            # on was shown as having it off, said nothing, and one touch
+            # of the switch wrote that off to disk (#420).
             value = False
+            unreadable = True
         row = Adw.ActionRow(title=title, subtitle=subtitle)
+        if unreadable:
+            row.set_subtitle(_('No se pudo leer esta opción: lo que se '
+                               'muestra aquí no es tu configuración'))
+            row.add_css_class('warning')
         sw = Gtk.Switch(active=value, valign=Gtk.Align.CENTER)
 
-        def on_toggle(b, _):
+        # What the config file has, so that putting the switch back after
+        # a failed write is told apart from the user moving it. A flag
+        # lowered right after set_active() does not work: measured, the
+        # nested notify is not delivered inside the handler, so the flag
+        # was already down when it arrived and the handler wrote again -
+        # 26 entries and counting on one touch.
+        applied = [value]
+
+        # Not `_`: that is gettext, and the handler needs it now that it
+        # has something to say. Shadowed, the only line that reports the
+        # failed write raised TypeError on the GParamSpec instead.
+        def on_toggle(b, _pspec):
+            wanted = b.get_active()
+            if wanted == applied[0]:
+                return
             try:
-                set_(b.get_active())
-                self._save()
-            except Exception:  # noqa: BLE001
-                pass
+                set_(wanted)
+            except Exception as exc:  # noqa: BLE001
+                # Swallowed whole until now, so a failed write left the
+                # switch sitting in a position the config file never got -
+                # the same lie as the one above, written by the app
+                # itself rather than found on disk.
+                self._profile_toast(
+                    _('No se pudo cambiar esta opción: {error}')
+                    .format(error=exc))
+                b.set_active(applied[0])
+                return
+            applied[0] = wanted
+            self._save()
+            if unreadable:
+                # The value on screen is the stored one now, so the
+                # warning would be the stale claim this time.
+                row.set_subtitle(subtitle or '')
+                row.remove_css_class('warning')
 
         sw.connect('notify::active', on_toggle)
         row.add_suffix(sw)

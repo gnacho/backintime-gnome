@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.3.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 12:36+0100\n"
+"POT-Creation-Date: 2026-12-23 13:09+0100\n"
 "PO-Revision-Date: 2026-11-14 09:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: English\n"
@@ -1134,6 +1134,16 @@ msgid "Cerrar"
 msgstr "Close"
 
 #: bitgnome/prefs.py bitgnome/settings_sheet.py
+msgid ""
+"No se pudo leer esta opción: lo que se muestra aquí no es tu configuración"
+msgstr "This option could not be read: what is shown here is not your setting"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "No se pudo cambiar esta opción: {error}"
+msgstr "This option could not be changed: {error}"
+
+#: bitgnome/prefs.py bitgnome/settings_sheet.py
 msgid "Perfiles"
 msgstr "Profiles"
 
@@ -1909,12 +1919,12 @@ msgid "Comprobando el servicio de cron…"
 msgstr "Checking the cron service…"
 
 #: bitgnome/settings_sheet.py
-msgid "Avisar si una copia falla"
-msgstr "Warn if a backup fails"
-
-#: bitgnome/settings_sheet.py
 msgid "Notificaciones del escritorio"
 msgstr "Desktop notifications"
+
+#: bitgnome/settings_sheet.py
+msgid "Avisar si una copia falla"
+msgstr "Warn if a backup fails"
 
 #: bitgnome/settings_sheet.py
 msgid "No se pudo comprobar el estado de cron"
@@ -2631,7 +2641,8 @@ msgstr ""
 msgid ""
 "No se ha podido leer la lista de carpetas copiadas, así que no se ha buscado "
 "en ninguna."
-msgstr "The list of copied folders could not be read, so none of them was searched."
+msgstr ""
+"The list of copied folders could not be read, so none of them was searched."
 
 #: bitgnome/window.py
 #, python-brace-format
@@ -2784,7 +2795,9 @@ msgstr "{folders} watched folders"
 msgid ""
 "Última copia {last} · {next}\n"
 "{folders} · {count} puntos en el tiempo{extra}"
-msgstr "Last backup {last} · {next}\n{folders} · {count} points in time{extra}"
+msgstr ""
+"Last backup {last} · {next}\n"
+"{folders} · {count} points in time{extra}"
 
 #: bitgnome/window.py
 #, python-brace-format
@@ -3090,7 +3103,9 @@ msgstr "stop backing up a folder"
 msgid ""
 "No se pudo leer la lista de carpetas copiadas: no se puede saber si «{name}» "
 "es una de ellas"
-msgstr "The list of copied folders could not be read: there is no telling whether «{name}» is one of them"
+msgstr ""
+"The list of copied folders could not be read: there is no telling whether "
+"«{name}» is one of them"
 
 #: bitgnome/window.py
 msgid "No se pudo guardar el cambio"

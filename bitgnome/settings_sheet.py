@@ -239,12 +239,24 @@ class SettingsSheet(Adw.Window):
         self.body.append(self.schedule_status)
         self._refresh_schedule_status()
 
-        switch = Gtk.Switch(active=self._get(self.cfg.notify, True),
-                            valign=Gtk.Align.CENTER)
-        switch.connect('notify::active', lambda sw, _: (
+        notify, unreadable = self._get_state(self.cfg.notify, True)
+        switch = Gtk.Switch(active=notify, valign=Gtk.Align.CENTER)
+        # `_pspec` and not `_`: the handler would shadow gettext, which is
+        # how the one line reporting a failed write in prefs.py came to
+        # raise TypeError on the GParamSpec instead of saying anything.
+        switch.connect('notify::active', lambda sw, _pspec: (
             self.cfg.setNotify(sw.get_active()), self._save()))
-        self.body.append(ui.row(_('Avisar si una copia falla'),
-                                _('Notificaciones del escritorio'), switch))
+        subtitle = _('Notificaciones del escritorio')
+        if unreadable:
+            # The default here is True, so the silent version claimed
+            # notifications were on for a profile that had turned them
+            # off. Elige una para escribirla, as in the policy above.
+            subtitle = _('No se pudo leer esta opción: lo que se muestra '
+                         'aquí no es tu configuración')
+        notify_row = ui.row(_('Avisar si una copia falla'), subtitle, switch)
+        if unreadable:
+            notify_row.add_css_class('warning')
+        self.body.append(notify_row)
 
     def _on_schedule_changed(self, key):
         mode = {
@@ -703,11 +715,17 @@ class SettingsSheet(Adw.Window):
                 (_('Preservar atributos extendidos'),
                  _('xattrs del sistema de archivos'),
                  self.cfg.preserveXattr, self.cfg.setPreserveXattr)):
-            switch = Gtk.Switch(active=self._get(getter, False),
-                                valign=Gtk.Align.CENTER)
+            value, unreadable = self._get_state(getter, False)
+            switch = Gtk.Switch(active=value, valign=Gtk.Align.CENTER)
             switch.connect('notify::active', lambda sw, _s, set_=setter: (
                 set_(sw.get_active()), self._save()))
-            box.append(ui.row(title, subtitle, switch))
+            if unreadable:
+                subtitle = _('No se pudo leer esta opción: lo que se '
+                             'muestra aquí no es tu configuración')
+            row = ui.row(title, subtitle, switch)
+            if unreadable:
+                row.add_css_class('warning')
+            box.append(row)
 
         level = 3
         try:
@@ -779,8 +797,18 @@ class SettingsSheet(Adw.Window):
 
     # ---------------------------------------------------------------- utils
     @staticmethod
-    def _get(getter, default):
+    def _get_state(getter, default):
+        """A stored boolean, and whether it could be read at all.
+
+        The core raises KeyError on anything that is not `true` or `false`,
+        and returning the default on its own passed that default off as the
+        user's setting: measured, a profile with the pre-restore backup on
+        was drawn as having it off, in silence (#420). The direction of the
+        lie changes with the default - «Notificar» defaults to True, so
+        there it claims notifications are on - and that it is a lie does
+        not.
+        """
         try:
-            return bool(getter())
+            return bool(getter()), False
         except Exception:  # noqa: BLE001
-            return default
+            return default, True
