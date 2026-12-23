@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.7.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 11:47+0100\n"
+"POT-Creation-Date: 2026-12-23 12:03+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1914,11 +1914,11 @@ msgid "Conservación inteligente"
 msgstr ""
 
 #: bitgnome/settings_sheet.py
-msgid "Activa"
+msgid "Una copia al día, otra a la semana…"
 msgstr ""
 
 #: bitgnome/settings_sheet.py
-msgid "Una copia al día, otra a la semana…"
+msgid "Activa"
 msgstr ""
 
 #: bitgnome/settings_sheet.py

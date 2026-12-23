@@ -22,6 +22,7 @@ CHECKS = [
     [sys.executable, 'tests/test_entry_stat_fails.py'],
     [sys.executable, 'tests/test_deltas_unreadable.py'],
     [sys.executable, 'tests/test_retention_rule_unreadable.py'],
+    [sys.executable, 'tests/test_smart_policy_unreadable.py'],
     [sys.executable, 'tests/test_log_view_cap.py'],
     [sys.executable, 'tests/test_folder_cap.py'],
     [sys.executable, 'tests/test_cap_comment.py'],
