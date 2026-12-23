@@ -527,6 +527,29 @@ class FirstRunWizard(Adw.Window):
                       'respaldar. Elige una carpeta fuera, o vuelve a '
                       'elegirla para confirmar.').format(folder=source))
                 return False
+        if self._destination_editable() and self.destination \
+                and not self.encrypt:
+            # Probed here and not only at the chooser: self.destination also
+            # comes from _preselect(), which reads it straight out of the
+            # stored configuration, and the wizard can be reopened at any
+            # time, so a destination that has since gone read-only reaches
+            # this point without the chooser ever having seen it (#461).
+            #
+            # Above the writes below rather than next to
+            # set_destination_path(): bailing out from inside that try would
+            # leave setInclude() and setScheduleMode() in the configuration
+            # the app is holding, with nothing saved to disk (#458).
+            #
+            # Not for the encrypted branch: destination_write_problem()
+            # refuses a folder that is not there - «a typo must be reported,
+            # not turned into a new empty directory» - while the encrypted
+            # setup creates it on purpose, through write_probe()'s
+            # mkdir(parents=True, exist_ok=True). That branch has its own
+            # checks and reports its own failures through _apply_done().
+            problem = _backend.destination_write_problem(self.destination)
+            if problem:
+                self._toast(problem)
+                return False
         if self.encrypt:
             unreadable = destination_unreadable(self.destination)
             if unreadable is not None:

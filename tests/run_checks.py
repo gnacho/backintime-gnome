@@ -165,6 +165,8 @@ CHECKS = [
     [sys.executable, 'tests/test_a_refused_save_is_not_a_save.py'],
     [sys.executable, 'tests/test_an_undo_that_was_refused.py'],
     [sys.executable, 'tests/test_a_stopped_first_backup_says_what_is_left.py'],
+    [sys.executable,
+     'tests/test_the_wizard_probes_the_destination_it_uses.py'],
     [sys.executable, 'tests/test_timeline_geometry.py'],
     [sys.executable, 'tests/test_cairo_bridge.py'],
     [sys.executable, '-m', 'compileall', '-q', 'bitgnome'],
