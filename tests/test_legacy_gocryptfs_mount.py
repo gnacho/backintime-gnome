@@ -492,9 +492,18 @@ class FusermountShimTests(unittest.TestCase):
         legacy_mount._SHIM_READY = False
         self.addCleanup(lambda: setattr(legacy_mount, '_SHIM_READY', False))
 
+        # Both ways of creating it, because there are two since #468: the
+        # directory inside XDG_RUNTIME_DIR and the private mkdtemp() used
+        # when there is no usable one. A full tmpfs fails both, and
+        # injecting into only Path.mkdir left the fallback succeeding -
+        # which measures a tmpfs that is full for one of the two, a state
+        # that does not exist.
         with mock.patch.object(
                 Path, 'mkdir',
-                side_effect=OSError(28, 'No space left on device')):
+                side_effect=OSError(28, 'No space left on device')), \
+                mock.patch.object(
+                    tempfile, 'mkdtemp',
+                    side_effect=OSError(28, 'No space left on device')):
             self.assertIsNone(
                 legacy_mount.ensure_fusermount_shim(),
                 'a temp directory that cannot be written has to be survived, '

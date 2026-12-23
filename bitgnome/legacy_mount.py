@@ -63,6 +63,66 @@ def gocryptfs_backend_available(mount, config):
 _SHIM_READY = False
 
 
+def _private_shim_directory():
+    """A directory only this user can write, to be put in front of PATH.
+
+    This used to be ``gettempdir() / f'bitgnome-fuse-{os.getuid()}'`` with
+    ``mkdir(exist_ok=True)``: a name nobody has to guess, inside a
+    world-writable directory, adopted as it was if something already sat
+    there. Measured with the path pre-created as a symlink elsewhere, the
+    directory that ended up leading PATH resolved to one this app did not
+    create - and after that every binary the engine shells out to (rsync,
+    gocryptfs, ssh, mount) is looked up there first (#468).
+
+    No exploit was observed: it needs a second local account that plants
+    the path before the first run, and the obvious version already failed,
+    because a plain file at ``fusermount`` makes ``symlink_to()`` raise
+    ``FileExistsError`` and the caller bails out before touching PATH. The
+    shape is what is being removed, not a reported break.
+
+    ``XDG_RUNTIME_DIR`` is what this is for: mode 700, owned by the user,
+    and as stable across runs as the temporary directory was - which the
+    repair of a stale link in the caller relies on. It is checked with
+    ``lstat()`` rather than ``is_dir()`` so a symlink standing in for it
+    is refused instead of followed, and the same check is repeated on the
+    directory itself after ``mkdir(exist_ok=True)``, which happily accepts
+    a symlink that points at a directory.
+
+    Where there is no usable runtime directory, ``mkdtemp()`` gives a
+    private directory with an unguessable name, at the cost of one empty
+    directory per run.
+    """
+    import stat
+    import tempfile
+
+    def ours(path):
+        try:
+            info = path.lstat()
+        except OSError:
+            return None
+        if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid():
+            return None
+        return info
+
+    runtime = os.environ.get('XDG_RUNTIME_DIR')
+    if runtime and ours(Path(runtime)) is not None:
+        # The uid is no longer in the name: the runtime directory is already
+        # per-user, and two users cannot reach each other's.
+        shim_dir = Path(runtime) / 'bitgnome-fuse'
+        try:
+            shim_dir.mkdir(mode=0o700, exist_ok=True)
+            info = ours(shim_dir)
+            if info is not None:
+                if stat.S_IMODE(info.st_mode) != 0o700:
+                    # An earlier run of the version this replaces, or a
+                    # umask that let more through.
+                    shim_dir.chmod(0o700)
+                return shim_dir
+        except OSError:
+            pass
+    return Path(tempfile.mkdtemp(prefix='bitgnome-fuse-'))
+
+
 def ensure_fusermount_shim():
     """Give the engine the ``fusermount`` it asks for, when only FUSE3 exists.
 
@@ -89,7 +149,6 @@ def ensure_fusermount_shim():
     if _SHIM_READY:
         return None
     import shutil
-    import tempfile
     # Two different states used to share this flag, which was set here,
     # before the attempt. "Does not apply" is a property of the system
     # and caching it forever is right; "could not" is a property of a
@@ -104,9 +163,10 @@ def ensure_fusermount_shim():
     if not fuse3:
         _SHIM_READY = True
         return None
-    shim_dir = Path(tempfile.gettempdir()) / f'bitgnome-fuse-{os.getuid()}'
     try:
-        shim_dir.mkdir(parents=True, exist_ok=True)
+        # Inside the try: creating it can fail, and that failure is already
+        # answered here by leaving PATH alone and not caching anything.
+        shim_dir = _private_shim_directory()
         link = shim_dir / 'fusermount'
         # Repaired rather than trusted. The directory outlives the
         # process, so a link left pointing at a path that no longer
