@@ -609,10 +609,16 @@ class SettingsSheet(Adw.Window):
             entry.add_css_class('rw-entry')
             entry.set_width_chars(22)
             ui.a11y(entry, title)
+            unreadable = False
             try:
                 entry.set_text(str(getter() or ''))
             except Exception:  # noqa: BLE001
-                pass
+                # Only the port can get here: the core returns host, user
+                # and remote path raw, with no conversion, so those reads
+                # cannot fail. An empty field on a profile that has a port
+                # is a different wrong answer from 22, not a smaller one
+                # (#422).
+                unreadable = True
 
             def apply(e, set_=setter, get=getter, port=is_port):
                 text = e.get_text().strip()
@@ -644,7 +650,12 @@ class SettingsSheet(Adw.Window):
             # validation, which lives in the port field's own closure.
             focus.connect('leave', lambda _c, e=entry, fn=apply: fn(e))
             entry.add_controller(focus)
-            box.append(ui.row(title, suffix=entry))
+            srow = ui.row(title, _('No se pudo leer esta opción: lo que se '
+                                   'muestra aquí no es tu configuración')
+                          if unreadable else None, entry)
+            if unreadable:
+                srow.add_css_class('warning')
+            box.append(srow)
         return expander
 
     def _smart_expander(self):

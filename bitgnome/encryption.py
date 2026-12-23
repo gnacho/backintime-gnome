@@ -203,13 +203,32 @@ class EncryptionSetupDialog(Adw.Window):
         self.ssh_box.append(ui.row(_('Puerto'), '', self.ssh_port))
         # Prefill from the profile: an 'ssh' profile being encrypted keeps
         # the server it already backs up to.
+        self.ssh_port_unreadable = False
         if 'ssh' in mode:
+            # One try per read, and not one around all five. Shared, the
+            # first failure truncated the rest in silence, and which
+            # fields survived depended on the order they happened to be
+            # written in: an unreadable port - the only one of these that
+            # converts, so the only one that can fail - left host, user
+            # and path filled in and dropped the private key, because the
+            # line that reads it never ran (#422).
+            for name, read in (
+                    ('host', self.backend.cfg.sshHost),
+                    ('user', self.backend.cfg.sshUser),
+                    ('path', self.backend.cfg.sshSnapshotsPath)):
+                try:
+                    self.ssh_entries[name].set_text(read() or '')
+                except Exception:         # noqa: BLE001
+                    pass
             try:
-                self.ssh_entries['host'].set_text(self.backend.cfg.sshHost())
-                self.ssh_entries['user'].set_text(self.backend.cfg.sshUser())
-                self.ssh_entries['path'].set_text(
-                    self.backend.cfg.sshSnapshotsPath())
                 self.ssh_port.set_value(int(self.backend.cfg.sshPort() or 22))
+            except Exception:             # noqa: BLE001
+                # Said below rather than here: error_label does not exist
+                # yet at this point in __init__, which is the mistake
+                # #415 was about - the warning emitted before the place
+                # to show it is built.
+                self.ssh_port_unreadable = True
+            try:
                 # The core answers a PosixPath here, or None when there
                 # is no key, so the old isinstance(..., str) was never
                 # true and the field was always left empty (#210).
@@ -258,6 +277,13 @@ class EncryptionSetupDialog(Adw.Window):
         self.error_label = Gtk.Label(xalign=0, wrap=True)
         self.error_label.add_css_class('rw-wiz-sub')
         root.append(self.error_label)
+        if self.ssh_port_unreadable:
+            # Here and not up where the read failed, because up there this
+            # label does not exist yet (#415, #422). The 22 on screen is
+            # the one the spin was built with, not the stored port.
+            self.error_label.set_text(
+                _('No se pudo leer el puerto guardado de este perfil: '
+                  'comprueba el que se muestra antes de continuar'))
 
         actions = Gtk.Box(spacing=8, halign=Gtk.Align.END)
         cancel = Gtk.Button(label=_('Cancelar'))

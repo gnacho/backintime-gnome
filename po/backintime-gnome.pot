@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.7.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 13:09+0100\n"
+"POT-Creation-Date: 2026-12-23 13:35+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -930,6 +930,12 @@ msgid ""
 "Se guarda en el llavero y en el proceso de contraseñas de Back In Time. Si "
 "lo desactivas tendrás que escribirla en cada copia, y las copias programadas "
 "no podrán ejecutarse solas."
+msgstr ""
+
+#: bitgnome/encryption.py
+msgid ""
+"No se pudo leer el puerto guardado de este perfil: comprueba el que se "
+"muestra antes de continuar"
 msgstr ""
 
 #: bitgnome/encryption.py
