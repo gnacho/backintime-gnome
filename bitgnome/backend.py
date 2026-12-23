@@ -1636,6 +1636,102 @@ class Backend:
             return None
         return stamp // 100, stamp % 100
 
+    def exclude_by_size(self, profile_id=None):
+        """The size limit in MiB, on an engine that answers the switch.
+
+        2.0 moved this onto the konfig profile object and returned the
+        attribute next to the one it documents::
+
+            def excludeBySize(self, profile_id = None):
+                #?Exclude files bigger than value in MiB.
+                p = self.get_profile(profile_id)
+                return p.exclude_by_size_enabled
+
+        1.5.5 and 1.7.0 answer ``profileIntValue(...)``, so this is a
+        regression and not how the engine always was - which is why the
+        reader is still consulted rather than bypassed (#425).
+
+        Returns the stored size, or None when it could not be read.
+        """
+        if self.cfg is None:
+            return None
+        try:
+            return int(self.cfg.get_profile(profile_id).exclude_by_size)
+        except AttributeError as problem:
+            # No konfig profiles: an older engine, where the reader below
+            # is the correct source.
+            logger.debug(f'exclude_by_size missing: {problem}')
+        except Exception as problem:      # noqa: BLE001
+            # Present and unreadable, which is a different answer from
+            # absent: there is nothing better to fall back to.
+            logger.debug(f'exclude_by_size failed: {problem}')
+            return None
+        reader = getattr(self.cfg, 'excludeBySize', None)
+        if reader is None:
+            return None
+        try:
+            value = reader(profile_id)
+        except Exception as problem:      # noqa: BLE001
+            logger.debug(f'excludeBySize failed: {problem}')
+            return None
+        if isinstance(value, bool):
+            # bool is an int in Python, so this comes before any int().
+            return None
+        try:
+            return int(value)
+        except Exception as problem:      # noqa: BLE001
+            logger.debug(f'excludeBySize gave {value!r}: {problem}')
+            return None
+
+    def exclude_by_size_enabled(self, profile_id=None):
+        """Whether the size limit is on, or None when it could not be read.
+
+        The flag's own reader is correct on every engine; it is the one
+        that raises on a value the core cannot parse.
+        """
+        if self.cfg is None:
+            return None
+        try:
+            return bool(self.cfg.excludeBySizeEnabled(profile_id))
+        except Exception as problem:      # noqa: BLE001
+            logger.debug(f'excludeBySizeEnabled failed: {problem}')
+            return None
+
+    def engine_mangles_size_limit(self, profile_id=None):
+        """True when this engine cannot apply a size limit at all.
+
+        Asked positively, the way supports_gocryptfs() is, because this
+        is not a version range: the engine formats its own reader into the
+        rsync command::
+
+            if self.config.excludeBySizeEnabled():
+                rsync_prefix.append(
+                    '--max-size=%sM' % self.config.excludeBySize())
+
+        and with the bool that 2.0 returns, that is::
+
+            $ rsync -a --max-size=TrueM src/ dst/
+            rsync: --max-size=TrueM is invalid
+            rsync error: syntax or usage error (code 1)
+
+        So on an affected engine the switch does not exclude large files,
+        it stops the backup from running at all. Reading and writing the
+        size correctly does not change that, which is why the screen says
+        it (#425).
+        """
+        if self.cfg is None:
+            return False
+        reader = getattr(self.cfg, 'excludeBySize', None)
+        if reader is None:
+            return False
+        try:
+            return isinstance(reader(profile_id), bool)
+        except Exception as problem:      # noqa: BLE001
+            # Unreadable is not the same claim as mangled, and the row
+            # has a separate thing to say about it.
+            logger.debug(f'excludeBySize failed: {problem}')
+            return False
+
     def schedule_mode_name(self, mode=None):
         """The name of a schedule mode, on an engine that has no names.
 
