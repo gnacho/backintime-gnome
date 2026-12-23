@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.3.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 00:11+0100\n"
+"POT-Creation-Date: 2026-12-23 00:26+0100\n"
 "PO-Revision-Date: 2026-11-14 09:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: English\n"
@@ -2788,6 +2788,10 @@ msgstr "Folder not available"
 #, python-brace-format
 msgid "No existe o no hay permisos: {path}"
 msgstr "It does not exist or there are no permissions: {path}"
+
+#: bitgnome/window.py
+msgid "No se pudo leer"
+msgstr "Could not read"
 
 #: bitgnome/window.py
 msgid "Se borró después"
