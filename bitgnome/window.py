@@ -881,7 +881,8 @@ class MainWindow(Adw.ApplicationWindow):
             existing.present()
             return existing
         from bitgnome.wizard import FirstRunWizard
-        wizard = FirstRunWizard(self.app, on_done=self._wizard_done)
+        wizard = FirstRunWizard(self.app, on_done=self._wizard_done,
+                                on_problem=self.toast)
         self._wizard = wizard
         wizard.present()
         return wizard

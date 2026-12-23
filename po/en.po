@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.3.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 20:39+0100\n"
+"POT-Creation-Date: 2026-12-23 21:22+0100\n"
 "PO-Revision-Date: 2026-11-14 09:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: English\n"
@@ -3146,7 +3146,7 @@ msgid "La copia sigue en segundo plano. Te aviso al terminar"
 msgstr ""
 "The backup keeps running in the background. I will tell you when it finishes"
 
-#: bitgnome/window.py
+#: bitgnome/window.py bitgnome/wizard.py
 #, python-brace-format
 msgid "No se pudo descartar la copia parcial: {error}"
 msgstr "Could not discard the partial backup: {error}"
