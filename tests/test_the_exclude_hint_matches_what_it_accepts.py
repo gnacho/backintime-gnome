@@ -39,7 +39,7 @@ from gi.repository import Gtk  # noqa: E402
 
 from bitgnome.settings_sheet import SettingsSheet  # noqa: E402
 
-from helpers import TestApp, first_child, isolated_home  # noqa: E402
+from helpers import TestApp, children, isolated_home  # noqa: E402
 
 
 def placeholders(widget, found=None):
@@ -49,36 +49,19 @@ def placeholders(widget, found=None):
     point is what is on screen, and adding an attribute for the test would
     leave the real entry untested.
 
-    The expander's child is walked explicitly. Measured: a collapsed
-    Gtk.Expander keeps its child OUT of the widget tree entirely -
-
-        colapsado -> box.get_parent(): None
-        colapsado -> exp.get_first_child(): Box   (the title)
-        colapsado -> exp.get_child(): Box
-        expandido -> box.get_parent(): Box
-
-    - so get_first_child() answers the title rather than None, and
-    helpers.first_child(), which only falls back to get_child() when
-    get_first_child() is None, walks past everything inside. The exclude
-    entry lives in one of those five expanders, which is why the premise
-    test above exists at all: the first version of this walk found nothing
-    and would have passed the assertion on an empty list.
+    The exclude entry lives inside one of the sheet's five expanders, and a
+    collapsed Gtk.Expander keeps its child out of the widget tree entirely,
+    so reaching it takes helpers.children() rather than the sibling chain
+    alone - see its docstring for the measurement (#481). That is why the
+    premise test below exists at all: the first version of this walk found
+    nothing and would have passed the assertion on an empty list.
     """
     found = [] if found is None else found
     if isinstance(widget, Gtk.Entry):
         text = widget.get_placeholder_text()
         if text:
             found.append(text)
-    seen = []
-    child = first_child(widget)
-    while child is not None:
-        seen.append(child)
-        child = child.get_next_sibling()
-    if isinstance(widget, Gtk.Expander):
-        inner = widget.get_child()
-        if inner is not None and inner not in seen:
-            seen.append(inner)
-    for child in seen:
+    for child in children(widget):
         placeholders(child, found)
     return found
 
