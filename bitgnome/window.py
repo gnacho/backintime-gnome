@@ -1549,6 +1549,22 @@ class MainWindow(Adw.ApplicationWindow):
     def _last_sid(self):
         return self.chrono[-1] if self.chrono else None
 
+    def _newest_path(self):
+        """The path of the newest point on screen, or None when there is none.
+
+        Asked through _last_sid() rather than by handing a list to
+        newest_snapshot_path(): that function takes the list the core
+        returns, newest first, and the window keeps the reverse of it in
+        self.chrono - «oldest first, timeline order». Passing the wrong one
+        is invisible until there are two copies, and from the second one
+        onwards it made every copy look like it had created a point (#452).
+
+        The sid is wrapped rather than asked for its path here so the one
+        place that swallows a path() that raises stays the one place.
+        """
+        sid = self._last_sid()
+        return newest_snapshot_path([sid] if sid is not None else [])
+
     def _schedule_overdue(self):
         """Seconds the schedule is late by, or None when nothing is known.
 
@@ -2391,8 +2407,10 @@ class MainWindow(Adw.ApplicationWindow):
         # and the copy looks like it started at 87%.
         self.backend.clear_rsync_progress()
         # The path of the newest point, not the count: see
-        # snapshot_was_created().
-        self._newest_before_take = newest_snapshot_path(self.chrono)
+        # snapshot_was_created(). Asked through _newest_path(), because
+        # self.chrono runs the other way and newest_snapshot_path() cannot
+        # tell which list it was given (#452).
+        self._newest_before_take = self._newest_path()
         self.snap_btn.set_sensitive(False)
         self.snap_btn.set_label(_('Copiando…'))
         self.title_sub.set_text(_('Creando copia…'))
