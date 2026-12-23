@@ -260,11 +260,19 @@ class RestoreDialog(Adw.Window):
 class LogViewDialog(Adw.Window):
     """Snapshot log viewer with level filter."""
 
-    def __init__(self, parent, backend):
+    def __init__(self, parent, backend, source=None, title=None):
+        """Show ``source``, or the snapshot log when none is given.
+
+        A restore is not written to the snapshot log: the engine logs it
+        through logger.info(), so the «Ver registro» offered after a
+        restore that brought nothing back used to open the log of the last
+        backup, with not one line about what had just failed (#448).
+        """
         super().__init__(transient_for=parent, modal=False,
-                         title=_('Registro de instantáneas'),
+                         title=title or _('Registro de instantáneas'),
                          default_width=760, default_height=520)
         self.backend = backend
+        self.source = source
         self.filter = 'all'
         _ui.apply_theme(self)
 
@@ -342,10 +350,19 @@ class LogViewDialog(Adw.Window):
 
     @staticmethod
     def _level(line):
-        """'E', 'W' or 'I' for a log line."""
-        if line.startswith('[E]') or 'ERROR' in line:
+        """'E', 'W' or 'I' for a log line.
+
+        rsync writes its own verdict in lower case and without a level
+        marker - «rsync error: some files/attrs were not transferred ...
+        (code 23)» - so in a restore log the one line that explains the
+        failure was filed as information and the «Errores» chip hid it
+        (#448).
+        """
+        if line.startswith('[E]') or 'ERROR' in line \
+                or line.startswith('rsync error'):
             return 'E'
-        if line.startswith('[W]') or 'WARNING' in line:
+        if line.startswith('[W]') or 'WARNING' in line \
+                or line.startswith('rsync warning'):
             return 'W'
         return 'I'
 
@@ -375,7 +392,8 @@ class LogViewDialog(Adw.Window):
         # "empty" for a log full of info lines under «Errores».
         seen = 0
         wanted = self.filter
-        for line in self.backend.snapshot_log():
+        for line in (self.source() if self.source is not None
+                     else self.backend.snapshot_log()):
             seen += 1
             level = self._level(line)
             if wanted != 'all' and level != wanted:
@@ -387,7 +405,8 @@ class LogViewDialog(Adw.Window):
         # cannot answer this.
         problem = None
         try:
-            problem = self.backend.snapshot_log_problem()
+            if self.source is None:
+                problem = self.backend.snapshot_log_problem()
         except Exception:                 # noqa: BLE001
             # A viewer that cannot even check must still show the log.
             problem = None

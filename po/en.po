@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.3.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 18:39+0100\n"
+"POT-Creation-Date: 2026-12-23 19:12+0100\n"
 "PO-Revision-Date: 2026-11-14 09:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: English\n"
@@ -2518,12 +2518,12 @@ msgstr ""
 "\n"
 "    crontab -l\n"
 "\n"
-"If it answers that you are not allowed, your user is listed in "
-"/etc/cron.deny or missing from /etc/cron.allow: ask whoever administers "
-"the machine to fix it.\n"
+"If it answers that you are not allowed, your user is listed in /etc/"
+"cron.deny or missing from /etc/cron.allow: ask whoever administers the "
+"machine to fix it.\n"
 "\n"
-"If it answers normally, check the scheduled time in Preferences: an hour "
-"out of range produces a line the crontab will not accept."
+"If it answers normally, check the scheduled time in Preferences: an hour out "
+"of range produces a line the crontab will not accept."
 
 #: bitgnome/window.py
 msgid ""
@@ -3394,6 +3394,10 @@ msgstr "Delete error: {error}"
 #: bitgnome/window.py
 msgid "Punto en el tiempo eliminado"
 msgstr "Point in time deleted"
+
+#: bitgnome/window.py
+msgid "Registro de la restauración"
+msgstr "Restore log"
 
 #: bitgnome/window.py
 msgid "«Ahora» no tiene con qué comparar: elige un punto"
