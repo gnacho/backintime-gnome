@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.7.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 21:22+0100\n"
+"POT-Creation-Date: 2026-12-23 22:36+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -574,6 +574,10 @@ msgstr ""
 #: bitgnome/dialogs.py bitgnome/encryption.py bitgnome/ui.py bitgnome/window.py
 #: bitgnome/wizard.py
 msgid "Cancelar"
+msgstr ""
+
+#: bitgnome/dialogs.py
+msgid "Escribe la ruta completa, empezando por «/»"
 msgstr ""
 
 #: bitgnome/dialogs.py
