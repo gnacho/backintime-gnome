@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.3.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 19:58+0100\n"
+"POT-Creation-Date: 2026-12-23 20:12+0100\n"
 "PO-Revision-Date: 2026-11-14 09:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: English\n"
@@ -151,6 +151,14 @@ msgstr "The name cannot contain \"=\", \"[\", \"]\" or line breaks"
 #, python-brace-format
 msgid "Ya hay un perfil que se llama «{name}»"
 msgstr "There is already a profile called \"{name}\""
+
+#: bitgnome/backend.py
+msgid ""
+"El motor no pudo escribir la configuración. Revisa los permisos y el espacio "
+"libre en tu carpeta personal."
+msgstr ""
+"The engine could not write the configuration. Check the permissions and the "
+"free space in your home folder."
 
 #: bitgnome/backend.py
 msgid "El núcleo no pudo crear el perfil"
@@ -1145,14 +1153,22 @@ msgstr "All set"
 msgid "Hay un problema"
 msgstr "There is a problem"
 
-#: bitgnome/prefs.py bitgnome/settings_sheet.py bitgnome/wizard.py
-msgid "No se pudo guardar la configuración"
-msgstr "Could not save the settings"
+#: bitgnome/prefs.py
+msgid ""
+"El motor no pudo escribir la configuración. El cambio se ve en pantalla pero "
+"no se ha guardado."
+msgstr ""
+"The engine could not write the configuration. The change is on screen but "
+"has not been saved."
 
 #: bitgnome/prefs.py
 #, python-brace-format
 msgid "El cambio se ve en pantalla pero no se ha guardado: {error}"
 msgstr "The change is on screen but has not been saved: {error}"
+
+#: bitgnome/prefs.py bitgnome/settings_sheet.py bitgnome/wizard.py
+msgid "No se pudo guardar la configuración"
+msgstr "Could not save the settings"
 
 #: bitgnome/prefs.py bitgnome/window.py bitgnome/wizard.py
 msgid "Cerrar"
