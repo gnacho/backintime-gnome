@@ -156,6 +156,7 @@ CHECKS = [
     [sys.executable, 'tests/test_schedule_time_unreadable.py'],
     [sys.executable,
      'tests/test_unreadable_config_is_not_a_missing_engine.py'],
+    [sys.executable, 'tests/test_refused_schedule_is_not_installed.py'],
     [sys.executable, 'tests/test_timeline_geometry.py'],
     [sys.executable, 'tests/test_cairo_bridge.py'],
     [sys.executable, '-m', 'compileall', '-q', 'bitgnome'],

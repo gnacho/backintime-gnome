@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.3.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 18:14+0100\n"
+"POT-Creation-Date: 2026-12-23 18:39+0100\n"
 "PO-Revision-Date: 2026-11-14 09:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: English\n"
@@ -2408,6 +2408,10 @@ msgid "la próxima, no se pudo leer la programación"
 msgstr "next: the schedule could not be read"
 
 #: bitgnome/window.py
+msgid "la próxima, ninguna: la programación no está instalada"
+msgstr "next: none, the schedule is not installed"
+
+#: bitgnome/window.py
 #, python-brace-format
 msgid "la próxima, mañana a las {hour:02d}:{minute:02d}"
 msgstr "next: tomorrow at {hour:02d}:{minute:02d}"
@@ -2440,6 +2444,14 @@ msgid ""
 msgstr ""
 "The schedule stored for this profile could not be read. Choose one in "
 "Preferences to write it."
+
+#: bitgnome/window.py
+msgid ""
+"El sistema no ha aceptado la entrada de cron: la programación no está "
+"instalada y las copias automáticas no se ejecutarán"
+msgstr ""
+"The system refused the cron entry: the schedule is not installed and "
+"automatic backups will not run"
 
 #: bitgnome/window.py
 msgid ""
@@ -2486,6 +2498,32 @@ msgstr ""
 "Check the state with:\n"
 "\n"
 "    systemctl is-active cronie.service"
+
+#: bitgnome/window.py
+msgid ""
+"El gestor de cron está instalado y en marcha, pero ha rechazado escribir la "
+"entrada. Comprueba si tu usuario puede usarlo:\n"
+"\n"
+"    crontab -l\n"
+"\n"
+"Si responde que no tienes permiso, tu usuario está en /etc/cron.deny o falta "
+"en /etc/cron.allow: pide que lo corrijan quien administre el equipo.\n"
+"\n"
+"Si responde con normalidad, revisa la hora de la programación en "
+"Preferencias: una hora fuera de rango genera una línea que el crontab no "
+"acepta."
+msgstr ""
+"The cron manager is installed and running, but it refused to write the "
+"entry. Check whether your user is allowed to use it:\n"
+"\n"
+"    crontab -l\n"
+"\n"
+"If it answers that you are not allowed, your user is listed in "
+"/etc/cron.deny or missing from /etc/cron.allow: ask whoever administers "
+"the machine to fix it.\n"
+"\n"
+"If it answers normally, check the scheduled time in Preferences: an hour "
+"out of range produces a line the crontab will not accept."
 
 #: bitgnome/window.py
 msgid ""
