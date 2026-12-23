@@ -820,7 +820,19 @@ class RetentionDialog(Adw.Window):
             body.append(item)
         note = Gtk.Label(xalign=0, wrap=True)
         note.add_css_class('dim-label')
+        # The note is the sentence that says the count above is incomplete,
+        # so its list cannot be narrower than the heading three labels up:
+        # smart removal is neither space nor inodes and deletes snapshots
+        # the count does not include (#484). Named only when the profile
+        # actually carries the rule, because naming a policy that is off
+        # implies it applies. An unreadable policy counts as carrying it:
+        # not knowing whether it deletes is a reason to mention it, not a
+        # reason to leave it out.
+        smart = any(rule.get('kind') == 'smart_remove' for rule in rules)
         note.set_text(
+            _('Este informe solo analiza la regla de antigüedad: en la misma '
+              'pasada el motor puede borrar más instantáneas por el borrado '
+              'inteligente o para liberar espacio o inodos.') if smart else
             _('Este informe solo analiza la regla de antigüedad: en la misma '
               'pasada el motor puede borrar más instantáneas para liberar '
               'espacio o inodos.'))

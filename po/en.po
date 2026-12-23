@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.3.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 23:41+0100\n"
+"POT-Creation-Date: 2026-12-23 23:50+0100\n"
 "PO-Revision-Date: 2026-11-14 09:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: English\n"
@@ -875,6 +875,15 @@ msgstr "With a version in a snapshot that is kept: <b>{n}</b>"
 #: bitgnome/dialogs.py
 msgid "<b>El motor borra además por estas reglas</b>"
 msgstr "<b>The engine also deletes by these rules</b>"
+
+#: bitgnome/dialogs.py
+msgid ""
+"Este informe solo analiza la regla de antigüedad: en la misma pasada el "
+"motor puede borrar más instantáneas por el borrado inteligente o para "
+"liberar espacio o inodos."
+msgstr ""
+"This report only covers the age rule: in the same pass the engine may delete "
+"more snapshots through smart removal, or to free space or inodes."
 
 #: bitgnome/dialogs.py
 msgid ""
