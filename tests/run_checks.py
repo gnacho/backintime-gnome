@@ -154,6 +154,8 @@ CHECKS = [
     [sys.executable, 'tests/test_password_settings_unreadable.py'],
     [sys.executable, 'tests/test_destination_cannot_be_listed.py'],
     [sys.executable, 'tests/test_schedule_time_unreadable.py'],
+    [sys.executable,
+     'tests/test_unreadable_config_is_not_a_missing_engine.py'],
     [sys.executable, 'tests/test_timeline_geometry.py'],
     [sys.executable, 'tests/test_cairo_bridge.py'],
     [sys.executable, '-m', 'compileall', '-q', 'bitgnome'],
