@@ -80,7 +80,15 @@ class SettingsSheet(Adw.Window):
         scrolled = Gtk.ScrolledWindow(vexpand=True)
         scrolled.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
         root.append(scrolled)
-        self._error_label = None
+        # Built here rather than after the sections below, because
+        # `_show_error` checks it for None and the sections *are* a place
+        # where reading the configuration can fail: the warning #415 raises
+        # while filling the folder list was dropped on the floor until this
+        # moved up. It is still appended to the body further down, so it
+        # keeps its place at the bottom of the sheet.
+        self._error_label = Gtk.Label(xalign=0, wrap=True)
+        self._error_label.add_css_class('rw-srow-sub')
+        self._error_label.set_margin_top(10)
         self.body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         self.body.set_margin_top(6)
         self.body.set_margin_bottom(22)
@@ -98,9 +106,8 @@ class SettingsSheet(Adw.Window):
         self._build_destination()
         self._build_retention()
         self._build_advanced()
-        self._error_label = Gtk.Label(xalign=0, wrap=True)
-        self._error_label.add_css_class('rw-srow-sub')
-        self._error_label.set_margin_top(10)
+        # Created at the top of __init__, appended here: anything the
+        # sections above reported is already in it.
         self.body.append(self._error_label)
 
     # ---------------------------------------------------------------- save
@@ -156,7 +163,11 @@ class SettingsSheet(Adw.Window):
     def _fill_folders(self):
         while child := self.folders_box.get_first_child():
             self.folders_box.remove(child)
-        entries = self._includes()
+        entries, unreadable = self._includes()
+        if unreadable:
+            self._show_error(
+                _('No se pudo leer la lista de carpetas de este perfil: lo '
+                  'que se muestra aquí no es tu configuración'))
         for path, ftype in entries:
             name = os.path.basename(path.rstrip('/')) or path
             self.folders_box.insert(
@@ -166,18 +177,28 @@ class SettingsSheet(Adw.Window):
         add.connect('clicked', self._add_include)
         self.folders_box.insert(add, -1)
 
-    def _add_include(self, _btn):
-        def on_path(path):
-            entries = self._includes()
-            entries, added = _backend.with_include(entries, path, 0)
-            if not added:
-                self._show_error(_('Esa carpeta ya está en la lista'))
-                return
-            self.cfg.setInclude(entries)
-            self._save()
-            self._fill_folders()
+    def _add_include_path(self, path, ftype=0):
+        """Add one entry, or refuse: writing would delete what was not read.
 
-        ui.choose_folder(self, _('Añadir a la copia'), on_path)
+        Same refusal as prefs.py, and for the same measured reason (#415).
+        """
+        entries, unreadable = self._includes()
+        if unreadable:
+            self._show_error(
+                _('No se pudo leer la lista de carpetas: añadir ahora '
+                  'borraría las que no se han podido leer'))
+            return
+        entries, added = _backend.with_include(entries, path, ftype)
+        if not added:
+            self._show_error(_('Esa carpeta ya está en la lista'))
+            return
+        self.cfg.setInclude(entries)
+        self._save()
+        self._fill_folders()
+
+    def _add_include(self, _btn):
+        ui.choose_folder(self, _('Añadir a la copia'),
+                         lambda path: self._add_include_path(path, 0))
 
     def _remove_include(self, path, ftype):
         entries = [e for e in self.cfg.include() if e != (path, ftype)]
@@ -317,10 +338,16 @@ class SettingsSheet(Adw.Window):
             self.on_change(reload=True)
 
     def _includes(self):
+        """The folders this profile copies, and whether they could be read.
+
+        See prefs.py `_includes()`: an empty list meant both "nothing is
+        copied" and "we could not read what is copied", and the second one
+        deleted entries nobody had seen (#415).
+        """
         try:
-            return list(self.cfg.include())
+            return list(self.cfg.include()), False
         except Exception:  # noqa: BLE001
-            return []
+            return [], True
 
     def _change_destination(self, _btn):
         if self._parent_busy():
@@ -353,8 +380,9 @@ class SettingsSheet(Adw.Window):
             if problem:
                 self._show_error(problem)
                 return
-            source = _backend.destination_inside_include(
-                path, self._includes())
+            # Only the list, for the reason given in prefs.py.
+            known, _unreadable = self._includes()
+            source = _backend.destination_inside_include(path, known)
             if source is not None:
                 ui.confirm(self, _('El destino está dentro de la copia'),
                            ui.destination_warning(path, source),

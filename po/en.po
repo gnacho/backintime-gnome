@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.3.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 12:03+0100\n"
+"POT-Creation-Date: 2026-12-23 12:20+0100\n"
 "PO-Revision-Date: 2026-11-14 09:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: English\n"
@@ -1446,6 +1446,17 @@ msgstr "Folder…"
 msgid "Archivo…"
 msgstr "File…"
 
+#: bitgnome/prefs.py
+msgid "No se pudo leer la lista de carpetas"
+msgstr "The list of folders could not be read"
+
+#: bitgnome/prefs.py
+msgid ""
+"Lo que se muestra aquí no es tu configuración: este perfil puede estar "
+"copiando carpetas que no aparecen. Revisa el archivo de configuración antes "
+"de cambiar nada."
+msgstr "What is shown here is not your configuration: this profile may be copying folders that do not appear. Check the configuration file before changing anything."
+
 #: bitgnome/prefs.py bitgnome/window.py
 msgid "carpeta"
 msgstr "folder"
@@ -1462,6 +1473,12 @@ msgstr "Remove from the backup"
 #, python-brace-format
 msgid "Quitar «{path}» de la copia"
 msgstr "Remove “{path}” from the backup"
+
+#: bitgnome/prefs.py bitgnome/settings_sheet.py
+msgid ""
+"No se pudo leer la lista de carpetas: añadir ahora borraría las que no se "
+"han podido leer"
+msgstr "The list of folders could not be read: adding one now would delete the ones that could not be read"
 
 #: bitgnome/prefs.py bitgnome/settings_sheet.py bitgnome/wizard.py
 msgid "Añadir a la copia"
@@ -1844,6 +1861,12 @@ msgstr "{reason}: nothing has been changed"
 #: bitgnome/settings_sheet.py
 msgid "Qué se copia"
 msgstr "What gets backed up"
+
+#: bitgnome/settings_sheet.py
+msgid ""
+"No se pudo leer la lista de carpetas de este perfil: lo que se muestra aquí "
+"no es tu configuración"
+msgstr "The list of folders of this profile could not be read: what is shown here is not your configuration"
 
 #: bitgnome/settings_sheet.py
 msgid "+ Añadir carpeta"
@@ -3405,6 +3428,12 @@ msgstr ""
 #: bitgnome/wizard.py
 msgid "Elige una carpeta nueva o vacía para cifrar"
 msgstr "Choose a new or empty folder to encrypt"
+
+#: bitgnome/wizard.py
+msgid ""
+"No se pudo leer la lista de carpetas de este perfil: no se ha cambiado para "
+"no borrar las que no se han podido leer"
+msgstr "The list of folders of this profile could not be read: it has been left alone so the ones that could not be read are not deleted"
 
 #: bitgnome/wizard.py
 #, python-brace-format
