@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.7.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 23:50+0100\n"
+"POT-Creation-Date: 2026-12-24 00:15+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -129,6 +129,25 @@ msgstr ""
 
 #: bitgnome/backend.py bitgnome/retention.py
 msgid "años"
+msgstr ""
+
+#: bitgnome/backend.py
+msgid "Escribe el servidor SSH"
+msgstr ""
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid ""
+"«{host}» no es un nombre de servidor válido: no puede empezar por «-» ni "
+"llevar espacios"
+msgstr ""
+
+#: bitgnome/backend.py
+msgid "Escribe la ruta remota de las copias"
+msgstr ""
+
+#: bitgnome/backend.py
+msgid "Falta sshfs en este equipo: instálalo para usar destinos SSH"
 msgstr ""
 
 #: bitgnome/backend.py
@@ -367,25 +386,6 @@ msgstr ""
 #: bitgnome/backend.py
 #, python-brace-format
 msgid "Clave de {host} guardada en known_hosts"
-msgstr ""
-
-#: bitgnome/backend.py
-msgid "Escribe el servidor SSH"
-msgstr ""
-
-#: bitgnome/backend.py
-#, python-brace-format
-msgid ""
-"«{host}» no es un nombre de servidor válido: no puede empezar por «-» ni "
-"llevar espacios"
-msgstr ""
-
-#: bitgnome/backend.py
-msgid "Escribe la ruta remota de las copias"
-msgstr ""
-
-#: bitgnome/backend.py
-msgid "Falta sshfs en este equipo: instálalo para usar destinos SSH"
 msgstr ""
 
 #: bitgnome/backend.py

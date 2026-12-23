@@ -525,6 +525,40 @@ def ssh_host_is_safe(host):
     return not any(ch.isspace() for ch in host)
 
 
+def ssh_settings_problem(host, path):
+    """What is wrong with an SSH destination without asking anybody.
+
+    The four answers that need no network and cannot be stale: an empty
+    server, a server whose shape is not a server, an empty remote path, and
+    a machine with no sshfs to mount with. Separate from
+    check_ssh_destination() because the probe behind it only runs when
+    somebody presses the button, while a copy has to be able to ask the
+    same questions on its own (#490).
+
+    The order matters and is not alphabetical: the empty server comes
+    before the missing sshfs, because the field is what the person in front
+    of the screen can fix, and naming the dependency instead would be a
+    different wrong answer rather than a smaller one.
+
+    Returns the sentence, or None when nothing local is wrong. Nothing here
+    says the destination *works*; that still takes the probe.
+    """
+    host = (host or '').strip()
+    path = (path or '').strip()
+    if not host:
+        return _('Escribe el servidor SSH')
+    if not ssh_host_is_safe(host):
+        return _('«{host}» no es un nombre de servidor válido: '
+                 'no puede empezar por «-» ni llevar espacios').format(
+                     host=host)
+    if not path:
+        return _('Escribe la ruta remota de las copias')
+    if shutil.which('sshfs') is None:
+        return _('Falta sshfs en este equipo: instálalo para usar '
+                 'destinos SSH')
+    return None
+
+
 def ssh_user_is_safe(user):
     """Whether this can be handed to ssh as a user name and mean a user.
 
@@ -2375,17 +2409,9 @@ class Backend:
         host = (host or '').strip()
         user = (user or '').strip()
         path = (path or '').strip()
-        if not host:
-            return False, _('Escribe el servidor SSH')
-        if not ssh_host_is_safe(host):
-            return False, _('«{host}» no es un nombre de servidor válido: '
-                            'no puede empezar por «-» ni llevar espacios'
-                            ).format(host=host)
-        if not path:
-            return False, _('Escribe la ruta remota de las copias')
-        if shutil.which('sshfs') is None:
-            return False, _('Falta sshfs en este equipo: instálalo para usar '
-                            'destinos SSH')
+        problem = ssh_settings_problem(host, path)
+        if problem:
+            return False, problem
         target = f'{user}@{host}' if user else host
         # This used to pass StrictHostKeyChecking=accept-new, which pinned
         # the key of whoever answered the first connection into known_hosts
@@ -3352,6 +3378,25 @@ class Backend:
                 if not ready:
                     return problem
         else:
+            if 'ssh' in str(self.profile_mode()):
+                # Before the mount and before the engine, for the same
+                # reason the local branch above is here: this is the one
+                # place every copy goes through. Measured on a profile
+                # whose server field was empty - the engine reports failure
+                # and writes no message at all (takeSnapshotMessage() is
+                # None), so «La copia falló» had nothing to put in
+                # {detail}, while check_ssh_destination() already held the
+                # sentence and nobody asked it (#490).
+                try:
+                    problem = ssh_settings_problem(
+                        self.cfg.sshHost(), self.cfg.sshSnapshotsPath())
+                except Exception:          # noqa: BLE001
+                    # An unreadable setting is a different problem (#422)
+                    # and not a reason to refuse the copy: the engine reads
+                    # the file itself and may well manage.
+                    problem = None
+                if problem:
+                    return problem
             self.release_mount()
         sn = snapshots.Snapshots(self.cfg)
         try:
