@@ -28,6 +28,7 @@ CHECKS = [
     [sys.executable, 'tests/test_switch_unreadable.py'],
     [sys.executable, 'tests/test_port_unreadable.py'],
     [sys.executable, 'tests/test_exclude_size.py'],
+    [sys.executable, 'tests/test_schedule_unreadable.py'],
     [sys.executable, 'tests/test_log_view_cap.py'],
     [sys.executable, 'tests/test_folder_cap.py'],
     [sys.executable, 'tests/test_cap_comment.py'],

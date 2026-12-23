@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.7.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 15:06+0100\n"
+"POT-Creation-Date: 2026-12-23 15:22+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2014,11 +2014,11 @@ msgid "Cambios"
 msgstr ""
 
 #: bitgnome/settings_sheet.py
-msgid "Nivel de registro"
+msgid "Detalle del takesnapshot.log"
 msgstr ""
 
 #: bitgnome/settings_sheet.py
-msgid "Detalle del takesnapshot.log"
+msgid "Nivel de registro"
 msgstr ""
 
 #: bitgnome/settings_sheet.py

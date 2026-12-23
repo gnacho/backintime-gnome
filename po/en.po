@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.3.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 15:06+0100\n"
+"POT-Creation-Date: 2026-12-23 15:22+0100\n"
 "PO-Revision-Date: 2026-11-14 09:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: English\n"
@@ -1534,7 +1534,8 @@ msgstr "Exclude files larger than"
 #: bitgnome/prefs.py
 msgid ""
 "Este motor no sabe aplicar un límite de tamaño: si lo activas, la copia falla"
-msgstr "This engine cannot apply a size limit: switching it on makes the backup fail"
+msgstr ""
+"This engine cannot apply a size limit: switching it on makes the backup fail"
 
 #: bitgnome/prefs.py
 msgid "Quitar esta exclusión"
@@ -2148,12 +2149,12 @@ msgid "Cambios"
 msgstr "Changes"
 
 #: bitgnome/settings_sheet.py
-msgid "Nivel de registro"
-msgstr "Log level"
-
-#: bitgnome/settings_sheet.py
 msgid "Detalle del takesnapshot.log"
 msgstr "Detail in takesnapshot.log"
+
+#: bitgnome/settings_sheet.py
+msgid "Nivel de registro"
+msgstr "Log level"
 
 #: bitgnome/settings_sheet.py
 msgid "Gestionar perfiles…"
