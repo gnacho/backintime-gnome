@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.3.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 15:36+0100\n"
+"POT-Creation-Date: 2026-12-23 15:46+0100\n"
 "PO-Revision-Date: 2026-11-14 09:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: English\n"
@@ -504,6 +504,14 @@ msgid ""
 msgstr ""
 "The engine could not delete the snapshot. Check the log: this is usually "
 "missing permissions on the destination, or a read-only destination."
+
+#: bitgnome/backend.py
+msgid ""
+"No se pudo leer la opción «Copiar enlaces simbólicos como archivos»: "
+"corrígela en Preferencias antes de copiar"
+msgstr ""
+"Could not read the «Copy symbolic links as files» setting: fix it in "
+"Preferences before backing up"
 
 #: bitgnome/backend.py
 #, python-brace-format
@@ -2935,8 +2943,10 @@ msgid ""
 msgid_plural ""
 "{count} instantáneas fuera de retención; no se pudo analizar todo el "
 "contenido"
-msgstr[0] "{count} snapshot outside retention. Not all the content could be analyzed"
-msgstr[1] "{count} snapshots outside retention. Not all the content could be analyzed"
+msgstr[0] ""
+"{count} snapshot outside retention. Not all the content could be analyzed"
+msgstr[1] ""
+"{count} snapshots outside retention. Not all the content could be analyzed"
 
 #: bitgnome/window.py
 #, python-brace-format

@@ -3084,11 +3084,25 @@ class Backend:
         """
         sink = _ErrorSink()
         try:
+            copy_links = bool(self.cfg.copyLinks())
+        except Exception as exc:              # noqa: BLE001
+            # Read before the engine call and not inside its `try`, which
+            # used to cover two different failures: the destination could
+            # not be prepared, and the arguments to ask for it could not
+            # be assembled. `Konfig.to_bool` is a dictionary lookup, so an
+            # unreadable value raises KeyError and `str()` of it is the
+            # repr of the key - the backup refused to run and the reason
+            # the user was given was «'x'» (#430).
+            logger.debug(f'Could not read the symlink setting: {exc}')
+            return False, _('No se pudo leer la opción «Copiar enlaces '
+                            'simbólicos como archivos»: corrígela en '
+                            'Preferencias antes de copiar')
+        try:
             ok = tools.validate_and_prepare_snapshots_path(
                 path,
                 self.cfg.hostUserProfile(),
                 mode or self.profile_mode(),
-                self.cfg.copyLinks(),
+                copy_links,
                 sink,
             )
         except Exception as exc:              # noqa: BLE001

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.7.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 15:36+0100\n"
+"POT-Creation-Date: 2026-12-23 15:46+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -465,6 +465,12 @@ msgstr ""
 msgid ""
 "El motor no pudo eliminar la instantánea. Revisa el registro: suele ser "
 "falta de permisos en el destino o un destino de solo lectura."
+msgstr ""
+
+#: bitgnome/backend.py
+msgid ""
+"No se pudo leer la opción «Copiar enlaces simbólicos como archivos»: "
+"corrígela en Preferencias antes de copiar"
 msgstr ""
 
 #: bitgnome/backend.py
