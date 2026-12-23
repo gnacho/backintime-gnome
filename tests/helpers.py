@@ -11,7 +11,8 @@ os.environ['BACKINTIME_GNOME_LANG'] = 'es'
 import gi  # noqa: E402
 
 gi.require_version('Adw', '1')
-from gi.repository import Adw, GLib
+gi.require_version('Gtk', '4.0')
+from gi.repository import Adw, GLib, Gtk
 
 from bitgnome.backend import Backend
 
@@ -161,6 +162,50 @@ def first_child(widget):
     return child
 
 
+def children(widget):
+    """Every child a walk through ``widget`` has to visit.
+
+    The sibling chain from ``first_child()``, plus a ``Gtk.Expander``'s own
+    child when the chain does not already carry it. Measured, with a box
+    holding an entry set as the expander's child:
+
+        colapsado -> box.get_parent():      None
+        colapsado -> exp.get_first_child(): Box   (the title)
+        colapsado -> exp.get_child():       Box
+        expandido -> box.get_parent():      Box
+
+    A collapsed expander keeps its child out of the widget tree entirely,
+    and answers the *title* from ``get_first_child()`` rather than None, so
+    ``first_child()``'s fallback - which only fires when get_first_child()
+    is None - never does. Every walk went straight past the contents: on
+    the settings sheet, which holds the only five expanders in the app,
+    34 texts were visible closed against 69 open.
+
+    That is the failure mode ``first_child()`` was written for one widget
+    earlier, and it is why this is shared rather than fixed per suite: a
+    walk that reaches nothing passes every assertion phrased as "this text
+    is absent" (#481).
+    """
+    found = []
+    child = first_child(widget)
+    while child is not None:
+        found.append(child)
+        child = child.get_next_sibling()
+    if isinstance(widget, Gtk.Expander):
+        inner = widget.get_child()
+        # Only when it is out of the tree, which is exactly the case the
+        # sibling chain cannot reach. An expanded expander does carry its
+        # child, but *below* the title widget rather than beside it, so
+        # asking whether it is in this list answers no in both states and
+        # the contents get reported twice. Measured:
+        #
+        #     colapsado -> inner.get_parent(): None   cadena lo alcanza: no
+        #     expandido -> inner.get_parent(): Box    cadena lo alcanza: si
+        if inner is not None and inner.get_parent() is None:
+            found.append(inner)
+    return found
+
+
 def find_widget_by_label(widget, label):
     """Find the first widget with an exact label or text."""
     for method in ('get_label', 'get_text'):
@@ -169,12 +214,10 @@ def find_widget_by_label(widget, label):
                 return widget
         except (AttributeError, TypeError):
             pass
-    child = first_child(widget)
-    while child is not None:
+    for child in children(widget):
         found = find_widget_by_label(child, label)
         if found is not None:
             return found
-        child = child.get_next_sibling()
     return None
 
 
@@ -188,8 +231,6 @@ def widget_texts(widget):
             continue
         if value:
             texts.append(str(value))
-    child = first_child(widget)
-    while child is not None:
+    for child in children(widget):
         texts.extend(widget_texts(child))
-        child = child.get_next_sibling()
     return texts
