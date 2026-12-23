@@ -1,6 +1,7 @@
 """Shared helpers for isolated GTK tests using the real Back In Time backend."""
 import os
 import tempfile
+import threading
 import time
 
 # The assertions below are written against the source language, so the suite
@@ -28,6 +29,65 @@ def pump_until(predicate, limit=5):
         context.iteration(False)
         time.sleep(0.01)
     return predicate()
+
+
+def pump(limit=5, rounds=400):
+    """Run the GTK loop until the work has landed, not until the queue empties.
+
+    Ten files used to carry a private copy of this, and the two that broke
+    out of their loop on ``if not context.pending()`` exited on the first
+    empty queue - which is not the same thing as the work being done. A
+    ``Worker`` publishes its result with ``GLib.idle_add`` from a thread, so
+    between the call returning and that thread reaching the queue there is a
+    window where nothing is pending at all, and the test read the
+    placeholder the view paints while it waits (#432).
+
+    The race is won by the thread on a fast machine and lost in CI, which is
+    why it sat there: fifteen consecutive runs of the affected file pass
+    here, and delaying the reader by 10 ms makes it fail every time.
+
+    So this waits for the two things that mean "nothing is in flight": no
+    thread other than the main one is alive, and the queue it would publish
+    into is empty. ``Worker`` calls ``idle_add`` before its thread ends, so
+    a dead thread has already queued its callback, and a callback that
+    starts more work is caught by the next turn of the loop.
+
+    What it deliberately does *not* wait for is an empty queue.
+    ``test_app_smoke`` already warned why: "a frame clock that keeps asking
+    to draw would turn a failing assertion into a hung suite". A window that
+    wants to redraw always has something pending, so the queue emptying is
+    neither necessary nor sufficient. The threads are the work; the drawing
+    is drained in bounded passes around them.
+
+    Raises on expiry rather than returning, because a timeout reported as a
+    timeout is a bug in the test and a timeout reported as "the window said
+    the wrong thing" is a wild goose chase.
+    """
+    context = GLib.MainContext.default()
+
+    def working():
+        return threading.active_count() > 1
+
+    def drain():
+        for _ in range(rounds):
+            if not context.pending():
+                return
+            context.iteration(False)
+
+    deadline = time.monotonic() + limit
+    while True:
+        drain()
+        if not working():
+            drain()         # the callback the last thread queued on its way out
+            if not working():
+                return
+        if time.monotonic() >= deadline:
+            alive = [t.name for t in threading.enumerate()
+                     if t is not threading.main_thread()]
+            raise AssertionError(
+                'work was still in flight after %gs: threads=%r'
+                % (limit, alive))
+        time.sleep(0.005)
 
 
 class TestApp:

@@ -34,12 +34,12 @@ import gi  # noqa: E402
 
 gi.require_version('Adw', '1')
 gi.require_version('Gtk', '4.0')
-from gi.repository import Adw, Gio, GLib  # noqa: E402
+from gi.repository import Adw, Gio  # noqa: E402
 
 from bitgnome.backend import Backend  # noqa: E402
 from bitgnome.dialogs import LogViewDialog  # noqa: E402
 
-from helpers import isolated_home  # noqa: E402
+from helpers import isolated_home, pump  # noqa: E402
 
 TWO_ERRORS = ('[E] 20261222 23:00:00 rsync: connection refused\n'
               '[E] 20261222 23:00:01 copia abortada\n')
@@ -47,12 +47,6 @@ ONLY_INFO = ('[I] 20261222 23:00:00 copia iniciada\n'
              '[I] 20261222 23:00:01 copia terminada\n')
 
 
-def pump():
-    context = GLib.MainContext.default()
-    for _ in range(300):
-        if not context.pending():
-            break
-        context.iteration(False)
 
 
 class LogTestCase(unittest.TestCase):

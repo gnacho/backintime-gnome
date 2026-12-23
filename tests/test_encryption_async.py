@@ -51,10 +51,6 @@ class EncryptionAsyncTests(unittest.TestCase):
         self.dialog.destroy()
         self.parent.destroy()
 
-    def pump(self, predicate, limit=5):
-        """Run the GTK loop until the worker's callback has landed."""
-        return pump_until(predicate, limit)
-
     def slow_setup(self, error=None):
         calls = []
 
@@ -74,26 +70,26 @@ class EncryptionAsyncTests(unittest.TestCase):
         self.dialog._apply()
         elapsed = time.monotonic() - start
         self.assertLess(elapsed, 2, 'the setup blocked the main loop')
-        self.assertTrue(self.pump(lambda: bool(calls)))
+        self.assertTrue(pump_until(lambda: bool(calls)))
         self.assertIsNot(calls[0][1], threading.main_thread())
         self.released.set()
 
     def test_the_button_is_blocked_while_it_works(self):
         calls = self.slow_setup()
         self.dialog._apply()
-        self.assertTrue(self.pump(lambda: bool(calls)))
+        self.assertTrue(pump_until(lambda: bool(calls)))
         self.assertFalse(self.dialog.apply_button.get_sensitive())
         # A second click must not start a second gocryptfs -init.
         self.dialog._apply()
         self.released.set()
-        self.assertTrue(self.pump(lambda: not self.dialog._working))
+        self.assertTrue(pump_until(lambda: not self.dialog._working))
         self.assertEqual(len(calls), 1)
 
     def test_a_failure_is_shown_and_the_dialog_stays_open(self):
         self.slow_setup(error=RuntimeError('el destino no tiene permisos'))
         self.dialog._apply()
         self.released.set()
-        self.assertTrue(self.pump(
+        self.assertTrue(pump_until(
             lambda: 'permisos' in self.dialog.error_label.get_text()))
         self.assertTrue(self.dialog.apply_button.get_sensitive())
 
@@ -103,7 +99,7 @@ class EncryptionAsyncTests(unittest.TestCase):
         self.slow_setup()
         self.dialog._apply()
         self.released.set()
-        self.assertTrue(self.pump(lambda: bool(done)))
+        self.assertTrue(pump_until(lambda: bool(done)))
         self.assertEqual(done, [self.dialog.destination])
 
     def test_a_wrong_confirmation_never_reaches_the_worker(self):

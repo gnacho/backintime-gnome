@@ -51,13 +51,13 @@ import gi  # noqa: E402
 
 gi.require_version('Adw', '1')
 gi.require_version('Gtk', '4.0')
-from gi.repository import Adw, Gio, Gtk, GLib  # noqa: E402
+from gi.repository import Adw, Gio, Gtk  # noqa: E402
 
 from bitgnome import ui  # noqa: E402
 from bitgnome.backend import Backend  # noqa: E402
 from bitgnome.prefs import PreferencesWindow  # noqa: E402
 
-from helpers import isolated_home  # noqa: E402
+from helpers import isolated_home, pump  # noqa: E402
 
 CONFIG = '~/.config/backintime/config'
 VALUE_KEY = 'profile1.snapshots.exclude.bysize.value'
@@ -70,11 +70,6 @@ UNREADABLE = 'no se pudo leer esta opción'
 MANGLED = 'no sabe aplicar un límite'
 
 
-def pump():
-    ctx = GLib.MainContext.default()
-    for _ in range(50):
-        while ctx.pending():
-            ctx.iteration(False)
 
 
 def _collect(widget, kind, out):
