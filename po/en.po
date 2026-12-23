@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.3.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 15:46+0100\n"
+"POT-Creation-Date: 2026-12-23 16:53+0100\n"
 "PO-Revision-Date: 2026-11-14 09:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: English\n"
@@ -1323,12 +1323,16 @@ msgid "Programación"
 msgstr "Schedule"
 
 #: bitgnome/prefs.py
+msgid "Entrada de cron gestionada por Back In Time"
+msgstr "cron entry managed by Back In Time"
+
+#: bitgnome/prefs.py
 msgid "Programar instantáneas"
 msgstr "Schedule snapshots"
 
 #: bitgnome/prefs.py
-msgid "Entrada de cron gestionada por Back In Time"
-msgstr "cron entry managed by Back In Time"
+msgid "(no se pudo leer)"
+msgstr "(could not be read)"
 
 #: bitgnome/prefs.py
 msgid "Hora"
@@ -1887,6 +1891,34 @@ msgid "Cada año"
 msgstr "Every year"
 
 #: bitgnome/settings_sheet.py
+msgid "No se pudo comprobar el estado de cron"
+msgstr "Could not check the cron status"
+
+#: bitgnome/settings_sheet.py
+msgid "Al conectar la unidad no está disponible"
+msgstr "Connecting the drive is not available"
+
+#: bitgnome/settings_sheet.py
+msgid "No se pudo leer la programación"
+msgstr "The schedule could not be read"
+
+#: bitgnome/settings_sheet.py
+msgid "No depende de cron"
+msgstr "Does not depend on cron"
+
+#: bitgnome/settings_sheet.py
+msgid "No hay cron instalado: no se ejecutará"
+msgstr "cron is not installed: it will not run"
+
+#: bitgnome/settings_sheet.py
+msgid "Cron instalado pero su servicio está parado"
+msgstr "cron is installed but its service is stopped"
+
+#: bitgnome/settings_sheet.py
+msgid "Listo: cron está activo"
+msgstr "Ready: cron is active"
+
+#: bitgnome/settings_sheet.py
 msgid "Cerrar ajustes"
 msgstr "Close settings"
 
@@ -1947,30 +1979,6 @@ msgstr "Desktop notifications"
 #: bitgnome/settings_sheet.py
 msgid "Avisar si una copia falla"
 msgstr "Warn if a backup fails"
-
-#: bitgnome/settings_sheet.py
-msgid "No se pudo comprobar el estado de cron"
-msgstr "Could not check the cron status"
-
-#: bitgnome/settings_sheet.py
-msgid "Al conectar la unidad no está disponible"
-msgstr "Connecting the drive is not available"
-
-#: bitgnome/settings_sheet.py
-msgid "No depende de cron"
-msgstr "Does not depend on cron"
-
-#: bitgnome/settings_sheet.py
-msgid "No hay cron instalado: no se ejecutará"
-msgstr "cron is not installed: it will not run"
-
-#: bitgnome/settings_sheet.py
-msgid "Cron instalado pero su servicio está parado"
-msgstr "cron is installed but its service is stopped"
-
-#: bitgnome/settings_sheet.py
-msgid "Listo: cron está activo"
-msgstr "Ready: cron is active"
 
 #: bitgnome/settings_sheet.py
 msgid "Dónde"
@@ -2387,6 +2395,10 @@ msgid "cuando conectes la unidad"
 msgstr "when you plug in the drive"
 
 #: bitgnome/window.py
+msgid "la próxima, no se pudo leer la programación"
+msgstr "next: the schedule could not be read"
+
+#: bitgnome/window.py
 #, python-brace-format
 msgid "la próxima, mañana a las {hour:02d}:{minute:02d}"
 msgstr "next: tomorrow at {hour:02d}:{minute:02d}"
@@ -2411,6 +2423,14 @@ msgid ""
 msgstr ""
 "The \"when the drive is plugged in\" mode is not available on this "
 "installation: there is no udev service in the core."
+
+#: bitgnome/window.py
+msgid ""
+"No se pudo leer la programación de este perfil: elige una en Preferencias "
+"para dejarla escrita."
+msgstr ""
+"The schedule stored for this profile could not be read. Choose one in Preferences "
+"to write it."
 
 #: bitgnome/window.py
 msgid ""
@@ -2476,6 +2496,27 @@ msgstr ""
 "\n"
 "  - Change the schedule to a cron based one (hourly, daily or weekly).\n"
 "  - Install the Qt package of the core if you want that mode."
+
+#: bitgnome/window.py
+msgid ""
+"El valor guardado para la programación de este perfil no es ninguno de los "
+"modos que el núcleo conoce, así que no se puede saber cada cuánto debería "
+"copiarse.\n"
+"\n"
+"La entrada de cron, si la hay, sigue donde estaba: esto no la borra ni la "
+"cambia.\n"
+"\n"
+"Elige una frecuencia en Preferencias › General y se guardará encima del "
+"valor ilegible."
+msgstr ""
+"The value stored for this profile's schedule is not one of the modes the core "
+"knows, so there is no telling how often it should be copying.\n"
+"\n"
+"The cron entry, if there is one, is still where it was: this neither removes "
+"nor changes it.\n"
+"\n"
+"Choose a frequency in Preferences › General and it will be written over the "
+"unreadable value."
 
 #: bitgnome/window.py
 msgid "Copias de seguridad"

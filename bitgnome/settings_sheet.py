@@ -50,6 +50,32 @@ SCHEDULE_MODES = [
 ]
 
 
+def cron_status_text(status, error):
+    """The line under «Estado», for every answer cron_status() can give.
+
+    Pulled out of the worker callback it used to live inside so that it can
+    be read without a main loop: it had no checks at all, and the reason it
+    needed one is that `needs_cron` grew a third answer. A mode that could
+    not be read returns None there, and `not None` is true, so the sentence
+    this panel showed for it was «No depende de cron» - about a profile with
+    a schedule written on disk.
+    """
+    status = status if isinstance(status, dict) else {}
+    if error or not status:
+        return _('No se pudo comprobar el estado de cron')
+    if status.get('problem') == 'udev':
+        return _('Al conectar la unidad no está disponible')
+    if status.get('needs_cron') is None:
+        return _('No se pudo leer la programación')
+    if not status.get('needs_cron'):
+        return _('No depende de cron')
+    if status.get('problem') == 'binary':
+        return _('No hay cron instalado: no se ejecutará')
+    if status.get('problem') == 'service':
+        return _('Cron instalado pero su servicio está parado')
+    return _('Listo: cron está activo')
+
+
 class SettingsSheet(Adw.Window):
     def __init__(self, app, on_change=None):
         super().__init__(transient_for=app.get_active_window(), modal=True,
@@ -232,7 +258,18 @@ class SettingsSheet(Adw.Window):
         if not known and mode_name:
             subtitle = _('Ahora: {mode}').format(
                 mode=MODE_LABELS.get(mode_name, mode_name))
-        self.body.append(ui.row(_('Frecuencia'), subtitle, control))
+        # An unreadable mode also names no key, so the control selects
+        # nothing - which looks exactly like a profile that has not chosen
+        # yet. Elige una para escribirla, as in the policy and the notify
+        # switch below.
+        unreadable = self.backend.schedule_unreadable()
+        if unreadable:
+            subtitle = _('No se pudo leer esta opción: lo que se muestra '
+                         'aquí no es tu configuración')
+        frequency_row = ui.row(_('Frecuencia'), subtitle, control)
+        if unreadable:
+            frequency_row.add_css_class('warning')
+        self.body.append(frequency_row)
 
         self.schedule_status = ui.row(_('Estado'),
                                       _('Comprobando el servicio de cron…'), None)
@@ -281,20 +318,8 @@ class SettingsSheet(Adw.Window):
             if self.schedule_status is None or self.schedule_status.subtitle \
                     is None:
                 return False
-            status = status if isinstance(status, dict) else {}
-            if error or not status:
-                text = _('No se pudo comprobar el estado de cron')
-            elif status.get('problem') == 'udev':
-                text = _('Al conectar la unidad no está disponible')
-            elif not status.get('needs_cron'):
-                text = _('No depende de cron')
-            elif status.get('problem') == 'binary':
-                text = _('No hay cron instalado: no se ejecutará')
-            elif status.get('problem') == 'service':
-                text = _('Cron instalado pero su servicio está parado')
-            else:
-                text = _('Listo: cron está activo')
-            self.schedule_status.subtitle.set_text(text)
+            self.schedule_status.subtitle.set_text(
+                cron_status_text(status, error))
             return False
 
         _backend.Worker(self.backend.cron_status, done)
