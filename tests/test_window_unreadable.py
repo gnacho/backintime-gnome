@@ -49,22 +49,17 @@ import gi  # noqa: E402
 
 gi.require_version('Adw', '1')
 gi.require_version('Gtk', '4.0')
-from gi.repository import Adw, Gio, GLib  # noqa: E402
+from gi.repository import Adw, Gio  # noqa: E402
 
 from bitgnome import ui  # noqa: E402
 from bitgnome.backend import Backend  # noqa: E402
 from bitgnome.window import MainWindow  # noqa: E402
 
-from helpers import isolated_home  # noqa: E402
+from helpers import isolated_home, pump  # noqa: E402
 
 CONFIG = '~/.config/backintime/config'
 
 
-def pump():
-    ctx = GLib.MainContext.default()
-    for _ in range(50):
-        while ctx.pending():
-            ctx.iteration(False)
 
 
 def stored(kind):

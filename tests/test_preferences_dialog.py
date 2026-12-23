@@ -32,7 +32,7 @@ import gi
 
 gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
-from gi.repository import Adw, GLib, Gtk  # noqa: E402
+from gi.repository import Adw, Gtk  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -40,13 +40,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import ui_floor  # noqa: E402
 from bitgnome import prefs as prefs_module  # noqa: E402
+
+from helpers import pump  # noqa: E402
 from bitgnome import ui as ui_module  # noqa: E402
 
 
-def pump(iterations=150):
-    context = GLib.MainContext.default()
-    for _ in range(iterations):
-        context.iteration(False)
 
 
 def source(name):

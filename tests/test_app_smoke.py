@@ -62,9 +62,9 @@ import gi  # noqa: E402
 
 gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
-from gi.repository import Gio, GLib, Gtk  # noqa: E402
+from gi.repository import Gio, Gtk  # noqa: E402
 
-from helpers import isolated_home  # noqa: E402
+from helpers import isolated_home, pump  # noqa: E402
 
 # Actions that open something without a snapshot selected first. The rest
 # (delete-snapshot, restore, diff, retention) need a timeline and belong to
@@ -79,17 +79,6 @@ DIALOG_ACTIONS = (
 )
 
 
-def pump(rounds=400):
-    """Let the main loop do the work a running application would do.
-
-    Bounded rather than ``while ctx.pending()``: a frame clock that keeps
-    asking to draw would turn a failing assertion into a hung suite.
-    """
-    ctx = GLib.MainContext.default()
-    for _ in range(rounds):
-        if not ctx.pending():
-            break
-        ctx.iteration(False)
 
 
 def toplevels():

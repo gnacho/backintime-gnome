@@ -31,23 +31,17 @@ import gi  # noqa: E402
 
 gi.require_version('Adw', '1')
 gi.require_version('Gtk', '4.0')
-from gi.repository import Adw, Gio, GLib, Gtk  # noqa: E402
+from gi.repository import Adw, Gio, Gtk  # noqa: E402
 
 from bitgnome.backend import Backend  # noqa: E402
 from bitgnome.prefs import PreferencesWindow  # noqa: E402
 from bitgnome.settings_sheet import SettingsSheet  # noqa: E402
 
-from helpers import isolated_home  # noqa: E402
+from helpers import isolated_home, pump  # noqa: E402
 
 UNIT_KEY = 'profile1.snapshots.remove_old_snapshots.unit'
 
 
-def pump():
-    context = GLib.MainContext.default()
-    for _ in range(200):
-        if not context.pending():
-            break
-        context.iteration(False)
 
 
 def _collect(widget, kind, out):

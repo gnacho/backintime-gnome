@@ -38,7 +38,7 @@ import gi
 
 gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
-from gi.repository import Adw, GLib, Gtk  # noqa: E402
+from gi.repository import Adw, Gtk  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -46,6 +46,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import ui_floor  # noqa: E402
 from bitgnome import ui as ui_module  # noqa: E402
+
+from helpers import pump  # noqa: E402
 
 # Every module that puts an alert on screen, with how many it puts there.
 # The count is part of the test: a new alert built the deprecated way
@@ -60,11 +62,6 @@ CALL_SITES = {
 }
 
 
-def pump(iterations=200):
-    """Let the toolkit act on what was just asked of it."""
-    context = GLib.MainContext.default()
-    for _ in range(iterations):
-        context.iteration(False)
 
 
 def source(name):
