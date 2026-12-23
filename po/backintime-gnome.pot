@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.7.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 19:12+0100\n"
+"POT-Creation-Date: 2026-12-23 19:28+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2151,6 +2151,18 @@ msgstr ""
 #: bitgnome/ui.py
 #, python-brace-format
 msgid "Quitar {label}"
+msgstr ""
+
+#: bitgnome/ui.py
+#, python-brace-format
+msgid "No se puede comprobar la identidad de {host}"
+msgstr ""
+
+#: bitgnome/ui.py
+msgid ""
+"No se ha podido obtener ninguna huella del servidor, así que no hay nada que "
+"comparar. Comprueba que ssh-keygen está instalado y que el servidor "
+"responde, y vuelve a intentarlo."
 msgstr ""
 
 #: bitgnome/ui.py

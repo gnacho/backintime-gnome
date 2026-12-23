@@ -461,13 +461,38 @@ def ask_host_key(parent, host, fingerprints, on_trust):
     audit and one string in the catalogue. Before this existed the probe
     passed ``StrictHostKeyChecking=accept-new``, which took the decision
     silently in favour of whoever answered the first connection.
+
+    With nothing to show it does not ask: it used to paint
+    ``'\n'.join(fingerprints or [])``, so an empty list left a dialog that
+    said «compare this fingerprint» over an empty space and kept the button
+    that writes the key (#449). ``ssh_key_fingerprints()`` comes back empty
+    for four different reasons - no ssh-keygen, no lines, a subprocess that
+    raised, and lines ssh-keygen does not parse - and none of them is a
+    reason to trust anything.
     """
+    shown = [line for line in (fingerprints or []) if str(line).strip()]
+    if not shown:
+        dialog = alert_class()(
+            heading=_('No se puede comprobar la identidad de {host}').format(
+                host=host),
+            body=_('No se ha podido obtener ninguna huella del servidor, '
+                   'así que no hay nada que comparar. Comprueba que '
+                   'ssh-keygen está instalado y que el servidor responde, '
+                   'y vuelve a intentarlo.'))
+        dialog.add_response('cancel', _('Cancelar'))
+        dialog.set_default_response('cancel')
+        dialog.set_close_response('cancel')
+        # Not just the missing button: the response signal can be emitted
+        # with any string, so the decision is refused here as well.
+        dialog.connect('response', lambda dlg, _response: dlg.close())
+        return present_dialog(dialog, parent)
+
     dialog = alert_class()(
         heading=_('¿Confiar en {host}?').format(host=host),
         body=_('Compara esta huella con la del servidor antes de '
                'aceptarla. Si no coincide, alguien puede estar '
                'suplantándolo.\n\n{prints}').format(
-                   prints='\n'.join(fingerprints or [])))
+                   prints='\n'.join(shown)))
     dialog.add_response('cancel', _('Cancelar'))
     dialog.add_response('trust', _('Confiar'))
     dialog.set_response_appearance('trust',

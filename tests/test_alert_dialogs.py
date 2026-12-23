@@ -56,7 +56,10 @@ CALL_SITES = {
     'dialogs.py': 1,
     'encryption.py': 1,
     'prefs.py': 4,
-    'ui.py': 3,
+    # 4 since #449: ask_host_key() builds a second, different alert for the
+    # case where there is no fingerprint to compare, which offers no way to
+    # trust the server.
+    'ui.py': 4,
     'window.py': 6,
     'wizard.py': 1,
 }
