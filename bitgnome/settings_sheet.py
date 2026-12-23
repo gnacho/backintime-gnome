@@ -561,7 +561,18 @@ class SettingsSheet(Adw.Window):
         self._fill_excludes()
 
         add_row = Gtk.Box(spacing=8)
-        entry = Gtk.Entry(placeholder_text=_('*/node_modules, *.tmp…'),
+        # One example, because one pattern is what «Añadir» adds. The hint
+        # used to read «*/node_modules, *.tmp…», which reads as a format:
+        # typed as written it becomes a single pattern with a comma in it,
+        # and rsync then excludes exactly what no pattern at all excludes -
+        # measured, the same silent no-op as #477, reached by following the
+        # app's own example (#479).
+        #
+        # Splitting on commas was the other option and is worse: a comma is
+        # legal in a filename, so «informe,final.pdf» is a pattern somebody
+        # may need, and splitting would quietly turn it into two that match
+        # nothing.
+        entry = Gtk.Entry(placeholder_text=_('*/node_modules'),
                           hexpand=True)
         entry.add_css_class('rw-entry')
         entry.add_css_class('rw-mono')
