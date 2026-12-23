@@ -116,10 +116,15 @@ class FirstRunWizard(Adw.Window):
 
     # ------------------------------------------------------------- choices
     def _preselect(self):
+        self.include_unreadable = False
         try:
             entries = list(self.cfg.include())
         except Exception:  # noqa: BLE001
+            # `preserved` below is what keeps the entries this assistant
+            # does not manage, so an empty list here meant finishing it
+            # wrote the chosen folders over everything else (#415).
             entries = []
+            self.include_unreadable = True
         candidates = {path for _label, path in candidate_dirs()}
         self.folders = {path for path, _t in entries if path in candidates}
         self.preserved = [(path, ftype) for path, ftype in entries
@@ -544,13 +549,14 @@ class FirstRunWizard(Adw.Window):
             Worker(self._apply_encrypted, self._apply_done)
             return True
         try:
-            entries, seen = [], set()
-            for item in self.preserved + [(p, 0) for p in sorted(self.folders)]:
-                if item in seen:
-                    continue
-                seen.add(item)
-                entries.append(item)
-            self.cfg.setInclude(entries)
+            entries = self._include_entries()
+            if entries is None:
+                self._toast(
+                    _('No se pudo leer la lista de carpetas de este perfil: '
+                      'no se ha cambiado para no borrar las que no se han '
+                      'podido leer'))
+            else:
+                self.cfg.setInclude(entries)
             const = SCHEDULE_CONST.get(self.frequency, 'DISABLED')
             mode = getattr(self.cfg, const, self.cfg.NONE)
             self.cfg.setScheduleMode(mode)
@@ -587,13 +593,9 @@ class FirstRunWizard(Adw.Window):
             save_in_keyring=self.remember_password and bool(getattr(
                 _backend.tools, 'KEYRING_SUPPORTED', False)),
             use_ram_cache=self.remember_password)
-        entries, seen = [], set()
-        for item in self.preserved + [(p, 0) for p in sorted(self.folders)]:
-            if item in seen:
-                continue
-            seen.add(item)
-            entries.append(item)
-        self.cfg.setInclude(entries)
+        entries = self._include_entries()
+        if entries is not None:
+            self.cfg.setInclude(entries)
         const = SCHEDULE_CONST.get(self.frequency, 'DISABLED')
         mode = getattr(self.cfg, const, self.cfg.NONE)
         self.cfg.setScheduleMode(mode)
@@ -812,6 +814,25 @@ class FirstRunWizard(Adw.Window):
         dialog.connect('response', on_response)
         ui.present_dialog(dialog, self)
         return True
+
+    def _include_entries(self):
+        """The list of folders to write, or None if it must not be written.
+
+        `preserved` carries the entries this assistant does not manage, and
+        with the stored list unreadable it is empty, so writing would delete
+        folders nobody has seen. Refusing leaves the chosen folders unset,
+        which is why the caller says so rather than failing quietly: the
+        repair belongs in the config file, not in a blind overwrite (#415).
+        """
+        if getattr(self, 'include_unreadable', False):
+            return None
+        entries, seen = [], set()
+        for item in self.preserved + [(p, 0) for p in sorted(self.folders)]:
+            if item in seen:
+                continue
+            seen.add(item)
+            entries.append(item)
+        return entries
 
     def _toast(self, message):
         label = Gtk.Label(label=message, xalign=0, wrap=True)

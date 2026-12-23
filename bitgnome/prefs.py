@@ -909,8 +909,10 @@ class PreferencesWindow(_BASE):
                 self._destination_problem(problem)
                 self._restore_destination_entry()
                 return False
-            source = _backend.destination_inside_include(
-                path, self._includes())
+            # Only the list: with it unreadable this check cannot be made at
+            # all, and the folders page already says so.
+            known, _unreadable = self._includes()
+            source = _backend.destination_inside_include(path, known)
             if source is not None:
                 ui.confirm(self, _('El destino está dentro de la copia'),
                            ui.destination_warning(path, source),
@@ -966,17 +968,35 @@ class PreferencesWindow(_BASE):
         return page
 
     def _includes(self):
+        """The folders this profile copies, and whether they could be read.
+
+        The second half is the point. An empty list used to mean both "this
+        profile backs up nothing" and "we have no idea what it backs up",
+        and the caller that adds a folder builds the new list from this one,
+        so the second meaning deleted the entries nobody had seen (#415).
+        """
         try:
-            return list(self.cfg.include())
+            return list(self.cfg.include()), False
         except Exception:  # noqa: BLE001
-            return []
+            return [], True
 
     def _fill_include(self):
         # remove previous list rows (all but the last "add" row is rebuilt)
         for row in list(self._include_rows if hasattr(self, '_include_rows') else []):
             self.include_group.remove(row)
         self._include_rows = []
-        for path, ftype in self._includes():
+        entries, unreadable = self._includes()
+        if unreadable:
+            row = Adw.ActionRow(
+                title=_('No se pudo leer la lista de carpetas'),
+                subtitle=_('Lo que se muestra aquí no es tu configuración: '
+                           'este perfil puede estar copiando carpetas que no '
+                           'aparecen. Revisa el archivo de configuración '
+                           'antes de cambiar nada.'))
+            row.add_css_class('warning')
+            self.include_group.add(row)
+            self._include_rows.append(row)
+        for path, ftype in entries:
             row = Adw.ActionRow(
                 title=path,
                 subtitle=_('carpeta') if ftype == 0 else _('archivo'))
@@ -992,20 +1012,34 @@ class PreferencesWindow(_BASE):
             self.include_group.add(row)
             self._include_rows.append(row)
 
-    def _add_include(self, _btn, ftype):
-        def on_path(path):
-            entries = self._includes()
-            entries, added = _backend.with_include(entries, path, ftype)
-            if not added:
-                # Already listed: nothing to write, and the row the user is
-                # looking for is right there.
-                return
-            self.cfg.setInclude(entries)
-            self._save()
-            self._fill_include()
+    def _add_include_path(self, path, ftype):
+        """Add one entry to the stored list, or refuse and say why.
 
+        Refusing is the difference with #413. There the policy is replaced
+        whole by definition, so writing on touch was the only way to repair
+        an unparseable value and was kept. Here a write deletes entries
+        nobody has seen: measured, a profile with three folders ended up
+        with one, and the next scheduled copy covered one directory (#415).
+        """
+        entries, unreadable = self._includes()
+        if unreadable:
+            self._profile_toast(
+                _('No se pudo leer la lista de carpetas: añadir ahora '
+                  'borraría las que no se han podido leer'))
+            return
+        entries, added = _backend.with_include(entries, path, ftype)
+        if not added:
+            # Already listed: nothing to write, and the row the user is
+            # looking for is right there.
+            return
+        self.cfg.setInclude(entries)
+        self._save()
+        self._fill_include()
+
+    def _add_include(self, _btn, ftype):
         pick = ui.choose_folder if ftype == 0 else ui.choose_file
-        pick(self, _('Añadir a la copia'), on_path)
+        pick(self, _('Añadir a la copia'),
+             lambda path: self._add_include_path(path, ftype))
 
     def _remove_include(self, _btn, path, ftype):
         entries = [e for e in self.cfg.include() if e != (path, ftype)]
