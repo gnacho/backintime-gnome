@@ -2466,16 +2466,52 @@ class Backend:
             return True
         return False
 
+    def password_settings_unreadable(self, mode=None):
+        """Whether the settings `_password_at_hand` needs can be read.
+
+        `passwordSave` and `passwordUseCache` reach `Konfig.to_bool()`,
+        which is `{'true': True, 'false': False}[value.lower()]` - a dict
+        lookup, so any other stored value is a KeyError, the same shape as
+        `copyLinks()` in #430. Asked separately because the answer decides
+        whether asking for the password is any use: the core reads these
+        two before it stores one (password.py:356), so with either of them
+        unreadable the password cannot be written either.
+        """
+        if self.cfg is None:
+            return False
+        mode = str(self.profile_mode() if mode is None else mode)
+        if 'gocryptfs' not in mode and 'encfs' not in mode:
+            return False
+        pid = self.cfg.currentProfile()
+        for reader in ('passwordUseCache', 'passwordSave'):
+            try:
+                getattr(self.cfg, reader)(pid)
+            except Exception as problem:  # noqa: BLE001
+                logger.debug(f'{reader} failed: {problem}')
+                return True
+        return False
+
     def missing_password_ids(self):
-        """The pw_ids of this profile the core would have to ask for."""
+        """The pw_ids of this profile the core would have to ask for.
+
+        None when it could not be told, which is a third answer and not a
+        shorter way of saying "none are missing": `[]` meant the caller
+        mounted without asking, and past that gate the core falls back to
+        `getpass` on stdin - the freeze `password_available()` exists to
+        prevent (#436). "Never block the mount on a guess" was the right
+        instinct about blocking and the wrong answer to give, because `[]`
+        is not a refusal to guess, it is the most optimistic guess there
+        is.
+        """
         mode = str(self.profile_mode())
         if 'gocryptfs' not in mode and 'encfs' not in mode:
             return []
         try:
             return [pw_id for pw_id in self.required_password_ids(mode)
                     if not self._password_at_hand(mode, pw_id)]
-        except Exception:                 # noqa: BLE001
-            return []       # unknown: never block the mount on a guess
+        except Exception as problem:      # noqa: BLE001
+            logger.debug(f'missing_password_ids failed: {problem}')
+            return None
 
     def password_available(self):
         """Whether an encrypted profile has its passwords at hand.
@@ -2486,8 +2522,16 @@ class Backend:
         raises and from the main thread it freezes for up to 300 s. This
         only looks, it never asks, and it looks at *every* password the
         mode needs, not just the encryption one.
+
+        A profile whose password settings could not be read answers False
+        and not True: `not None` is True in Python, which is how one
+        unreadable boolean used to turn "nobody could tell" into "yes, go
+        ahead and mount" (#436).
         """
-        return not self.missing_password_ids()
+        missing = self.missing_password_ids()
+        if missing is None:
+            return False
+        return not missing
 
     def set_profile_password(self, password, pw_id=None):
         """Store a password where the core will find it.
@@ -2532,7 +2576,15 @@ class Backend:
         if self._mount_manager is not None:
             return True, None
         if not self.password_available():
+            # Two different reasons not to mount, and «desbloquéalo» is
+            # advice that cannot be followed in the second one: the core
+            # reads these settings before storing a password, so there is
+            # nothing to unlock with until the setting is repaired (#436).
             self.destination_problem = _(
+                'No se pudo leer la configuración de contraseñas de este '
+                'perfil. Revisa «Guardar contraseña en el llavero» y «Usar '
+                'caché de contraseña» en Preferencias.') \
+                if self.password_settings_unreadable() else _(
                 'El perfil cifrado necesita su contraseña: desbloquéalo para '
                 'poder leer las copias.')
             return False, self.destination_problem

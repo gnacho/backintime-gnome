@@ -704,6 +704,16 @@ class MainWindow(Adw.ApplicationWindow):
     def _prepare_profile(self):
         """Mount (if needed) and load the snapshots of the current profile."""
         if not self.backend.password_available():
+            if self.backend.password_settings_unreadable():
+                # Asking here would be asking for something that cannot be
+                # stored: the core reads passwordSave and passwordUseCache
+                # before it writes the password (password.py:356), so the
+                # dialog could only end in «No se pudo guardar la
+                # contraseña: 'x'». The switches that repair it are in
+                # Preferences, and touching either one writes a valid
+                # value (#420), so this says where to go (#436).
+                self._password_settings_problem()
+                return
             self._ask_password()
             return
         if self._preparing:
@@ -746,6 +756,26 @@ class MainWindow(Adw.ApplicationWindow):
             return False
 
         Worker(work, done)
+
+    def _password_settings_problem(self):
+        """Say what is wrong and offer the screen that repairs it.
+
+        «Guardar contraseña en el llavero» and «Usar caché de contraseña»
+        are in the advanced preferences, where a switch whose value could
+        not be read already carries a warning and writes a valid value the
+        moment it is touched (#420). So the fix is two clicks away, which
+        is worth a button rather than a sentence about a menu.
+        """
+        self.toast(
+            _('No se pudo leer la configuración de contraseñas de este '
+              'perfil, así que no se puede desbloquear. Revísala en '
+              'Preferencias.'),
+            _('Preferencias'), self._open_advanced_preferences)
+
+    def _open_advanced_preferences(self):
+        app = self.get_application()
+        if app is not None:
+            app.activate_action('advanced-preferences', None)
 
     def _ask_password(self):
         # get_visible() like open_wizard does: a dialog that was cancelled or
