@@ -128,6 +128,7 @@ CHECKS = [
     [sys.executable, 'tests/test_dialogs.py'],
     [sys.executable, 'tests/test_restore_confirmation.py'],
     [sys.executable, 'tests/test_the_restore_folder_is_a_real_path.py'],
+    [sys.executable, 'tests/test_a_restore_cannot_wipe_the_destination.py'],
     [sys.executable, 'tests/test_prefs_groups.py'],
     [sys.executable, 'tests/test_search_work.py'],
     [sys.executable, 'tests/test_search_limits.py'],

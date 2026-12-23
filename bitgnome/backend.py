@@ -3842,6 +3842,40 @@ def destination_inside_include(path, includes):
     return None
 
 
+def restore_overlaps_destination(restore_to, destination):
+    """How a restore folder overlaps the snapshot store, or ``None``.
+
+    ``'above'`` when the folder contains the destination, ``'same'`` when it
+    is the destination, ``'inside'`` when it sits within it.
+
+    ``'above'`` is the one that destroys everything: with «Eliminar archivos
+    que no están en la instantánea» the restore becomes ``rsync --delete``
+    over the store, which removes every snapshot including the one being
+    restored from. Measured on a destination holding two of them: rsync
+    exits 24 - files vanished while it was reading them, because it deleted
+    its own source - and the folder is left empty.
+
+    Compared on real paths, like ``destination_inside_include()``, so a
+    symlinked home or a trailing slash does not hide the overlap. Both
+    answers are needed by the caller: writing *into* the store does not wipe
+    it, so it is worth different words.
+    """
+    if not restore_to or not destination:
+        return None
+    try:
+        folder = os.path.realpath(restore_to).rstrip('/') or '/'
+        store = os.path.realpath(destination).rstrip('/') or '/'
+    except OSError:
+        return None
+    if folder == store:
+        return 'same'
+    if store.startswith(folder.rstrip('/') + os.sep if folder != '/' else '/'):
+        return 'above'
+    if folder.startswith(store + os.sep):
+        return 'inside'
+    return None
+
+
 def destination_write_problem(path):
     """``''`` when the destination can be written to, the reason when not.
 
