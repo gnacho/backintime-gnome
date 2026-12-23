@@ -17,7 +17,8 @@ from gi.repository import Adw, GLib, Gtk, Pango  # noqa: E402
 from . import backend as _backend  # noqa: E402
 from . import ui  # noqa: E402
 from .backend import Worker  # noqa: E402
-from .encryption import destination_is_empty_or_initialized  # noqa: E402
+from .encryption import (destination_is_empty_or_initialized,  # noqa: E402
+                         destination_unreadable)
 from bitgnome.i18n import _  # noqa: E402
 
 SCHEDULE_CHOICES = [
@@ -527,6 +528,15 @@ class FirstRunWizard(Adw.Window):
                       'elegirla para confirmar.').format(folder=source))
                 return False
         if self.encrypt:
+            unreadable = destination_unreadable(self.destination)
+            if unreadable is not None:
+                # Same distinction as the settings dialog: this is the
+                # last step of the first run, and the button used to do
+                # nothing at all here (#438).
+                self._toast(
+                    _('No se puede abrir la carpeta de destino: {error}')
+                    .format(error=unreadable.strerror or unreadable))
+                return False
             if not destination_is_empty_or_initialized(self.destination):
                 self._toast(
                     _('Elige una carpeta nueva o vacía para cifrar'))
