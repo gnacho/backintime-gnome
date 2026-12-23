@@ -1565,15 +1565,43 @@ class MainWindow(Adw.ApplicationWindow):
             return [], False
         out = []
         for entry in entries:
+            rel = f'{self.rel}/{entry.name}' if self.rel else entry.name
             try:
                 st = entry.stat(follow_symlinks=False)
-                out.append({'name': entry.name,
-                            'is_dir': entry.is_dir(follow_symlinks=False),
-                            'size': st.st_size, 'mtime': st.st_mtime,
-                            'rel': f'{self.rel}/{entry.name}' if self.rel
-                            else entry.name})
             except OSError:
+                # Kept, not dropped. The name came from scandir and is a
+                # real file; it is the size and date that are unknown, and
+                # the listing already copes with an unknown size -
+                # _root_entries builds its entries with size None.
+                #
+                # Dropping it was worse than it looks: when every stat
+                # fails the list comes back empty while `readable` stays
+                # True, so the guard below sends it to "Carpeta vacía en
+                # este momento" - the #355 sentence, through the one door
+                # #355 did not close. Measured, a directory with read but
+                # without execute does exactly that: scandir lists the
+                # names and every stat on a child raises, because stat
+                # has to traverse the parent (#408).
+                #
+                # is_dir is still asked, because it is answered from the
+                # directory entry's own d_type without a syscall, and
+                # measured it survives exactly the case that kills stat.
+                # Assuming False would have turned a folder into a file,
+                # which is a smaller version of the same lie. Where the
+                # filesystem does not fill d_type it falls back to stat
+                # and raises, and then False is all there is.
+                try:
+                    is_dir = entry.is_dir(follow_symlinks=False)
+                except OSError:
+                    is_dir = False
+                out.append({'name': entry.name,
+                            'is_dir': is_dir, 'size': None, 'mtime': 0,
+                            'rel': rel, 'unreadable': True})
                 continue
+            out.append({'name': entry.name,
+                        'is_dir': entry.is_dir(follow_symlinks=False),
+                        'size': st.st_size, 'mtime': st.st_mtime,
+                        'rel': rel, 'unreadable': False})
         out.sort(key=lambda e: (not e['is_dir'], e['name'].lower()))
         return out, True
 
@@ -1865,7 +1893,15 @@ class MainWindow(Adw.ApplicationWindow):
         self.selected = None
         self._update_actionbar()
 
-    def _badge(self, name, changed, gone):
+    def _badge(self, entry, changed, gone):
+        name = entry['name'] if isinstance(entry, dict) else entry
+        if isinstance(entry, dict) and entry.get('unreadable'):
+            # First, because it is about this row's own data: the deltas
+            # come from a different scan and cannot be trusted about an
+            # entry whose stat failed. Without it the listing looks
+            # complete while the size and date columns quietly say "-"
+            # (#408).
+            return (_('No se pudo leer'), 'rw-badge-unreadable')
         if name in gone:
             return (_('Se borró después'), 'rw-badge-gone')
         if name in changed:
@@ -1904,7 +1940,7 @@ class MainWindow(Adw.ApplicationWindow):
                 detail.set_text(format_size(entry['size']))
             tile.append(detail)
 
-            badge = self._badge(name, changed, gone)
+            badge = self._badge(entry, changed, gone)
             if badge is not None:
                 b = Gtk.Label(label=badge[0])
                 b.add_css_class('rw-badge')
@@ -1936,7 +1972,7 @@ class MainWindow(Adw.ApplicationWindow):
             label.set_ellipsize(Pango.EllipsizeMode.END)
             box.append(label)
 
-            badge = self._badge(name, changed, gone)
+            badge = self._badge(entry, changed, gone)
             if badge is not None:
                 b = Gtk.Label(label=badge[0])
                 b.add_css_class('rw-badge')

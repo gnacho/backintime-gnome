@@ -280,6 +280,14 @@ flowbox.rw-grid flowboxchild:selected .rw-tile,
   color: #b91c1c;
 }
 
+/* Deliberately not one of the delta colours: an entry we could not read
+   has not changed and has not gone, and must not be coloured as if we
+   knew either way (#408). */
+.rw-badge-unreadable {
+  background-color: rgba(100, 116, 139, 0.18);
+  color: #475569;
+}
+
 /* ------------------------------------------------------------------ list */
 list.rw-list {
   background: none;
@@ -590,6 +598,11 @@ window.rw-dark .rw-badge-gone {
   color: #fb7185;
 }
 
+window.rw-dark .rw-badge-unreadable {
+  background-color: rgba(148, 163, 184, 0.20);
+  color: #cbd5e1;
+}
+
 window.rw-dark .rw-cron-banner {
   background-color: rgba(146, 64, 14, 0.30);
   border-bottom-color: rgba(254, 243, 199, 0.24);
@@ -807,6 +820,11 @@ window.time .rw-badge-changed {
 window.time .rw-badge-gone {
   background-color: rgba(251, 113, 133, 0.14);
   color: #fb7185;
+}
+
+window.time .rw-badge-unreadable {
+  background-color: rgba(148, 163, 184, 0.20);
+  color: #cbd5e1;
 }
 
 /* --------------------------------------------------------------- sheets */
