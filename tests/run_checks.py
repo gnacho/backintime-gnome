@@ -132,6 +132,7 @@ CHECKS = [
     [sys.executable, 'tests/test_the_destination_is_an_absolute_path.py'],
     [sys.executable, 'tests/test_an_exclude_pattern_with_a_tilde.py'],
     [sys.executable, 'tests/test_the_exclude_hint_matches_what_it_accepts.py'],
+    [sys.executable, 'tests/test_the_retention_report_mentions_the_yearly_rule.py'],
     [sys.executable, 'tests/test_prefs_groups.py'],
     [sys.executable, 'tests/test_search_work.py'],
     [sys.executable, 'tests/test_search_limits.py'],
