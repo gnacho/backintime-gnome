@@ -748,6 +748,12 @@ class Backend:
         self.busy_owner = None
         self._automation_lock = threading.Lock()
         self.last_automation_error = None
+        # Whether the crontab refused the entry: True after a verified
+        # failure, False after a verified write, None while nothing has
+        # been tried. None is not False on purpose - before the first
+        # attempt there is no entry either, and saying so would accuse the
+        # system of a refusal that never happened (#444).
+        self.automation_write_failed = None
         self._snapshots = None        # cached: Snapshots() costs ~260 ms
         self._mount_manager = None    # persistent mount for the app lifetime
         # Mounting and unmounting happen from workers, and the window can
@@ -1884,6 +1890,8 @@ class Backend:
         with self._automation_lock:
             if not self.automation_supported():
                 self.last_automation_error = 'no crontab installed'
+                # Not a refused write: there is nothing here to write with,
+                # which cron_status() already reports as 'binary'.
                 return False
             try:
                 installer = self._automation_installer()
@@ -1894,16 +1902,20 @@ class Backend:
                 installer()
             except Exception as exc:      # noqa: BLE001
                 self.last_automation_error = str(exc)
+                self.automation_write_failed = True
                 return False
             if not self._cron_installed():
                 self.last_automation_error = 'crontab not updated'
+                self.automation_write_failed = True
                 return False
             if self._cron_service_state() == 'inactive':
                 # The entry is written, so enabling the daemon later is
                 # enough. Reported as a warning, not as a write failure.
                 self.last_automation_error = 'cron service not running'
+                self.automation_write_failed = False
                 return True
             self.last_automation_error = None
+            self.automation_write_failed = False
             return True
 
     def _cron_service_state(self, binary=None):
@@ -2007,6 +2019,15 @@ class Backend:
             status['problem'] = 'binary'
             return status
         status['service'] = self._cron_service_state(status['binary'])
+        # A write the system refused outranks a stopped daemon: with no
+        # entry at all, starting cron changes nothing. Taken from what
+        # apply_automation() verified rather than probed again here,
+        # because the banner is built before that attempt is made and a
+        # cold probe would accuse the system of refusing an entry nobody
+        # had tried to write yet (#444).
+        if self.automation_write_failed:
+            status['problem'] = 'write'
+            return status
         if status['service'] == 'inactive':
             status['problem'] = 'service'
         return status

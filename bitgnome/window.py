@@ -120,7 +120,7 @@ NEXT_COPY_TEXT = {
 }
 
 
-def next_copy_text(mode_name, when=None, unreadable=False):
+def next_copy_text(mode_name, when=None, unreadable=False, installed=True):
     """Human answer for "when is the next copy" for every schedule mode.
 
     The enum names do not nest the way substring matching assumed: HOURS_2
@@ -134,9 +134,18 @@ def next_copy_text(mode_name, when=None, unreadable=False):
     programación»; ``unreadable`` means the stored value never became a
     mode at all. Saying «sin programación» there described the user's
     setting when the only thing that was certain was our own failure.
+
+    ``installed`` is a third distinct state: the schedule was read without
+    trouble and the system refused to write its cron entry, so the setting
+    exists and nothing will run. Answering with the hour there promised a
+    copy that was not scheduled anywhere (#444). ``unreadable`` wins,
+    because a schedule nobody could read cannot be claimed to be missing
+    from the crontab either.
     """
     if unreadable:
         return _('la próxima, no se pudo leer la programación')
+    if not installed:
+        return _('la próxima, ninguna: la programación no está instalada')
     mode_name = (mode_name or '').upper()
     if mode_name == 'DAY' and when:
         hour, minute = when
@@ -160,6 +169,14 @@ def cron_warning(status):
     if status['problem'] == 'mode':
         return _('No se pudo leer la programación de este perfil: elige una '
                  'en Preferencias para dejarla escrita.')
+    if status['problem'] == 'write':
+        # Cron is installed and running, so neither of the two texts above
+        # fits: what failed is writing the entry. Without this the banner
+        # stayed hidden and the front page went on promising a copy that
+        # nothing would run (#444).
+        return _('El sistema no ha aceptado la entrada de cron: la '
+                 'programación no está instalada y las copias automáticas '
+                 'no se ejecutarán')
     return _('El servicio de cron está parado: las copias automáticas no se '
              'ejecutarán')
 
@@ -181,6 +198,17 @@ def cron_fix_text(status):
                    'cron.service. Con fcron, fcron.service.\n\n'
                    'Comprueba el estado con:\n\n'
                    '    systemctl is-active cronie.service')
+    if status.get('problem') == 'write':
+        return _('El gestor de cron está instalado y en marcha, pero ha '
+                   'rechazado escribir la entrada. Comprueba si tu usuario '
+                   'puede usarlo:\n\n'
+                   '    crontab -l\n\n'
+                   'Si responde que no tienes permiso, tu usuario está en '
+                   '/etc/cron.deny o falta en /etc/cron.allow: pide que lo '
+                   'corrijan quien administre el equipo.\n\n'
+                   'Si responde con normalidad, revisa la hora de la '
+                   'programación en Preferencias: una hora fuera de rango '
+                   'genera una línea que el crontab no acepta.')
     if status.get('problem') == 'udev':
         return _('Las copias al conectar la unidad las programa el paquete '
                    'Qt de Back In Time mediante un servicio udev por D-Bus, '
@@ -403,6 +431,8 @@ class MainWindow(Adw.ApplicationWindow):
         """
         self._cron_status = {}
         self._cron_token = 0
+        # No refusal known yet, so a healthy start does not redraw (#444).
+        self._write_refused = False
         self._password_dialog = None
         self.cron_label = Gtk.Label(xalign=0, wrap=True)
         self.cron_label.add_css_class('rw-cron-text')
@@ -808,6 +838,14 @@ class MainWindow(Adw.ApplicationWindow):
 
     def _automation_done(self, created, error):
         self._refresh_cron()
+        # The front page is composed before this attempt is made, so a
+        # refusal discovered here arrives after the card already promised
+        # an hour. Redrawn once per transition - reload_snapshots() does
+        # not schedule automation, so there is no loop (#444).
+        refused = self.backend.automation_write_failed is True
+        if refused != self._write_refused:
+            self._write_refused = refused
+            self.reload_snapshots()
         if error:
             reason = AUTOMATION_ERRORS.get(
                 str(self.backend.last_automation_error), str(error))
@@ -1546,8 +1584,11 @@ class MainWindow(Adw.ApplicationWindow):
             # Via the backend: scheduleHourMinute() is absent on 1.5.5, so
             # this said "every day" with no time on Debian (#301).
             when = self.backend.schedule_hour_minute()
-        return next_copy_text(mode, when,
-                              unreadable=self.backend.schedule_unreadable())
+        return next_copy_text(
+            mode, when, unreadable=self.backend.schedule_unreadable(),
+            # `is not True` rather than falsy: None means the entry has
+            # not been attempted yet, which is not a refusal (#444).
+            installed=self.backend.automation_write_failed is not True)
 
     def _retention_text(self):
         """What the engine would remove, in one line.

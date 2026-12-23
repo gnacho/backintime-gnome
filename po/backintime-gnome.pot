@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.7.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 18:14+0100\n"
+"POT-Creation-Date: 2026-12-23 18:39+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2261,6 +2261,10 @@ msgid "la próxima, no se pudo leer la programación"
 msgstr ""
 
 #: bitgnome/window.py
+msgid "la próxima, ninguna: la programación no está instalada"
+msgstr ""
+
+#: bitgnome/window.py
 #, python-brace-format
 msgid "la próxima, mañana a las {hour:02d}:{minute:02d}"
 msgstr ""
@@ -2292,6 +2296,12 @@ msgstr ""
 
 #: bitgnome/window.py
 msgid ""
+"El sistema no ha aceptado la entrada de cron: la programación no está "
+"instalada y las copias automáticas no se ejecutarán"
+msgstr ""
+
+#: bitgnome/window.py
+msgid ""
 "El servicio de cron está parado: las copias automáticas no se ejecutarán"
 msgstr ""
 
@@ -2318,6 +2328,21 @@ msgid ""
 "Comprueba el estado con:\n"
 "\n"
 "    systemctl is-active cronie.service"
+msgstr ""
+
+#: bitgnome/window.py
+msgid ""
+"El gestor de cron está instalado y en marcha, pero ha rechazado escribir la "
+"entrada. Comprueba si tu usuario puede usarlo:\n"
+"\n"
+"    crontab -l\n"
+"\n"
+"Si responde que no tienes permiso, tu usuario está en /etc/cron.deny o falta "
+"en /etc/cron.allow: pide que lo corrijan quien administre el equipo.\n"
+"\n"
+"Si responde con normalidad, revisa la hora de la programación en "
+"Preferencias: una hora fuera de rango genera una línea que el crontab no "
+"acepta."
 msgstr ""
 
 #: bitgnome/window.py
