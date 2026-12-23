@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.7.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 22:46+0100\n"
+"POT-Creation-Date: 2026-12-23 23:01+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -504,6 +504,10 @@ msgstr ""
 msgid "Elige una carpeta de destino"
 msgstr ""
 
+#: bitgnome/backend.py bitgnome/dialogs.py
+msgid "Escribe la ruta completa, empezando por «/»"
+msgstr ""
+
 #: bitgnome/backend.py
 #, python-brace-format
 msgid "La carpeta de destino no existe: {folder}"
@@ -574,10 +578,6 @@ msgstr ""
 #: bitgnome/dialogs.py bitgnome/encryption.py bitgnome/ui.py bitgnome/window.py
 #: bitgnome/wizard.py
 msgid "Cancelar"
-msgstr ""
-
-#: bitgnome/dialogs.py
-msgid "Escribe la ruta completa, empezando por «/»"
 msgstr ""
 
 #: bitgnome/dialogs.py
