@@ -70,7 +70,7 @@ def candidate_dirs():
 
 
 class FirstRunWizard(Adw.Window):
-    def __init__(self, app, on_done=None):
+    def __init__(self, app, on_done=None, on_problem=None):
         super().__init__(transient_for=app.get_active_window(), modal=True,
                          title=_('Primera copia'), default_width=760,
                          default_height=640)
@@ -78,6 +78,12 @@ class FirstRunWizard(Adw.Window):
         self.backend = app.backend
         self.cfg = app.backend.cfg
         self.on_done = on_done
+        # Separate from on_done because on_done is called with no arguments
+        # inside a swallow, so widening its signature would turn every
+        # caller that still takes none into a silently skipped reload. This
+        # one carries what the user must still be told when the wizard is
+        # closing and cannot say it itself (#466).
+        self.on_problem = on_problem
         self.step = 0
         self.folders = set()
         self.preserved = []
@@ -874,6 +880,18 @@ class FirstRunWizard(Adw.Window):
         # list a point that no longer exists on disk
         self._notify()
         if self._closing:
+            if discard_error:
+                # #459 gave this answer to the user who presses «Parar la
+                # copia»; «Detener y salir» reaches the same discard and
+                # used to drop it, because this branch is answered above
+                # the discard_error one below. _fail() is no use here - it
+                # writes into a file_label that is about to be destroyed,
+                # and staying open would refuse the exit that was asked
+                # for - so it goes to whoever opened the wizard, in the
+                # sentence window.py already uses for this (#466).
+                self._report_problem(
+                    _('No se pudo descartar la copia parcial: {error}')
+                    .format(error=discard_error))
             self.close()
             return
         if stopped and not created:
@@ -919,6 +937,23 @@ class FirstRunWizard(Adw.Window):
         if self._pulse is not None:
             GLib.source_remove(self._pulse)
             self._pulse = None
+
+    def _report_problem(self, message):
+        """Hand a message to whoever opened this wizard.
+
+        For the one case where the wizard knows something the user needs
+        and is closing, so it cannot show it itself.
+        """
+        if not self.on_problem:
+            return
+        try:
+            self.on_problem(message)
+        except Exception:  # noqa: BLE001
+            # Deliberate: this runs on the way to honouring a close the
+            # user asked for, and a channel that cannot deliver must not
+            # keep the window open instead. Safe only next to tests that
+            # assert the window did close (#466).
+            pass
 
     def _notify(self):
         if self._applied and self.on_done:

@@ -169,6 +169,8 @@ CHECKS = [
      'tests/test_the_wizard_probes_the_destination_it_uses.py'],
     [sys.executable,
      'tests/test_a_refused_first_run_leaves_nothing_behind.py'],
+    [sys.executable,
+     'tests/test_stopping_from_the_close_button_still_answers.py'],
     [sys.executable, 'tests/test_timeline_geometry.py'],
     [sys.executable, 'tests/test_cairo_bridge.py'],
     [sys.executable, '-m', 'compileall', '-q', 'bitgnome'],
