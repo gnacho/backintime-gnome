@@ -161,6 +161,7 @@ CHECKS = [
     [sys.executable, 'tests/test_a_failed_restore_has_its_own_log.py'],
     [sys.executable, 'tests/test_trust_dialog_shows_what_it_asks_about.py'],
     [sys.executable, 'tests/test_a_copy_that_saved_nothing_says_so.py'],
+    [sys.executable, 'tests/test_a_copy_with_an_unreadable_destination.py'],
     [sys.executable, 'tests/test_timeline_geometry.py'],
     [sys.executable, 'tests/test_cairo_bridge.py'],
     [sys.executable, '-m', 'compileall', '-q', 'bitgnome'],

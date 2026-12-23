@@ -2596,16 +2596,28 @@ class MainWindow(Adw.ApplicationWindow):
                     # a broken backup. `created` was already computed above.
                     #
                     # A read that failed also leaves `created` False, and
-                    # "nothing changed" would be a second false claim on top
-                    # of a failure - but that case belongs to the branch
-                    # above: list_snapshots() returns [] rather than None,
-                    # so `fresh is None` only happens when the worker
-                    # raised, which sets discard_error. Guarding for it here
-                    # was tried and its check could not fail, which is the
-                    # definition of speculative code. The order is what
-                    # holds, and there is a check for the order.
-                    self.toast(_('Nada que copiar: no ha cambiado nada '
-                                 'desde la última copia'))
+                    # "nothing changed" is a second false claim on top of a
+                    # failure. That was once reasoned away as belonging to
+                    # the branch above, because `fresh is None` only happens
+                    # when the worker raised - which is true, and is why
+                    # guarding for None could not fail. The shape this has
+                    # is `fresh == []` with destination_problem set and no
+                    # exception at all: list_snapshots() swallows a
+                    # destination that will not answer (#454). Measured: a
+                    # copy whose mount was gone afterwards was announced
+                    # with this very sentence.
+                    problem = getattr(
+                        self.backend, 'destination_problem', None)
+                    if problem:
+                        # The engine reported no error, so the copy itself
+                        # ran; what is unknown is its result, and the
+                        # backend's text is a full sentence that says why.
+                        self.toast(
+                            _('La copia terminó, pero no se pudo comprobar '
+                              'el resultado. {error}').format(error=problem))
+                    else:
+                        self.toast(_('Nada que copiar: no ha cambiado nada '
+                                     'desde la última copia'))
                 else:
                     self.toast(_('Punto en el tiempo creado'), _('Ver ahora'),
                                lambda: self.set_snapshot(None))
