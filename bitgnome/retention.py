@@ -114,6 +114,32 @@ def state(cfg):
 SIZE_UNITS = {10: 'MiB', 20: 'GiB'}
 
 
+def _switched_on(cfg, name):
+    """Whether a rule is armed, asked apart from its numbers.
+
+    The getters that return a threshold convert it - ``int(self[...])`` in
+    the core's konfig.py - so a stored value they cannot parse used to take
+    the whole rule down with it, including the fact that the rule is armed.
+    These only read a boolean and survive that. ``None`` when not even this
+    can be answered, which is still not the same as "off".
+    """
+    try:
+        return bool(getattr(cfg, name)())
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _unreadable_rule(kind, text):
+    """A rule we know is there and could not read.
+
+    Deliberately a rule in the list rather than an absent one, the same way
+    state() keeps UNREADABLE apart from None: the caller reads this list as
+    a yes/no and an absent rule is how it says "nothing will be deleted"
+    (#412).
+    """
+    return {'kind': kind, 'unreadable': True, 'text': text}
+
+
 def space_rules(cfg):
     """The removal rules the engine applies besides the age one.
 
@@ -127,30 +153,70 @@ def space_rules(cfg):
     destination ran low.
     """
     rules = []
-    try:
-        enabled, value, unit = cfg.minFreeSpace()
-        if enabled:
-            rules.append({
-                'kind': 'free_space',
-                'text': _('Borra las instantáneas más antiguas cuando el '
-                          'destino baja de {value} {unit} libres').format(
-                              value=value,
-                              unit=SIZE_UNITS.get(unit, str(unit))),
-            })
-    except Exception:  # noqa: BLE001
-        pass
-    try:
-        if cfg.minFreeInodesEnabled():
+    # Each rule is asked in two steps on purpose: whether it is armed, which
+    # reads a boolean, and then its numbers, which the core converts and so
+    # can raise on a stored value it cannot parse. Reading them together
+    # meant one unparseable threshold removed the rule from this list, and
+    # the caller reads an absent rule as "this does not delete anything":
+    # measured, «Retención · solo por espacio libre» became «sin límite»
+    # while the engine still answered minFreeSpaceEnabled() -> True (#412).
+    space_on = _switched_on(cfg, 'minFreeSpaceEnabled')
+    if space_on is None:
+        rules.append(_unreadable_rule(
+            'free_space',
+            _('No se pudo leer si este perfil borra instantáneas al '
+              'quedarse sin espacio')))
+    elif space_on:
+        try:
+            enabled, value, unit = cfg.minFreeSpace()
+        except Exception:  # noqa: BLE001
+            rules.append(_unreadable_rule(
+                'free_space',
+                _('Borra las instantáneas más antiguas cuando el destino se '
+                  'queda sin espacio, pero no se pudo leer a partir de '
+                  'cuánto')))
+        else:
+            if enabled:
+                rules.append({
+                    'kind': 'free_space',
+                    'text': _('Borra las instantáneas más antiguas cuando el '
+                              'destino baja de {value} {unit} libres').format(
+                                  value=value,
+                                  unit=SIZE_UNITS.get(unit, str(unit))),
+                })
+    inodes_on = _switched_on(cfg, 'minFreeInodesEnabled')
+    if inodes_on is None:
+        rules.append(_unreadable_rule(
+            'free_inodes',
+            _('No se pudo leer si este perfil borra instantáneas al '
+              'quedarse sin inodos')))
+    elif inodes_on:
+        try:
+            inodes_value = cfg.minFreeInodes()
+        except Exception:  # noqa: BLE001
+            rules.append(_unreadable_rule(
+                'free_inodes',
+                _('Borra las instantáneas más antiguas cuando quedan pocos '
+                  'inodos libres, pero no se pudo leer a partir de '
+                  'cuántos')))
+        else:
             rules.append({
                 'kind': 'free_inodes',
                 'text': _('Borra las instantáneas más antiguas cuando quedan '
                           'menos del {value} % de inodos libres').format(
-                              value=cfg.minFreeInodes()),
+                              value=inodes_value),
             })
-    except Exception:  # noqa: BLE001
-        pass
+    # Smart removal has no boolean getter of its own in the core, so a
+    # failure here leaves even "is it on" unanswered. That is reported as
+    # unreadable rather than as off, because off is a claim too.
     try:
         enabled, keep_all, per_day, per_week, per_month = cfg.smartRemove()
+    except Exception:  # noqa: BLE001
+        rules.append(_unreadable_rule(
+            'smart_remove',
+            _('No se pudo leer la política de borrado inteligente de este '
+              'perfil')))
+    else:
         if enabled:
             rules.append({
                 'kind': 'smart_remove',
@@ -161,8 +227,6 @@ def space_rules(cfg):
                               keep_all=keep_all, per_day=per_day,
                               per_week=per_week, per_month=per_month),
             })
-    except Exception:  # noqa: BLE001
-        pass
     return rules
 
 

@@ -1476,7 +1476,16 @@ class MainWindow(Adw.ApplicationWindow):
         if state is retention.UNREADABLE:
             return _('Retención · <b>no se pudo leer</b>')
         if state is None:
-            if retention.space_rules(self.cfg):
+            rules = retention.space_rules(self.cfg)
+            if any(rule.get('unreadable') for rule in rules):
+                # Same refusal as above, for the same reason. An armed rule
+                # whose threshold would not parse used to leave this list
+                # empty, and «sin límite» over an armed destination is the
+                # promise #342 was about: measured, one unparseable value
+                # turned «solo por espacio libre» into «sin límite» while
+                # minFreeSpaceEnabled() still answered True (#412).
+                return _('Retención · <b>no se pudo leer</b>')
+            if rules:
                 return _('Retención · <b>solo por espacio libre</b>')
             return _('Retención · <b>sin límite</b>')
         # One table, in retention.py, rather than a copy of the numbers
