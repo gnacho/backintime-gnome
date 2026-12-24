@@ -1769,24 +1769,56 @@ class PreferencesWindow(_BASE):
         smart_group.add(row_sw)
 
         spins = {}
+        # What the profile had, kept per field, and which fields the user has
+        # since changed. The official Qt GUI stores up to 10000 in three of
+        # these (setRange(1, 10000)) while our spins stop at 999, so a stored
+        # 5000 drew 999 - and because save_smart read every spin, setting any
+        # one field wrote that 999 over the 5000 nobody had touched (#518).
+        # Measured over 244 snapshots: 999 deletes 122 copies that 5000
+        # keeps.
+        stored = {'all': keep_all, 'day': keep_day,
+                  'week': keep_week, 'month': keep_month}
+        chosen = set()
 
         def save_smart(*_):
-            cfg.setSmartRemove(smart_sw.get_active(),
-                               spins['all'].get_value_as_int(),
-                               spins['day'].get_value_as_int(),
-                               spins['week'].get_value_as_int(),
-                               spins['month'].get_value_as_int())
+            cfg.setSmartRemove(
+                smart_sw.get_active(),
+                *(spins[key].get_value_as_int() if key in chosen
+                  else stored[key]
+                  for key in ('all', 'day', 'week', 'month')))
             self._save()
 
         smart_sw.connect('notify::active', save_smart)
 
         def spin_row(key, title, value):
             r = Adw.ActionRow(title=title)
+            r.set_subtitle_lines(0)
             spin = Gtk.SpinButton(adjustment=Gtk.Adjustment(
                 value=value, lower=0, upper=999, step_increment=1),
                 valign=Gtk.Align.CENTER)
             ui.keep_number_when_emptied(spin)
-            spin.connect('value-changed', save_smart)
+            shown = spin.get_value_as_int()
+            if shown != value:
+                # Not a wider range: the number on screen is still what would
+                # be written, exactly as #505 settled it for the day of the
+                # month. What changes is that it is not written behind the
+                # user's back.
+                r.set_subtitle(
+                    _('Este perfil tiene guardado {stored} y este control '
+                      'solo llega a {shown}: se conservará {stored} mientras '
+                      'no cambies este número.').format(stored=value,
+                                                        shown=shown))
+                r.add_css_class('warning')
+
+            def chose(*_args):
+                # Only now is the number on screen the user's: the note goes
+                # and save_smart starts reading this spin.
+                chosen.add(key)
+                r.set_subtitle('')
+                r.remove_css_class('warning')
+                save_smart()
+
+            spin.connect('value-changed', chose)
             r.add_suffix(spin)
             smart_group.add(r)
             spins[key] = spin

@@ -149,6 +149,8 @@ CHECKS = [
      'tests/test_turning_automatic_deletion_off_keeps_deleting.py'],
     [sys.executable,
      'tests/test_the_retention_row_keeps_warning_after_the_fix.py'],
+    [sys.executable,
+     'tests/test_one_smart_remove_field_clips_its_neighbours.py'],
     [sys.executable, 'tests/test_prefs_groups.py'],
     [sys.executable, 'tests/test_search_work.py'],
     [sys.executable, 'tests/test_search_limits.py'],

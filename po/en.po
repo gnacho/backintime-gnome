@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.3.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 14:28+0100\n"
+"POT-Creation-Date: 2026-12-24 15:35+0100\n"
 "PO-Revision-Date: 2026-11-14 09:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: English\n"
@@ -1440,8 +1440,7 @@ msgid ""
 "un día de la lista."
 msgstr ""
 "This profile has weekday {weekday} stored, which cron will not accept: no "
-"backup of any profile will be scheduled until you choose a day from the "
-"list."
+"backup of any profile will be scheduled until you choose a day from the list."
 
 #: bitgnome/prefs.py
 msgid "Día del mes"
@@ -1697,6 +1696,15 @@ msgstr "This retention pattern is applied after every snapshot."
 #: bitgnome/prefs.py
 msgid "Conservar solo lo que indica el patrón"
 msgstr "Keep only what the pattern says"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid ""
+"Este perfil tiene guardado {stored} y este control solo llega a {shown}: se "
+"conservará {stored} mientras no cambies este número."
+msgstr ""
+"This profile has {stored} stored and this control only goes up to {shown}: "
+"{stored} will be kept until you change this number."
 
 #: bitgnome/prefs.py
 msgid "Conservar todas durante (días)"
