@@ -3691,8 +3691,23 @@ class Backend:
             detail = ': ' + reason if reason else ''
             return _('La copia se creó, pero el motor falló al terminar'
                      '{detail}').format(detail=detail)
+        if not reason and self._nothing_to_copy():
+            # The engine refuses an empty list with «Not configured» in its
+            # log and no message at all, so the user read «La copia falló»
+            # with no reason (#535). Asked last, so that anything the engine
+            # did say wins. The sentence is the front page's (#533).
+            return _('Añade al menos una carpeta o un archivo en '
+                     'Preferencias: hasta entonces no se harán copias '
+                     'nuevas.')
         return _('La copia falló{detail}').format(
             detail=': ' + reason if reason else '')
+
+    def _nothing_to_copy(self):
+        """True only for a list that was read and is empty (#417)."""
+        try:
+            return not self.cfg.include()
+        except Exception:                  # noqa: BLE001
+            return False
 
     @staticmethod
     def engine_message(msg):
