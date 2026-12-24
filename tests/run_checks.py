@@ -147,6 +147,8 @@ CHECKS = [
     [sys.executable, 'tests/test_the_weekday_row_tells_two_untruths.py'],
     [sys.executable,
      'tests/test_turning_automatic_deletion_off_keeps_deleting.py'],
+    [sys.executable,
+     'tests/test_the_retention_row_keeps_warning_after_the_fix.py'],
     [sys.executable, 'tests/test_prefs_groups.py'],
     [sys.executable, 'tests/test_search_work.py'],
     [sys.executable, 'tests/test_search_limits.py'],

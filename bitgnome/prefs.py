@@ -1631,13 +1631,45 @@ class PreferencesWindow(_BASE):
             # values on screen are not the stored ones.
             enabled, value, unit = False, 10, 80
             unreadable = True
+        # Read by notes() below, so it is bound before notes() is defined:
+        # the AST check of #512 flagged the version that assigned it further
+        # down, and it was right to - the function only worked because every
+        # call happened to come later.
+        supported_units = [value for name, value, _label
+                           in _backend.RETENTION_UNITS
+                           if name in _backend.RETENTION_SUPPORTED]
         row = Adw.ActionRow(title=_('Eliminar instantáneas más antiguas de'))
-        if unreadable:
-            row.set_subtitle(
-                _('No se pudo leer la política guardada de este perfil: lo '
-                  'que se muestra aquí no es tu configuración. Elige una '
-                  'para escribirla.'))
-            row.add_css_class('warning')
+        row.set_subtitle_lines(0)
+
+        def notes(current_unit):
+            """Compose the row's warnings, and withdraw them once fixed.
+
+            Both notes used to call set_subtitle() on their own, so the
+            second overwrote the first, and neither was ever taken back:
+            after choosing a policy the row still said it could not be read,
+            and after choosing days it still said the profile used months -
+            both measured, both false by then (#514). The size-limit row a
+            hundred lines up already works this way, including the reason:
+            once the write has happened, the warning is the stale claim.
+            """
+            said = []
+            if unreadable:
+                said.append(
+                    _('No se pudo leer la política guardada de este perfil: '
+                      'lo que se muestra aquí no es tu configuración. Elige '
+                      'una para escribirla.'))
+            if current_unit not in supported_units:
+                said.append(
+                    _('Este perfil usa {unit} y el motor no borra con esa '
+                      'unidad: no se eliminará nada hasta que elijas días, '
+                      'semanas o años.').format(
+                          unit=_backend.retention_unit_label(current_unit)))
+            row.set_subtitle(' '.join(said))
+            if said:
+                row.add_css_class('warning')
+            else:
+                row.remove_css_class('warning')
+
         sw = Gtk.Switch(active=enabled, valign=Gtk.Align.CENTER)
         # lower was 1 while the core stores 0 perfectly well, so a stored 0
         # was shown as 1 and written back as 1 at the first touch.
@@ -1645,8 +1677,11 @@ class PreferencesWindow(_BASE):
             value=value, lower=0, upper=9999, step_increment=1))
         spin.set_valign(Gtk.Align.CENTER)
         ui.keep_number_when_emptied(spin)
-        units = [value for name, value, _label in _backend.RETENTION_UNITS
-                 if name in _backend.RETENTION_SUPPORTED]
+        # A copy, because this one grows below to hold whatever the profile
+        # already had, while supported_units stays as the engine's list:
+        # notes() asks that one whether the unit now selected is acted on, so
+        # picking the stored month back brings the warning back with it.
+        units = list(supported_units)
         labels = [label for name, _value, label in _backend.RETENTION_UNITS
                   if name in _backend.RETENTION_SUPPORTED]
         try:
@@ -1663,24 +1698,26 @@ class PreferencesWindow(_BASE):
             # another one on purpose.
             units.append(unit_val)
             labels.append(_backend.retention_unit_label(unit_val))
-            row.set_subtitle(
-                _('Este perfil usa {unit} y el motor no borra con esa '
-                  'unidad: no se eliminará nada hasta que elijas días, '
-                  'semanas o años.').format(
-                      unit=_backend.retention_unit_label(unit_val)))
-            row.add_css_class('warning')
         combo = Gtk.DropDown.new_from_strings(labels)
         combo.set_selected(units.index(unit_val))
         combo.set_valign(Gtk.Align.CENTER)
+        notes(unit_val)
 
         def save_old(*_):
+            nonlocal unreadable
+            unit_now = units[combo.get_selected()]
             # Through retention_unit_to_store(), because this list is built
             # from RETENTION_UNITS and from whatever the profile already had,
             # and a bare number raises on 1.7.0 (#320).
             cfg.setRemoveOldSnapshots(
                 sw.get_active(), int(spin.get_value()),
-                _backend.retention_unit_to_store(units[combo.get_selected()]))
+                _backend.retention_unit_to_store(unit_now))
             self._save()
+            # What is stored is now what is on screen, measured: the engine
+            # reads the written policy back. Leaving the note up told the
+            # user their choice had not taken (#514).
+            unreadable = False
+            notes(unit_now)
 
         sw.connect('notify::active', save_old)
         spin.connect('value-changed', save_old)
