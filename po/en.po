@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.3.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 13:54+0100\n"
+"POT-Creation-Date: 2026-12-24 14:09+0100\n"
 "PO-Revision-Date: 2026-11-14 09:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: English\n"
@@ -1450,6 +1450,14 @@ msgstr ""
 #: bitgnome/prefs.py
 msgid "Horas (ej. 8,12,18)"
 msgstr "Hours (e.g. 8,12,18)"
+
+#: bitgnome/prefs.py
+msgid ""
+"Estas horas no las admite cron: no se programará ninguna copia, de ningún "
+"perfil, hasta que las corrijas."
+msgstr ""
+"cron will not accept these hours: no backup of any profile will be scheduled "
+"until you correct them."
 
 #: bitgnome/prefs.py
 msgid "Repetir cada"

@@ -950,6 +950,29 @@ class PreferencesWindow(_BASE):
         self.schedule_custom_error = Gtk.Label(xalign=0, wrap=True)
         self.schedule_custom_error.add_css_class('rw-wiz-sub')
         self.schedule_custom_error.set_visible(False)
+        if not _backend.cron_hour_field_is_valid(custom):
+            # Nothing asked whether the *stored* hours were usable - the
+            # validator was only ever called when the field is written - so
+            # hours cron refuses were shown as an ordinary schedule (#507).
+            # Measured: `crontab -T` answers «bad hour» for 'a,b,c', '25,30'
+            # and '*/0', and since crontab replaces the whole file, one such
+            # profile means nothing at all gets scheduled - for any profile.
+            #
+            # cron_hour_field_is_valid() and not custom_hours_are_valid():
+            # the second is this app's writing policy and refuses '8,8',
+            # '8-12' and '*', which cron accepts. Warning with it said «cron
+            # will not accept these hours» about hours cron accepts.
+            #
+            # Unlike #505's day, this needs no hand-edited config: the Qt
+            # dialog validates with tools.checkCronPattern(), which accepts
+            # '24' and '*/0'. Measured against the installed engine.
+            #
+            # The row is only visible in CUSTOM_HOUR mode, so a profile not
+            # using these hours is not warned about a value nothing reads.
+            self.schedule_custom_error.set_text(
+                _('Estas horas no las admite cron: no se programará ninguna '
+                  'copia, de ningún perfil, hasta que las corrijas.'))
+            self.schedule_custom_error.set_visible(True)
         self.schedule_custom_row.add_suffix(self.schedule_custom_error)
         group.add(self.schedule_custom_row)
 

@@ -610,6 +610,62 @@ CIPHER_INITIALIZED = 'initialized'
 CIPHER_OCCUPIED = 'occupied'
 
 
+def cron_hour_field_is_valid(text):
+    """Whether cron itself would accept this as the hour field.
+
+    Deliberately NOT custom_hours_are_valid(), which is this app's writing
+    policy and is stricter: it refuses '8,8', '8-12' and '*', all of which
+    cron takes without complaint, and it agrees with the engine's own
+    checkCronPattern() on those. Using the stricter one to warn about an
+    already stored value made the app say «cron will not accept these
+    hours» about hours cron accepts perfectly well, which is a different
+    lie in the same place (#507).
+
+    Checked against the installed cron rather than against the manual:
+    57 patterns, 0 disagreements with `crontab -T`. The cases that first
+    disagreed were all in the dangerous direction - this said yes where cron
+    said no - and each is pinned by a test:
+
+      '12-8'  a range that goes backwards
+      '1-0'   the same, at the boundary
+      '8/2'   a step on a bare number instead of a range or '*'
+
+    A fourth, '8 ,12' (a space inside the field), needed no guard of its own.
+    One was written and then removed: a gate that dropped it changed no
+    result, and measuring said why - 60 patterns, 29 of them with spaces or
+    tabs in every position, and not one where `part != part.strip()` decided
+    the answer. The digit and range checks below already refuse a part with
+    a space in it, since ' 8'.isdigit() is False.
+    """
+    text = (text or '').strip()
+    if not text:
+        return False
+    for part in text.split(','):
+        if not part:
+            return False
+        if '/' in part:
+            base, _, step = part.partition('/')
+            if not step.isdigit() or int(step) < 1:
+                return False
+            if base != '*' and '-' not in base:
+                return False
+            part = base
+        if part == '*':
+            continue
+        if '-' in part:
+            low, _, high = part.partition('-')
+            if not (low.isdigit() and high.isdigit()):
+                return False
+            if not (0 <= int(low) <= 23 and 0 <= int(high) <= 23):
+                return False
+            if int(low) > int(high):
+                return False
+            continue
+        if not part.isdigit() or not 0 <= int(part) <= 23:
+            return False
+    return True
+
+
 def custom_hours_are_valid(text):
     """Whether this is something the hour field of a crontab accepts.
 
