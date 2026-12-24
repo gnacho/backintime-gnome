@@ -164,6 +164,7 @@ CHECKS = [
     [sys.executable,
      'tests/test_a_source_that_is_a_symlink_is_copied_as_nothing.py'],
     [sys.executable, 'tests/test_nothing_to_back_up_is_not_protected.py'],
+    [sys.executable, 'tests/test_copying_nothing_says_why.py'],
     [sys.executable, 'tests/test_prefs_groups.py'],
     [sys.executable, 'tests/test_search_work.py'],
     [sys.executable, 'tests/test_search_limits.py'],
