@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.3.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 00:15+0100\n"
+"POT-Creation-Date: 2026-12-24 00:56+0100\n"
 "PO-Revision-Date: 2026-11-14 09:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: English\n"
@@ -730,6 +730,18 @@ msgid ""
 msgstr ""
 "The file is in the previous snapshot, but it cannot be opened, so there is "
 "no telling what changed."
+
+#: bitgnome/dialogs.py
+msgid "Anterior"
+msgstr "Previous"
+
+#: bitgnome/dialogs.py
+msgid "Actual"
+msgstr "Current"
+
+#: bitgnome/dialogs.py
+msgid "No se puede comparar línea a línea: el contenido es binario."
+msgstr "Cannot compare line by line: the content is binary."
 
 #: bitgnome/dialogs.py
 #, python-brace-format

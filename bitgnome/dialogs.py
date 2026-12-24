@@ -594,6 +594,19 @@ class DiffDialog(Adw.Window):
             if size > limit:
                 return 'too-big'
             try:
+                with open(p, 'rb') as f:
+                    head = f.read(8192)
+            except OSError:
+                return None
+            if b'\x00' in head:
+                # What grep and git do, and for the same reason: an
+                # extension is not evidence. A .txt can be binary and a
+                # .bin can be text, while a NUL byte in real text is
+                # essentially unheard of. Only the head is read, because a
+                # NUL thousands of lines in would still arrive before
+                # anybody could read that far.
+                return 'binary'
+            try:
                 with open(p, encoding='utf-8', errors='replace') as f:
                     return f.readlines()
             except OSError:
@@ -627,6 +640,44 @@ class DiffDialog(Adw.Window):
             buf.set_text(_('El archivo está en la instantánea anterior, pero '
                            'no se puede abrir, así que no se sabe qué ha '
                            'cambiado.'))
+            return
+
+        if 'binary' in (new_lines, old_lines):
+            # Last of the cascade on purpose, so the more specific answers
+            # win: a binary file with no previous snapshot is told it is
+            # the oldest point, and one that was not there before is told
+            # it is new. Both say more than "it is binary".
+            #
+            # Before difflib rather than after, and not only for the
+            # mojibake: 'binary' is a string, so handing it over would make
+            # difflib compare character by character against a list of
+            # lines.
+            #
+            # One sentence for the three shapes this takes - both sides
+            # binary, or either side binary against text - because naming
+            # which side it is would be three strings for a distinction
+            # that only shows up when a text file is replaced by a photo
+            # under the same name. The sizes are offered because they are
+            # the one honest thing left to say about the change (#493).
+            sizes = []
+            for label, path in ((_('Anterior'), old_path),
+                                (_('Actual'), new_path)):
+                try:
+                    sizes.append('{0}: {1}'.format(
+                        label, _backend.format_size(os.path.getsize(path))))
+                except (OSError, TypeError):
+                    # TypeError is for a path of None, which cannot happen
+                    # from here - the cascade above has already answered
+                    # for a missing previous snapshot - but a gate that
+                    # moved this block above the cascade raised it rather
+                    # than failing an assertion, and a size is never worth
+                    # a traceback.
+                    pass
+            body = _('No se puede comparar línea a línea: el contenido es '
+                     'binario.')
+            if sizes:
+                body += '\n\n' + '\n'.join(sizes)
+            buf.set_text(body)
             return
 
         diff = difflib.unified_diff(old_lines, new_lines,
