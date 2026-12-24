@@ -34,6 +34,25 @@ class EngineMessageTests(unittest.TestCase):
         self.assertIn('rsync', self.backend.engine_message(
             ('I', 'rsync: connection unexpectedly closed')))
 
+    def from_the_engine(self, kind, text):
+        """Written and read back by the engine, so the shape is its own."""
+        engine = _backend.snapshots.Snapshots(self.backend.cfg)
+        engine.busy = lambda: True      # or it clears the message first
+        engine.setTakeSnapshotMessage(kind, text)
+        return self.backend.engine_message(engine.takeSnapshotMessage())
+
+    def test_the_type_of_an_error_is_not_part_of_the_sentence(self):
+        self.assertEqual(self.from_the_engine(1, 'No queda sitio'),
+                         'No queda sitio')
+
+    def test_information_reads_the_same(self):
+        self.assertEqual(self.from_the_engine(0, 'No queda sitio'),
+                         'No queda sitio')
+
+    def test_a_number_that_belongs_to_the_sentence_stays(self):
+        self.assertEqual(self.from_the_engine(1, '1 archivo sin copiar'),
+                         '1 archivo sin copiar')
+
 
 class CopyResultTests(unittest.TestCase):
     def setUp(self):
