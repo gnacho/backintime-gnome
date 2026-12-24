@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.7.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 16:18+0100\n"
+"POT-Creation-Date: 2026-12-24 16:57+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1465,6 +1465,10 @@ msgid "archivo"
 msgstr ""
 
 #: bitgnome/prefs.py
+msgid "Ya no está en el disco: la copia no incluye esta ruta"
+msgstr ""
+
+#: bitgnome/prefs.py
 msgid "Quitar de la copia"
 msgstr ""
 
@@ -2806,6 +2810,29 @@ msgid ""
 "Última copia {last} · la programación debería haberla hecho ya · revisa la "
 "configuración"
 msgstr ""
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Falta una carpeta de la copia"
+msgid_plural "Faltan {count} carpetas de la copia"
+msgstr[0] ""
+msgstr[1] ""
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "{names} y {count} más"
+msgstr ""
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid ""
+"{names}\n"
+"ya no está en el disco, así que la copia no la incluye"
+msgid_plural ""
+"{names}\n"
+"ya no están en el disco, así que la copia no las incluye"
+msgstr[0] ""
+msgstr[1] ""
 
 #: bitgnome/window.py
 msgid "Todo protegido"

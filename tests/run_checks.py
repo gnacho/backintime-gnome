@@ -159,6 +159,8 @@ CHECKS = [
      'tests/test_the_two_cron_priority_switches_are_one_setting.py'],
     [sys.executable,
      'tests/test_the_name_check_lets_the_carriage_return_through.py'],
+    [sys.executable,
+     'tests/test_the_app_counts_folders_it_no_longer_backs_up.py'],
     [sys.executable, 'tests/test_prefs_groups.py'],
     [sys.executable, 'tests/test_search_work.py'],
     [sys.executable, 'tests/test_search_limits.py'],

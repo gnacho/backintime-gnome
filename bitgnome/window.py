@@ -258,6 +258,10 @@ class MainWindow(Adw.ApplicationWindow):
         self._failed_count = 0        # snapshots marked failed, counted
         self._failed_key = None       # for the list it was counted over
         self._failed_pending = None   # a count already on its way
+        self._missing_includes = None  # sources not on disk, None = not asked
+        self._missing_key = None      # for the list it was asked about
+        self._missing_pending = None  # an answer already on its way
+        self._missing_asked = 0.0     # when, so the answer can expire
         self._reload_token = 0        # the reload whose result may land
         self._disk_free = None        # last measured, refreshed off-thread
         self._disk_total = None
@@ -1483,6 +1487,13 @@ class MainWindow(Adw.ApplicationWindow):
         self._schedule_failed_count()
         failed_count = self._failed_count
         overdue = self._schedule_overdue() if count else None
+        # Asked off this thread, so the first paint has no answer yet and
+        # shows what it always showed. None is "not asked", [] is "asked,
+        # nothing missing": the two cannot collapse, or a profile whose
+        # folders are all there would warn for one frame.
+        self._schedule_missing_includes(includes if not includes_unreadable
+                                        else None)
+        missing = self._missing_includes or []
 
         problem = getattr(self.backend, 'destination_problem', None)
         if problem:
@@ -1517,6 +1528,34 @@ class MainWindow(Adw.ApplicationWindow):
                 _('Última copia {last} · la programación debería haberla '
                   'hecho ya · revisa la configuración').format(
                       last=self._last_copy_text()))
+            self.ring_check.set_from_icon_name('dialog-warning-symbolic')
+            self.ring_state = 'warn'
+        elif missing:
+            # Below the four above on purpose: each of those is a worse
+            # state, and an unreachable destination makes every source look
+            # fine or missing depending on nothing. This one is the quiet
+            # failure the folder count was hiding: measured, a profile with
+            # one of its three folders renamed away still read «Todo
+            # protegido» over «3 carpetas vigiladas» and a green ring, so
+            # the screen that exists to answer "am I covered" answered yes
+            # while the backup had silently narrowed (#527, the same lie as
+            # #417 with the count going the other way).
+            self.hero_title.set_text(ngettext(
+                'Falta una carpeta de la copia',
+                'Faltan {count} carpetas de la copia',
+                len(missing)).format(count=len(missing)))
+            # Named, not just counted: a profile with eight folders cannot
+            # act on a number, and this is the screen the user is on.
+            names = ' · '.join(missing[:2])
+            if len(missing) > 2:
+                names = _('{names} y {count} más').format(
+                    names=names, count=len(missing) - 2)
+            self.hero_sub.set_text(ngettext(
+                '{names}\nya no está en el disco, así que la copia no la '
+                'incluye',
+                '{names}\nya no están en el disco, así que la copia no las '
+                'incluye',
+                len(missing)).format(names=names))
             self.ring_check.set_from_icon_name('dialog-warning-symbolic')
             self.ring_state = 'warn'
         else:
@@ -1974,6 +2013,73 @@ class MainWindow(Adw.ApplicationWindow):
             return False
 
         Worker(work, done)
+
+    def _schedule_missing_includes(self, entries):
+        """Ask which sources are gone, off this thread.
+
+        One stat per entry, and the entries can be anywhere: a path on a
+        hung mount blocks until its timeout, which on the UI thread is the
+        whole window. #381 measured 41-85 us per stat over sshfs against
+        loopback with no latency at all, so the cheap-looking call is only
+        cheap on a local disk.
+
+        ``entries`` is None when the list could not be read, which is a
+        different warning that already has its own sentence: no claim is
+        made about folders nobody could list.
+        """
+        if entries is None:
+            self._missing_includes = None
+            self._missing_key = None
+            return
+        key = tuple(str(entry[0]) for entry in entries
+                    if isinstance(entry, (tuple, list)) and entry)
+        if key == self._missing_pending:
+            return
+        # Not cached on the key alone, which is the mistake this was
+        # written with first: the stored list does not change when a folder
+        # is renamed away, so keying on it meant the answer was computed
+        # once and never again - measured, the front page kept saying «3
+        # carpetas vigiladas · Todo protegido» after the folder was gone,
+        # which is the defect itself. What changes is the disk, so the
+        # answer expires. Five seconds, short enough that a folder removed
+        # while the window is open shows up on the next repaint, long
+        # enough to absorb the burst of repaints one event produces - the
+        # same reasoning as the 300 s window in _check_retention, with a
+        # cheaper question behind it.
+        import time
+        now = time.time()
+        if key == self._missing_key and now - self._missing_asked < 5:
+            return
+        self._missing_asked = now
+        self._missing_pending = key
+        backend = self.backend
+
+        # Not called work() like its neighbours: several test files capture
+        # every Worker the page starts and read jobs[0] as the failed
+        # count, which held only while that was the single worker. A name
+        # lets them tell the two apart without running the job, and
+        # running it is not free there - CountingSid counts how many times
+        # the page asks (#381).
+        def look_for_missing():
+            return backend.missing_includes(entries)
+
+        def done(result, error):
+            if self._missing_pending == key:
+                self._missing_pending = None
+            if error or result is None:
+                # Not [] on failure: that would be the claim "every folder
+                # is there", made from a question that was never answered.
+                return False
+            changed = result != self._missing_includes
+            self._missing_includes = result
+            self._missing_key = key
+            # Same guard as the failed count (#377): _update_hero calls
+            # back into here, the key matches, and the walk stops.
+            if changed:
+                self._update_hero()
+            return False
+
+        Worker(look_for_missing, done)
 
     def _crumb_parts(self):
         """[(label, rel)] for the include root we are under, if any."""

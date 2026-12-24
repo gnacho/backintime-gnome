@@ -234,7 +234,12 @@ class MainThreadWorkTests(unittest.TestCase):
             self.window._update_hero()
         finally:
             os.path.isfile = real_isfile
-        return calls, CapturedWorker.jobs
+        # Only the count, which is what this file is about. The page asks
+        # a thread more than one question since #527, and the other job is
+        # named so it can be left out without being run - running it would
+        # add to the very stat count measured here.
+        return calls, [job for job in CapturedWorker.jobs
+                       if job[0].__name__ != 'look_for_missing']
 
     def test_a_refresh_does_not_stat_once_per_snapshot(self):
         few, _jobs = self._stat_calls_during_a_refresh(10)

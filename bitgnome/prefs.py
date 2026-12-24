@@ -1480,10 +1480,23 @@ class PreferencesWindow(_BASE):
             row.add_css_class('warning')
             self.include_group.add(row)
             self._include_rows.append(row)
+        # One stat per entry, here rather than in a worker: this page is
+        # built when it is opened and the list is short, while the front
+        # page repaints on every reload and had to go off-thread (#527).
+        gone = set(_backend.Backend.missing_includes(entries))
         for path, ftype in entries:
             row = Adw.ActionRow(
                 title=path,
                 subtitle=_('carpeta') if ftype == 0 else _('archivo'))
+            if path in gone:
+                # The row said «carpeta» over a folder that is not there,
+                # exactly like the ones that are, so the page the user
+                # opens to check what is being copied confirmed something
+                # untrue. A dangling symlink is not in this set: measured,
+                # rsync copies it.
+                row.set_subtitle(_('Ya no está en el disco: la copia no '
+                                   'incluye esta ruta'))
+                row.add_css_class('warning')
             rm = Gtk.Button(icon_name='user-trash-symbolic',
                             valign=Gtk.Align.CENTER, has_frame=False,
                             tooltip_text=_('Quitar de la copia'))
