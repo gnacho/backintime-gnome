@@ -262,6 +262,7 @@ class MainWindow(Adw.ApplicationWindow):
         self._missing_key = None      # for the list it was asked about
         self._missing_pending = None  # an answer already on its way
         self._missing_asked = 0.0     # when, so the answer can expire
+        self._linked_includes = None  # sources that are links, None = unasked
         self._reload_token = 0        # the reload whose result may land
         self._disk_free = None        # last measured, refreshed off-thread
         self._disk_total = None
@@ -1494,6 +1495,11 @@ class MainWindow(Adw.ApplicationWindow):
         self._schedule_missing_includes(includes if not includes_unreadable
                                         else None)
         missing = self._missing_includes or []
+        # A link is not missing - #527 keeps links out of that set because
+        # rsync does copy dangling ones - so this is a second, different
+        # claim about the same rows, asked in the same worker.
+        linked = [path for path in (self._linked_includes or [])
+                  if path not in missing]
 
         problem = getattr(self.backend, 'destination_problem', None)
         if problem:
@@ -1556,6 +1562,30 @@ class MainWindow(Adw.ApplicationWindow):
                 '{names}\nya no están en el disco, así que la copia no las '
                 'incluye',
                 len(missing)).format(names=names))
+            self.ring_check.set_from_icon_name('dialog-warning-symbolic')
+            self.ring_state = 'warn'
+        elif linked:
+            # Below the missing folders because a folder that is not there
+            # cannot be copied at all, while this one has data that could
+            # be: measured with the engine's own recipe, a linked folder
+            # leaves nothing in the destination - not even the link - and
+            # a linked file leaves the link without the bytes. Either way
+            # the user's data is not in the backup while this screen used
+            # to say «Todo protegido» (#530).
+            self.hero_title.set_text(ngettext(
+                'El contenido de un enlace no se copia',
+                'El contenido de {count} enlaces no se copia',
+                len(linked)).format(count=len(linked)))
+            names = ' · '.join(linked[:2])
+            if len(linked) > 2:
+                names = _('{names} y {count} más').format(
+                    names=names, count=len(linked) - 2)
+            # Says what to do about it, because unlike a renamed folder
+            # this one is fixed by a setting that is already in the app.
+            self.hero_sub.set_text(_(
+                '{names}\nactiva «Copiar enlaces simbólicos como archivos» '
+                'en Preferencias para incluir lo que hay dentro').format(
+                    names=names))
             self.ring_check.set_from_icon_name('dialog-warning-symbolic')
             self.ring_state = 'warn'
         else:
@@ -2029,6 +2059,7 @@ class MainWindow(Adw.ApplicationWindow):
         """
         if entries is None:
             self._missing_includes = None
+            self._linked_includes = None
             self._missing_key = None
             return
         key = tuple(str(entry[0]) for entry in entries
@@ -2061,7 +2092,11 @@ class MainWindow(Adw.ApplicationWindow):
         # running it is not free there - CountingSid counts how many times
         # the page asks (#381).
         def look_for_missing():
-            return backend.missing_includes(entries)
+            # Both questions in one pass: each is a stat per entry and the
+            # expensive part is reaching the filesystem at all, not which
+            # call is made once there (#381).
+            return (backend.missing_includes(entries),
+                    backend.linked_includes(entries))
 
         def done(result, error):
             if self._missing_pending == key:
@@ -2070,8 +2105,11 @@ class MainWindow(Adw.ApplicationWindow):
                 # Not [] on failure: that would be the claim "every folder
                 # is there", made from a question that was never answered.
                 return False
-            changed = result != self._missing_includes
+            result, linked = result
+            changed = (result != self._missing_includes
+                       or linked != self._linked_includes)
             self._missing_includes = result
+            self._linked_includes = linked
             self._missing_key = key
             # Same guard as the failed count (#377): _update_hero calls
             # back into here, the key matches, and the walk stops.

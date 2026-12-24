@@ -161,6 +161,8 @@ CHECKS = [
      'tests/test_the_name_check_lets_the_carriage_return_through.py'],
     [sys.executable,
      'tests/test_the_app_counts_folders_it_no_longer_backs_up.py'],
+    [sys.executable,
+     'tests/test_a_source_that_is_a_symlink_is_copied_as_nothing.py'],
     [sys.executable, 'tests/test_prefs_groups.py'],
     [sys.executable, 'tests/test_search_work.py'],
     [sys.executable, 'tests/test_search_limits.py'],
