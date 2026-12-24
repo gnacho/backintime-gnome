@@ -700,6 +700,10 @@ class PreferencesWindow(_BASE):
         # which runs after this row, because the mode is one of them.
         self._schedule_unreadable = {}
         self._schedule_marked = []
+        #: Rows whose base note is a warning in its own right, rather than
+        #: neutral text, so _mark_schedule() keeps the style when the
+        #: settings themselves read fine (#503).
+        self._schedule_warned = set()
         modes = self._schedule_modes()
         # Every mode named through the backend rather than read off itself.
         # 1.5.5 has a bitbase module with no ScheduleMode in it, so
@@ -933,8 +937,6 @@ class PreferencesWindow(_BASE):
         except Exception:  # noqa: BLE001
             period = 1
             self._schedule_unreadable['period'] = True
-        self._schedule_marked.append(
-            (self.schedule_repeat_row, ('period', 'unit'), ''))
         self.schedule_period_spin = Gtk.SpinButton(
             adjustment=Gtk.Adjustment(value=max(period, 1), lower=1,
                                       upper=9999, step_increment=1),
@@ -944,8 +946,8 @@ class PreferencesWindow(_BASE):
         self.schedule_period_spin.connect(
             'value-changed', self._save_schedule_period)
         self._repeat_units = [10, 20, 30, 40]
-        self.schedule_unit_combo = Gtk.DropDown.new_from_strings(
-            [_('horas'), _('días'), _('semanas'), _('meses')])
+        repeat_labels = [_('horas'), _('días'), _('semanas'), _('meses')]
+        repeat_note = ''
         try:
             unit = cfg.scheduleRepeatedUnit()
             unit = int(getattr(unit, 'value', unit))
@@ -955,9 +957,47 @@ class PreferencesWindow(_BASE):
             # storing anything else.
             unit = 20
             self._schedule_unreadable['unit'] = True
+        if unit not in self._repeat_units:
+            # The combo offered hours, days, weeks and months and fell back
+            # to index 1 for anything else, so a profile repeating every N
+            # years was shown as "every N days" with nothing on screen
+            # saying otherwise - over a profile that takes no backups at
+            # all, because the engine's crossed_at_least_units() raises
+            # RuntimeError for TimeUnit.YEAR instead of answering. Measured
+            # against the installed engine (#503). The stored unit is kept
+            # as an entry of its own, the same way the retention dropdown
+            # does it, so nothing is rewritten unless the user picks
+            # another one on purpose.
+            #
+            # A unit that is not a TimeUnit at all does not come through
+            # here: the engine's reader raises ValueError for 55, 0 or
+            # 'dias' and the except above already marks the row unreadable.
+            self._repeat_units = self._repeat_units + [unit]
+            repeat_labels = repeat_labels + [
+                _backend.retention_unit_label(unit)]
+            # As the row's base note, not through set_subtitle():
+            # _mark_schedule() runs afterwards and rewrites the subtitle from
+            # base + "could not be read", and the unit here *was* read
+            # perfectly well, so a direct set_subtitle() would be wiped along
+            # with the warning class the moment that ran (#426 built this
+            # mechanism for exactly that reason).
+            # Not «repite cada {unit}»: the labels are plurals, so that read
+            # «repite cada años».
+            repeat_note = _(
+                'Este perfil usa {unit} como unidad de repetición y el motor '
+                'no sabe programar copias con ella: no se hará ninguna copia '
+                'hasta que elijas horas, días, semanas o meses.').format(
+                    unit=_backend.retention_unit_label(unit))
+            # The base notes were neutral text until now, so _mark_schedule()
+            # cleared the warning class whenever the settings read fine. This
+            # one is a warning on a row that read fine, which is a state that
+            # did not exist before.
+            self._schedule_warned.add(self.schedule_repeat_row)
+        self._schedule_marked.append(
+            (self.schedule_repeat_row, ('period', 'unit'), repeat_note))
+        self.schedule_unit_combo = Gtk.DropDown.new_from_strings(repeat_labels)
         self.schedule_unit_combo.set_selected(
-            self._repeat_units.index(unit) if unit in self._repeat_units
-            else 1)
+            self._repeat_units.index(unit))
         self.schedule_unit_combo.set_valign(Gtk.Align.CENTER)
         ui.a11y(self.schedule_unit_combo, _('Unidad de repetición'))
         self.schedule_unit_combo.connect(
@@ -982,7 +1022,7 @@ class PreferencesWindow(_BASE):
             said = _('No se pudo leer esta opción: lo que se muestra aquí '
                      'no es tu configuración') if bad else ''
             row.set_subtitle(' '.join(part for part in (base, said) if part))
-            if bad:
+            if bad or row in self._schedule_warned:
                 row.add_css_class('warning')
             else:
                 row.remove_css_class('warning')
@@ -1047,10 +1087,33 @@ class PreferencesWindow(_BASE):
         self._repaired('period')
 
     def _save_schedule_unit(self, *_args):
-        self.cfg.setScheduleRepeatedUnit(
-            self._repeat_units[self.schedule_unit_combo.get_selected()])
+        chosen = self._repeat_units[self.schedule_unit_combo.get_selected()]
+        self.cfg.setScheduleRepeatedUnit(chosen)
         self._save()
         self._repaired('unit')
+        self._clear_repeat_note(chosen)
+
+    def _clear_repeat_note(self, chosen):
+        """Drop the unsupported-unit warning once a supported one is picked.
+
+        Without this the note outlived the problem: _repaired() only clears
+        notes that came from a value the core could not read, and this one
+        comes from a value it read perfectly well (#503).
+
+        The unsupported entry stays in the dropdown, the same as in the
+        retention row. Taking it out would renumber the list the handlers
+        index into, and leaving it costs nothing: it is the only honest way
+        to show what a profile still stores.
+        """
+        if chosen not in (10, 20, 30, 40):
+            return
+        if self.schedule_repeat_row not in self._schedule_warned:
+            return
+        self._schedule_warned.discard(self.schedule_repeat_row)
+        self._schedule_marked = [
+            (row, keys, '' if row is self.schedule_repeat_row else base)
+            for row, keys, base in self._schedule_marked]
+        self._mark_schedule()
 
     def _schedule_modes(self):
         """Every schedule mode the loaded core knows about."""
