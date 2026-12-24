@@ -139,6 +139,7 @@ CHECKS = [
     [sys.executable, 'tests/test_preferences_keeps_what_you_type.py'],
     [sys.executable, 'tests/test_the_internal_diff_names_binary_files.py'],
     [sys.executable, 'tests/test_the_wizard_does_not_offer_the_whole_home.py'],
+    [sys.executable, 'tests/test_the_ssh_probe_does_not_need_a_posix_login_shell.py'],
     [sys.executable, 'tests/test_prefs_groups.py'],
     [sys.executable, 'tests/test_search_work.py'],
     [sys.executable, 'tests/test_search_limits.py'],
