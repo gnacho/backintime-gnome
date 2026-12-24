@@ -717,6 +717,7 @@ class SettingsSheet(Adw.Window):
             spin = Gtk.SpinButton(adjustment=Gtk.Adjustment(
                 value=value, lower=0, upper=3650, step_increment=1),
                 valign=Gtk.Align.CENTER, width_chars=5)
+            ui.keep_number_when_emptied(spin)
             spins[key] = spin
             box.append(ui.row(title, unit, spin))
 

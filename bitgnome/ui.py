@@ -34,6 +34,55 @@ def a11y(widget, label):
         pass
 
 
+def keep_number_when_emptied(spin):
+    """A number field that is left blank keeps the value it had.
+
+    Clearing a spin button and clicking away wrote a value nobody chose, and
+    it reached the config file. Measured in Preferences, emptying each field
+    and letting GTK do its implicit update:
+
+        Excluir archivos mayores de      antes=   500  vacio->     1
+        Conservar una al mes durante     antes=    24  vacio->     0
+        Puerto                           antes=    22  vacio->     1
+
+    Seven of the eleven fields moved, and the config file moved with them:
+    smartRemove went from (False, 2, 7, 4, 24) to (False, 2, 7, 4, 0). The
+    way in is not typing letters into a number field, it is clearing it in
+    order to type a different number and losing the focus first (#501).
+
+    Three other fixes were measured and rejected before this one:
+
+      - set_update_policy(IF_VALID) rescues 'abc', '  ', '12abc' and '-5'
+        but not '', which GTK parses as a valid zero, and it also stops
+        clamping so 999999 no longer becomes the maximum.
+      - Refusing the text from the `input` signal has no effect on the
+        empty case at all.
+      - Remembering what was typed does not work either: by the time
+        `value-changed` runs, GTK has already rewritten the text to '0', so
+        an emptied field and a deliberate zero are the same event.
+
+    `leave` is the one place where the distinction still exists, measured:
+
+        leave          texto=''     valor=24
+        value-changed  texto='0'    valor=0
+
+    A deliberate zero is still accepted - it arrives as the text '0', not as
+    an empty field - so this refuses nothing the user actually asked for.
+    """
+    def on_leave(_controller):
+        if spin.get_text().strip():
+            return
+        # Writing the text, not the value. set_value() with the same number
+        # was measured to work just as well - GTK repaints the entry from
+        # the value either way - but the text is what GTK is about to parse,
+        # so putting it back is the smaller statement about why this works.
+        spin.set_text(str(spin.get_value_as_int()))
+
+    controller = Gtk.EventControllerFocus()
+    controller.connect('leave', on_leave)
+    spin.add_controller(controller)
+
+
 MONTHS = [_('enero'), _('febrero'), _('marzo'), _('abril'), _('mayo'),
           _('junio'), _('julio'), _('agosto'), _('septiembre'), _('octubre'),
           _('noviembre'), _('diciembre')]
