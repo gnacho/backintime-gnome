@@ -37,8 +37,42 @@ SCHEDULE_CONST = {'hour': 'HOUR', 'day': 'DAY', 'week': 'WEEK',
 _UNREAD = object()
 
 
+def _is_home(path):
+    """Whether this path is the home directory itself, however it is written.
+
+    realpath on both sides because the trailing slash is the common case
+    ("$HOME/" is what user-dirs.dirs holds here) and a symlinked home is
+    not unheard of. Comparing the strings would miss both.
+    """
+    try:
+        return (os.path.realpath(path)
+                == os.path.realpath(os.path.expanduser('~')))
+    except OSError:
+        return False
+
+
 def candidate_dirs():
-    """(label, path) for the user's standard folders, without duplicates."""
+    """(label, path) for the user's standard folders, without duplicates.
+
+    The home itself is not one of them, even when XDG says it is. Measured
+    on a machine whose ~/.config/user-dirs.dirs holds
+    XDG_DESKTOP_DIR="$HOME/", which is legal and is what tends to happen
+    where there is no desktop-icons folder:
+
+        casilla 'Documentos'   -> '/home/nacho/Documentos'
+        casilla 'nacho'        -> '/home/nacho'      <-- el home entero
+        casilla 'Descargas'    -> '/home/nacho/Descargas'
+
+    The label comes from basename(), so the row read «nacho» and looked
+    like one more folder while selecting 2.453.978 files and 1.122 GiB -
+    caches, Steam, Flatpak data, VM images and build trees included -
+    against the 390 GiB of Documentos. It also made the other five boxes
+    redundant, since every one of them lives inside it (#495).
+
+    Dropping it rather than relabelling it: "everything" is not one of the
+    standard folders this list is for, and «Añadir…» still allows it
+    deliberately, so nothing is lost but the trap.
+    """
     wanted = [
         GLib.UserDirectory.DIRECTORY_DOCUMENTS,
         GLib.UserDirectory.DIRECTORY_PICTURES,
@@ -51,6 +85,12 @@ def candidate_dirs():
     for kind in wanted:
         path = GLib.get_user_special_dir(kind)
         if not path or not os.path.isdir(path) or path in seen:
+            continue
+        if _is_home(path):
+            # Still recorded as seen, so a second XDG entry pointing at
+            # the home (XDG_PUBLICSHARE_DIR="$HOME/" here) does not get a
+            # second chance at being offered.
+            seen.add(path)
             continue
         seen.add(path)
         out.append((os.path.basename(path.rstrip('/')) or path, path))
