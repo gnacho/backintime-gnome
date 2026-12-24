@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.3.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 13:30+0100\n"
+"POT-Creation-Date: 2026-12-24 13:54+0100\n"
 "PO-Revision-Date: 2026-11-14 09:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: English\n"
@@ -1435,6 +1435,17 @@ msgstr "Sunday"
 #: bitgnome/prefs.py
 msgid "Día del mes"
 msgstr "Day of the month"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid ""
+"Este perfil tiene guardado el día {day} del mes, que cron no admite: no se "
+"programará ninguna copia, de ningún perfil, hasta que elijas un día del 1 al "
+"28."
+msgstr ""
+"This profile has day {day} of the month stored, which cron will not accept: "
+"no backup of any profile will be scheduled until you choose a day from 1 to "
+"28."
 
 #: bitgnome/prefs.py
 msgid "Horas (ej. 8,12,18)"

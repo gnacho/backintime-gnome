@@ -903,7 +903,30 @@ class PreferencesWindow(_BASE):
         except Exception:  # noqa: BLE001
             day = 1
             self._schedule_unreadable['day'] = True
-        self._schedule_marked.append((self.schedule_day_row, ('day',), ''))
+        day_note = ''
+        if day < 1 or day > 28:
+            # The spin went to min(max(day, 1), 28) and said nothing, so a
+            # profile storing day 99 was shown as an ordinary «28». Measured
+            # end to end (#505): the engine writes the stored number straight
+            # into the crontab, `0 3 99 * * ...`, and cron rejects it -
+            # `crontab -T` answers «bad day-of-month». Since crontab replaces
+            # the whole file, that costs *every* profile its schedule, not
+            # just this one, while the window reports a working monthly
+            # backup.
+            #
+            # The range is deliberately not widened to fit the stored value,
+            # which is what #503 does for the repeat unit: there the extra
+            # entry is inert, here it would let the user pick another
+            # unschedulable day on purpose. The spin keeps showing what it
+            # would store and the note says what is stored instead.
+            day_note = _(
+                'Este perfil tiene guardado el día {day} del mes, que cron '
+                'no admite: no se programará ninguna copia, de ningún '
+                'perfil, hasta que elijas un día del 1 al 28.').format(
+                    day=day)
+            self._schedule_warned.add(self.schedule_day_row)
+        self._schedule_marked.append(
+            (self.schedule_day_row, ('day',), day_note))
         self.schedule_day_spin = Gtk.SpinButton(
             adjustment=Gtk.Adjustment(value=min(max(day, 1), 28), lower=1,
                                       upper=28, step_increment=1),
@@ -1059,6 +1082,10 @@ class PreferencesWindow(_BASE):
         self.cfg.setScheduleDay(self.schedule_day_spin.get_value_as_int())
         self._save()
         self._repaired('day')
+        # Whatever the spin stores is inside 1..28, so the warning has
+        # nothing left to describe. Unconditional, unlike the repeat unit's:
+        # that one has entries that remain unschedulable after a write.
+        self._drop_schedule_warning(self.schedule_day_row)
 
     def _save_custom_hours(self, *_args):
         text = self.schedule_custom_row.get_text().strip()
@@ -1107,12 +1134,22 @@ class PreferencesWindow(_BASE):
         """
         if chosen not in (10, 20, 30, 40):
             return
-        if self.schedule_repeat_row not in self._schedule_warned:
+        self._drop_schedule_warning(self.schedule_repeat_row)
+
+    def _drop_schedule_warning(self, row):
+        """Withdraw a row's own warning once its stored value is usable.
+
+        Shared by the repeat unit (#503) and the day of the month (#505),
+        which need the same two steps and got them wrong in the same way:
+        _repaired() only clears notes that came from a value the core could
+        not read, and both of these come from values it read perfectly well.
+        """
+        if row not in self._schedule_warned:
             return
-        self._schedule_warned.discard(self.schedule_repeat_row)
+        self._schedule_warned.discard(row)
         self._schedule_marked = [
-            (row, keys, '' if row is self.schedule_repeat_row else base)
-            for row, keys, base in self._schedule_marked]
+            (r, keys, '' if r is row else base)
+            for r, keys, base in self._schedule_marked]
         self._mark_schedule()
 
     def _schedule_modes(self):
