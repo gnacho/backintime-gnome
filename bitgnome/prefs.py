@@ -197,7 +197,17 @@ class PreferencesWindow(_BASE):
         return False
 
     # ------------------------------------------------------------- helpers
-    def _switch_row(self, group, title, subtitle, get, set_):
+    def _switch_row(self, group, title, subtitle, get, set_, warn=False,
+                    on_written=None, register=None):
+        """A settings switch.
+
+        ``warn`` marks the row when the caller already knows something is
+        wrong with the option itself. ``on_written`` runs after a
+        successful write and ``register`` receives this row's own
+        resynchronise function, which is how the two cron priority rows
+        stop contradicting each other on an engine that stores them as one
+        flag (#516).
+        """
         unreadable = False
         try:
             value = bool(get())
@@ -211,6 +221,8 @@ class PreferencesWindow(_BASE):
             value = False
             unreadable = True
         row = Adw.ActionRow(title=title, subtitle=subtitle)
+        if warn:
+            row.add_css_class('warning')
         if unreadable:
             row.set_subtitle(_('No se pudo leer esta opción: lo que se '
                                'muestra aquí no es tu configuración'))
@@ -250,8 +262,29 @@ class PreferencesWindow(_BASE):
                 # The value on screen is the stored one now, so the
                 # warning would be the stale claim this time.
                 row.set_subtitle(subtitle or '')
-                row.remove_css_class('warning')
+                if not warn:
+                    row.remove_css_class('warning')
+            if on_written is not None:
+                on_written()
 
+        def resync():
+            """Show what is stored now, without writing it back.
+
+            ``applied`` is moved first on purpose: set_active() emits the
+            notify this row listens to, and a handler that wrote again
+            would send two rows that share one flag into a volley.
+            """
+            try:
+                now = bool(get())
+            except Exception:  # noqa: BLE001
+                # The row that could not be read already says so, and
+                # guessing here would move a switch nobody touched.
+                return
+            applied[0] = now
+            sw.set_active(now)
+
+        if register is not None:
+            register(resync)
         sw.connect('notify::active', on_toggle)
         row.add_suffix(sw)
         row.set_activatable_widget(sw)
@@ -1912,12 +1945,31 @@ class PreferencesWindow(_BASE):
         self._add_if_filled(page, notif)
 
         perf = Adw.PreferencesGroup(title=_('Rendimiento'))
+        # Measured on 2.0.0-rc2: both readers and the nice setter answer
+        # p.ionice_on_cron, so snapshots.cron.nice is never read or
+        # written and the cron line prefixes both commands from the one
+        # remaining flag. Turning either switch on turned both on while the
+        # other row went on saying "off" - until it was reopened, when a
+        # setting nobody had touched appeared enabled (#516).
+        merged = self.backend.engine_merges_cron_priorities()
+        together = _(' Este motor aplica las dos juntas: al cambiar una '
+                     'cambia la otra.') if merged else ''
+        resyncs = []
+
+        def both_rows(*_args):
+            for resync in list(resyncs):
+                resync()
+
         self._maybe_switch(perf, _('Ejecutar cron con nice -n19'),
-                           _('Menor prioridad de CPU'),
-                           'niceOnCron', 'setNiceOnCron')
+                           _('Menor prioridad de CPU') + together,
+                           'niceOnCron', 'setNiceOnCron', warn=merged,
+                           on_written=both_rows if merged else None,
+                           register=resyncs.append if merged else None)
         self._maybe_switch(perf, _('Ejecutar cron con ionice -c2 -n7'),
-                           _('Menor prioridad de E/S'),
-                           'ioniceOnCron', 'setIoniceOnCron')
+                           _('Menor prioridad de E/S') + together,
+                           'ioniceOnCron', 'setIoniceOnCron', warn=merged,
+                           on_written=both_rows if merged else None,
+                           register=resyncs.append if merged else None)
         self._add_if_filled(page, perf)
 
         rest = Adw.PreferencesGroup(title=_('Restauración y archivos'))
@@ -1939,13 +1991,15 @@ class PreferencesWindow(_BASE):
         self._add_if_filled(page, rest)
         return page
 
-    def _maybe_switch(self, group, title, subtitle, getter, setter):
+    def _maybe_switch(self, group, title, subtitle, getter, setter,
+                      warn=False, on_written=None, register=None):
         """Add a switch row only if the Config version has this option."""
         get = getattr(self.cfg, getter, None)
         set_ = getattr(self.cfg, setter, None)
         if not callable(get) or not callable(set_):
             return False
-        self._switch_row(group, title, subtitle, get, set_)
+        self._switch_row(group, title, subtitle, get, set_, warn=warn,
+                         on_written=on_written, register=register)
         self._group_rows[group] = self._group_rows.get(group, 0) + 1
         return True
 
