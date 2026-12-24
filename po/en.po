@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.3.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 14:09+0100\n"
+"POT-Creation-Date: 2026-12-24 14:28+0100\n"
 "PO-Revision-Date: 2026-11-14 09:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: English\n"
@@ -1431,6 +1431,17 @@ msgstr "Saturday"
 #: bitgnome/prefs.py bitgnome/ui.py
 msgid "domingo"
 msgstr "Sunday"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid ""
+"Este perfil tiene guardado el día de la semana {weekday}, que cron no "
+"admite: no se programará ninguna copia, de ningún perfil, hasta que elijas "
+"un día de la lista."
+msgstr ""
+"This profile has weekday {weekday} stored, which cron will not accept: no "
+"backup of any profile will be scheduled until you choose a day from the "
+"list."
 
 #: bitgnome/prefs.py
 msgid "Día del mes"

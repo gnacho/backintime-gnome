@@ -144,6 +144,7 @@ CHECKS = [
     [sys.executable, 'tests/test_a_year_repeat_is_not_shown_as_a_day_repeat.py'],
     [sys.executable, 'tests/test_an_impossible_day_of_month_is_not_shown_as_day_28.py'],
     [sys.executable, 'tests/test_stored_custom_hours_cron_rejects_are_not_silent.py'],
+    [sys.executable, 'tests/test_the_weekday_row_tells_two_untruths.py'],
     [sys.executable, 'tests/test_prefs_groups.py'],
     [sys.executable, 'tests/test_search_work.py'],
     [sys.executable, 'tests/test_search_limits.py'],
