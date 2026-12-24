@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.7.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 16:57+0100\n"
+"POT-Creation-Date: 2026-12-24 17:57+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1469,6 +1469,14 @@ msgid "Ya no está en el disco: la copia no incluye esta ruta"
 msgstr ""
 
 #: bitgnome/prefs.py
+msgid "Es un enlace: la copia no guarda nada de esta carpeta"
+msgstr ""
+
+#: bitgnome/prefs.py
+msgid "Es un enlace: la copia guarda el enlace, no el archivo al que apunta"
+msgstr ""
+
+#: bitgnome/prefs.py
 msgid "Quitar de la copia"
 msgstr ""
 
@@ -2833,6 +2841,21 @@ msgid_plural ""
 "ya no están en el disco, así que la copia no las incluye"
 msgstr[0] ""
 msgstr[1] ""
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "El contenido de un enlace no se copia"
+msgid_plural "El contenido de {count} enlaces no se copia"
+msgstr[0] ""
+msgstr[1] ""
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid ""
+"{names}\n"
+"activa «Copiar enlaces simbólicos como archivos» en Preferencias para "
+"incluir lo que hay dentro"
+msgstr ""
 
 #: bitgnome/window.py
 msgid "Todo protegido"

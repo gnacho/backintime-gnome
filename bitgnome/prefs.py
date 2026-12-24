@@ -1484,6 +1484,10 @@ class PreferencesWindow(_BASE):
         # built when it is opened and the list is short, while the front
         # page repaints on every reload and had to go off-thread (#527).
         gone = set(_backend.Backend.missing_includes(entries))
+        # On the instance, not the module: this one has to read the
+        # engine's symlink setting, so unlike missing_includes() it cannot
+        # be a static call.
+        linked = set(self.backend.linked_includes(entries) or ())
         for path, ftype in entries:
             row = Adw.ActionRow(
                 title=path,
@@ -1496,6 +1500,19 @@ class PreferencesWindow(_BASE):
                 # rsync copies it.
                 row.set_subtitle(_('Ya no está en el disco: la copia no '
                                    'incluye esta ruta'))
+                row.add_css_class('warning')
+            elif path in linked:
+                # Two sentences because rsync does two different things,
+                # measured: a link declared as a folder leaves nothing in
+                # the destination at all, while one declared as a file
+                # leaves the link without the bytes behind it. Neither
+                # puts the user's data in the backup, and saying the wrong
+                # one of the two would be inventing detail.
+                row.set_subtitle(
+                    _('Es un enlace: la copia no guarda nada de esta '
+                      'carpeta') if ftype == 0 else
+                    _('Es un enlace: la copia guarda el enlace, no el '
+                      'archivo al que apunta'))
                 row.add_css_class('warning')
             rm = Gtk.Button(icon_name='user-trash-symbolic',
                             valign=Gtk.Align.CENTER, has_frame=False,

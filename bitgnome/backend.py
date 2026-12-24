@@ -1985,6 +1985,70 @@ class Backend:
                 missing.append(path)
         return missing
 
+    def copy_links_setting(self):
+        """Whether the engine follows links, or ``None`` when unreadable.
+
+        The one place that reads this engine boolean. ``Konfig.to_bool``
+        is a dictionary lookup, so an unreadable value raises (#430), and
+        the two callers want different things from that failure: the
+        backup refuses to run with a sentence for the user, while the
+        warning in #530 says nothing at all rather than guess. Both need
+        the same question asked the same way, and the inventory in
+        ``test_copy_links_unreadable.py`` keeps it to one reader.
+        """
+        try:
+            return bool(self.cfg.copyLinks())
+        except Exception as problem:          # noqa: BLE001
+            logger.debug(f'Could not read the symlink setting: {problem}')
+            return None
+
+    def linked_includes(self, entries):
+        """The stored sources that are links whose contents are not copied.
+
+        ``entries`` is ``Config.include()``, ``(path, ftype)``. Returns the
+        paths, in the stored order. ``None`` means the question could not
+        be answered, which is not the same as "none of them".
+
+        Measured with the engine's own recipe - it copies from ``/`` with
+        ``--include``/``--exclude`` and passes ``--links`` unless
+        ``copyLinks()`` is on, which defaults to false::
+
+            == como ftype 0 (carpeta), con --links
+               Documentos  rc=0  >>> NADA, ni el enlace, 0 bytes
+            == como ftype 1 (archivo), con --links
+               real.txt     rc=0  FICHERO de 10 bytes
+               factura.pdf  rc=0  ENLACE -> ~/datos/factura.pdf
+               colgante     rc=0  ENLACE -> ~/datos/no-existe
+            == y con --copy-links
+               factura.pdf  rc=0  FICHERO de 20 bytes
+
+        A folder declared as a folder leaves nothing at all behind: the
+        include is ``/path/`` plus ``/path/**`` and a symlink matches
+        neither, so it falls through to ``--exclude=*``. Declared as a
+        file it matches ``--include=/path`` and the link is copied, which
+        still leaves the user's bytes out of the backup.
+
+        So the question is only worth asking while ``copyLinks()`` is off:
+        with it on the contents are copied and there is nothing to say.
+        """
+        follows = self.copy_links_setting()
+        if follows is None:
+            # The same unreadable setting that #430 refuses the backup
+            # over. Saying "no links here" from a question that failed is
+            # the claim this file keeps getting wrong (#415, #417, #527).
+            return None
+        if follows:
+            return []
+        linked = []
+        for entry in entries or ():
+            try:
+                path = entry[0]
+            except (TypeError, IndexError):
+                continue
+            if os.path.islink(path):
+                linked.append(path)
+        return linked
+
     def engine_merges_cron_priorities(self, profile_id=None):
         """True when this engine's two cron priority flags are one flag.
 
@@ -3517,9 +3581,8 @@ class Backend:
         Returns ``(ok, error_message)``.
         """
         sink = _ErrorSink()
-        try:
-            copy_links = bool(self.cfg.copyLinks())
-        except Exception as exc:              # noqa: BLE001
+        copy_links = self.copy_links_setting()
+        if copy_links is None:
             # Read before the engine call and not inside its `try`, which
             # used to cover two different failures: the destination could
             # not be prepared, and the arguments to ask for it could not
@@ -3527,7 +3590,6 @@ class Backend:
             # unreadable value raises KeyError and `str()` of it is the
             # repr of the key - the backup refused to run and the reason
             # the user was given was «'x'» (#430).
-            logger.debug(f'Could not read the symlink setting: {exc}')
             return False, _('No se pudo leer la opción «Copiar enlaces '
                             'simbólicos como archivos»: corrígela en '
                             'Preferencias antes de copiar')
