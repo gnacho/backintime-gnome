@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.3.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 18:52+0100\n"
+"POT-Creation-Date: 2026-12-24 19:10+0100\n"
 "PO-Revision-Date: 2026-11-14 09:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: English\n"
@@ -3354,6 +3354,16 @@ msgstr "Point in time created"
 #: bitgnome/window.py
 msgid "Ver ahora"
 msgstr "See it now"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Sin copia nueva. No se encontró en el disco: {names}"
+msgstr "No new backup. Not found on disk: {names}"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Sin copia nueva. El contenido de los enlaces no se copia: {names}"
+msgstr "No new backup. The contents of links are not copied: {names}"
 
 #: bitgnome/window.py
 msgid "Hay una copia en curso"

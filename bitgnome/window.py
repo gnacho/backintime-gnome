@@ -2758,6 +2758,8 @@ class MainWindow(Adw.ApplicationWindow):
                             fresh = self.backend.list_snapshots()
                         except Exception as exc:  # noqa: BLE001
                             discard_error = exc
+                if not created:
+                    state['not_copied'] = self._why_nothing_was_copied()
                 return fresh, created, discard_error
 
             def after_done(result, read_error):
@@ -2808,6 +2810,8 @@ class MainWindow(Adw.ApplicationWindow):
                         self.toast(
                             _('La copia terminó, pero no se pudo comprobar '
                               'el resultado. {error}').format(error=problem))
+                    elif state.get('not_copied'):
+                        self.toast(state['not_copied'])
                     else:
                         self.toast(_('Nada que copiar: no ha cambiado nada '
                                      'desde la última copia'))
@@ -2825,6 +2829,38 @@ class MainWindow(Adw.ApplicationWindow):
             Worker(after, after_done)
 
         Worker(self.backend.take_snapshot, done)
+
+    def _why_nothing_was_copied(self):
+        """A sentence when sources were left out of the copy, or None.
+
+        The engine reports success for a source that is not on disk and for
+        a link it does not follow, exactly as for a copy with no changes.
+        Measured with either as the only folder: no snapshot, no error, and
+        the app said nothing had changed «desde la última copia» without
+        there being one (#536).
+
+        One stat per entry, so call it off the main thread (#381).
+        """
+        try:
+            entries = self.backend.cfg.include()
+            missing = self.backend.missing_includes(entries)
+            linked = self.backend.linked_includes(entries)
+        except Exception:                  # noqa: BLE001
+            return None
+        # A folder that is gone comes first, as on the front page (#530).
+        paths = missing or linked
+        if not paths:
+            return None
+        names = ' · '.join(os.path.basename(path) or path
+                           for path in paths[:2])
+        if len(paths) > 2:
+            names = _('{names} y {count} más').format(
+                names=names, count=len(paths) - 2)
+        if missing:
+            return _('Sin copia nueva. No se encontró en el disco: '
+                     '{names}').format(names=names)
+        return _('Sin copia nueva. El contenido de los enlaces no se copia: '
+                 '{names}').format(names=names)
 
     def _op_started(self, label):
         self._busy_ops += 1
