@@ -3717,6 +3717,13 @@ class Backend:
         informative "please be patient, finishing" line, which used to reach
         the window as the error text.
         """
+        if (isinstance(msg, tuple) and len(msg) == 2
+                and isinstance(msg[0], int)):
+            # (type, text), where the type is 0 for information and 1 for an
+            # error. Zero used to vanish below for being falsy, so only the
+            # errors read «La copia falló: 1 No queda sitio» (#537).
+            msg = msg[1]
+
         def flatten(value):
             if isinstance(value, (list, tuple)):
                 for item in value:
