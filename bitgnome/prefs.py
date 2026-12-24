@@ -627,6 +627,7 @@ class PreferencesWindow(_BASE):
         port_spin = Gtk.SpinButton(adjustment=Gtk.Adjustment(
             value=22, lower=1, upper=65535, step_increment=1),
             valign=Gtk.Align.CENTER)
+        ui.keep_number_when_emptied(port_spin)
         port_unreadable = False
         try:
             port_spin.set_value(int(self.cfg.sshPort()))
@@ -860,6 +861,7 @@ class PreferencesWindow(_BASE):
                             (self.schedule_minute_spin, _('Minuto'))):
             spin.set_width_chars(2)
             ui.a11y(spin, label)
+            ui.keep_number_when_emptied(spin)
             spin.connect('value-changed', self._save_schedule_time)
         self.schedule_time_row.add_suffix(self.schedule_hour_spin)
         self.schedule_time_row.add_suffix(
@@ -903,6 +905,7 @@ class PreferencesWindow(_BASE):
                                       upper=28, step_increment=1),
             valign=Gtk.Align.CENTER, numeric=True)
         ui.a11y(self.schedule_day_spin, _('Día del mes'))
+        ui.keep_number_when_emptied(self.schedule_day_spin)
         self.schedule_day_spin.connect(
             'value-changed', self._save_schedule_day)
         self.schedule_day_row.add_suffix(self.schedule_day_spin)
@@ -937,6 +940,7 @@ class PreferencesWindow(_BASE):
                                       upper=9999, step_increment=1),
             valign=Gtk.Align.CENTER, numeric=True)
         ui.a11y(self.schedule_period_spin, _('Periodo de repetición'))
+        ui.keep_number_when_emptied(self.schedule_period_spin)
         self.schedule_period_spin.connect(
             'value-changed', self._save_schedule_period)
         self._repeat_units = [10, 20, 30, 40]
@@ -1392,6 +1396,7 @@ class PreferencesWindow(_BASE):
             value=500 if value is None else value, lower=1, upper=999999,
             step_increment=50))
         spin.set_valign(Gtk.Align.CENTER)
+        ui.keep_number_when_emptied(spin)
 
         # Not save_size(*_): the parameter would shadow gettext inside the
         # body, and ruff does not see it (#420).
@@ -1486,6 +1491,7 @@ class PreferencesWindow(_BASE):
         spin = Gtk.SpinButton(adjustment=Gtk.Adjustment(
             value=value, lower=0, upper=9999, step_increment=1))
         spin.set_valign(Gtk.Align.CENTER)
+        ui.keep_number_when_emptied(spin)
         units = [value for name, value, _label in _backend.RETENTION_UNITS
                  if name in _backend.RETENTION_SUPPORTED]
         labels = [label for name, _value, label in _backend.RETENTION_UNITS
@@ -1581,6 +1587,7 @@ class PreferencesWindow(_BASE):
             spin = Gtk.SpinButton(adjustment=Gtk.Adjustment(
                 value=value, lower=0, upper=999, step_increment=1),
                 valign=Gtk.Align.CENTER)
+            ui.keep_number_when_emptied(spin)
             spin.connect('value-changed', save_smart)
             r.add_suffix(spin)
             smart_group.add(r)
