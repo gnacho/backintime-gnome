@@ -1719,21 +1719,29 @@ class PreferencesWindow(_BASE):
                   'que se muestra aquí no es tu configuración. Elige una '
                   'para escribirla.'))
             row_sw.add_css_class('warning')
-        sw = Gtk.Switch(active=enabled, valign=Gtk.Align.CENTER)
-        row_sw.add_suffix(sw)
-        row_sw.set_activatable_widget(sw)
+        # smart_sw, not sw. The age policy above builds its own `sw` and
+        # `save_old` reads that name *when it runs*, which is always after
+        # this line: every write of the age policy carried this switch's
+        # state instead of its own (#512). Measured - turning automatic
+        # deletion off left the switch off on screen and the engine still
+        # deleting, and adjusting the number of days flipped the policy in
+        # whichever direction happened to be wrong.
+        smart_sw = Gtk.Switch(active=enabled, valign=Gtk.Align.CENTER)
+        row_sw.add_suffix(smart_sw)
+        row_sw.set_activatable_widget(smart_sw)
         smart_group.add(row_sw)
 
         spins = {}
 
         def save_smart(*_):
-            cfg.setSmartRemove(sw.get_active(), spins['all'].get_value_as_int(),
+            cfg.setSmartRemove(smart_sw.get_active(),
+                               spins['all'].get_value_as_int(),
                                spins['day'].get_value_as_int(),
                                spins['week'].get_value_as_int(),
                                spins['month'].get_value_as_int())
             self._save()
 
-        sw.connect('notify::active', save_smart)
+        smart_sw.connect('notify::active', save_smart)
 
         def spin_row(key, title, value):
             r = Adw.ActionRow(title=title)
