@@ -35,6 +35,13 @@ _IMPORT_ERROR = None
 UNMOUNT_TIMEOUT = 10
 RELEASE_TIMEOUT = 20
 
+# The characters that make Pango draw a label on two lines. Measured one by
+# one on the label that draws a profile name, because the obvious shortcut
+# is wrong in both directions: '\n' alone misses three of them, and
+# str.splitlines() also reports '\v', '\f', FS, GS, RS and NEL, none of
+# which split anything on screen (#525).
+LINE_BREAKS = '\n\r\u2028\u2029'
+
 # BiT modules, populated by _locate_common()
 config = None
 snapshots = None
@@ -1053,9 +1060,17 @@ class Backend:
         if len(name) > self.PROFILE_NAME_MAX:
             return _('El nombre no puede pasar de {count} caracteres').format(
                 count=self.PROFILE_NAME_MAX)
-        if '\n' in name or '=' in name or '[' in name or ']' in name:
+        if any(ch in name for ch in LINE_BREAKS) \
+                or '=' in name or '[' in name or ']' in name:
             # The config is an INI file written by ConfigParser: a '=' or a
             # newline in the value makes a file the core cannot read back.
+            #
+            # LINE_BREAKS and not just '\n': the sentence below promises to
+            # reject line breaks, and a '\r' went through and came back from
+            # the file as a '\n' - the very character this rejects - with
+            # the name then drawn on two lines, so the row was twice as tall
+            # as its neighbours. U+2028 and U+2029 split it the same way
+            # (#525).
             return _('El nombre no puede llevar «=», «[», «]» ni saltos de '
                      'línea')
         for other, other_name in self.profiles():
