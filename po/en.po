@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.3.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 15:51+0100\n"
+"POT-Creation-Date: 2026-12-24 16:06+0100\n"
 "PO-Revision-Date: 2026-11-14 09:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: English\n"
@@ -1648,6 +1648,19 @@ msgstr ""
 "This engine cannot apply a size limit: switching it on makes the backup fail"
 
 #: bitgnome/prefs.py
+#, python-brace-format
+msgid ""
+"Este perfil tiene guardado el valor {stored}, que este control no puede "
+"mostrar: se mantendrá {stored} mientras no cambies este número."
+msgstr ""
+"This profile has {stored} stored, which this control cannot show: {stored} "
+"will be kept until you change this number."
+
+#: bitgnome/prefs.py
+msgid "Con este valor solo se copiarán los archivos vacíos."
+msgstr "With this value only empty files will be copied."
+
+#: bitgnome/prefs.py
 msgid "Quitar esta exclusión"
 msgstr "Remove this exclusion"
 
@@ -1686,18 +1699,8 @@ msgstr ""
 "nothing will be deleted until you choose days, weeks or years."
 
 #: bitgnome/prefs.py
-#, python-brace-format
-msgid ""
-"Este perfil tiene guardado el valor {stored}, que este control no puede "
-"mostrar: se mantendrá {stored} mientras no cambies este número."
-msgstr ""
-"This profile has {stored} stored, which this control cannot show: {stored} "
-"will be kept until you change this number."
-
-#: bitgnome/prefs.py
 msgid "Con este valor se eliminarán todas las copias salvo la más reciente."
-msgstr ""
-"With this value every copy but the most recent one will be deleted."
+msgstr "With this value every copy but the most recent one will be deleted."
 
 #: bitgnome/prefs.py
 msgid "Eliminación inteligente"

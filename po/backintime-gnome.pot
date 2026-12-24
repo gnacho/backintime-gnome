@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.7.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 15:51+0100\n"
+"POT-Creation-Date: 2026-12-24 16:06+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1513,6 +1513,17 @@ msgid ""
 msgstr ""
 
 #: bitgnome/prefs.py
+#, python-brace-format
+msgid ""
+"Este perfil tiene guardado el valor {stored}, que este control no puede "
+"mostrar: se mantendrá {stored} mientras no cambies este número."
+msgstr ""
+
+#: bitgnome/prefs.py
+msgid "Con este valor solo se copiarán los archivos vacíos."
+msgstr ""
+
+#: bitgnome/prefs.py
 msgid "Quitar esta exclusión"
 msgstr ""
 
@@ -1544,13 +1555,6 @@ msgstr ""
 msgid ""
 "Este perfil usa {unit} y el motor no borra con esa unidad: no se eliminará "
 "nada hasta que elijas días, semanas o años."
-msgstr ""
-
-#: bitgnome/prefs.py
-#, python-brace-format
-msgid ""
-"Este perfil tiene guardado el valor {stored}, que este control no puede "
-"mostrar: se mantendrá {stored} mientras no cambies este número."
 msgstr ""
 
 #: bitgnome/prefs.py
