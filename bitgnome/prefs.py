@@ -1641,7 +1641,7 @@ class PreferencesWindow(_BASE):
         row = Adw.ActionRow(title=_('Eliminar instantáneas más antiguas de'))
         row.set_subtitle_lines(0)
 
-        def notes(current_unit):
+        def notes(current_unit, is_on, keeping, shown):
             """Compose the row's warnings, and withdraw them once fixed.
 
             Both notes used to call set_subtitle() on their own, so the
@@ -1651,6 +1651,10 @@ class PreferencesWindow(_BASE):
             both measured, both false by then (#514). The size-limit row a
             hundred lines up already works this way, including the reason:
             once the write has happened, the warning is the stale claim.
+
+            Everything it needs arrives as an argument rather than being
+            read from the widgets, which are built below: the AST check
+            added by #512 is right to call that a bug waiting to happen.
             """
             said = []
             if unreadable:
@@ -1664,6 +1668,21 @@ class PreferencesWindow(_BASE):
                       'unidad: no se eliminará nada hasta que elijas días, '
                       'semanas o años.').format(
                           unit=_backend.retention_unit_label(current_unit)))
+            if keeping != shown:
+                said.append(
+                    _('Este perfil tiene guardado el valor {stored}, que '
+                      'este control no puede mostrar: se mantendrá {stored} '
+                      'mientras no cambies este número.').format(
+                          stored=keeping))
+            if is_on and keeping <= 0:
+                # Measured: 0 puts the engine's cutoff at today and -5 puts
+                # it five days into the future, and either way everything
+                # older than the cutoff goes. The engine keeps the newest
+                # one ("Keep min one backup" in snapshots.py), so this says
+                # what really happens rather than "every copy" (#511).
+                said.append(
+                    _('Con este valor se eliminarán todas las copias salvo '
+                      'la más reciente.'))
             row.set_subtitle(' '.join(said))
             if said:
                 row.add_css_class('warning')
@@ -1701,26 +1720,43 @@ class PreferencesWindow(_BASE):
         combo = Gtk.DropDown.new_from_strings(labels)
         combo.set_selected(units.index(unit_val))
         combo.set_valign(Gtk.Align.CENTER)
-        notes(unit_val)
+        # What the profile had, kept until the user sets this field, like the
+        # four smart-remove spins (#518). The Qt GUI stores 1..1000 here, so
+        # a negative needs an unusual config - but a stored -5 drew 0, and
+        # writing that 0 was no rescue: measured, -5 puts the engine's cutoff
+        # five days into the future and 0 puts it at today, and both wipe
+        # everything but the newest snapshot (#511).
+        stored_value = value
+        value_chosen = False
+        notes(unit_val, enabled, stored_value, spin.get_value_as_int())
 
         def save_old(*_):
             nonlocal unreadable
             unit_now = units[combo.get_selected()]
+            value_now = (int(spin.get_value()) if value_chosen
+                         else stored_value)
             # Through retention_unit_to_store(), because this list is built
             # from RETENTION_UNITS and from whatever the profile already had,
             # and a bare number raises on 1.7.0 (#320).
             cfg.setRemoveOldSnapshots(
-                sw.get_active(), int(spin.get_value()),
+                sw.get_active(), value_now,
                 _backend.retention_unit_to_store(unit_now))
             self._save()
             # What is stored is now what is on screen, measured: the engine
             # reads the written policy back. Leaving the note up told the
             # user their choice had not taken (#514).
             unreadable = False
-            notes(unit_now)
+            notes(unit_now, sw.get_active(), value_now,
+                  spin.get_value_as_int())
+
+        def chose_value(*_args):
+            """Only now is the number on screen this profile's."""
+            nonlocal value_chosen
+            value_chosen = True
+            save_old()
 
         sw.connect('notify::active', save_old)
-        spin.connect('value-changed', save_old)
+        spin.connect('value-changed', chose_value)
         combo.connect('notify::selected', save_old)
         for w in (spin, combo, sw):
             row.add_suffix(w)
