@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.3.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 16:18+0100\n"
+"POT-Creation-Date: 2026-12-24 16:57+0100\n"
 "PO-Revision-Date: 2026-11-14 09:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: English\n"
@@ -1597,6 +1597,10 @@ msgid "archivo"
 msgstr "file"
 
 #: bitgnome/prefs.py
+msgid "Ya no está en el disco: la copia no incluye esta ruta"
+msgstr "No longer on disk: the backup does not include this path"
+
+#: bitgnome/prefs.py
 msgid "Quitar de la copia"
 msgstr "Remove from the backup"
 
@@ -3037,6 +3041,33 @@ msgid ""
 msgstr ""
 "Last copy {last} · the schedule should have made one by now · check the "
 "settings"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Falta una carpeta de la copia"
+msgid_plural "Faltan {count} carpetas de la copia"
+msgstr[0] "One folder is missing from the backup"
+msgstr[1] "{count} folders are missing from the backup"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "{names} y {count} más"
+msgstr "{names} and {count} more"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid ""
+"{names}\n"
+"ya no está en el disco, así que la copia no la incluye"
+msgid_plural ""
+"{names}\n"
+"ya no están en el disco, así que la copia no las incluye"
+msgstr[0] ""
+"{names}\n"
+"is no longer on disk, so the backup does not include it"
+msgstr[1] ""
+"{names}\n"
+"are no longer on disk, so the backup does not include them"
 
 #: bitgnome/window.py
 msgid "Todo protegido"

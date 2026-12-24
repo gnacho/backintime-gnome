@@ -1943,6 +1943,48 @@ class Backend:
             logger.debug(f'excludeBySize failed: {problem}')
             return False
 
+    @staticmethod
+    def missing_includes(entries):
+        """The stored sources that are not on disk at all.
+
+        ``entries`` is what ``Config.include()`` returns, ``(path, ftype)``.
+        Returns the paths in the same order, so the caller can name them.
+
+        ``lexists`` and not ``exists``: the latter follows the link, and a
+        dangling symlink is **copied** - measured with rsync 3.5.2, exit 0,
+        and the link lands in the destination::
+
+            ruta           exists   lexists   islink
+            enlace-roto    False    True      True
+               -> rc=0 lexists_en_destino=True
+
+        Calling that entry missing would be a false claim about something
+        that is in fact being backed up, which is the kind of claim #527 is
+        about in the first place.
+
+        One stat per entry, so this is meant to be called off the UI
+        thread: see _schedule_missing_includes() and the measurement in
+        #381 about what a stat costs over sshfs.
+        """
+        missing = []
+        for entry in entries or ():
+            try:
+                path = entry[0]
+            except (TypeError, IndexError):
+                # An unparseable list is not the same claim as a missing
+                # folder, and the screens have their own warning for it
+                # (#415, #417). Saying nothing here leaves that one alone.
+                continue
+            # No try around this: measured, lexists() does not raise for
+            # the paths that look like they would. A null byte and a name
+            # of 5000 characters both come back False rather than
+            # ValueError or OSError, and both answers are true - neither
+            # path can be on disk. Guarding against an exception that
+            # cannot happen would be a comment claiming something false.
+            if not os.path.lexists(path):
+                missing.append(path)
+        return missing
+
     def engine_merges_cron_priorities(self, profile_id=None):
         """True when this engine's two cron priority flags are one flag.
 

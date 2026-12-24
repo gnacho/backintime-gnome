@@ -118,7 +118,13 @@ class FailedCountTests(unittest.TestCase):
         CapturedWorker.jobs = []
         CountingSid.reads = []
         self.window._update_hero()
-        return CapturedWorker.jobs
+        # The count job, and only it: the page hands a thread more than one
+        # question since #527, and every assertion below reads jobs[0] as
+        # the count - true only while it was the single worker. Filtered by
+        # name rather than by running the jobs, because running them is
+        # what this file counts.
+        return [job for job in CapturedWorker.jobs
+                if job[0].__name__ != 'look_for_missing']
 
     def test_the_front_page_does_not_stat_every_snapshot(self):
         self._hero()

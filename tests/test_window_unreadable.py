@@ -130,8 +130,14 @@ class WindowTestCase(unittest.TestCase):
         (self.box / 'factura.pdf').write_text('x')
         self.other = Path(self.home.name) / 'Imágenes'
         self.other.mkdir(parents=True, exist_ok=True)
+        # The file has to be there too, not only the folders: since #527
+        # the front page says so when a stored source is not on disk, and
+        # a fixture that lists a .bashrc it never created was making this
+        # file measure that warning instead of what it is about.
+        self.file = Path(self.home.name) / '.bashrc'
+        self.file.write_text('# x\n')
         self.mine = [(str(self.box), 0), (str(self.other), 0),
-                     (str(Path(self.home.name) / '.bashrc'), 1)]
+                     (str(self.file), 1)]
         self.real.setInclude(self.mine)
         ui.save(self.real)
         self.win = MainWindow(self.app)
