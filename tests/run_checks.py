@@ -142,6 +142,7 @@ CHECKS = [
     [sys.executable, 'tests/test_the_ssh_probe_does_not_need_a_posix_login_shell.py'],
     [sys.executable, 'tests/test_an_emptied_number_field_keeps_its_value.py'],
     [sys.executable, 'tests/test_a_year_repeat_is_not_shown_as_a_day_repeat.py'],
+    [sys.executable, 'tests/test_an_impossible_day_of_month_is_not_shown_as_day_28.py'],
     [sys.executable, 'tests/test_prefs_groups.py'],
     [sys.executable, 'tests/test_search_work.py'],
     [sys.executable, 'tests/test_search_limits.py'],
