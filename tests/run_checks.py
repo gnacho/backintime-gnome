@@ -153,6 +153,8 @@ CHECKS = [
      'tests/test_one_smart_remove_field_clips_its_neighbours.py'],
     [sys.executable,
      'tests/test_a_stored_negative_retention_wipes_the_history.py'],
+    [sys.executable,
+     'tests/test_the_size_limit_row_clips_what_it_was_given.py'],
     [sys.executable, 'tests/test_prefs_groups.py'],
     [sys.executable, 'tests/test_search_work.py'],
     [sys.executable, 'tests/test_search_limits.py'],

@@ -1527,7 +1527,12 @@ class PreferencesWindow(_BASE):
         row = Adw.ActionRow(title=_('Excluir archivos mayores de'))
         row.set_subtitle_lines(0)
 
-        def notes():
+        def notes(is_on, keeping, shown):
+            """Compose the row's warnings, and withdraw what is fixed.
+
+            Everything it needs arrives as an argument rather than being
+            read from the widgets, which are built below (#512).
+            """
             said = []
             if mangled:
                 # Stays whatever the user does: it is about the engine,
@@ -1537,35 +1542,65 @@ class PreferencesWindow(_BASE):
             if unreadable:
                 said.append(_('No se pudo leer esta opción: lo que se '
                               'muestra aquí no es tu configuración'))
+            if keeping != shown:
+                # Same sentence the age row uses, and the same reason: the
+                # spin cannot show the number, so the profile keeps it.
+                said.append(
+                    _('Este perfil tiene guardado el valor {stored}, que '
+                      'este control no puede mostrar: se mantendrá {stored} '
+                      'mientras no cambies este número.').format(
+                          stored=keeping))
+            if is_on and keeping == 0:
+                # Measured with rsync 3.5.2: --max-size=0M copies only
+                # empty files, while --max-size=1M - what this spin used to
+                # draw over a stored 0 - copies everything up to a mebibyte.
+                # Opposite ends of the setting, so the number matters (#515).
+                said.append(_('Con este valor solo se copiarán los archivos '
+                              'vacíos.'))
             row.set_subtitle(' '.join(said))
             if said:
                 row.add_css_class('warning')
             else:
                 row.remove_css_class('warning')
 
-        notes()
         sw = Gtk.Switch(active=bool(enabled), valign=Gtk.Align.CENTER)
         spin = Gtk.SpinButton(adjustment=Gtk.Adjustment(
             value=500 if value is None else value, lower=1, upper=999999,
             step_increment=50))
         spin.set_valign(Gtk.Align.CENTER)
         ui.keep_number_when_emptied(spin)
+        # What the profile had, kept until the user sets this field, as the
+        # age row does (#511) and the four smart-remove spins do (#518).
+        # Measured, this row clipped both ends of what the engine stores and
+        # wrote the clipped number at the first touch of either control: a
+        # stored 0 became 1, and a stored 50000000 - which the Qt GUI
+        # reaches, setRange(0, 100000000) - became 999999, a limit fifty
+        # times tighter that silently stops copying large files (#515).
+        stored_value = 500 if value is None else int(value)
+        value_chosen = False
+        notes(bool(enabled), stored_value, spin.get_value_as_int())
 
         # Not save_size(*_): the parameter would shadow gettext inside the
         # body, and ruff does not see it (#420).
         def save_size(*_args):
             nonlocal unreadable
-            self.cfg.setExcludeBySize(sw.get_active(),
-                                      int(spin.get_value()))
+            value_now = (int(spin.get_value()) if value_chosen
+                         else stored_value)
+            self.cfg.setExcludeBySize(sw.get_active(), value_now)
             self._save()
-            if unreadable:
-                # What is stored is now what is on screen, so the warning
-                # would be the stale claim this time.
-                unreadable = False
-                notes()
+            # What is stored is now what is on screen, so a warning about
+            # not having been able to read it would be the stale claim.
+            unreadable = False
+            notes(sw.get_active(), value_now, spin.get_value_as_int())
+
+        def chose_size(*_args):
+            """Only now is the number on screen this profile's."""
+            nonlocal value_chosen
+            value_chosen = True
+            save_size()
 
         sw.connect('notify::active', save_size)
-        spin.connect('value-changed', save_size)
+        spin.connect('value-changed', chose_size)
         row.add_suffix(spin)
         row.add_suffix(sw)
         size_group.add(row)
