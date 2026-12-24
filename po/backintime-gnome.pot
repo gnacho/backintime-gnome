@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.7.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 00:56+0100\n"
+"POT-Creation-Date: 2026-12-24 13:30+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1333,6 +1333,14 @@ msgstr ""
 
 #: bitgnome/prefs.py
 msgid "Periodo de repetición"
+msgstr ""
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid ""
+"Este perfil usa {unit} como unidad de repetición y el motor no sabe "
+"programar copias con ella: no se hará ninguna copia hasta que elijas horas, "
+"días, semanas o meses."
 msgstr ""
 
 #: bitgnome/prefs.py
