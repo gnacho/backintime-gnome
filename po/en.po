@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.3.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 16:06+0100\n"
+"POT-Creation-Date: 2026-12-24 16:18+0100\n"
 "PO-Revision-Date: 2026-11-14 09:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: English\n"
@@ -1750,6 +1750,10 @@ msgstr "Notify errors and warnings"
 #: bitgnome/prefs.py
 msgid "Rendimiento"
 msgstr "Performance"
+
+#: bitgnome/prefs.py
+msgid " Este motor aplica las dos juntas: al cambiar una cambia la otra."
+msgstr " This engine applies both together: changing one changes the other."
 
 #: bitgnome/prefs.py
 msgid "Ejecutar cron con nice -n19"

@@ -1928,6 +1928,58 @@ class Backend:
             logger.debug(f'excludeBySize failed: {problem}')
             return False
 
+    def engine_merges_cron_priorities(self, profile_id=None):
+        """True when this engine's two cron priority flags are one flag.
+
+        2.0 answers and writes the neighbouring attribute in the nice
+        reader and in its setter, with the correct line commented out just
+        above::
+
+            def niceOnCron(self, profile_id = None):
+                # return self.profileBoolValue('snapshots.cron.nice', ...)
+                p = self.get_profile(profile_id)
+                return p.ionice_on_cron
+
+        The same shape as #425, and with the same consequence: measured,
+        ``snapshots.cron.nice`` is never read and never written by the
+        engine, and ``_cron_cmd()`` prefixes both ``nice`` and ``ionice``
+        from that single remaining flag (config.py:2063 and 2067). Two
+        switches, one setting - so turning either on turns both on, and
+        the other row went on saying it was off.
+
+        Asked by probing instead of by version: the konfig attributes are
+        set to differ in memory, the engine's own reader is asked which one
+        it answers, and both are put back. Nothing reaches the disk, since
+        the konfig setter assigns into a dict (konfig.py:163), and the
+        probe is skipped on engines without konfig profiles - 1.5.5 and
+        1.7.0 keep the two flags apart.
+        """
+        if self.cfg is None:
+            return False
+        reader = getattr(self.cfg, 'niceOnCron', None)
+        if not callable(reader):
+            return False
+        try:
+            profile = self.cfg.get_profile(profile_id)
+            before = (profile.nice_on_cron, profile.ionice_on_cron)
+        except Exception as problem:      # noqa: BLE001
+            logger.debug(f'cron priority probe skipped: {problem}')
+            return False
+        try:
+            profile.nice_on_cron = True
+            profile.ionice_on_cron = False
+            return not bool(reader(profile_id))
+        except Exception as problem:      # noqa: BLE001
+            logger.debug(f'cron priority probe failed: {problem}')
+            return False
+        finally:
+            try:
+                profile.nice_on_cron, profile.ionice_on_cron = before
+            except Exception as problem:  # noqa: BLE001
+                # Leaving the probe's values behind would be worse than
+                # the question being unanswered.
+                logger.error(f'cron priority probe left state: {problem}')
+
     def schedule_mode_name(self, mode=None):
         """The name of a schedule mode, on an engine that has no names.
 
