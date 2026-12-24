@@ -1509,6 +1509,19 @@ class MainWindow(Adw.ApplicationWindow):
             self.hero_sub.set_text(problem.splitlines()[0])
             self.ring_check.set_from_icon_name('dialog-warning-symbolic')
             self.ring_state = 'warn'
+        elif self.cfg and not includes and not includes_unreadable:
+            # Above everything the snapshots could say, because the engine
+            # answers «Not configured» and copies nothing while this list
+            # is empty: «crea la primera copia» would be advice that cannot
+            # work, and an older snapshot does not mean the next one is
+            # coming. Only for a list that was read: an unreadable one has
+            # its own sentence (#417, #533).
+            self.hero_title.set_text(_('No hay nada que copiar'))
+            self.hero_sub.set_text(_(
+                'Añade al menos una carpeta o un archivo en Preferencias: '
+                'hasta entonces no se harán copias nuevas.'))
+            self.ring_check.set_from_icon_name('dialog-warning-symbolic')
+            self.ring_state = 'warn'
         elif count == 0:
             self.hero_title.set_text(_('Sin copias todavía'))
             self.hero_sub.set_text(_('Crea la primera copia para empezar a '

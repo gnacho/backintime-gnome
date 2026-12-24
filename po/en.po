@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.3.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 17:57+0100\n"
+"POT-Creation-Date: 2026-12-24 18:25+0100\n"
 "PO-Revision-Date: 2026-11-14 09:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: English\n"
@@ -3017,6 +3017,16 @@ msgstr "Creating backup…"
 #: bitgnome/window.py
 msgid "No se puede leer el destino"
 msgstr "The destination cannot be read"
+
+#: bitgnome/window.py
+msgid "No hay nada que copiar"
+msgstr "There is nothing to back up"
+
+#: bitgnome/window.py
+msgid ""
+"Añade al menos una carpeta o un archivo en Preferencias: hasta entonces no "
+"se harán copias nuevas."
+msgstr "Add at least one folder or file in Preferences: no new backups will be made until then."
 
 #: bitgnome/window.py
 msgid "Sin copias todavía"
