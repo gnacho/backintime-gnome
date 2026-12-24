@@ -889,9 +889,34 @@ class PreferencesWindow(_BASE):
             # ordinary one.
             weekday = 7
             self._schedule_unreadable['weekday'] = True
+        weekday_note = ''
+        if weekday == 0:
+            # Not an error at all: cron reads 0 as Sunday and the line it
+            # builds, `0 3 * * 0`, is accepted. Our list starts at Monday, so
+            # min(max(0, 1), 7) - 1 landed on index 0 and the window said
+            # «lunes» about a backup that runs on Sunday (#508). Nothing to
+            # warn about - the row just has to show the day cron means.
+            weekday = 7
+        elif weekday < 1 or weekday > 7:
+            # Measured (#508): the engine interpolates the stored number
+            # straight into the day-of-week field and cron refuses it -
+            # `crontab -T` answers «bad day-of-week» for 8, 9, 99 and -1.
+            # Since crontab replaces the whole file, that costs *every*
+            # profile its schedule while this row reads like an ordinary
+            # weekly backup.
+            #
+            # As with the day of the month, the list is not extended to hold
+            # the stored value: the combo keeps showing what it would store
+            # and the note says what is stored instead.
+            weekday_note = _(
+                'Este perfil tiene guardado el día de la semana {weekday}, '
+                'que cron no admite: no se programará ninguna copia, de '
+                'ningún perfil, hasta que elijas un día de la lista.').format(
+                    weekday=weekday)
+            self._schedule_warned.add(self.schedule_weekday_row)
         self.schedule_weekday_row.set_selected(min(max(weekday, 1), 7) - 1)
         self._schedule_marked.append(
-            (self.schedule_weekday_row, ('weekday',), ''))
+            (self.schedule_weekday_row, ('weekday',), weekday_note))
         self.schedule_weekday_row.connect(
             'notify::selected', self._save_schedule_weekday)
         group.add(self.schedule_weekday_row)
@@ -1100,6 +1125,11 @@ class PreferencesWindow(_BASE):
             self.schedule_weekday_row.get_selected() + 1)
         self._save()
         self._repaired('weekday')
+        # Whatever the combo stores is inside 1..7, so the warning about an
+        # unschedulable stored day has nothing left to describe (#508).
+        # Unconditional, like the day of the month's and unlike the repeat
+        # unit's, whose extra entry stays unschedulable after a write.
+        self._drop_schedule_warning(self.schedule_weekday_row)
 
     def _save_schedule_day(self, *_args):
         self.cfg.setScheduleDay(self.schedule_day_spin.get_value_as_int())
