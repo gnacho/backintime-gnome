@@ -68,6 +68,11 @@ class ScheduleOverdueTests(unittest.TestCase):
         self.addCleanup(self.win.destroy)
         self.root = Path(tempfile.mkdtemp(prefix='rewind-overdue-'))
         self.backend.set_destination_path(str(self.root))
+        # A working profile copies something: with an empty list the engine
+        # refuses to run and the front page says so instead (#533).
+        source = Path(self.home.name) / 'Documentos'
+        source.mkdir(parents=True, exist_ok=True)
+        self.backend.cfg.setInclude([(str(source), 0)])
 
     def _hero(self, days_ago, mode):
         """What the window says with one snapshot that old and that mode.

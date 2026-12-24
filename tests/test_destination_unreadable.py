@@ -61,6 +61,11 @@ class UnreadableDestinationTests(unittest.TestCase):
         self.root = Path(tempfile.mkdtemp(prefix='rewind-destination-'))
         self.addCleanup(self._restore_permissions)
         self.backend.set_destination_path(str(self.root))
+        # A working profile copies something: with an empty list the engine
+        # refuses to run and the front page says so instead (#533).
+        source = Path(self.home.name) / 'Documentos'
+        source.mkdir(parents=True, exist_ok=True)
+        self.backend.cfg.setInclude([(str(source), 0)])
 
     def _restore_permissions(self):
         os.chmod(self.root, 0o700)

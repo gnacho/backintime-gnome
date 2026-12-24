@@ -270,10 +270,13 @@ class TheHonestCasesTests(WindowTestCase):
             'no se pudo leer', text.lower(),
             'a profile that genuinely copies nothing was told its list '
             'could not be read: %r' % text)
-        self.assertIn(
-            '0 carpetas', text,
+        # Said in the title since #533: «0 carpetas» sat in small print under
+        # «Todo protegido», which is not telling anyone.
+        title = self.win.hero_title.get_text()
+        self.assertEqual(
+            'No hay nada que copiar', title,
             'a profile that copies nothing stopped being told so: %r'
-            % text)
+            % title)
 
     def test_a_search_with_no_matches_still_says_so(self):
         _results, scope = self.search('nada-que-exista')
