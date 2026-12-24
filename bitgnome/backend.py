@@ -2383,6 +2383,21 @@ class Backend:
         return True, _('Clave de {host} guardada en known_hosts').format(
             host=host)
 
+    # POSIX sh, and handed to `sh -c` rather than to whatever the remote
+    # user's login shell happens to be: `ssh host 'command'` runs it in the
+    # login shell, which is under no obligation to be sh. Measured against a
+    # real sshd whose user has fish:
+    #
+    #   sin sh -c:  returncode 127, stdout vacio, y el stderr era
+    #     | fish: Uso no soportado de ‘=’. En fish, utiliza ‘set rsync "MISSING"’.
+    #     | rsync="MISSING"; command -v rsync >/dev/null 2>&1 && rsync=$(...
+    #     | ^~~~~~~~~~~~~~^
+    #   con sh -c:  returncode 0, state=dir-writable, free=28171236
+    #
+    # The destination was fine throughout: `ssh host 'rsync --version'`, the
+    # shape of command Back In Time actually copies with, answered 0 on the
+    # same connection. So the probe was refusing servers that back up
+    # correctly, and showing a caret underline as the reason (#499).
     SSH_REMOTE_CHECK = (
         'rsync="MISSING"; command -v rsync >/dev/null 2>&1 && '
         'rsync=$(rsync --version 2>/dev/null | head -1); '
@@ -2434,7 +2449,8 @@ class Backend:
                   '{prints}').format(host=host, prints=' · '.join(prints)),
                 {'host': host, 'port': port or 22, 'lines': lines,
                  'fingerprints': prints})
-        command = self.SSH_REMOTE_CHECK.format(path=shlex.quote(path))
+        command = 'sh -c ' + shlex.quote(
+            self.SSH_REMOTE_CHECK.format(path=shlex.quote(path)))
         argv = ['ssh', '-p', str(port or 22), '-o', 'BatchMode=yes',
                 '-o', 'ConnectTimeout=8',
                 '-o', 'StrictHostKeyChecking=yes',
@@ -2452,7 +2468,13 @@ class Backend:
         except OSError as exc:
             return False, _('No se pudo lanzar ssh: {error}').format(error=exc)
         stderr = (out.stderr or '').strip().splitlines()
-        detail = stderr[-1] if stderr else ''
+        # The first line, not the last. Measured across six real remote
+        # failures: in three of them the two are the same line, in two the
+        # last one is an echo of the command or a caret underline carrying
+        # no information, and in the remaining one (three missing paths from
+        # ls) they are equivalent. So the first is never worse and is
+        # sometimes the only line that explains anything (#499).
+        detail = stderr[0] if stderr else ''
         values = {}
         for line in (out.stdout or '').splitlines():
             key, _sep, value = line.partition('=')
