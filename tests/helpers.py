@@ -229,7 +229,8 @@ def widget_texts(widget):
             value = getattr(widget, method)()
         except (AttributeError, TypeError):
             continue
-        if value:
+        # A Gtk.Label answers the same to both, and was counted twice (#488).
+        if value and str(value) not in texts:
             texts.append(str(value))
     for child in children(widget):
         texts.extend(widget_texts(child))

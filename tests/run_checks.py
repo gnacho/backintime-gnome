@@ -169,6 +169,7 @@ CHECKS = [
     [sys.executable, 'tests/test_somebody_elses_config_is_not_overwritten.py'],
     [sys.executable, 'tests/test_nothing_changed_is_not_nothing_was_copied.py'],
     [sys.executable, 'tests/test_a_file_is_not_a_folder.py'],
+    [sys.executable, 'tests/test_widget_texts_counts_once.py'],
     [sys.executable, 'tests/test_an_exclusion_that_does_nothing_says_so.py'],
     [sys.executable, 'tests/test_prefs_groups.py'],
     [sys.executable, 'tests/test_search_work.py'],
