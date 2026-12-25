@@ -3144,13 +3144,6 @@ msgstr " · {count} with errors"
 
 #: bitgnome/window.py
 #, python-brace-format
-msgid "{folders} carpeta vigilada"
-msgid_plural "{folders} carpetas vigiladas"
-msgstr[0] "{folders} watched folder"
-msgstr[1] "{folders} watched folders"
-
-#: bitgnome/window.py
-#, python-brace-format
 msgid "{count} punto en el tiempo"
 msgid_plural "{count} puntos en el tiempo"
 msgstr[0] "{count} point in time"
@@ -3376,6 +3369,39 @@ msgstr "Point in time created"
 #: bitgnome/window.py
 msgid "Ver ahora"
 msgstr "See it now"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "{folders} carpeta vigilada"
+msgid_plural "{folders} carpetas vigiladas"
+msgstr[0] "{folders} watched folder"
+msgstr[1] "{folders} watched folders"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "{files} archivo vigilado"
+msgid_plural "{files} archivos vigilados"
+msgstr[0] "{files} watched file"
+msgstr[1] "{files} watched files"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "{folders} y {files} vigilados"
+msgstr "{folders} and {files} watched"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "{count} carpeta"
+msgid_plural "{count} carpetas"
+msgstr[0] "{count} folder"
+msgstr[1] "{count} folders"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "{count} archivo"
+msgid_plural "{count} archivos"
+msgstr[0] "{count} file"
+msgstr[1] "{count} files"
 
 #: bitgnome/window.py
 #, python-brace-format

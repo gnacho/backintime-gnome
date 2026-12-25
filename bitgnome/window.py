@@ -1665,10 +1665,7 @@ class MainWindow(Adw.ApplicationWindow):
                 # folder, and that is the common case rather than an edge:
                 # this sentence used to open on «1 carpetas vigiladas»
                 # (#419).
-                folders = ngettext(
-                    '{folders} carpeta vigilada',
-                    '{folders} carpetas vigiladas',
-                    len(includes)).format(folders=len(includes))
+                folders = self._watched_text(includes)
             # Composed in rather than pluralising the whole sentence,
             # which already carries the folder phrase and both dates.
             points = ngettext('{count} punto en el tiempo',
@@ -2879,6 +2876,31 @@ class MainWindow(Adw.ApplicationWindow):
             Worker(after, after_done)
 
         Worker(self.backend.take_snapshot, done)
+
+    @staticmethod
+    def _watched_text(entries):
+        """How many folders and files the profile copies, by their names.
+
+        Three loose files read «3 carpetas vigiladas» (#529). The type is
+        the engine's own: 0 is a folder and 1 is a file.
+        """
+        files = sum(1 for entry in entries if entry[1] == 1)
+        folders = len(entries) - files
+        if not files:
+            return ngettext(
+                '{folders} carpeta vigilada',
+                '{folders} carpetas vigiladas',
+                folders).format(folders=folders)
+        if not folders:
+            return ngettext(
+                '{files} archivo vigilado',
+                '{files} archivos vigilados',
+                files).format(files=files)
+        return _('{folders} y {files} vigilados').format(
+            folders=ngettext('{count} carpeta', '{count} carpetas',
+                             folders).format(count=folders),
+            files=ngettext('{count} archivo', '{count} archivos',
+                           files).format(count=files))
 
     def _why_nothing_was_copied(self):
         """A sentence when sources were left out of the copy, or None.
