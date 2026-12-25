@@ -897,6 +897,10 @@ class Backend:
         # to install a package that is already installed (#442). Frozen at
         # construction on purpose: it describes this Backend, not whatever
         # the module globals say later.
+        # The config file belongs to whoever writes it: see _guard_config().
+        self._config_seen = None          # its contents, as we know them
+        self.config_conflict = False      # a save was refused over that
+        self.on_config_conflict = None    # called then, from any thread
         self.core_missing = not available()
         if self.core_missing:
             self.error = _IMPORT_ERROR
@@ -904,6 +908,7 @@ class Backend:
         try:
             self.cfg = config.Config()
             self._load_config()
+            self._guard_config()
         except SystemExit as exc:         # cli.get_config_and_select_profile
             self.error = _('Config no válida (exit {code})').format(
                 code=exc.code)
@@ -1034,6 +1039,63 @@ class Backend:
         except Exception:                 # noqa: BLE001
             return None
 
+    def _config_contents(self):
+        """What the config file holds now, or None when that is unknown."""
+        path = self.config_path()
+        if path is None:
+            return None
+        try:
+            return pathlib.Path(path).read_bytes()
+        except OSError:
+            return None
+
+    def _guard_config(self):
+        """Refuse to save over what somebody else wrote.
+
+        The engine writes the whole file from memory, so any save reverted
+        what the CLI, the Qt GUI or a scheduled copy had stored since it
+        was read. Measured: two exclusions gone after touching a switch on
+        another page (#522).
+
+        Placed on the object, because every save in the app and in the
+        engine code it runs goes through ``cfg.save()``. The contents are
+        compared and not the date: a rewrite with the same text loses
+        nothing. A file that is gone or cannot be read is not a conflict,
+        and neither is anything on 1.6.x, which does not tell its path.
+        """
+        write = self.cfg.save
+
+        def save(*args, **kwargs):
+            now = self._config_contents()
+            if now is not None and now != self._config_seen:
+                self.config_conflict = True
+                if self.on_config_conflict is not None:
+                    self.on_config_conflict()
+                return False
+            self.config_conflict = False
+            answer = write(*args, **kwargs)
+            if answer is not False:
+                self._config_seen = self._config_contents()
+            return answer
+
+        self.cfg.save = save
+        self._config_seen = self._config_contents()
+
+    def adopt_config(self):
+        """Take the file as it is now, dropping what was not saved."""
+        self.release_mount()              # the destination may be another
+        pid = str(self.current_profile())
+        seen = self._config_contents()
+        if not self._reload_config():
+            return False
+        self._config_seen = seen
+        self.config_conflict = False
+        self._snapshots = None
+        pids = [str(p) for p in self.cfg.profiles()]
+        if pid not in pids:
+            self.set_current_profile(pids[0])
+        return True
+
     def _reload_config(self):
         """Re-read the config so the core's caches match the file."""
         path = self.config_path()
@@ -1124,6 +1186,9 @@ class Backend:
         """
         if self.cfg.save() is False:
             self._reload_config()
+            if self.config_conflict:
+                raise RuntimeError(
+                    _('Otro programa ha cambiado la configuración'))
             raise RuntimeError(
                 _('El motor no pudo escribir la configuración. Revisa los '
                   'permisos y el espacio libre en tu carpeta personal.'))

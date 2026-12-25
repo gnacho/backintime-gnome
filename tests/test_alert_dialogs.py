@@ -60,7 +60,7 @@ CALL_SITES = {
     # case where there is no fingerprint to compare, which offers no way to
     # trust the server.
     'ui.py': 4,
-    'window.py': 6,
+    'window.py': 7,
     'wizard.py': 1,
 }
 
@@ -201,7 +201,7 @@ class TakingADialogAwayTests(unittest.TestCase):
 
 
 class TheCallSitesTests(unittest.TestCase):
-    """None of the sixteen may build or present the deprecated shape."""
+    """None of them may build or present the deprecated shape."""
 
     def test_no_module_builds_the_deprecated_class_directly(self):
         for name in CALL_SITES:

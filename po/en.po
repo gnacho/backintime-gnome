@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.3.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 16:36+0100\n"
+"POT-Creation-Date: 2026-12-25 16:39+0100\n"
 "PO-Revision-Date: 2026-11-14 09:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: English\n"
@@ -172,6 +172,10 @@ msgstr "The name cannot contain \"=\", \"[\", \"]\" or line breaks"
 #, python-brace-format
 msgid "Ya hay un perfil que se llama «{name}»"
 msgstr "There is already a profile called \"{name}\""
+
+#: bitgnome/backend.py bitgnome/window.py
+msgid "Otro programa ha cambiado la configuración"
+msgstr "Another program has changed the configuration"
 
 #: bitgnome/backend.py
 msgid ""
@@ -2902,6 +2906,28 @@ msgid "Espera a que termine la operación para abrir el asistente"
 msgstr "Wait for the operation to finish before opening the wizard"
 
 #: bitgnome/window.py
+msgid ""
+"Tu último cambio no se ha guardado, para no borrar lo que ese programa ha "
+"escrito. Recarga la configuración y vuelve a hacerlo."
+msgstr "Your last change was not saved, so as not to erase what that program wrote. Reload the configuration and make it again."
+
+#: bitgnome/window.py bitgnome/wizard.py
+msgid "Ahora no"
+msgstr "Not now"
+
+#: bitgnome/window.py
+msgid "Recargar"
+msgstr "Reload"
+
+#: bitgnome/window.py
+msgid "No se pudo leer la configuración"
+msgstr "The configuration could not be read"
+
+#: bitgnome/window.py
+msgid "Configuración recargada"
+msgstr "Configuration reloaded"
+
+#: bitgnome/window.py
 msgid "Espera a que termine la operación en curso"
 msgstr "Wait for the current operation to finish"
 
@@ -3283,10 +3309,6 @@ msgstr "A snapshot is already running"
 #: bitgnome/window.py
 msgid "crear una copia"
 msgstr "create a backup"
-
-#: bitgnome/window.py
-msgid "No se pudo leer la configuración"
-msgstr "The configuration could not be read"
 
 #: bitgnome/window.py
 msgid "Copiando…"
@@ -3846,10 +3868,6 @@ msgstr "none"
 #: bitgnome/wizard.py
 msgid "2 años (limpieza automática)"
 msgstr "2 years (cleaned up automatically)"
-
-#: bitgnome/wizard.py
-msgid "Ahora no"
-msgstr "Not now"
 
 #: bitgnome/wizard.py
 msgid "Salir sin configurar nada"
