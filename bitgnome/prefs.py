@@ -166,6 +166,10 @@ class PreferencesWindow(_BASE):
     def _save(self):
         try:
             if self.cfg.save() is False:
+                if self.backend.config_conflict:
+                    # Refused by us and not by the engine: the window
+                    # explains it and offers the way out (#522).
+                    return False
                 # Silent failures left the screen showing a value the
                 # config never got - and this was one of them, because
                 # only an exception was watched for. The engines

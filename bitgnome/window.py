@@ -286,6 +286,11 @@ class MainWindow(Adw.ApplicationWindow):
         self._build_ui()
         self._build_shortcuts()
         self.connect('close-request', self._on_close_request)
+        self._conflict_dialog = None
+        self._settings_sheet = None
+        # A copy saves from its own thread, hence the idle.
+        self.backend.on_config_conflict = (
+            lambda: GLib.idle_add(self._config_conflict))
         ui.apply_theme(self)
 
         if self.backend.error:
@@ -903,6 +908,51 @@ class MainWindow(Adw.ApplicationWindow):
         self._settings_sheet = sheet
         sheet.present()
 
+
+    def _config_conflict(self):
+        """Somebody else wrote the configuration: offer to read it again.
+
+        Nothing was overwritten, so the only thing at stake is the change
+        the user just made, and the dialog says so (#522).
+        """
+        if self._conflict_dialog is not None \
+                or not self.backend.config_conflict:
+            return False
+        dialog = ui.alert_class()(
+            heading=_('Otro programa ha cambiado la configuración'),
+            body=_('Tu último cambio no se ha guardado, para no borrar lo '
+                   'que ese programa ha escrito. Recarga la configuración y '
+                   'vuelve a hacerlo.'))
+        dialog.add_response('later', _('Ahora no'))
+        dialog.add_response('reload', _('Recargar'))
+        dialog.set_response_appearance(
+            'reload', Adw.ResponseAppearance.SUGGESTED)
+        dialog.set_default_response('reload')
+        dialog.set_close_response('later')
+        dialog.connect('response', self._on_config_conflict_answer)
+        self._conflict_dialog = dialog
+        ui.present_dialog(dialog, self.app.get_active_window() or self)
+        return False
+
+    def _on_config_conflict_answer(self, _dialog, response):
+        self._conflict_dialog = None
+        if response != 'reload':
+            return
+        if self.busy_reason():
+            # The engine is working with this very configuration.
+            self.toast(self.busy_reason())
+            return
+        # Closed first: they show the values that are about to go.
+        for view in (getattr(self.app, 'preferences', None),
+                     self._settings_sheet):
+            if view is not None:
+                view.close()
+        self.app.preferences = self._settings_sheet = None
+        if not self.backend.adopt_config():
+            self.toast(_('No se pudo leer la configuración'))
+            return
+        self._on_settings_changed(reload=True)
+        self.toast(_('Configuración recargada'))
 
     def busy_reason(self):
         """Why a reload cannot happen right now, or None.

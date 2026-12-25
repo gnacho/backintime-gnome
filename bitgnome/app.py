@@ -103,7 +103,8 @@ class BackInTimeApp(Adw.Application):
         from bitgnome.prefs import PreferencesWindow
         # The parent moved out of the constructor: Adw.PreferencesDialog
         # has no transient-for and takes it here instead (#316).
-        ui.present_dialog(PreferencesWindow(self), self.get_active_window())
+        self.preferences = PreferencesWindow(self)
+        ui.present_dialog(self.preferences, self.get_active_window())
 
     @staticmethod
     def _engine_line():
