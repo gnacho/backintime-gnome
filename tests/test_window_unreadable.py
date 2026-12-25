@@ -260,7 +260,7 @@ class TheHonestCasesTests(WindowTestCase):
     def test_a_readable_list_still_says_how_many(self):
         text = self.hero()
         self.assertIn(
-            '3 carpetas', text,
+            '2 carpetas y 1 archivo', text,
             'the front page stopped saying how many folders are copied '
             'when it could read them perfectly well: %r' % text)
 
