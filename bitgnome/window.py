@@ -2529,8 +2529,8 @@ class MainWindow(Adw.ApplicationWindow):
     def _announce_retention(self, result):
         if result.get('engine_inert'):
             self.toast(
-                _('La retención ({label}) no se aplica: este núcleo no borra '
-                  'instantáneas').format(label=result['label']),
+                _('La retención ({label}) no se aplica: por antigüedad no se '
+                  'borra nada').format(label=result['label']),
                 _('Ver detalle'), self._show_retention)
             return
         doomed = len(result['doomed'])

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.7.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 17:47+0100\n"
+"POT-Creation-Date: 2026-12-25 18:04+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -742,7 +742,7 @@ msgstr ""
 #, python-brace-format
 msgid ""
 "La retención está configurada en {label}, una unidad que el motor no "
-"soporta: solo aplica días, semanas y años. No se borrará ninguna instantánea."
+"soporta: solo aplica días, semanas y años. Por antigüedad no se borrará nada."
 msgstr ""
 
 #: bitgnome/dialogs.py
@@ -755,14 +755,14 @@ msgstr ""
 #, python-brace-format
 msgid ""
 "La retención está configurada en {label}, pero este núcleo de Back In Time "
-"no la aplica: removeOldSnapshotsDate() devuelve 1/1/1, así que no se borrará "
-"ninguna instantánea."
+"no la aplica: removeOldSnapshotsDate() devuelve 1/1/1, así que por "
+"antigüedad no se borrará nada."
 msgstr ""
 
 #: bitgnome/dialogs.py
 msgid ""
-"No es un problema de esta aplicación: el motor instalado no ejecuta la "
-"retención. No hay archivos en riesgo por borrado automático."
+"No es un problema de esta aplicación: el motor instalado no aplica la regla "
+"de antigüedad."
 msgstr ""
 
 #: bitgnome/dialogs.py
@@ -3032,7 +3032,7 @@ msgstr ""
 
 #: bitgnome/window.py
 #, python-brace-format
-msgid "La retención ({label}) no se aplica: este núcleo no borra instantáneas"
+msgid "La retención ({label}) no se aplica: por antigüedad no se borra nada"
 msgstr ""
 
 #: bitgnome/window.py

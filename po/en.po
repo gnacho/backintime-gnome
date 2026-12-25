@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.3.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 17:47+0100\n"
+"POT-Creation-Date: 2026-12-25 18:04+0100\n"
 "PO-Revision-Date: 2026-11-14 09:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: English\n"
@@ -799,10 +799,8 @@ msgstr "No snapshot falls outside the age retention ({label})."
 #, python-brace-format
 msgid ""
 "La retención está configurada en {label}, una unidad que el motor no "
-"soporta: solo aplica días, semanas y años. No se borrará ninguna instantánea."
-msgstr ""
-"Retention is set to {label}, a unit the engine does not support: it only "
-"applies days, weeks and years. No snapshot will be deleted."
+"soporta: solo aplica días, semanas y años. Por antigüedad no se borrará nada."
+msgstr "Retention is set to {label}, a unit the engine does not support: it only applies days, weeks and years. Nothing will be deleted because of its age."
 
 #: bitgnome/dialogs.py
 msgid ""
@@ -815,19 +813,15 @@ msgstr ""
 #, python-brace-format
 msgid ""
 "La retención está configurada en {label}, pero este núcleo de Back In Time "
-"no la aplica: removeOldSnapshotsDate() devuelve 1/1/1, así que no se borrará "
-"ninguna instantánea."
-msgstr ""
-"Retention is set to {label}, but this Back In Time core does not apply it: "
-"removeOldSnapshotsDate() returns 1/1/1, so no snapshot will be deleted."
+"no la aplica: removeOldSnapshotsDate() devuelve 1/1/1, así que por "
+"antigüedad no se borrará nada."
+msgstr "Retention is set to {label}, but this Back In Time core does not apply it: removeOldSnapshotsDate() returns 1/1/1, so nothing will be deleted because of its age."
 
 #: bitgnome/dialogs.py
 msgid ""
-"No es un problema de esta aplicación: el motor instalado no ejecuta la "
-"retención. No hay archivos en riesgo por borrado automático."
-msgstr ""
-"This is not a problem of this application: the installed engine does not run "
-"retention. No files are at risk from automatic deletion."
+"No es un problema de esta aplicación: el motor instalado no aplica la regla "
+"de antigüedad."
+msgstr "This is not a problem of this application: the installed engine does not apply the age rule."
 
 #: bitgnome/dialogs.py
 #, python-brace-format
@@ -922,7 +916,9 @@ msgid ""
 "Los archivos que solo estén en las que elimine el borrado inteligente no se "
 "analizan. El motor también puede borrar más instantáneas para liberar "
 "espacio o inodos."
-msgstr "Files that are only in the ones smart removal deletes are not analysed. The engine may also delete more snapshots to free space or inodes."
+msgstr ""
+"Files that are only in the ones smart removal deletes are not analysed. The "
+"engine may also delete more snapshots to free space or inodes."
 
 #: bitgnome/dialogs.py
 msgid ""
@@ -3278,9 +3274,8 @@ msgstr "Restore this version"
 
 #: bitgnome/window.py
 #, python-brace-format
-msgid "La retención ({label}) no se aplica: este núcleo no borra instantáneas"
-msgstr ""
-"Retention ({label}) does not apply: this core does not delete snapshots"
+msgid "La retención ({label}) no se aplica: por antigüedad no se borra nada"
+msgstr "Retention ({label}) does not apply: nothing is deleted because of its age"
 
 #: bitgnome/window.py
 msgid "Ver detalle"

@@ -746,11 +746,13 @@ class RetentionDialog(Adw.Window):
             return
 
         if result.get('engine_inert'):
+            # Only the age rule: the others still delete. Measured, 31 of 43
+            # snapshots gone under «No se borrará ninguna» (#546).
             if result.get('unsupported_unit'):
                 intro_text = _(
                     'La retención está configurada en {label}, una unidad que '
                     'el motor no soporta: solo aplica días, semanas y años. '
-                    'No se borrará ninguna instantánea.').format(
+                    'Por antigüedad no se borrará nada.').format(
                         label=result["label"])
                 note_text = _(
                     'Cambia la conservación a 2 semanas, 1 año o 2 años para '
@@ -759,12 +761,12 @@ class RetentionDialog(Adw.Window):
                 intro_text = _(
                     'La retención está configurada en {label}, pero este '
                     'núcleo de Back In Time no la aplica: '
-                    'removeOldSnapshotsDate() devuelve 1/1/1, así que no se '
-                    'borrará ninguna instantánea.').format(label=result["label"])
+                    'removeOldSnapshotsDate() devuelve 1/1/1, así que por '
+                    'antigüedad no se borrará nada.').format(
+                        label=result["label"])
                 note_text = _(
                     'No es un problema de esta aplicación: el motor instalado '
-                    'no ejecuta la retención. No hay archivos en riesgo por '
-                    'borrado automático.')
+                    'no aplica la regla de antigüedad.')
             intro = Gtk.Label(label=intro_text, xalign=0, wrap=True)
             intro.add_css_class('heading')
             body.append(intro)
