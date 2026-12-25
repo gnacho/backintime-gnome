@@ -2492,7 +2492,8 @@ class MainWindow(Adw.ApplicationWindow):
 
         def work():
             from bitgnome import retention
-            return retention.audit(self.cfg, sids)
+            return retention.audit(self.cfg, sids,
+                                   engine=self.backend._snapshots_obj)
 
         def done(result, error):
             from bitgnome import retention
@@ -2582,7 +2583,8 @@ class MainWindow(Adw.ApplicationWindow):
 
         def work():
             from bitgnome import retention
-            return retention.audit(self.cfg, sids)
+            return retention.audit(self.cfg, sids,
+                                   engine=self.backend._snapshots_obj)
 
         def done(result, error):
             from bitgnome import retention

@@ -869,6 +869,15 @@ class RetentionDialog(Adw.Window):
             item = Gtk.Label(label=f'• {rule["text"]}', xalign=0, wrap=True)
             item.add_css_class('dim-label')
             body.append(item)
+        going = (self._result or {}).get('smart')
+        if going:
+            more = Gtk.Label(xalign=0, wrap=True)
+            more.set_text(ngettext(
+                'Con las instantáneas de hoy, el borrado inteligente '
+                'eliminaría {count} más.',
+                'Con las instantáneas de hoy, el borrado inteligente '
+                'eliminaría {count} más.', going).format(count=going))
+            body.append(more)
         note = Gtk.Label(xalign=0, wrap=True)
         note.add_css_class('dim-label')
         # The note is the sentence that says the count above is incomplete,
@@ -881,6 +890,10 @@ class RetentionDialog(Adw.Window):
         # reason to leave it out.
         smart = any(rule.get('kind') == 'smart_remove' for rule in rules)
         note.set_text(
+            _('Los archivos que solo estén en las que elimine el borrado '
+              'inteligente no se analizan. El motor también puede borrar '
+              'más instantáneas para liberar espacio o inodos.')
+            if going is not None and smart else
             _('Este informe solo analiza la regla de antigüedad: en la misma '
               'pasada el motor puede borrar más instantáneas por el borrado '
               'inteligente o para liberar espacio o inodos.') if smart else

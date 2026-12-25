@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.3.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 17:27+0100\n"
+"POT-Creation-Date: 2026-12-25 17:47+0100\n"
 "PO-Revision-Date: 2026-11-14 09:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: English\n"
@@ -907,6 +907,22 @@ msgstr "With a version in a snapshot that is kept: <b>{n}</b>"
 #: bitgnome/dialogs.py
 msgid "<b>El motor borra además por estas reglas</b>"
 msgstr "<b>The engine also deletes by these rules</b>"
+
+#: bitgnome/dialogs.py
+#, python-brace-format
+msgid ""
+"Con las instantáneas de hoy, el borrado inteligente eliminaría {count} más."
+msgid_plural ""
+"Con las instantáneas de hoy, el borrado inteligente eliminaría {count} más."
+msgstr[0] "With today's snapshots, smart removal would delete {count} more."
+msgstr[1] "With today's snapshots, smart removal would delete {count} more."
+
+#: bitgnome/dialogs.py
+msgid ""
+"Los archivos que solo estén en las que elimine el borrado inteligente no se "
+"analizan. El motor también puede borrar más instantáneas para liberar "
+"espacio o inodos."
+msgstr "Files that are only in the ones smart removal deletes are not analysed. The engine may also delete more snapshots to free space or inodes."
 
 #: bitgnome/dialogs.py
 msgid ""

@@ -262,6 +262,27 @@ def plan(sids, cutoff, keep_named):
     return doomed, remaining + kept
 
 
+def smart_removed(cfg, engine, sids):
+    """What smart removal would take out of ``sids``, by the engine itself.
+
+    ``[]`` when the rule is off and ``None`` when that cannot be known.
+    ``smartRemoveList()`` only lists, it deletes nothing. The engine calls
+    it after the age rule, and asking before gives the same answer for
+    every snapshot the age rule leaves: each tier keeps the newest one of
+    its period, and the ones already gone are older.
+    """
+    try:
+        enabled, *tiers = cfg.smartRemove()
+        if not enabled:
+            return []
+        going = {str(sid) for sid in engine().smartRemoveList(None, *tiers)}
+    except Exception as exc:  # noqa: BLE001
+        if backend.logger is not None:
+            backend.logger.debug(f'Smart removal could not be asked: {exc}')
+        return None
+    return [sid for sid in sids if str(sid) in going]
+
+
 def _collect(sids, budget):
     """Union of file paths under the given snapshots, with a hard budget."""
     paths = set()
@@ -301,7 +322,22 @@ def _backup_root(sid):
         return None
 
 
-def audit(cfg, sids, budget=MAX_PATHS):
+def audit(cfg, sids, budget=MAX_PATHS, engine=None):
+    """_audit(), plus how many more snapshots smart removal takes.
+
+    ``engine`` is a callable returning the core's ``Snapshots``. ``smart``
+    in the result is None when the number is not known.
+    """
+    smart = smart_removed(cfg, engine, sids) if engine and sids else None
+    result = _audit(cfg, sids, budget, smart if engine else [])
+    if isinstance(result, dict):
+        gone = result.pop('doomed_sids', [])
+        result['smart'] = None if smart is None else len(
+            [sid for sid in smart if sid not in gone])
+    return result
+
+
+def _audit(cfg, sids, budget, smart):
     """What the retention policy would remove and what would be lost.
 
     ``sids`` newest first. Returns None when there is nothing at all to
@@ -364,9 +400,16 @@ def audit(cfg, sids, budget=MAX_PATHS):
                 'superseded': 0, 'scanned': 0, 'complete': True,
                 'reason': None, 'space_rules': rules}
 
+    # Smart removal runs in the same pass, so what it deletes keeps nothing
+    # safe. Measured: a file was reported as kept and the engine deleted
+    # its last two copies (#486).
+    survivors = [sid for sid in survivors if sid not in (smart or ())]
     survivor_paths, survivor_reason = _collect(survivors, budget)
     doomed_paths, doomed_reason = _collect(doomed_sids, budget)
     reason = survivor_reason or doomed_reason
+    if smart is None:
+        # Nobody knows which survivors stay, so nothing is called safe.
+        reason = 'unreadable'
     complete = reason is None
 
     # With an incomplete picture, a path missing from the survivor set is not
@@ -378,6 +421,7 @@ def audit(cfg, sids, budget=MAX_PATHS):
         'engine_inert': False,
         'label': info['label'],
         'cutoff': info['cutoff'],
+        'doomed_sids': doomed_sids,
         'doomed': [(str(getattr(sid, 'displayName', sid)), _sid_date(sid))
                    for sid in doomed_sids],
         'reference': str(getattr(survivors[-1], 'displayName', ''))
