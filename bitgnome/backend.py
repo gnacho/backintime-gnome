@@ -4114,16 +4114,23 @@ class Backend:
         without that module) into a silent (None, None) through the
         except below, even though statvfs needs nothing from the core.
         """
-        try:
-            p = self.destination_path()
-            if p and os.path.isdir(p):
-                usage = os.statvfs(p)
-                return (usage.f_bavail * usage.f_frsize,
-                        usage.f_blocks * usage.f_frsize)
-        except OSError as exc:
-            # An unreachable mount point is the normal case here, not a bug.
-            logger.debug(f'Could not read the free space: {exc}')
-        return None, None
+        return room_at(self.destination_path())
+
+
+def room_at(path):
+    """Free and total bytes of the disk holding ``path``, or (None, None).
+
+    Off the main thread, please: statvfs hangs on a dead sshfs mount.
+    """
+    try:
+        if path and os.path.isdir(path):
+            usage = os.statvfs(path)
+            return (usage.f_bavail * usage.f_frsize,
+                    usage.f_blocks * usage.f_frsize)
+    except OSError as exc:
+        # An unreachable mount point is the normal case here, not a bug.
+        logger.debug(f'Could not read the free space: {exc}')
+    return None, None
 
 
 class Worker:
