@@ -1553,6 +1553,7 @@ class PreferencesWindow(_BASE):
         self.cfg.setInclude(entries)
         self._save()
         self._fill_include()
+        self._fill_exclude()
 
     def _add_include(self, _btn, ftype):
         pick = ui.choose_folder if ftype == 0 else ui.choose_file
@@ -1564,6 +1565,7 @@ class PreferencesWindow(_BASE):
         self.cfg.setInclude(entries)
         self._save()
         self._fill_include()
+        self._fill_exclude()
 
     # ------------------------------------------------------------- exclude
     def _exclude_page(self):
@@ -1682,8 +1684,13 @@ class PreferencesWindow(_BASE):
             entries = self.cfg.exclude()
         except Exception:  # noqa: BLE001
             entries = []
+        inert = _backend.inert_excludes(entries, self._includes()[0])
         for pattern in entries:
             row = Adw.ActionRow(title=pattern)
+            if pattern in inert:
+                row.set_subtitle(_backend.inert_exclude_text())
+                row.set_subtitle_lines(0)
+                row.add_css_class('warning')
             rm = Gtk.Button(icon_name='user-trash-symbolic',
                             valign=Gtk.Align.CENTER, has_frame=False,
                             tooltip_text=_('Quitar esta exclusión'))
