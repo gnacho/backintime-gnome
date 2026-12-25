@@ -166,6 +166,7 @@ CHECKS = [
     [sys.executable, 'tests/test_nothing_to_back_up_is_not_protected.py'],
     [sys.executable, 'tests/test_copying_nothing_says_why.py'],
     [sys.executable, 'tests/test_nothing_changed_is_not_nothing_was_copied.py'],
+    [sys.executable, 'tests/test_a_file_is_not_a_folder.py'],
     [sys.executable, 'tests/test_prefs_groups.py'],
     [sys.executable, 'tests/test_search_work.py'],
     [sys.executable, 'tests/test_search_limits.py'],
