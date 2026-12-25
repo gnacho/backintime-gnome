@@ -221,6 +221,7 @@ class SettingsSheet(Adw.Window):
         self.cfg.setInclude(entries)
         self._save()
         self._fill_folders()
+        self._fill_excludes()
 
     def _add_include(self, _btn):
         ui.choose_folder(self, _('Añadir a la copia'),
@@ -231,6 +232,7 @@ class SettingsSheet(Adw.Window):
         self.cfg.setInclude(entries)
         self._save()
         self._fill_folders()
+        self._fill_excludes()
 
     # ------------------------------------------------------------- schedule
     SCHEDULE_KEYS = {'HOUR': 'hour', 'DAY': 'day', 'WEEK': 'week',
@@ -558,6 +560,9 @@ class SettingsSheet(Adw.Window):
         self.excludes_flow.set_column_spacing(6)
         self.excludes_flow.set_row_spacing(6)
         box.append(self.excludes_flow)
+        self.excludes_note = Gtk.Label(xalign=0, wrap=True)
+        self.excludes_note.add_css_class('warning')
+        box.append(self.excludes_note)
         self._fill_excludes()
 
         add_row = Gtk.Box(spacing=8)
@@ -610,6 +615,12 @@ class SettingsSheet(Adw.Window):
             patterns = list(self.cfg.exclude())
         except Exception:  # noqa: BLE001
             patterns = []
+        # Under the chips and not in a tooltip: nobody hovers over a chip
+        # to ask whether it works (#531).
+        inert = _backend.inert_excludes(patterns, self._includes()[0])
+        self.excludes_note.set_visible(bool(inert))
+        self.excludes_note.set_text('\n'.join(
+            f'{p}: {_backend.inert_exclude_text()}' for p in inert))
         if not patterns:
             empty = Gtk.Label(label=_('Sin exclusiones'), xalign=0)
             empty.add_css_class('rw-srow-sub')

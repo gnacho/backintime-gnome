@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.3.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 16:39+0100\n"
+"POT-Creation-Date: 2026-12-25 17:08+0100\n"
 "PO-Revision-Date: 2026-11-14 09:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: English\n"
@@ -572,6 +572,12 @@ msgstr "The destination folder does not exist: {folder}"
 #: bitgnome/backend.py
 msgid "No se puede escribir en la carpeta de destino"
 msgstr "The destination folder cannot be written to"
+
+#: bitgnome/backend.py
+msgid ""
+"No tiene efecto: esta ruta, o algo que hay dentro, está en la lista de lo "
+"que se copia"
+msgstr "Has no effect: this path, or something inside it, is in the list of what is copied"
 
 #: bitgnome/dialogs.py
 msgid "Seguir en segundo plano"
@@ -2909,7 +2915,9 @@ msgstr "Wait for the operation to finish before opening the wizard"
 msgid ""
 "Tu último cambio no se ha guardado, para no borrar lo que ese programa ha "
 "escrito. Recarga la configuración y vuelve a hacerlo."
-msgstr "Your last change was not saved, so as not to erase what that program wrote. Reload the configuration and make it again."
+msgstr ""
+"Your last change was not saved, so as not to erase what that program wrote. "
+"Reload the configuration and make it again."
 
 #: bitgnome/window.py bitgnome/wizard.py
 msgid "Ahora no"

@@ -4357,6 +4357,40 @@ def with_pattern(patterns, pattern):
     return patterns + [pattern], True
 
 
+def inert_exclude_text():
+    """What both screens say next to one of inert_excludes()."""
+    return _('No tiene efecto: esta ruta, o algo que hay dentro, está en la '
+             'lista de lo que se copia')
+
+
+def inert_excludes(patterns, includes):
+    """The patterns that exclude nothing because an include wins over them.
+
+    rsync applies the first rule that matches, and the engine writes every
+    included folder and all the folders above it before the exclusions.
+    Measured with the arguments the engine builds (#531)::
+
+        incluida D, excluida D, D/ o un ancestro   se copia todo
+        incluida D, excluida D/P, D/* o D/**       funciona
+        incluido el ARCHIVO D/a, excluido D/a      funciona
+        incluido el ARCHIVO D/a, excluida D        se copia D/a
+
+    A pattern with wildcards, or without a leading slash, matches at other
+    depths too, so nothing is claimed about those.
+    """
+    first = set()
+    for path, ftype in includes or ():
+        folder = path.rstrip('/')
+        if ftype == 1:
+            folder = os.path.dirname(folder)
+        while len(folder) > 1:
+            first.add(folder)
+            folder = os.path.dirname(folder)
+    return [p for p in patterns or ()
+            if p.startswith('/') and not set(p) & set('*?[\\')
+            and p.rstrip('/') in first]
+
+
 def newest_snapshot_path(sids):
     """The path of the newest snapshot in ``sids``, or None when empty.
 
