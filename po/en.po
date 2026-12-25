@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.3.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 17:08+0100\n"
+"POT-Creation-Date: 2026-12-25 17:27+0100\n"
 "PO-Revision-Date: 2026-11-14 09:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: English\n"
@@ -577,7 +577,9 @@ msgstr "The destination folder cannot be written to"
 msgid ""
 "No tiene efecto: esta ruta, o algo que hay dentro, está en la lista de lo "
 "que se copia"
-msgstr "Has no effect: this path, or something inside it, is in the list of what is copied"
+msgstr ""
+"Has no effect: this path, or something inside it, is in the list of what is "
+"copied"
 
 #: bitgnome/dialogs.py
 msgid "Seguir en segundo plano"
@@ -3840,11 +3842,6 @@ msgstr "Choose folder or drive…"
 
 #: bitgnome/wizard.py
 #, python-brace-format
-msgid "Destino actual: {folder}"
-msgstr "Current destination: {folder}"
-
-#: bitgnome/wizard.py
-#, python-brace-format
 msgid "Este perfil usa el modo {mode}: el destino se cambia en Ajustes."
 msgstr "This profile uses mode {mode}: the destination is changed in Settings."
 
@@ -3856,6 +3853,16 @@ msgstr "Encrypt the backup"
 #, python-brace-format
 msgid "Cifrado con {engine}"
 msgstr "Encrypted with {engine}"
+
+#: bitgnome/wizard.py
+#, python-brace-format
+msgid "Destino actual: {folder}"
+msgstr "Current destination: {folder}"
+
+#: bitgnome/wizard.py
+#, python-brace-format
+msgid "{destination} · {free} libres de {total}"
+msgstr "{destination} · {free} free of {total}"
 
 #: bitgnome/wizard.py
 msgid "Carpeta de destino"

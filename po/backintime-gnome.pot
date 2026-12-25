@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.7.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 17:08+0100\n"
+"POT-Creation-Date: 2026-12-25 17:27+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3567,11 +3567,6 @@ msgstr ""
 
 #: bitgnome/wizard.py
 #, python-brace-format
-msgid "Destino actual: {folder}"
-msgstr ""
-
-#: bitgnome/wizard.py
-#, python-brace-format
 msgid "Este perfil usa el modo {mode}: el destino se cambia en Ajustes."
 msgstr ""
 
@@ -3582,6 +3577,16 @@ msgstr ""
 #: bitgnome/wizard.py
 #, python-brace-format
 msgid "Cifrado con {engine}"
+msgstr ""
+
+#: bitgnome/wizard.py
+#, python-brace-format
+msgid "Destino actual: {folder}"
+msgstr ""
+
+#: bitgnome/wizard.py
+#, python-brace-format
+msgid "{destination} · {free} libres de {total}"
 msgstr ""
 
 #: bitgnome/wizard.py

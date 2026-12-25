@@ -373,8 +373,7 @@ class FirstRunWizard(Adw.Window):
         note = Gtk.Label(xalign=0, wrap=True)
         note.add_css_class('rw-wiz-sub')
         if self._destination_editable():
-            note.set_text(_('Destino actual: {folder}').format(
-                folder=self.destination or _('sin configurar')))
+            self._say_destination(note)
         else:
             note.set_text(
                 _('Este perfil usa el modo {mode}: el destino se cambia en '
@@ -448,6 +447,30 @@ class FirstRunWizard(Adw.Window):
             box.append(remember_note)
         self.card.append(box)
 
+    def _say_destination(self, note):
+        """Name the destination and, once measured, the room it has.
+
+        Only the figure: whether it is enough depends on what the folders
+        weigh, and finding that out took 13 s for one of them (#497).
+        """
+        path = self.destination
+        text = _('Destino actual: {folder}').format(
+            folder=path or _('sin configurar'))
+        note.set_text(text)
+        if not path:
+            return
+
+        def done(room, error):
+            # Another folder or a refusal may have been written meanwhile.
+            if error or not room or not room[1] or note.get_text() != text:
+                return False
+            note.set_text(_('{destination} · {free} libres de {total}').format(
+                destination=text, free=_backend.format_size(room[0]),
+                total=_backend.format_size(room[1])))
+            return False
+
+        Worker(lambda: _backend.room_at(path), done)
+
     def _folder_entries(self):
         """The include list as it stands in the wizard, newest shape first."""
         return [(path, 0) for path in self.folders]
@@ -458,8 +481,7 @@ class FirstRunWizard(Adw.Window):
             if confirmed:
                 self.destination_confirmed = path
             btn.set_label(path)
-            self.destination_note.set_text(
-                _('Destino actual: {folder}').format(folder=path))
+            self._say_destination(self.destination_note)
 
         def on_path(path):
             problem = _backend.destination_write_problem(path)
