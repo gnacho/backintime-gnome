@@ -120,6 +120,29 @@ class SmartRemovalTests(unittest.TestCase):
         window.MainWindow.review_retention(win)
         self.assertEqual([r['lost'] for r in ran], [['unico'], ['unico']])
 
+    def test_an_age_rule_that_does_not_apply_promises_only_that(self):
+        """#546: «No se borrará ninguna instantánea», and 31 of 43 went."""
+        from types import SimpleNamespace
+
+        from bitgnome.window import MainWindow
+        self.cfg.setRemoveOldSnapshots(True, 6, 40)      # months
+        result = self.audit()
+        self.assertTrue(result['engine_inert'], 'premise')
+        self.assertGreater(result['smart'], 0, 'premise')
+        toasts = []
+        MainWindow._announce_retention(
+            SimpleNamespace(toast=lambda text, *_a: toasts.append(text),
+                            _show_retention=None), result)
+        for unsupported in (True, False):
+            said = self.says(dict(result, unsupported_unit=unsupported))
+            with self.subTest(unsupported=unsupported):
+                self.assertIn('antigüedad no se borrará nada', said)
+                self.assertIn('eliminaría %d más' % result['smart'], said)
+                for promise in ('ninguna instantánea', 'en riesgo'):
+                    self.assertNotIn(promise, said)
+        self.assertIn('por antigüedad no se borra nada', toasts[0])
+        self.assertNotIn('instantáneas', toasts[0])
+
     def test_with_the_rule_off_there_is_no_number(self):
         self.cfg.setSmartRemove(False, 2, 7, 4, 24)
         result = self.audit()
