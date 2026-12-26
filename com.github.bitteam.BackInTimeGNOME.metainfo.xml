@@ -80,6 +80,30 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="0.7.1" date="2026-12-26">
+      <description>
+        <p>Most of this version is about not losing backups. The retention
+           review no longer calls a file safe when smart removal is about
+           to delete its last copies, and it says how many more backups
+           would go. Changing one of the smart removal fields no longer
+           lowers the others, and the switch that deletes old backups now
+           saves its own state. Restoring to another folder no longer
+           accepts the folder where the backups are kept, which could
+           erase all of them.</p>
+        <p>Saving no longer overwrites changes that another program made
+           to the configuration. It tells you and offers to reload
+           instead. Preferences also keeps what you type without having
+           to press Enter, and an emptied number field goes back to the
+           value it had.</p>
+        <p>The application now tells you when something is not being backed
+           up: a folder that is no longer on the disk, a folder that is
+           really a link, a profile with nothing to copy, or a schedule
+           the system refused. It also says when an exclusion has no
+           effect because the folder itself is in the list.</p>
+        <p>The first run assistant shows how much free space the
+           destination has.</p>
+      </description>
+    </release>
     <release version="0.7.0" date="2026-12-22">
       <description>
         <p>Opening a folder with thousands of files no longer freezes the
