@@ -21,14 +21,19 @@ jobs:
 
       # A Git checkout is required: the REST source archive respects
       # export-ignore and therefore omits the packaging/ directory.
+      # On a tag, master: the tag goes on the commit _commit names, and that
+      # commit cannot hold a PKGBUILD naming itself, so the one inside it is
+      # always the previous version's (#553). Tag after the packaging PR.
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_type == 'tag' && 'master' || '' }}
 
       - name: Prepare an unprivileged package builder
         run: |
           useradd --create-home builder
           chown --recursive builder:builder "$GITHUB_WORKSPACE"
 
-      - name: Check that the tag matches pkgver
+      - name: Check that the PKGBUILD is the one for this tag
         if: github.ref_type == 'tag'
         shell: bash
         run: |
@@ -38,6 +43,12 @@ jobs:
           if [[ "$pkgver" != "$expected" ]]; then
             printf 'Tag version %s does not match PKGBUILD pkgver %s\n' \
               "$expected" "$pkgver" >&2
+            exit 1
+          fi
+          # GITHUB_SHA is the commit the tag points at.
+          if [[ "$_commit" != "$GITHUB_SHA" ]]; then
+            printf 'The tag is on %s and the PKGBUILD builds %s\n' \
+              "$GITHUB_SHA" "$_commit" >&2
             exit 1
           fi
 
