@@ -104,6 +104,30 @@ class TestApp:
         return None
 
 
+def no_password_cache_daemon(test):
+    """Keep the engine from starting ``backintime pw-cache start``.
+
+    It is a real daemon that outlives the suite. The engine only starts one
+    when the HOME has none, and every test has a new HOME, so 314 of them
+    were found running after two days of suites.
+
+    Only the daemon goes. Looking for a running one creates the engine's data
+    folder, and there are tests that write in it.
+    """
+    from unittest import mock
+    import mount
+    manager = getattr(mount, 'MountManager', None)
+    if hasattr(manager, '_ensure_password_cache'):
+        def look_but_do_not_start(self):
+            if self.cfg.passwordUseCache():
+                mount.Password_Cache(self.cfg).status()
+
+        patcher = mock.patch.object(
+            manager, '_ensure_password_cache', look_but_do_not_start)
+        patcher.start()
+        test.addCleanup(patcher.stop)
+
+
 def isolated_home(test):
     """Create a temporary HOME and restore it during test cleanup."""
     # A worker thread may still be writing into HOME when the test
@@ -132,6 +156,7 @@ def isolated_home(test):
     test.addCleanup(lambda: os.environ.__setitem__(
         'XDG_DATA_HOME', old_data or ''))
     test.addCleanup(home.cleanup)
+    no_password_cache_daemon(test)
     Adw.init()
     return home
 

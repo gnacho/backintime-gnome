@@ -126,6 +126,7 @@ CHECKS = [
     [sys.executable, 'tests/test_unmount.py'],
     [sys.executable, 'tests/test_prepare_profile.py'],
     [sys.executable, 'tests/test_copy_messages.py'],
+    [sys.executable, 'tests/test_the_suite_starts_no_password_cache.py'],
     [sys.executable, 'tests/test_dialogs.py'],
     [sys.executable, 'tests/test_restore_confirmation.py'],
     [sys.executable, 'tests/test_the_restore_folder_is_a_real_path.py'],
