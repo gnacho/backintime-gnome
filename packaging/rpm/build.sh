@@ -8,15 +8,9 @@
 # Usage: packaging/rpm/build.sh [output-directory]
 set -eu
 
-# 2: a re-package of the same code, not a new one. 0.7.0-1's PKGBUILD
-# fetched a commit the v0.7.0 tag does not point at, so the package
-# could not be checked against the release (#382); naming the right
-# commit changes the AUR package's definition and costs a revision.
-# Nothing in this format's own definition changed, and the number
-# moves anyway because it is one number for all three: a user
-# comparing what they have with what is published cannot do it when
-# the revision means a different thing per distribution.
-RELEASE=2
+# One number for the .deb, the .rpm and the PKGBUILD's pkgrel: it goes
+# back to 1 with each version and moves in all three at once (#272).
+RELEASE=1
 IMAGE=${IMAGE:-docker.io/library/fedora:latest}
 ENGINE=${ENGINE:-podman}
 
