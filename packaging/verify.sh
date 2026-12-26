@@ -806,6 +806,14 @@ if 'foreign struct converter' in output:
     raise SystemExit('the Cairo bridge is missing, so nothing custom-drawn '
                      'is painted: the timeline would be blank')
 START
-HOME=/root dbus-run-session -- xvfb-run -a python3 /tmp/start.py
+# Not xvfb-run: on Arch it returns 1 whatever the command returns, so a
+# good package failed here (#550). The container takes the server with it.
+Xvfb :77 -screen 0 1280x1024x24 >/tmp/xvfb.log 2>&1 &
+for _ in 1 2 3 4 5 6 7 8 9 10; do
+    test -S /tmp/.X11-unix/X77 && break
+    sleep 1
+done
+test -S /tmp/.X11-unix/X77 || { cat /tmp/xvfb.log; exit 1; }
+DISPLAY=:77 HOME=/root dbus-run-session -- python3 /tmp/start.py
 echo \"VERIFIED_${kind}\"
 "
