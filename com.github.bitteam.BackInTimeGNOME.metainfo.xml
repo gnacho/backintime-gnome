@@ -91,6 +91,26 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="0.8.1" date="2027-01-01">
+      <description>
+        <p>The application follows the accent color of GNOME. Looking at
+           the past is still dark, tinted with that color.</p>
+        <p>Without a configured backup, the window offers two ways to
+           start: set up the first backup, or connect to an existing one.
+           The assistant no longer opens by itself.</p>
+        <p>You can connect to backups that Back In Time already made in a
+           local folder or disk, also from another computer or user. The
+           folders, exclusions and retention saved with them come back.
+           Automatic backups stay off until you turn them on. Servers and
+           encrypted backups are not covered: those are still set up in
+           Manage profiles.</p>
+        <p>The assistant starts by asking for the folders to back up, and
+           no longer chooses any for you.</p>
+        <p>Search, settings and "Create backup now" moved from the header
+           bar to a row above the files.</p>
+        <p>The application has a new icon.</p>
+      </description>
+    </release>
     <release version="0.8.0" date="2027-01-01">
       <description>
         <p>The interface is now available in 14 languages. German, French,
