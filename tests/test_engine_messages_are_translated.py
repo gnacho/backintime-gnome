@@ -59,6 +59,7 @@ LANG_CODE = 'qt'
 PHRASE = 'Write access may be restricted.'
 TRANSLATED = 'LA ESCRITURA ESTA RESTRINGIDA'
 OURS = 'Punto en el tiempo creado'
+OURS_IN_ENGLISH = 'Point in time created'
 HIJACKED = 'CATALOGO DEL MOTOR'
 
 FAKE_TOOLS = '''"""Stand-in for the engine's tools.py."""
@@ -280,7 +281,8 @@ class TheOwnCatalogueTests(EngineLanguageTestCase):
         self.assertNotEqual(
             HIJACKED, answer['ours'],
             'the frontend answered out of the engine catalogue')
-        self.assertEqual(OURS, answer['ours'])
+        # No catalogue of ours for this language, so English (#557).
+        self.assertEqual(OURS_IN_ENGLISH, answer['ours'])
 
 
 class TheImportDisciplineTests(unittest.TestCase):
