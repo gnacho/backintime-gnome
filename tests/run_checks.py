@@ -222,6 +222,7 @@ CHECKS = [
      'tests/test_stopping_from_the_close_button_still_answers.py'],
     [sys.executable, 'tests/test_timeline_geometry.py'],
     [sys.executable, 'tests/test_cairo_bridge.py'],
+    [sys.executable, 'tests/test_website.py'],
     [sys.executable, '-m', 'compileall', '-q', 'bitgnome'],
 ]
 

@@ -38,7 +38,7 @@
 
   <launchable type="desktop-id">com.github.bitteam.BackInTimeGNOME.desktop</launchable>
 
-  <url type="homepage">https://github.com/gnacho/backintime-gnome</url>
+  <url type="homepage">https://backintime.cloudless.club/</url>
   <url type="bugtracker">https://github.com/gnacho/backintime-gnome/issues</url>
   <url type="vcs-browser">https://github.com/gnacho/backintime-gnome</url>
 
