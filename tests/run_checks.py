@@ -56,6 +56,7 @@ CHECKS = [
     [sys.executable, 'tests/test_ssh_user_shape.py'],
     [sys.executable, 'tests/test_unmount_notice.py'],
     [sys.executable, 'tests/test_wizard_text_contrast.py'],
+    [sys.executable, 'tests/test_past_icons_contrast.py'],
     [sys.executable, 'tests/test_dialogs_follow_the_theme.py'],
     [sys.executable, 'tests/test_theme_handler_leak.py'],
     [sys.executable, 'tests/test_cancel_during_setup.py'],
