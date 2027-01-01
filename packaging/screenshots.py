@@ -178,7 +178,7 @@ def touch_round(document, invoices, round_number):
 
 def current_lang():
     from bitgnome import i18n
-    return i18n.language()
+    return i18n.languages()[0]
 
 
 def home_root(path):
