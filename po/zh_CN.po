@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 13:16+0100\n"
+"POT-Creation-Date: 2027-01-01 17:11+0100\n"
 "PO-Revision-Date: 2027-01-01 12:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: Simplified Chinese\n"
@@ -82,20 +82,16 @@ msgstr "导入 Back In Time 引擎时出错：{error}"
 
 #: bitgnome/backend.py
 msgid ""
-"El núcleo de Back In Time que tienes instalado no incluye cifrado gocryptfs. "
-"Las copias sin cifrar funcionan con normalidad."
-msgstr ""
-"您安装的 Back In Time 引擎不包含 gocryptfs 加密功能。未加密的备份可以正常使"
-"用。"
+"El núcleo de Back In Time que tienes instalado no incluye cifrado gocryptfs."
+" Las copias sin cifrar funcionan con normalidad."
+msgstr "您安装的 Back In Time 引擎不包含 gocryptfs 加密功能。未加密的备份可以正常使用。"
 
 #: bitgnome/backend.py
 msgid ""
 "Esta aplicación todavía no puede preparar copias cifradas con el núcleo de "
 "Back In Time que tienes instalado. Las copias sin cifrar funcionan con "
 "normalidad."
-msgstr ""
-"本应用尚无法使用您安装的 Back In Time 引擎设置加密备份。未加密的备份可以正常"
-"使用。"
+msgstr "本应用尚无法使用您安装的 Back In Time 引擎设置加密备份。未加密的备份可以正常使用。"
 
 #: bitgnome/backend.py
 msgid "Local cifrado (gocryptfs)"
@@ -183,8 +179,8 @@ msgstr "其他程序更改了配置"
 
 #: bitgnome/backend.py
 msgid ""
-"El motor no pudo escribir la configuración. Revisa los permisos y el espacio "
-"libre en tu carpeta personal."
+"El motor no pudo escribir la configuración. Revisa los permisos y el espacio"
+" libre en tu carpeta personal."
 msgstr "引擎无法写入配置。请检查您主文件夹的权限和可用空间。"
 
 #: bitgnome/backend.py
@@ -207,16 +203,15 @@ msgstr "这是仅剩的一个配置方案"
 
 #: bitgnome/backend.py
 msgid ""
-"Este perfil ya usa otro cifrado. Crea un perfil nuevo para el destino remoto."
+"Este perfil ya usa otro cifrado. Crea un perfil nuevo para el destino "
+"remoto."
 msgstr "此配置方案已使用另一种加密方式。请为远程目标位置新建一个配置方案。"
 
 #: bitgnome/backend.py
 msgid ""
 "Este perfil guarda las copias cifradas en un servidor. Crea un perfil nuevo "
 "para cifrarlas en este equipo."
-msgstr ""
-"此配置方案将加密备份保存在服务器上。请新建一个配置方案，以便在此计算机上加密"
-"备份。"
+msgstr "此配置方案将加密备份保存在服务器上。请新建一个配置方案，以便在此计算机上加密备份。"
 
 #: bitgnome/backend.py
 msgid "Escribe un servidor válido: sin espacios y sin empezar por «-»"
@@ -265,8 +260,8 @@ msgstr "此计算机缺少 {tool}"
 #: bitgnome/backend.py
 #, python-brace-format
 msgid ""
-"No se puede leer el destino actual del perfil: {error}. Comprueba el destino "
-"antes de activar el cifrado."
+"No se puede leer el destino actual del perfil: {error}. Comprueba el destino"
+" antes de activar el cifrado."
 msgstr "无法读取配置方案当前的目标位置：{error}。启用加密前请检查目标位置。"
 
 #: bitgnome/backend.py
@@ -282,8 +277,8 @@ msgid ""
 "lleva «gocryptfs.conf». Elige una carpeta vacía o la de un destino cifrado "
 "que ya exista."
 msgstr ""
-"远程文件夹“{path}”中有文件，且不是 Gocryptfs 目标位置：其中没"
-"有“gocryptfs.conf”。请选择一个空文件夹，或现有加密目标位置的文件夹。"
+"远程文件夹“{path}”中有文件，且不是 Gocryptfs "
+"目标位置：其中没有“gocryptfs.conf”。请选择一个空文件夹，或现有加密目标位置的文件夹。"
 
 #: bitgnome/backend.py bitgnome/encryption.py bitgnome/wizard.py
 msgid "Escribe una contraseña para el cifrado"
@@ -302,9 +297,7 @@ msgstr "目标位置无效"
 msgid ""
 "{error} El almacén cifrado quedó creado en «{path}» del servidor: este "
 "equipo se ha dejado como estaba, pero la carpeta remota ya no está vacía."
-msgstr ""
-"{error} 加密存储已在服务器的“{path}”中创建：此计算机已保持原样，但远程文件夹"
-"不再是空的。"
+msgstr "{error} 加密存储已在服务器的“{path}”中创建：此计算机已保持原样，但远程文件夹不再是空的。"
 
 #: bitgnome/backend.py
 msgid "El alta guiada solo está disponible para perfiles locales"
@@ -314,19 +307,18 @@ msgstr "引导式设置仅适用于本地配置方案"
 msgid ""
 "No cambies el destino de un perfil cifrado desde aquí. Crea un perfil nuevo "
 "para conservar las copias anteriores."
-msgstr ""
-"请勿在此处更改加密配置方案的目标位置。请新建一个配置方案，以保留以前的备份。"
+msgstr "请勿在此处更改加密配置方案的目标位置。请新建一个配置方案，以保留以前的备份。"
 
 #: bitgnome/backend.py
 #, python-brace-format
 msgid ""
 "No se puede leer el destino actual del perfil: {error}. Conecta y monta el "
 "disco de destino antes de activar el cifrado."
-msgstr ""
-"无法读取配置方案当前的目标位置：{error}。启用加密前，请连接并挂载目标磁盘。"
+msgstr "无法读取配置方案当前的目标位置：{error}。启用加密前，请连接并挂载目标磁盘。"
 
 #: bitgnome/backend.py bitgnome/encryption.py
-msgid "Elige una carpeta nueva o vacía, o un destino Gocryptfs ya inicializado"
+msgid ""
+"Elige una carpeta nueva o vacía, o un destino Gocryptfs ya inicializado"
 msgstr "请选择一个新文件夹或空文件夹，或已初始化的 Gocryptfs 目标位置"
 
 #: bitgnome/backend.py
@@ -338,9 +330,7 @@ msgstr "未安装 Gocryptfs"
 msgid ""
 "La carpeta que contiene el destino no existe: {path}. Si está en un disco "
 "externo, conéctalo y comprueba que está montado antes de continuar."
-msgstr ""
-"目标位置所在的文件夹不存在：{path}。如果它位于外部磁盘上，请先连接该磁盘并确"
-"认已挂载，然后再继续。"
+msgstr "目标位置所在的文件夹不存在：{path}。如果它位于外部磁盘上，请先连接该磁盘并确认已挂载，然后再继续。"
 
 #: bitgnome/backend.py bitgnome/settings_sheet.py bitgnome/wizard.py
 msgid "sin configurar"
@@ -357,9 +347,7 @@ msgstr "{target} 未接受 SSH 密钥。请将其添加到远程用户。"
 msgid ""
 "La clave de {host} no coincide con la guardada en known_hosts. Compruébalo "
 "antes de seguir: así se ve un servidor suplantado."
-msgstr ""
-"{host} 的密钥与 known_hosts 中保存的不一致。继续之前请先核实：服务器被冒充时"
-"就会出现这种情况。"
+msgstr "{host} 的密钥与 known_hosts 中保存的不一致。继续之前请先核实：服务器被冒充时就会出现这种情况。"
 
 #: bitgnome/backend.py
 #, python-brace-format
@@ -413,9 +401,7 @@ msgstr "已将 {host} 的密钥保存到 known_hosts"
 msgid ""
 "{host} no está en known_hosts todavía. Comprueba que esta huella es la del "
 "servidor y confía en él para seguir: {prints}"
-msgstr ""
-"{host} 尚未在 known_hosts 中。请确认此指纹属于该服务器，然后信任它以继续："
-"{prints}"
+msgstr "{host} 尚未在 known_hosts 中。请确认此指纹属于该服务器，然后信任它以继续：{prints}"
 
 #: bitgnome/backend.py
 #, python-brace-format
@@ -441,8 +427,7 @@ msgstr "{path} 的上级文件夹不存在或无法写入"
 msgid ""
 "El servidor no tiene rsync instalado y Back In Time lo necesita allí para "
 "copiar por SSH"
-msgstr ""
-"服务器未安装 rsync，而 Back In Time 需要在服务器上使用它才能通过 SSH 备份"
+msgstr "服务器未安装 rsync，而 Back In Time 需要在服务器上使用它才能通过 SSH 备份"
 
 #: bitgnome/backend.py
 #, python-brace-format
@@ -464,9 +449,7 @@ msgid ""
 "No se pudo leer la configuración de contraseñas de este perfil. Revisa "
 "«Guardar contraseña en el llavero» y «Usar caché de contraseña» en "
 "Preferencias."
-msgstr ""
-"无法读取此配置方案的密码设置。请检查首选项中的“将密码保存到密钥环”和“使用密码"
-"缓存”。"
+msgstr "无法读取此配置方案的密码设置。请检查首选项中的“将密码保存到密钥环”和“使用密码缓存”。"
 
 #: bitgnome/backend.py
 msgid ""
@@ -503,9 +486,7 @@ msgstr "引擎未保存名称。通常是因为目标位置为只读或没有写
 msgid ""
 "El motor no pudo eliminar la instantánea. Revisa el registro: suele ser "
 "falta de permisos en el destino o un destino de solo lectura."
-msgstr ""
-"引擎无法删除快照。请查看日志：通常是因为缺少目标位置的权限，或目标位置为只"
-"读。"
+msgstr "引擎无法删除快照。请查看日志：通常是因为缺少目标位置的权限，或目标位置为只读。"
 
 #: bitgnome/backend.py
 msgid ""
@@ -555,6 +536,31 @@ msgid ""
 "No tiene efecto: esta ruta, o algo que hay dentro, está en la lista de lo "
 "que se copia"
 msgstr "不起作用：此路径或其中的某些内容在备份列表中"
+
+#: bitgnome/connect.py bitgnome/window.py
+msgid "Conectar con un respaldo"
+msgstr "连接到已有的备份"
+
+#: bitgnome/connect.py
+#, python-brace-format
+msgid "{count} copia"
+msgid_plural "{count} copias"
+msgstr[0] "{count} 个备份"
+
+#: bitgnome/connect.py
+#, python-brace-format
+msgid "{count}, la última del {date}"
+msgstr "{count}，最新的一个是 {date}"
+
+#: bitgnome/connect.py
+msgid ""
+"Las copias nuevas se añadirán a estas. Las automáticas quedan desactivadas "
+"hasta que las actives en Ajustes."
+msgstr "新备份将添加到这些备份中。自动备份将保持关闭，直到您在设置中启用。"
+
+#: bitgnome/connect.py
+msgid "Conectar"
+msgstr "连接"
 
 #: bitgnome/dialogs.py
 msgid "Seguir en segundo plano"
@@ -614,8 +620,8 @@ msgstr "删除快照中没有的文件"
 msgid "Peligroso: borra archivos posteriores a la copia"
 msgstr "危险：会删除备份之后的文件"
 
-#: bitgnome/dialogs.py bitgnome/encryption.py bitgnome/ui.py bitgnome/window.py
-#: bitgnome/wizard.py
+#: bitgnome/dialogs.py bitgnome/encryption.py bitgnome/ui.py
+#: bitgnome/window.py bitgnome/wizard.py
 msgid "Cancelar"
 msgstr "取消"
 
@@ -630,16 +636,14 @@ msgstr "该文件夹位于备份的目标位置内"
 #: bitgnome/dialogs.py
 #, python-brace-format
 msgid ""
-"Se borrará de {where} todo lo que no esté en la instantánea, incluido lo que "
-"hayas creado después de la copia. Esto no se puede deshacer."
-msgstr ""
-"{where} 中所有不在快照里的内容都将被删除，包括您在备份之后创建的内容。此操作"
-"无法撤销。"
+"Se borrará de {where} todo lo que no esté en la instantánea, incluido lo que"
+" hayas creado después de la copia. Esto no se puede deshacer."
+msgstr "{where} 中所有不在快照里的内容都将被删除，包括您在备份之后创建的内容。此操作无法撤销。"
 
 #: bitgnome/dialogs.py
 msgid ""
-"Además has desactivado la copia de seguridad de los archivos existentes, así "
-"que no quedará ningún archivo .backup."
+"Además has desactivado la copia de seguridad de los archivos existentes, así"
+" que no quedará ningún archivo .backup."
 msgstr "您还关闭了对现有文件的备份，因此不会留下任何 .backup 文件。"
 
 #: bitgnome/dialogs.py
@@ -767,10 +771,9 @@ msgstr "没有快照超出按存在时间保留的范围（{label}）。"
 #, python-brace-format
 msgid ""
 "La retención está configurada en {label}, una unidad que el motor no "
-"soporta: solo aplica días, semanas y años. Por antigüedad no se borrará nada."
-msgstr ""
-"保留设置为 {label}，但引擎不支持该单位：引擎仅应用天、周和年。不会因存在时间"
-"而删除任何内容。"
+"soporta: solo aplica días, semanas y años. Por antigüedad no se borrará "
+"nada."
+msgstr "保留设置为 {label}，但引擎不支持该单位：引擎仅应用天、周和年。不会因存在时间而删除任何内容。"
 
 #: bitgnome/dialogs.py
 msgid ""
@@ -785,8 +788,8 @@ msgid ""
 "no la aplica: removeOldSnapshotsDate() devuelve 1/1/1, así que por "
 "antigüedad no se borrará nada."
 msgstr ""
-"保留设置为 {label}，但此 Back In Time 引擎并不应用它："
-"removeOldSnapshotsDate() 返回 1/1/1，因此不会因存在时间而删除任何内容。"
+"保留设置为 {label}，但此 Back In Time 引擎并不应用它：removeOldSnapshotsDate() 返回 "
+"1/1/1，因此不会因存在时间而删除任何内容。"
 
 #: bitgnome/dialogs.py
 msgid ""
@@ -800,9 +803,7 @@ msgid ""
 "La retención está en {label}, pero ahora mismo no se puede leer el destino, "
 "así que no se puede saber qué instantáneas se borrarían ni qué archivos se "
 "perderían."
-msgstr ""
-"保留设置为 {label}，但目前无法读取目标位置，因此无法得知哪些快照会被删除，或"
-"哪些文件会丢失。"
+msgstr "保留设置为 {label}，但目前无法读取目标位置，因此无法得知哪些快照会被删除，或哪些文件会丢失。"
 
 #: bitgnome/dialogs.py
 msgid ""
@@ -815,10 +816,9 @@ msgid ""
 "{count} instantánea anterior al {cutoff:%d/%m/%Y} (retención: {label}) se "
 "eliminará en la próxima copia."
 msgid_plural ""
-"{count} instantáneas anteriores al {cutoff:%d/%m/%Y} (retención: {label}) se "
-"eliminarán en la próxima copia."
-msgstr[0] ""
-"{count} 个早于 {cutoff:%d/%m/%Y} 的快照（保留：{label}）将在下次备份时删除。"
+"{count} instantáneas anteriores al {cutoff:%d/%m/%Y} (retención: {label}) se"
+" eliminarán en la próxima copia."
+msgstr[0] "{count} 个早于 {cutoff:%d/%m/%Y} 的快照（保留：{label}）将在下次备份时删除。"
 
 #: bitgnome/dialogs.py
 #, python-brace-format
@@ -846,8 +846,8 @@ msgstr "如果删除这些快照，这些文件就会丢失。它们没有更新
 
 #: bitgnome/dialogs.py
 msgid ""
-"Todos los archivos de esas instantáneas existen en alguna instantánea que se "
-"conserva."
+"Todos los archivos de esas instantáneas existen en alguna instantánea que se"
+" conserva."
 msgstr "这些快照中的所有文件都存在于某个会保留的快照中。"
 
 #: bitgnome/dialogs.py
@@ -872,26 +872,20 @@ msgid ""
 "Los archivos que solo estén en las que elimine el borrado inteligente no se "
 "analizan. El motor también puede borrar más instantáneas para liberar "
 "espacio o inodos."
-msgstr ""
-"仅存在于智能删除所删快照中的文件不会被分析。引擎还可能为释放空间或 inode 而删"
-"除更多快照。"
+msgstr "仅存在于智能删除所删快照中的文件不会被分析。引擎还可能为释放空间或 inode 而删除更多快照。"
 
 #: bitgnome/dialogs.py
 msgid ""
 "Este informe solo analiza la regla de antigüedad: en la misma pasada el "
 "motor puede borrar más instantáneas por el borrado inteligente o para "
 "liberar espacio o inodos."
-msgstr ""
-"此报告仅分析存在时间规则：在同一次处理中，引擎可能因智能删除，或为释放空间或 "
-"inode 而删除更多快照。"
+msgstr "此报告仅分析存在时间规则：在同一次处理中，引擎可能因智能删除，或为释放空间或 inode 而删除更多快照。"
 
 #: bitgnome/dialogs.py
 msgid ""
 "Este informe solo analiza la regla de antigüedad: en la misma pasada el "
 "motor puede borrar más instantáneas para liberar espacio o inodos."
-msgstr ""
-"此报告仅分析存在时间规则：在同一次处理中，引擎可能为释放空间或 inode 而删除更"
-"多快照。"
+msgstr "此报告仅分析存在时间规则：在同一次处理中，引擎可能为释放空间或 inode 而删除更多快照。"
 
 #: bitgnome/dialogs.py
 msgid "Abrir ajustes"
@@ -935,19 +929,19 @@ msgstr "解锁"
 
 #: bitgnome/encryption.py
 msgid ""
-"La carpeta de destino no admite escritura con tu usuario. Elige otra carpeta "
-"o revisa los permisos."
+"La carpeta de destino no admite escritura con tu usuario. Elige otra carpeta"
+" o revisa los permisos."
 msgstr "您的用户无法写入目标文件夹。请选择其他文件夹或检查权限。"
 
 #: bitgnome/encryption.py
 msgid ""
-"El disco de destino se ha desconectado o ha pasado a solo lectura durante la "
-"operación. Comprueba el cable y el puerto, vuelve a conectarlo y revisa el "
+"El disco de destino se ha desconectado o ha pasado a solo lectura durante la"
+" operación. Comprueba el cable y el puerto, vuelve a conectarlo y revisa el "
 "estado del disco (por ejemplo con `sudo smartctl -a` y un `fsck` de la "
 "partición) antes de reintentar."
 msgstr ""
-"目标磁盘在操作过程中断开连接或变为只读。请检查线缆和端口，重新连接磁盘，并在"
-"重试之前检查磁盘状态（例如使用 `sudo smartctl -a` 以及对分区运行 `fsck`）。"
+"目标磁盘在操作过程中断开连接或变为只读。请检查线缆和端口，重新连接磁盘，并在重试之前检查磁盘状态（例如使用 `sudo smartctl -a` "
+"以及对分区运行 `fsck`）。"
 
 #: bitgnome/encryption.py
 msgid "Error desconocido del motor"
@@ -1048,11 +1042,9 @@ msgstr "在此计算机上记住密码"
 #: bitgnome/encryption.py bitgnome/wizard.py
 msgid ""
 "Se guarda en el llavero y en el proceso de contraseñas de Back In Time. Si "
-"lo desactivas tendrás que escribirla en cada copia, y las copias programadas "
-"no podrán ejecutarse solas."
-msgstr ""
-"密码会保存在密钥环和 Back In Time 的密码进程中。如果关闭此项，您每次备份都需"
-"要输入密码，计划的备份也将无法自动运行。"
+"lo desactivas tendrás que escribirla en cada copia, y las copias programadas"
+" no podrán ejecutarse solas."
+msgstr "密码会保存在密钥环和 Back In Time 的密码进程中。如果关闭此项，您每次备份都需要输入密码，计划的备份也将无法自动运行。"
 
 #: bitgnome/encryption.py
 msgid ""
@@ -1073,9 +1065,7 @@ msgid ""
 "Cerrar ahora no lo deshace: el almacén cifrado se está creando y el perfil "
 "se va a quedar cifrado igualmente. Si cierras, lo hará sin que veas el "
 "resultado."
-msgstr ""
-"现在关闭并不会撤销操作：加密存储正在创建，配置方案最终仍会被加密。如果关闭，"
-"操作会继续完成，但您看不到结果。"
+msgstr "现在关闭并不会撤销操作：加密存储正在创建，配置方案最终仍会被加密。如果关闭，操作会继续完成，但您看不到结果。"
 
 #: bitgnome/encryption.py
 msgid "Seguir esperando"
@@ -1114,9 +1104,7 @@ msgstr "该文件夹已有加密存储"
 msgid ""
 "«{path}» ya contiene un almacén Gocryptfs. Se usará el que ya está, así que "
 "la contraseña tiene que ser la de ese almacén, no una nueva."
-msgstr ""
-"“{path}”已包含一个 Gocryptfs 存储。将使用现有的存储，因此密码必须是该存储的密"
-"码，而不是新密码。"
+msgstr "“{path}”已包含一个 Gocryptfs 存储。将使用现有的存储，因此密码必须是该存储的密码，而不是新密码。"
 
 #: bitgnome/encryption.py
 msgid "Usar ese almacén"
@@ -1162,8 +1150,8 @@ msgstr "出现问题"
 
 #: bitgnome/prefs.py
 msgid ""
-"El motor no pudo escribir la configuración. El cambio se ve en pantalla pero "
-"no se ha guardado."
+"El motor no pudo escribir la configuración. El cambio se ve en pantalla pero"
+" no se ha guardado."
 msgstr "引擎无法写入配置。更改已显示在屏幕上，但尚未保存。"
 
 #: bitgnome/prefs.py
@@ -1171,7 +1159,8 @@ msgstr "引擎无法写入配置。更改已显示在屏幕上，但尚未保存
 msgid "El cambio se ve en pantalla pero no se ha guardado: {error}"
 msgstr "更改已显示在屏幕上，但尚未保存：{error}"
 
-#: bitgnome/prefs.py bitgnome/settings_sheet.py bitgnome/wizard.py
+#: bitgnome/prefs.py bitgnome/settings_sheet.py bitgnome/window.py
+#: bitgnome/wizard.py
 msgid "No se pudo guardar la configuración"
 msgstr "无法保存配置"
 
@@ -1279,18 +1268,13 @@ msgstr "要删除配置方案“{name}”吗？"
 #: bitgnome/prefs.py
 #, python-brace-format
 msgid ""
-"Se borra la configuración del perfil: destino, carpetas y horario. Las "
-"instantáneas que ya tomó NO se borran, se quedan en «{path}»; bórralas tú si "
-"no las quieres.\n"
+"Se borra la configuración del perfil: destino, carpetas y horario. Las instantáneas que ya tomó NO se borran, se quedan en «{path}»; bórralas tú si no las quieres.\n"
 "\n"
-"El núcleo reutiliza los números de perfil, así que un perfil nuevo con el "
-"mismo destino puede acabar viendo estas copias como suyas."
+"El núcleo reutiliza los números de perfil, así que un perfil nuevo con el mismo destino puede acabar viendo estas copias como suyas."
 msgstr ""
-"将删除配置方案的设置：目标位置、文件夹和计划。已创建的快照不会被删除，它们会"
-"保留在“{path}”中；如果不需要，请自行删除。\n"
+"将删除配置方案的设置：目标位置、文件夹和计划。已创建的快照不会被删除，它们会保留在“{path}”中；如果不需要，请自行删除。\n"
 "\n"
-"引擎会重复使用配置方案编号，因此使用相同目标位置的新配置方案可能会将这些备份"
-"视为自己的。"
+"引擎会重复使用配置方案编号，因此使用相同目标位置的新配置方案可能会将这些备份视为自己的。"
 
 #: bitgnome/prefs.py
 msgid "Borrar el perfil"
@@ -1406,9 +1390,7 @@ msgid ""
 "Este perfil tiene guardado el día de la semana {weekday}, que cron no "
 "admite: no se programará ninguna copia, de ningún perfil, hasta que elijas "
 "un día de la lista."
-msgstr ""
-"此配置方案保存的星期值为 {weekday}，cron 不接受该值：在您从列表中选择一天之"
-"前，不会为任何配置方案计划备份。"
+msgstr "此配置方案保存的星期值为 {weekday}，cron 不接受该值：在您从列表中选择一天之前，不会为任何配置方案计划备份。"
 
 #: bitgnome/prefs.py
 msgid "Día del mes"
@@ -1418,15 +1400,13 @@ msgstr "每月日期"
 #, python-brace-format
 msgid ""
 "Este perfil tiene guardado el día {day} del mes, que cron no admite: no se "
-"programará ninguna copia, de ningún perfil, hasta que elijas un día del 1 al "
-"28."
-msgstr ""
-"此配置方案保存的每月日期为 {day}，cron 不接受该值：在您选择 1 到 28 之间的日"
-"期之前，不会为任何配置方案计划备份。"
+"programará ninguna copia, de ningún perfil, hasta que elijas un día del 1 al"
+" 28."
+msgstr "此配置方案保存的每月日期为 {day}，cron 不接受该值：在您选择 1 到 28 之间的日期之前，不会为任何配置方案计划备份。"
 
 #: bitgnome/prefs.py
 msgid "Horas (ej. 8,12,18)"
-msgstr "小时（例如 8,12,18）"
+msgstr "小时（例如 8，12，18）"
 
 #: bitgnome/prefs.py
 msgid ""
@@ -1448,9 +1428,7 @@ msgid ""
 "Este perfil usa {unit} como unidad de repetición y el motor no sabe "
 "programar copias con ella: no se hará ninguna copia hasta que elijas horas, "
 "días, semanas o meses."
-msgstr ""
-"此配置方案使用“{unit}”作为重复单位，而引擎无法用它计划备份：在您选择小时、"
-"天、周或月之前，不会进行任何备份。"
+msgstr "此配置方案使用“{unit}”作为重复单位，而引擎无法用它计划备份：在您选择小时、天、周或月之前，不会进行任何备份。"
 
 #: bitgnome/prefs.py
 msgid "Unidad de repetición"
@@ -1471,11 +1449,9 @@ msgstr "EncFS 加密"
 #: bitgnome/prefs.py
 msgid ""
 "Este modo necesita un flujo guiado que todavía no está disponible. Usa "
-"Gestionar perfiles con un perfil existente o crea uno nuevo antes de cambiar "
-"el modo."
-msgstr ""
-"此模式需要引导式流程，目前尚不可用。请在“管理配置方案”中使用现有的配置方案，"
-"或在更改模式之前新建一个。"
+"Gestionar perfiles con un perfil existente o crea uno nuevo antes de cambiar"
+" el modo."
+msgstr "此模式需要引导式流程，目前尚不可用。请在“管理配置方案”中使用现有的配置方案，或在更改模式之前新建一个。"
 
 #: bitgnome/prefs.py
 #, python-brace-format
@@ -1486,8 +1462,7 @@ msgstr "加密已就绪，但目标位置仍处于挂载状态：{reason}"
 msgid ""
 "El destino de un perfil cifrado no se cambia desde aquí: crea un perfil "
 "nuevo para conservar las copias anteriores."
-msgstr ""
-"加密配置方案的目标位置不能在此处更改：请新建一个配置方案，以保留以前的备份。"
+msgstr "加密配置方案的目标位置不能在此处更改：请新建一个配置方案，以保留以前的备份。"
 
 #: bitgnome/prefs.py
 msgid "No se pudo cambiar el destino"
@@ -1544,9 +1519,7 @@ msgid ""
 "Lo que se muestra aquí no es tu configuración: este perfil puede estar "
 "copiando carpetas que no aparecen. Revisa el archivo de configuración antes "
 "de cambiar nada."
-msgstr ""
-"此处显示的不是您的配置：此配置方案可能正在备份未显示的文件夹。进行任何更改之"
-"前，请检查配置文件。"
+msgstr "此处显示的不是您的配置：此配置方案可能正在备份未显示的文件夹。进行任何更改之前，请检查配置文件。"
 
 #: bitgnome/prefs.py bitgnome/window.py
 msgid "carpeta"
@@ -1613,7 +1586,8 @@ msgstr "排除大于以下大小的文件"
 
 #: bitgnome/prefs.py
 msgid ""
-"Este motor no sabe aplicar un límite de tamaño: si lo activas, la copia falla"
+"Este motor no sabe aplicar un límite de tamaño: si lo activas, la copia "
+"falla"
 msgstr "此引擎无法应用大小限制：如果启用，备份会失败"
 
 #: bitgnome/prefs.py
@@ -1621,9 +1595,7 @@ msgstr "此引擎无法应用大小限制：如果启用，备份会失败"
 msgid ""
 "Este perfil tiene guardado el valor {stored}, que este control no puede "
 "mostrar: se mantendrá {stored} mientras no cambies este número."
-msgstr ""
-"此配置方案保存的值为 {stored}，此控件无法显示：只要您不更改这个数字，就会保"
-"持 {stored}。"
+msgstr "此配置方案保存的值为 {stored}，此控件无法显示：只要您不更改这个数字，就会保持 {stored}。"
 
 #: bitgnome/prefs.py
 msgid "Con este valor solo se copiarán los archivos vacíos."
@@ -1654,17 +1626,14 @@ msgstr "删除存在时间超过以下时长的快照"
 msgid ""
 "No se pudo leer la política guardada de este perfil: lo que se muestra aquí "
 "no es tu configuración. Elige una para escribirla."
-msgstr ""
-"无法读取此配置方案保存的策略：此处显示的不是您的配置。请选择一项以写入。"
+msgstr "无法读取此配置方案保存的策略：此处显示的不是您的配置。请选择一项以写入。"
 
 #: bitgnome/prefs.py
 #, python-brace-format
 msgid ""
 "Este perfil usa {unit} y el motor no borra con esa unidad: no se eliminará "
 "nada hasta que elijas días, semanas o años."
-msgstr ""
-"此配置方案使用“{unit}”，而引擎不会按该单位删除：在您选择天、周或年之前，不会"
-"删除任何内容。"
+msgstr "此配置方案使用“{unit}”，而引擎不会按该单位删除：在您选择天、周或年之前，不会删除任何内容。"
 
 #: bitgnome/prefs.py
 msgid "Con este valor se eliminarán todas las copias salvo la más reciente."
@@ -1687,9 +1656,7 @@ msgstr "仅保留模式所指定的快照"
 msgid ""
 "Este perfil tiene guardado {stored} y este control solo llega a {shown}: se "
 "conservará {stored} mientras no cambies este número."
-msgstr ""
-"此配置方案保存的值为 {stored}，而此控件最大只到 {shown}：只要您不更改这个数"
-"字，就会保持 {stored}。"
+msgstr "此配置方案保存的值为 {stored}，而此控件最大只到 {shown}：只要您不更改这个数字，就会保持 {stored}。"
 
 #: bitgnome/prefs.py
 msgid "Conservar todas durante (días)"
@@ -1867,8 +1834,8 @@ msgstr "目标位置空间不足时删除最早的快照，但无法读取触发
 #: bitgnome/retention.py
 #, python-brace-format
 msgid ""
-"Borra las instantáneas más antiguas cuando el destino baja de {value} {unit} "
-"libres"
+"Borra las instantáneas más antiguas cuando el destino baja de {value} {unit}"
+" libres"
 msgstr "目标位置可用空间低于 {value} {unit} 时删除最早的快照"
 
 #: bitgnome/retention.py
@@ -1900,8 +1867,8 @@ msgid ""
 "días, una por semana {per_week} semanas, una al mes {per_month} meses y una "
 "al año, siempre"
 msgstr ""
-"智能删除：{keep_all} 天内全部保留，{per_day} 天内每天保留一个，{per_week} 周"
-"内每周保留一个，{per_month} 个月内每月保留一个，并始终每年保留一个"
+"智能删除：{keep_all} 天内全部保留，{per_day} 天内每天保留一个，{per_week} 周内每周保留一个，{per_month} "
+"个月内每月保留一个，并始终每年保留一个"
 
 #: bitgnome/settings_sheet.py
 msgid "Manual"
@@ -2412,12 +2379,10 @@ msgstr "无法验证 {host} 的身份"
 
 #: bitgnome/ui.py
 msgid ""
-"No se ha podido obtener ninguna huella del servidor, así que no hay nada que "
-"comparar. Comprueba que ssh-keygen está instalado y que el servidor "
+"No se ha podido obtener ninguna huella del servidor, así que no hay nada que"
+" comparar. Comprueba que ssh-keygen está instalado y que el servidor "
 "responde, y vuelve a intentarlo."
-msgstr ""
-"未能获取服务器的任何指纹，因此没有可供比较的内容。请确认已安装 ssh-keygen 且"
-"服务器有响应，然后重试。"
+msgstr "未能获取服务器的任何指纹，因此没有可供比较的内容。请确认已安装 ssh-keygen 且服务器有响应，然后重试。"
 
 #: bitgnome/ui.py
 #, python-brace-format
@@ -2427,13 +2392,11 @@ msgstr "要信任 {host} 吗？"
 #: bitgnome/ui.py
 #, python-brace-format
 msgid ""
-"Compara esta huella con la del servidor antes de aceptarla. Si no coincide, "
-"alguien puede estar suplantándolo.\n"
+"Compara esta huella con la del servidor antes de aceptarla. Si no coincide, alguien puede estar suplantándolo.\n"
 "\n"
 "{prints}"
 msgstr ""
-"接受之前，请将此指纹与服务器的指纹进行比较。如果不一致，可能有人在冒充该服务"
-"器。\n"
+"接受之前，请将此指纹与服务器的指纹进行比较。如果不一致，可能有人在冒充该服务器。\n"
 "\n"
 "{prints}"
 
@@ -2449,9 +2412,7 @@ msgid ""
 "restauración las devolverá dentro de sí mismas. Mejor elige una carpeta "
 "fuera, o en otro disco."
 msgstr ""
-"您即将把备份保存到“{folder}”中，而它正是您要备份的文件夹之一。备份和原始文件"
-"最终会位于同一磁盘上，恢复时会将备份放回其自身之中。最好选择该文件夹之外或其"
-"他磁盘上的文件夹。"
+"您即将把备份保存到“{folder}”中，而它正是您要备份的文件夹之一。备份和原始文件最终会位于同一磁盘上，恢复时会将备份放回其自身之中。最好选择该文件夹之外或其他磁盘上的文件夹。"
 
 #: bitgnome/window.py
 msgid "No hay cron instalado"
@@ -2585,8 +2546,7 @@ msgid ""
 "    sudo pacman -S --needed cronie\n"
 "    sudo systemctl enable --now cronie.service\n"
 "\n"
-"Vuelve a abrir la ventana para que se escriba la entrada de las copias "
-"automáticas."
+"Vuelve a abrir la ventana para que se escriba la entrada de las copias automáticas."
 msgstr ""
 "请安装并启用 cron 管理器：\n"
 "\n"
@@ -2601,8 +2561,7 @@ msgid ""
 "\n"
 "    sudo systemctl enable --now cronie.service\n"
 "\n"
-"En Debian y Ubuntu el paquete es cron y la unidad cron.service. Con fcron, "
-"fcron.service.\n"
+"En Debian y Ubuntu el paquete es cron y la unidad cron.service. Con fcron, fcron.service.\n"
 "\n"
 "Comprueba el estado con:\n"
 "\n"
@@ -2612,8 +2571,7 @@ msgstr ""
 "\n"
 "    sudo systemctl enable --now cronie.service\n"
 "\n"
-"在 Debian 和 Ubuntu 上，软件包是 cron，单元是 cron.service。使用 fcron 时则"
-"为 fcron.service。\n"
+"在 Debian 和 Ubuntu 上，软件包是 cron，单元是 cron.service。使用 fcron 时则为 fcron.service。\n"
 "\n"
 "使用以下命令检查状态：\n"
 "\n"
@@ -2621,41 +2579,32 @@ msgstr ""
 
 #: bitgnome/window.py
 msgid ""
-"El gestor de cron está instalado y en marcha, pero ha rechazado escribir la "
-"entrada. Comprueba si tu usuario puede usarlo:\n"
+"El gestor de cron está instalado y en marcha, pero ha rechazado escribir la entrada. Comprueba si tu usuario puede usarlo:\n"
 "\n"
 "    crontab -l\n"
 "\n"
-"Si responde que no tienes permiso, tu usuario está en /etc/cron.deny o falta "
-"en /etc/cron.allow: pide que lo corrijan quien administre el equipo.\n"
+"Si responde que no tienes permiso, tu usuario está en /etc/cron.deny o falta en /etc/cron.allow: pide que lo corrijan quien administre el equipo.\n"
 "\n"
-"Si responde con normalidad, revisa la hora de la programación en "
-"Preferencias: una hora fuera de rango genera una línea que el crontab no "
-"acepta."
+"Si responde con normalidad, revisa la hora de la programación en Preferencias: una hora fuera de rango genera una línea que el crontab no acepta."
 msgstr ""
 "cron 管理器已安装并正在运行，但拒绝写入条目。请检查您的用户是否可以使用它：\n"
 "\n"
 "    crontab -l\n"
 "\n"
-"如果提示您没有权限，则说明您的用户在 /etc/cron.deny 中，或不在 /etc/"
-"cron.allow 中：请让计算机的管理员修正。\n"
+"如果提示您没有权限，则说明您的用户在 /etc/cron.deny 中，或不在 /etc/cron.allow 中：请让计算机的管理员修正。\n"
 "\n"
-"如果响应正常，请在首选项中检查计划的时间：超出范围的小时值会生成 crontab 不接"
-"受的行。"
+"如果响应正常，请在首选项中检查计划的时间：超出范围的小时值会生成 crontab 不接受的行。"
 
 #: bitgnome/window.py
 msgid ""
-"Las copias al conectar la unidad las programa el paquete Qt de Back In Time "
-"mediante un servicio udev por D-Bus, que no está instalado.\n"
+"Las copias al conectar la unidad las programa el paquete Qt de Back In Time mediante un servicio udev por D-Bus, que no está instalado.\n"
 "\n"
 "Opciones:\n"
 "\n"
-"  - Cambia la programación a una basada en cron (cada hora, cada día o cada "
-"semana).\n"
+"  - Cambia la programación a una basada en cron (cada hora, cada día o cada semana).\n"
 "  - Instala el paquete Qt del núcleo si quieres ese modo."
 msgstr ""
-"连接驱动器时的备份由 Back In Time 的 Qt 软件包通过基于 D-Bus 的 udev 服务进行"
-"计划，而该服务未安装。\n"
+"连接驱动器时的备份由 Back In Time 的 Qt 软件包通过基于 D-Bus 的 udev 服务进行计划，而该服务未安装。\n"
 "\n"
 "选项：\n"
 "\n"
@@ -2664,46 +2613,17 @@ msgstr ""
 
 #: bitgnome/window.py
 msgid ""
-"El valor guardado para la programación de este perfil no es ninguno de los "
-"modos que el núcleo conoce, así que no se puede saber cada cuánto debería "
-"copiarse.\n"
+"El valor guardado para la programación de este perfil no es ninguno de los modos que el núcleo conoce, así que no se puede saber cada cuánto debería copiarse.\n"
 "\n"
-"La entrada de cron, si la hay, sigue donde estaba: esto no la borra ni la "
-"cambia.\n"
+"La entrada de cron, si la hay, sigue donde estaba: esto no la borra ni la cambia.\n"
 "\n"
-"Elige una frecuencia en Preferencias › General y se guardará encima del "
-"valor ilegible."
+"Elige una frecuencia en Preferencias › General y se guardará encima del valor ilegible."
 msgstr ""
-"此配置方案保存的计划值不是引擎所知的任何模式，因此无法得知应该多久备份一"
-"次。\n"
+"此配置方案保存的计划值不是引擎所知的任何模式，因此无法得知应该多久备份一次。\n"
 "\n"
 "如果存在 cron 条目，它仍在原处：此情况既不会删除它，也不会更改它。\n"
 "\n"
 "请在“首选项 › 常规”中选择一个频率，它将覆盖无法读取的值。"
-
-#: bitgnome/window.py
-msgid "Copias de seguridad"
-msgstr "备份"
-
-#: bitgnome/window.py
-msgid "Buscar en el tiempo…"
-msgstr "在时间中搜索…"
-
-#: bitgnome/window.py
-msgid "Buscar en el tiempo"
-msgstr "在时间中搜索"
-
-#: bitgnome/window.py
-msgid "Crear copia ahora"
-msgstr "立即创建备份"
-
-#: bitgnome/window.py
-msgid "Tomar una instantánea ahora (Ctrl+S)"
-msgstr "立即创建快照 (Ctrl+S)"
-
-#: bitgnome/window.py
-msgid "Ajustes (Ctrl+,)"
-msgstr "设置 (Ctrl+,)"
 
 #: bitgnome/window.py
 msgid "Restaurar…"
@@ -2748,6 +2668,30 @@ msgstr "关于 Back In Time"
 #: bitgnome/window.py
 msgid "Menú principal"
 msgstr "主菜单"
+
+#: bitgnome/window.py
+msgid "Buscar en el tiempo…"
+msgstr "在时间中搜索…"
+
+#: bitgnome/window.py
+msgid "Buscar en el tiempo"
+msgstr "在时间中搜索"
+
+#: bitgnome/window.py
+msgid "Crear copia ahora"
+msgstr "立即创建备份"
+
+#: bitgnome/window.py
+msgid "Tomar una instantánea ahora (Ctrl+S)"
+msgstr "立即创建快照 (Ctrl+S)"
+
+#: bitgnome/window.py
+msgid "Ajustes (Ctrl+,)"
+msgstr "设置 (Ctrl+，)"
+
+#: bitgnome/window.py
+msgid "Configurar mi primer respaldo"
+msgstr "设置我的第一个备份"
 
 #: bitgnome/window.py
 msgid "Cómo arreglarlo"
@@ -2858,12 +2802,38 @@ msgid "Espera a que termine la operación para abrir el asistente"
 msgstr "请等待操作完成后再打开向导"
 
 #: bitgnome/window.py
+msgid "Este respaldo está cifrado"
+msgstr "此备份已加密"
+
+#: bitgnome/window.py
+msgid ""
+"Para usarlo, abre «Gestionar perfiles» en el menú y elige el modo cifrado "
+"con esta carpeta y su contraseña."
+msgstr "要使用它，请打开菜单中的“管理配置方案”，然后选择加密模式，并指定此文件夹及其密码。"
+
+#: bitgnome/window.py
+msgid "No se pudo leer la carpeta"
+msgstr "无法读取该文件夹"
+
+#: bitgnome/window.py
+msgid "No hay copias de Back In Time en esa carpeta"
+msgstr "该文件夹中没有 Back In Time 备份"
+
+#: bitgnome/window.py
+msgid ""
+"Elige la carpeta o el disco donde se guardaban. Dentro tiene que haber una "
+"carpeta llamada «backintime»."
+msgstr "请选择保存备份的文件夹或磁盘。其中必须有一个名为“backintime”的文件夹。"
+
+#: bitgnome/window.py
+msgid "Elige dónde están las copias"
+msgstr "选择备份所在的位置"
+
+#: bitgnome/window.py
 msgid ""
 "Tu último cambio no se ha guardado, para no borrar lo que ese programa ha "
 "escrito. Recarga la configuración y vuelve a hacerlo."
-msgstr ""
-"您的最后一次更改未保存，以免删除该程序写入的内容。请重新加载配置，然后再次进"
-"行更改。"
+msgstr "您的最后一次更改未保存，以免删除该程序写入的内容。请重新加载配置，然后再次进行更改。"
 
 #: bitgnome/window.py bitgnome/wizard.py
 msgid "Ahora no"
@@ -2896,15 +2866,15 @@ msgstr "请等待操作完成后再更改配置方案或目标位置"
 
 #: bitgnome/window.py
 msgid ""
-"No se ha podido leer la lista de carpetas copiadas, así que no se ha buscado "
-"en ninguna."
+"No se ha podido leer la lista de carpetas copiadas, así que no se ha buscado"
+" en ninguna."
 msgstr "无法读取备份文件夹列表，因此未在任何文件夹中搜索。"
 
 #: bitgnome/window.py
 #, python-brace-format
 msgid ""
-"Nada llamado «{text}» en los primeros {depth} niveles de carpetas. Más abajo "
-"no se ha mirado."
+"Nada llamado «{text}» en los primeros {depth} niveles de carpetas. Más abajo"
+" no se ha mirado."
 msgstr "前 {depth} 层文件夹中没有名为“{text}”的内容。更深的层级未查找。"
 
 #: bitgnome/window.py
@@ -2917,8 +2887,7 @@ msgstr "搜索到第 {depth} 层文件夹"
 msgid ""
 "Nada llamado «{text}» en lo que se ha podido leer: {count} carpetas no se "
 "han podido abrir."
-msgstr ""
-"在能够读取的内容中没有名为“{text}”的内容：有 {count} 个文件夹无法打开。"
+msgstr "在能够读取的内容中没有名为“{text}”的内容：有 {count} 个文件夹无法打开。"
 
 #: bitgnome/window.py
 msgid "Búsqueda incompleta"
@@ -2963,10 +2932,6 @@ msgid "Lo que cambió después lleva etiqueta"
 msgstr "之后有更改的内容带有标签"
 
 #: bitgnome/window.py
-msgid "Viajando en el tiempo"
-msgstr "正在时间中穿梭"
-
-#: bitgnome/window.py
 msgid "Así se veían tus carpetas"
 msgstr "您的文件夹当时的样子"
 
@@ -2991,10 +2956,6 @@ msgstr "无法读取此时间点的日期"
 #: bitgnome/window.py
 msgid "Punto sin fecha"
 msgstr "没有日期的时间点"
-
-#: bitgnome/window.py
-msgid "Creando copia…"
-msgstr "正在创建备份…"
 
 #: bitgnome/window.py
 msgid "No se puede leer el destino"
@@ -3066,8 +3027,7 @@ msgstr[0] "{count} 个链接的内容不会备份"
 #, python-brace-format
 msgid ""
 "{names}\n"
-"activa «Copiar enlaces simbólicos como archivos» en Preferencias para "
-"incluir lo que hay dentro"
+"activa «Copiar enlaces simbólicos como archivos» en Preferencias para incluir lo que hay dentro"
 msgstr ""
 "{names}\n"
 "请在首选项中启用“将符号链接作为文件复制”，以包含其中的内容"
@@ -3200,7 +3160,8 @@ msgstr "查看详情"
 #: bitgnome/window.py
 #, python-brace-format
 msgid ""
-"{count} instantánea fuera de retención; no se pudo analizar todo el contenido"
+"{count} instantánea fuera de retención; no se pudo analizar todo el "
+"contenido"
 msgid_plural ""
 "{count} instantáneas fuera de retención; no se pudo analizar todo el "
 "contenido"
@@ -3370,7 +3331,8 @@ msgstr "有操作正在进行"
 
 #: bitgnome/window.py
 #, python-brace-format
-msgid "Se está ejecutando una {operation}. Si sales ahora se quedará a medias."
+msgid ""
+"Se está ejecutando una {operation}. Si sales ahora se quedará a medias."
 msgstr "正在执行{operation}操作。如果现在退出，该操作将半途中断。"
 
 #: bitgnome/window.py
@@ -3402,7 +3364,8 @@ msgid "Parar la restauración"
 msgstr "停止恢复"
 
 #: bitgnome/window.py
-msgid "Si la paras, los archivos que ya se hayan escrito se quedan como están."
+msgid ""
+"Si la paras, los archivos que ya se hayan escrito se quedan como están."
 msgstr "如果停止，已写入的文件将保持现状。"
 
 #: bitgnome/window.py
@@ -3419,7 +3382,8 @@ msgid "Error al restaurar: {error}"
 msgstr "恢复时出错：{error}"
 
 #: bitgnome/window.py
-msgid "Restauración detenida. Los archivos ya restaurados se quedan como están"
+msgid ""
+"Restauración detenida. Los archivos ya restaurados se quedan como están"
 msgstr "恢复已停止。已恢复的文件将保持现状"
 
 #: bitgnome/window.py
@@ -3446,8 +3410,8 @@ msgstr "停止备份文件夹"
 #: bitgnome/window.py
 #, python-brace-format
 msgid ""
-"No se pudo leer la lista de carpetas copiadas: no se puede saber si «{name}» "
-"es una de ellas"
+"No se pudo leer la lista de carpetas copiadas: no se puede saber si «{name}»"
+" es una de ellas"
 msgstr "无法读取备份文件夹列表：无法得知“{name}”是否是其中之一"
 
 #: bitgnome/window.py
@@ -3523,8 +3487,7 @@ msgstr "命名此时间点"
 #: bitgnome/window.py
 #, python-brace-format
 msgid ""
-"Un punto con nombre no se elimina automáticamente por antigüedad. Deja el "
-"nombre vacío para quitarle la protección.\n"
+"Un punto con nombre no se elimina automáticamente por antigüedad. Deja el nombre vacío para quitarle la protección.\n"
 "\n"
 "Instantánea del {label}."
 msgstr ""
@@ -3615,27 +3578,22 @@ msgstr "无法播放历史：{error}"
 msgid ""
 "{error}\n"
 "\n"
-"Instala el paquete backintime (o backintime-common) o define "
-"BACKINTIME_COMMON apuntando a la carpeta common/ del código fuente."
+"Instala el paquete backintime (o backintime-common) o define BACKINTIME_COMMON apuntando a la carpeta common/ del código fuente."
 msgstr ""
 "{error}\n"
 "\n"
-"请安装 backintime 软件包（或 backintime-common），或将 BACKINTIME_COMMON 设置"
-"为指向源代码的 common/ 文件夹。"
+"请安装 backintime 软件包（或 backintime-common），或将 BACKINTIME_COMMON 设置为指向源代码的 common/ 文件夹。"
 
 #: bitgnome/window.py
 #, python-brace-format
 msgid ""
 "{error}\n"
 "\n"
-"El núcleo de Back In Time está instalado: lo que no se ha podido leer es el "
-"archivo de configuración «{path}». Revisa sus permisos o restáuralo desde "
-"una copia."
+"El núcleo de Back In Time está instalado: lo que no se ha podido leer es el archivo de configuración «{path}». Revisa sus permisos o restáuralo desde una copia."
 msgstr ""
 "{error}\n"
 "\n"
-"Back In Time 引擎已安装：无法读取的是配置文件“{path}”。请检查其权限或从备份中"
-"恢复它。"
+"Back In Time 引擎已安装：无法读取的是配置文件“{path}”。请检查其权限或从备份中恢复它。"
 
 #: bitgnome/window.py
 msgid "(ruta desconocida)"
@@ -3664,23 +3622,6 @@ msgstr "完全掌控"
 #: bitgnome/wizard.py
 msgid "Primera copia"
 msgstr "第一次备份"
-
-#: bitgnome/wizard.py
-msgid "Bienvenida a Back In Time"
-msgstr "欢迎使用 Back In Time"
-
-#: bitgnome/wizard.py
-msgid "Tu pasado, siempre a mano"
-msgstr "您的过去，触手可及"
-
-#: bitgnome/wizard.py
-msgid ""
-"Copias automáticas de tus carpetas importantes. Recupera cualquier archivo "
-"tal como estaba ayer, la semana pasada o el año pasado. Sin nubes raras: tus "
-"discos, tus reglas."
-msgstr ""
-"自动备份您的重要文件夹。让任何文件恢复到昨天、上周或去年的样子。没有来路不明"
-"的云：您的磁盘，您做主。"
 
 #: bitgnome/wizard.py
 msgid "Paso 1 de 3"
@@ -3725,9 +3666,7 @@ msgstr "多久备份一次？"
 msgid ""
 "Back In Time trabaja solo en segundo plano. Cada punto en el tiempo ocupa "
 "poco: lo que no cambió no se duplica."
-msgstr ""
-"Back In Time 会在后台自动工作。每个时间点占用的空间很小：未更改的内容不会重复"
-"保存。"
+msgstr "Back In Time 会在后台自动工作。每个时间点占用的空间很小：未更改的内容不会重复保存。"
 
 #: bitgnome/wizard.py
 msgid "Paso 3 de 3"
@@ -3739,8 +3678,8 @@ msgstr "保存到哪里？"
 
 #: bitgnome/wizard.py
 msgid ""
-"Un disco externo es la opción más segura. También vale otro equipo de tu red "
-"(se configura en Ajustes)."
+"Un disco externo es la opción más segura. También vale otro equipo de tu red"
+" (se configura en Ajustes)."
 msgstr "外部磁盘是最安全的选择。您网络中的其他计算机也可以（在“设置”中配置）。"
 
 #: bitgnome/wizard.py
@@ -3800,16 +3739,12 @@ msgid "Atrás"
 msgstr "返回"
 
 #: bitgnome/wizard.py
-msgid "Empezar"
-msgstr "开始"
+msgid "Crear mi primera copia"
+msgstr "创建我的第一个备份"
 
 #: bitgnome/wizard.py
 msgid "Continuar"
 msgstr "继续"
-
-#: bitgnome/wizard.py
-msgid "Crear mi primera copia"
-msgstr "创建我的第一个备份"
 
 #: bitgnome/wizard.py
 msgid "Elige al menos una carpeta"
@@ -3822,11 +3757,9 @@ msgstr "请选择备份的目标位置"
 #: bitgnome/wizard.py
 #, python-brace-format
 msgid ""
-"El destino está dentro de «{folder}», que vas a respaldar. Elige una carpeta "
-"fuera, o vuelve a elegirla para confirmar."
-msgstr ""
-"目标位置在您要备份的“{folder}”之中。请选择该文件夹之外的文件夹，或再次选择它"
-"以确认。"
+"El destino está dentro de «{folder}», que vas a respaldar. Elige una carpeta"
+" fuera, o vuelve a elegirla para confirmar."
+msgstr "目标位置在您要备份的“{folder}”之中。请选择该文件夹之外的文件夹，或再次选择它以确认。"
 
 #: bitgnome/wizard.py
 msgid "Elige una carpeta nueva o vacía para cifrar"
@@ -3836,8 +3769,7 @@ msgstr "请选择新文件夹或空文件夹进行加密"
 msgid ""
 "No se pudo leer la lista de carpetas de este perfil: no se ha cambiado para "
 "no borrar las que no se han podido leer"
-msgstr ""
-"无法读取此配置方案的文件夹列表：未作更改，以免将未能读取的文件夹从列表中删除"
+msgstr "无法读取此配置方案的文件夹列表：未作更改，以免将未能读取的文件夹从列表中删除"
 
 #: bitgnome/wizard.py
 #, python-brace-format
@@ -3902,3 +3834,27 @@ msgstr "第一次备份仍在进行"
 #: bitgnome/wizard.py
 msgid "Si cierras ahora, la copia se quedará a medias."
 msgstr "如果现在关闭，备份将半途中断。"
+
+#~ msgid "Copias de seguridad"
+#~ msgstr "备份"
+
+#~ msgid "Viajando en el tiempo"
+#~ msgstr "正在时间中穿梭"
+
+#~ msgid "Creando copia…"
+#~ msgstr "正在创建备份…"
+
+#~ msgid "Bienvenida a Back In Time"
+#~ msgstr "欢迎使用 Back In Time"
+
+#~ msgid "Tu pasado, siempre a mano"
+#~ msgstr "您的过去，触手可及"
+
+#~ msgid ""
+#~ "Copias automáticas de tus carpetas importantes. Recupera cualquier archivo "
+#~ "tal como estaba ayer, la semana pasada o el año pasado. Sin nubes raras: tus"
+#~ " discos, tus reglas."
+#~ msgstr "自动备份您的重要文件夹。让任何文件恢复到昨天、上周或去年的样子。没有来路不明的云：您的磁盘，您做主。"
+
+#~ msgid "Empezar"
+#~ msgstr "开始"

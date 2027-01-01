@@ -30,7 +30,7 @@ SIZE = (1160, 780)
 SHEET_SIZE = (660, 760)
 # The encryption dialog with the remote side on is the tallest thing here:
 # four server fields, the port and two passwords.
-DIALOG_SIZE = (560, 700)
+DIALOG_SIZE = (560, 880)
 # Shown in the settings capture instead of the temporary folder, which would
 # leak a throwaway path. Only the label is affected: no snapshot is taken
 # after this point.
@@ -38,8 +38,8 @@ DEMO_DESTINATION = '/media/backup/Back In Time'
 # Typed into the encryption dialog so the shot shows a destination somebody
 # could have, and painted before anything is applied: no host is contacted
 # and no password is a real one.
-DEMO_SSH = {'host': 'nas.casa', 'user': 'nacho',
-            'path': '/srv/copias/portatil', 'key': '~/.ssh/id_ed25519'}
+DEMO_SSH = {'host': 'nas.local', 'user': 'nacho',
+            'path': '/srv/backups/laptop', 'key': '~/.ssh/id_ed25519'}
 SHOT_NAMES = {
     'en': {'main': 'main-window', 'time': 'time-travel',
            'search': 'search', 'settings': 'settings',

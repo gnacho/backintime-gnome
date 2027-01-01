@@ -124,7 +124,7 @@ class FirstRunWizard(Adw.Window):
         # one carries what the user must still be told when the wizard is
         # closing and cannot say it itself (#466).
         self.on_problem = on_problem
-        self.step = 0
+        self.step = 1
         self.folders = set()
         self.preserved = []
         self.extra_dirs = []
@@ -151,7 +151,10 @@ class FirstRunWizard(Adw.Window):
         self._newest_before = None
 
         root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
-        root.add_css_class('rw-wizard')
+        ui.apply_theme(self)
+        header = Adw.HeaderBar()
+        header.add_css_class('flat')
+        root.append(header)
         self.set_content(root)
         self.card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
         self.card.add_css_class('rw-wiz-card')
@@ -209,10 +212,10 @@ class FirstRunWizard(Adw.Window):
         while child := self.card.get_first_child():
             self.card.remove(child)
 
-        steps = [self._step_welcome, self._step_folders, self._step_frequency,
+        steps = [self._step_folders, self._step_frequency,
                  self._step_destination, self._step_summary]
-        if self.step < len(steps):
-            steps[self.step]()
+        if self.step <= len(steps):
+            steps[self.step - 1]()
             self._nav()
         else:
             self._step_progress()
@@ -230,13 +233,6 @@ class FirstRunWizard(Adw.Window):
             sub.add_css_class('rw-wiz-sub')
             sub.set_wrap(True)
             self.card.append(sub)
-
-    def _step_welcome(self):
-        self._title(_('Bienvenida a Back In Time'), _('Tu pasado, siempre a mano'),
-                    _('Copias automáticas de tus carpetas importantes. '
-                      'Recupera cualquier archivo tal como estaba ayer, la '
-                      'semana pasada o el año pasado. Sin nubes raras: tus '
-                      'discos, tus reglas.'))
 
     def _step_folders(self):
         self._title(_('Paso 1 de 3'), _('¿Qué quieres proteger?'),
@@ -536,22 +532,21 @@ class FirstRunWizard(Adw.Window):
 
         back = Gtk.Button(label=_('Atrás'))
         back.add_css_class('rw-soft')
-        back.set_visible(self.step > 0)
+        back.set_visible(self.step > 1)
         back.connect('clicked', lambda *_: self._go(self.step - 1))
         nav.append(back)
 
         dots = Gtk.Box(spacing=6, hexpand=True, halign=Gtk.Align.CENTER)
         dots.add_css_class('rw-wiz-dots')
-        for i in range(5):
+        for i in range(1, 5):
             dot = Gtk.Label(label='●')
             if i == self.step:
                 dot.add_css_class('on')
             dots.append(dot)
         nav.append(dots)
 
-        labels = [_('Empezar'), _('Continuar'), _('Continuar'),
-                  _('Continuar'), _('Crear mi primera copia')]
-        next_btn = Gtk.Button(label=labels[min(self.step, 4)])
+        next_btn = Gtk.Button(label=_('Crear mi primera copia')
+                              if self.step == 4 else _('Continuar'))
         next_btn.add_css_class('rw-primary')
         next_btn.connect('clicked', lambda *_: self._go(self.step + 1))
         # The encrypted setup runs in a worker and leaves this screen up, so

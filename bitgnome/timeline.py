@@ -23,6 +23,7 @@ class Timeline(Gtk.DrawingArea):
 
     def __init__(self):
         super().__init__()
+        self.add_css_class('rw-rail')
         self.set_content_height(self.HEIGHT)
         self.set_hexpand(True)
         self._points = []          # normalised positions, oldest -> newest
@@ -106,18 +107,13 @@ class Timeline(Gtk.DrawingArea):
     def _draw(self, area, cr, width, height):
         if width <= 0:
             return
-        if self._time_mode:
-            track = (1, 1, 1, 0.20)
-            dim = (0.95, 0.93, 1, 0.45)
-            accent = (0.957, 0.447, 0.714, 1)   # #f472b6
-            fill_b = (0.078, 0.722, 0.651, 1)   # #14b8a6
-            handle_border = (0.086, 0.051, 0.173, 1)
-        else:
-            track = (0.19, 0.17, 0.38, 0.16)
-            dim = (0.19, 0.17, 0.38, 0.45)
-            accent = (0.427, 0.329, 0.847, 1)   # #6d54d8
-            fill_b = (0.078, 0.722, 0.651, 1)
-            handle_border = (1, 1, 1, 1)
+        # The accent, which the stylesheet gives this widget as its colour.
+        color = (area.get_color() if hasattr(area, 'get_color')
+                 else area.get_style_context().get_color())
+        accent = (color.red, color.green, color.blue, 1)
+        track = (0.5, 0.5, 0.5, 0.30)
+        dim = (0.5, 0.5, 0.5, 0.60)
+        handle_border = (0, 0, 0, 1) if self._time_mode else (1, 1, 1, 1)
 
         rail_y = 15
         x0 = self._x_of(0, width)
@@ -126,11 +122,8 @@ class Timeline(Gtk.DrawingArea):
 
         pos = self._position_of(self._current)
         if pos > 0:
-            grad = _linear_gradient(cr, x0, 0, x1, 0)
-            grad.add_color_stop_rgba(0, *accent[:3], 0.55)
-            grad.add_color_stop_rgba(1, *fill_b[:3], 0.45)
-            cr.set_source(grad)
-            self._rounded(cr, x0, rail_y, (x1 - x0) * pos, 4, 2, None)
+            self._rounded(cr, x0, rail_y, (x1 - x0) * pos, 4, 2,
+                          accent[:3] + (0.55,))
 
         for i, p in enumerate(self._points):
             x = self._x_of(p, width)
@@ -191,7 +184,3 @@ def _position(i, n):
         return NEWEST
     return (i / (n - 1)) ** 1.35 * NEWEST
 
-
-def _linear_gradient(cr, x0, y0, x1, y1):
-    import cairo
-    return cairo.LinearGradient(x0, y0, x1, y1)

@@ -150,8 +150,8 @@ Los paquetes opcionales habilitan los modos de programación automática:
 
 `--first-run` abre el asistente aunque el perfil ya tenga carpetas y destino,
 también cuando ya hay una instancia abierta. `--help` imprime las opciones del
-lanzador. El asistente también se abre solo cuando al perfil le faltan carpetas
-o destino.
+lanzador. Sin un respaldo configurado, la primera ventana ofrece las dos formas
+de empezar: configurar uno o conectar con uno que ya existe.
 
 Si el motor no está en la ruta estándar:
 
@@ -274,9 +274,14 @@ y *¿cómo estaban mis archivos hace tres días?*.
   instantáneas en el disco, y la confirmación lo dice antes y después. Al elegir
   allí un modo cifrado, local o SSH, se abre el mismo flujo guiado en vez de
   guardar el modo sin credenciales.
+- **Conectar con un respaldo existente**: eliges la carpeta o el disco y la app
+  encuentra lo que Back In Time guardó allí, también desde otro equipo o usuario,
+  y recupera las carpetas, exclusiones y retención guardadas con él. Las copias
+  automáticas quedan desactivadas hasta que las actives, porque el otro equipo
+  puede seguir escribiendo ahí.
 - **Asistente de primer arranque**: carpetas, frecuencia, destino, resumen y la
   primera copia con progreso en vivo.
-- El tema claro/oscuro sigue al escritorio en modo presente; el modo tiempo es
+- El color de acento y el tema claro/oscuro siguen al escritorio en modo presente; el modo tiempo es
   siempre oscuro. Atajos: Ctrl+, Ctrl+S Ctrl+R Ctrl+Q, Izquierda/Derecha para
   moverse entre puntos y Escape para volver al presente.
 

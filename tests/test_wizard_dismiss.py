@@ -1,6 +1,6 @@
 """Leaving the first-run wizard has to be possible from any setup page.
 
-It used to be offered only on the welcome page, which made the six step setup
+It used to be offered only on a welcome page, which made the six step setup
 feel mandatory even though the window manager close button worked all along.
 """
 import sys
@@ -14,7 +14,7 @@ from helpers import TestApp, find_widget_by_label, isolated_home
 from bitgnome import backend as _backend
 from bitgnome.wizard import FirstRunWizard
 
-SETUP_STEPS = (0, 1, 2, 3, 4)
+SETUP_STEPS = (1, 2, 3, 4)
 
 
 class WizardDismissTests(unittest.TestCase):
@@ -39,7 +39,7 @@ class WizardDismissTests(unittest.TestCase):
                 self.assertTrue(button.get_visible())
                 self.assertTrue(button.get_sensitive())
 
-    def test_dismissing_after_the_welcome_page_writes_no_config(self):
+    def test_dismissing_after_the_first_page_writes_no_config(self):
         self.assertFalse(self.config_path().exists())
         self.wizard.step = 2
         self.wizard._render()
