@@ -60,7 +60,7 @@ CALL_SITES = {
     # case where there is no fingerprint to compare, which offers no way to
     # trust the server.
     'ui.py': 4,
-    'window.py': 7,
+    'window.py': 8,
     'wizard.py': 1,
 }
 

@@ -147,8 +147,8 @@ Optional packages enable the automatic scheduling modes:
 
 `--first-run` opens the wizard even when the profile already has folders and a
 destination, including when an instance is already running. `--help` prints the
-launcher options. The wizard also opens by
-itself when the profile has no folders or no destination yet.
+launcher options. Without a configured backup the first window offers the two
+ways to start: set one up, or connect to one that already exists.
 
 If the engine is not installed in the standard path:
 
@@ -264,9 +264,14 @@ now?* and *what did my files look like three days ago?*.
   leaves its snapshots on disk, which the confirmation says before and after.
   Selecting an encrypted mode there, local or SSH, opens the same guided flow
   instead of saving the mode without credentials.
+- **Connect to an existing backup**: pick the folder or disk, and the app finds
+  what Back In Time stored there, also from another computer or user, and brings
+  back the folders, exclusions and retention saved with it. Automatic backups
+  stay off until you turn them on, because the other computer may still be
+  writing there.
 - **First-run wizard**: folders, frequency, destination, summary and the first
   backup with live progress.
-- Light/dark theme follows the desktop in present mode; time mode is always
+- The accent colour and the light/dark theme follow the desktop in present mode; time mode is always
   dark. Shortcuts: Ctrl+, Ctrl+S Ctrl+R Ctrl+Q, Left/Right to move between
   points and Escape to go back to the present.
 

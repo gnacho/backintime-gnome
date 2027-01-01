@@ -320,14 +320,22 @@ class MainWindow(Adw.ApplicationWindow):
         self.body = root
 
         root.append(self._build_header())
-        root.append(self._build_cron_banner())
 
         self.toast_overlay = Adw.ToastOverlay()
         self.toast_overlay.set_vexpand(True)
         root.append(self.toast_overlay)
 
-        self.overlay = Gtk.Overlay()
-        self.toast_overlay.set_child(self.overlay)
+        # Either the two ways to start, or the backups.
+        self.pages = Gtk.Stack()
+        self.toast_overlay.set_child(self.pages)
+        self.pages.add_named(self._build_welcome(), 'welcome')
+        main = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        self.pages.add_named(main, 'main')
+
+        main.append(self._build_cron_banner())
+        main.append(self._build_tools())
+        self.overlay = Gtk.Overlay(vexpand=True)
+        main.append(self.overlay)
 
         column = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         self.overlay.set_child(column)
@@ -347,13 +355,15 @@ class MainWindow(Adw.ApplicationWindow):
         self._build_browser()
 
         self._build_actionbar()
-        root.append(self._build_timeline())
+        main.append(self._build_timeline())
+        self._show_page()
 
     def _build_header(self):
         header = Adw.HeaderBar()
         header.add_css_class('rw-header')
 
         brand = Gtk.Box(spacing=10)
+        self.brand = brand
         brand.set_valign(Gtk.Align.CENTER)
         if ui.has_icon(APP_ID):
             logo = Gtk.Image(icon_name=APP_ID, pixel_size=28)
@@ -369,43 +379,12 @@ class MainWindow(Adw.ApplicationWindow):
             logo.append(image)
         brand.append(logo)
 
-        titles = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
-        titles.set_valign(Gtk.Align.CENTER)
         self.title_main = Gtk.Label(label='Back In Time', xalign=0)
         self.title_main.add_css_class('rw-title')
-        self.title_sub = Gtk.Label(label=_('Copias de seguridad'), xalign=0)
-        self.title_sub.add_css_class('rw-subtitle')
-        titles.append(self.title_main)
-        titles.append(self.title_sub)
-        brand.append(titles)
+        brand.append(self.title_main)
         header.pack_start(brand)
-
-        # Through the property rather than set_placeholder_text(), which
-        # Gtk.SearchEntry only grew in 4.10 while the property has been
-        # there all along. The setter crashed the whole window on the GTK
-        # this frontend states as its baseline, and the crash was in
-        # _build_ui, so the app died before showing anything (#324).
-        self.search = Gtk.SearchEntry(
-            placeholder_text=_('Buscar en el tiempo…'))
-        ui.a11y(self.search, _('Buscar en el tiempo'))
-        self.search.add_css_class('rw-search')
-        self.search.set_width_chars(18)
-        self.search.connect('search-changed', self._on_search_changed)
-        header.set_title_widget(self.search)
-
-        primary = Gtk.Button(label=_('Crear copia ahora'))
-        primary.add_css_class('rw-primary')
-        primary.set_tooltip_text(_('Tomar una instantánea ahora (Ctrl+S)'))
-        primary.connect('clicked', lambda *_: self.take_snapshot())
-        header.pack_end(primary)
-        self.snap_btn = primary
-
-        self.settings_btn = Gtk.Button(icon_name='emblem-system-symbolic')
-        self.settings_btn.add_css_class('rw-ghost')
-        self.settings_btn.set_tooltip_text(_('Ajustes (Ctrl+,)'))
-        ui.a11y(self.settings_btn, _('Ajustes'))
-        self.settings_btn.connect('clicked', lambda *_: self.open_settings())
-        header.pack_end(self.settings_btn)
+        # Without this the bar repeats the title of the window in the middle.
+        header.set_title_widget(Gtk.Box())
 
         menu = Gio.Menu()
         menu.append(_('Tomar instantánea'), 'app.take-snapshot')
@@ -426,13 +405,101 @@ class MainWindow(Adw.ApplicationWindow):
         menu.append_section(None, section2)
 
         self.menu = menu
+        # Nothing to restore, compare or delete before the first backup.
+        self.welcome_menu = Gio.Menu()
+        self.welcome_menu.append(_('Gestionar perfiles'),
+                                 'app.advanced-preferences')
+        self.welcome_menu.append(_('Atajos de teclado'), 'app.shortcuts')
+        self.welcome_menu.append(_('Acerca de Back In Time'), 'app.about')
         menu_btn = Gtk.MenuButton(icon_name='open-menu-symbolic',
                                   menu_model=menu)
         menu_btn.add_css_class('rw-ghost')
         menu_btn.set_tooltip_text(_('Menú principal'))
         ui.a11y(menu_btn, _('Menú principal'))
         header.pack_end(menu_btn)
+        self.menu_btn = menu_btn
         return header
+
+    def _build_tools(self):
+        """Search, settings and the backup button, above the files.
+
+        Outside the scrolled area, so they stay in reach while scrolling and
+        while looking at the past.
+        """
+        bar = Gtk.Box(spacing=10)
+        bar.add_css_class('rw-tools')
+
+        # Through the property rather than set_placeholder_text(), which
+        # Gtk.SearchEntry only grew in 4.10 while the property has been
+        # there all along. The setter crashed the whole window on the GTK
+        # this frontend states as its baseline, and the crash was in
+        # _build_ui, so the app died before showing anything (#324).
+        self.search = Gtk.SearchEntry(
+            placeholder_text=_('Buscar en el tiempo…'))
+        ui.a11y(self.search, _('Buscar en el tiempo'))
+        self.search.add_css_class('rw-search')
+        self.search.set_hexpand(True)
+        self.search.connect('search-changed', self._on_search_changed)
+        bar.append(self.search)
+
+        primary = Gtk.Button(label=_('Crear copia ahora'))
+        primary.add_css_class('rw-primary')
+        primary.set_tooltip_text(_('Tomar una instantánea ahora (Ctrl+S)'))
+        primary.connect('clicked', lambda *_: self.take_snapshot())
+        self.snap_btn = primary
+
+        self.settings_btn = Gtk.Button(icon_name='emblem-system-symbolic')
+        self.settings_btn.add_css_class('rw-ghost')
+        self.settings_btn.set_tooltip_text(_('Ajustes (Ctrl+,)'))
+        ui.a11y(self.settings_btn, _('Ajustes'))
+        self.settings_btn.connect('clicked', lambda *_: self.open_settings())
+        bar.append(self.settings_btn)
+        bar.append(self.snap_btn)
+        return bar
+
+    def _build_welcome(self):
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12,
+                      halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER)
+        icon = Gtk.Image(
+            icon_name=APP_ID if ui.has_icon(APP_ID)
+            else 'document-open-recent-symbolic', pixel_size=192)
+        icon.set_margin_bottom(30)
+        box.append(icon)
+        self.setup_btn = Gtk.Button(label=_('Configurar mi primer respaldo'))
+        self.setup_btn.add_css_class('suggested-action')
+        self.setup_btn.connect('clicked', lambda *_: self.open_wizard())
+        self.connect_btn = Gtk.Button(label=_('Conectar con un respaldo'))
+        self.connect_btn.connect('clicked', lambda *_: self.connect_backup())
+        for button in (self.setup_btn, self.connect_btn):
+            button.add_css_class('pill')
+            box.append(button)
+        return box
+
+    def _needs_setup(self, loaded):
+        """Whether there is nothing to show yet.
+
+        Without folders but with snapshots there is: they can be browsed and
+        restored. ``loaded`` says whether the list has been read.
+        """
+        if self.backend.error or self.cfg is None:
+            return False
+        try:
+            if not self.backend.destination_path():
+                return True
+            return loaded and not self.sids and not self.cfg.include()
+        except Exception:  # noqa: BLE001
+            return False
+
+    def _show_page(self, loaded=False):
+        welcome = self._needs_setup(loaded)
+        self.pages.set_visible_child_name('welcome' if welcome else 'main')
+        self.brand.set_visible(not welcome)
+        self.menu_btn.set_menu_model(
+            self.welcome_menu if welcome else self.menu)
+        if welcome:
+            self.add_css_class('welcome')
+        else:
+            self.remove_css_class('welcome')
 
     def _build_cron_banner(self):
         """Persistent warning for a schedule that cannot run.
@@ -872,13 +939,6 @@ class MainWindow(Adw.ApplicationWindow):
         if getattr(self.app, 'force_wizard', False):
             self.open_wizard()
             return False
-        try:
-            first_run = not self.cfg.include() or \
-                not self.backend.destination_path()
-        except Exception:  # noqa: BLE001
-            first_run = False
-        if first_run:
-            self.open_wizard()
         return False
 
     def open_wizard(self):
@@ -897,6 +957,53 @@ class MainWindow(Adw.ApplicationWindow):
         self._wizard = wizard
         wizard.present()
         return wizard
+
+    def connect_backup(self):
+        """Look for backups in a folder and take over the one chosen."""
+        from bitgnome import connect
+
+        def found(backups, error):
+            self.connect_btn.set_sensitive(True)
+            if isinstance(error, connect.EncryptedBackup):
+                self._connect_problem(
+                    _('Este respaldo está cifrado'),
+                    _('Para usarlo, abre «Gestionar perfiles» en el menú y '
+                      'elige el modo cifrado con esta carpeta y su '
+                      'contraseña.'))
+            elif error:
+                self._connect_problem(_('No se pudo leer la carpeta'),
+                                      str(error))
+            elif not backups:
+                self._connect_problem(
+                    _('No hay copias de Back In Time en esa carpeta'),
+                    _('Elige la carpeta o el disco donde se guardaban. '
+                      'Dentro tiene que haber una carpeta llamada '
+                      '«backintime».'))
+            else:
+                connect.ConnectDialog(self, backups, accept).present()
+            return False
+
+        def accept(backup):
+            try:
+                connect.adopt(self.backend, backup)
+            except Exception as error:  # noqa: BLE001
+                self._connect_problem(_('No se pudo guardar la configuración'),
+                                      str(error))
+                return
+            self._on_settings_changed(reload=True)
+
+        def chosen(path):
+            self.connect_btn.set_sensitive(False)
+            Worker(lambda: connect.find_backups(path), found)
+
+        ui.choose_folder(self, _('Elige dónde están las copias'), chosen)
+
+    def _connect_problem(self, heading, body):
+        dialog = ui.alert_class()(heading=heading, body=body)
+        dialog.add_response('close', _('Cerrar'))
+        dialog.set_default_response('close')
+        ui.present_dialog(dialog, self)
+        self._connect_dialog = dialog
 
     def _wizard_done(self):
         self.reload_snapshots()
@@ -1004,6 +1111,7 @@ class MainWindow(Adw.ApplicationWindow):
         # (settings_sheet calls on_change(reload=True)).
         self._forget_disk_usage()
         self._refresh_cron()
+        self._show_page(loaded=not reload)
         if retention:
             self._retention_result = None
             self._retention_sig = None
@@ -1074,6 +1182,7 @@ class MainWindow(Adw.ApplicationWindow):
             if anchor is None:
                 self.rel = ''
                 self.selected = None
+        self._show_page(loaded=True)
         self.timeline.set_count(len(self.chrono))
         self._update_hero()
         self._apply_mode()
@@ -1400,7 +1509,6 @@ class MainWindow(Adw.ApplicationWindow):
             sid = self._current_sid()
             when = self.backend.snapshot_label(sid) if sid is not None else None
             if isinstance(when, datetime.datetime):
-                self.title_sub.set_text(_('Viajando en el tiempo'))
                 self.section_title.set_text(_('Así se veían tus carpetas'))
                 self.section_hint.set_text(self._browse_hint())
                 self.date_big.set_text(ui.day_label(when))
@@ -1418,7 +1526,6 @@ class MainWindow(Adw.ApplicationWindow):
                 # before, so the window offered to restore one moment while
                 # naming another one.
                 name = getattr(sid, 'displayName', None) or ''
-                self.title_sub.set_text(_('Viajando en el tiempo'))
                 self.section_title.set_text(_('Así se veían tus carpetas'))
                 self.section_hint.set_text(self._browse_hint())
                 self.date_big.set_text(_('Fecha desconocida'))
@@ -1427,13 +1534,10 @@ class MainWindow(Adw.ApplicationWindow):
                 self.tl_label.set_text(str(name) or _('Punto sin fecha'))
                 self.tl_sub.set_text(self._point_subtitle(sid))
         else:
-            self.title_sub.set_text(_('Copias de seguridad'))
             self.section_title.set_text(_('Tus carpetas protegidas'))
             self.section_hint.set_text(self._browse_hint())
             self.tl_label.set_text(_('Ahora'))
             self.tl_sub.set_text(_('Estado actual de tus archivos'))
-        if self._snap_worker_running:
-            self.title_sub.set_text(_('Creando copia…'))
         self._update_actionbar()
 
     # ---------------------------------------------------------------- hero
@@ -2655,7 +2759,6 @@ class MainWindow(Adw.ApplicationWindow):
         self._newest_before_take = self._newest_path()
         self.snap_btn.set_sensitive(False)
         self.snap_btn.set_label(_('Copiando…'))
-        self.title_sub.set_text(_('Creando copia…'))
 
         from bitgnome.dialogs import ProgressDialog
         dialog = ProgressDialog(self, _('Tomando instantánea'),

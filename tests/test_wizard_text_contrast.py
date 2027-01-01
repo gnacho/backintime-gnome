@@ -16,9 +16,8 @@ not hard to read, it is not there: white on white. The worst of them is
 failure, so a setup that refused to do anything looked like a setup that
 did nothing.
 
-The pale colours now apply only inside ``.rw-wizard``. These tests check
-both halves: readable on a plain window in either scheme, and still pale
-on the wizard's own dark card.
+The wizard is a plain window since #575, so nothing is pale any more and
+these tests measure the classes wherever they are used.
 """
 import itertools
 import sys
@@ -29,7 +28,7 @@ import gi
 
 gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
-from gi.repository import Adw, Gio, GLib, Gtk    # noqa: E402
+from gi.repository import Adw, Gio, GLib    # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -195,43 +194,21 @@ class EncryptionDialogTests(ContrastBase):
             self.readable(widget, behind, f'the .rw-wiz-sub label {index}')
 
 
-class WizardStillDarkTests(ContrastBase):
-    """The wizard keeps its pale text: that is where it belongs."""
+class WizardTests(ContrastBase):
+    """The assistant is an ordinary window too."""
 
-    def test_the_pale_colours_still_apply_inside_the_wizard(self):
-        self.scheme(dark=False)
-        label = Gtk.Label(label='x')
-        label.add_css_class('rw-wiz-title')
-        root = Gtk.Box()
-        root.add_css_class('rw-wizard')
-        root.append(label)
-        holder = Adw.Window(transient_for=self.window, content=root)
-        self.addCleanup(holder.destroy)
-        holder.present()
-        pump_until(holder.get_mapped, limit=5)
-        front = colour_of(label)
-        self.assertGreater(
-            luminance(front[:3] + (1.0,)), 0.8,
-            'the wizard title is no longer pale, so it is now dark text on '
-            'the wizard\'s dark gradient')
-
-    def test_it_is_readable_on_the_wizard_gradient(self):
-        """Measured against the top of the gradient, its darkest point."""
-        self.scheme(dark=False)
-        label = Gtk.Label(label='x')
-        label.add_css_class('rw-wiz-sub')
-        root = Gtk.Box()
-        root.add_css_class('rw-wizard')
-        root.append(label)
-        holder = Adw.Window(transient_for=self.window, content=root)
-        self.addCleanup(holder.destroy)
-        holder.present()
-        pump_until(holder.get_mapped, limit=5)
-        gradient_top = (13, 7, 33, 1.0)
-        measured = contrast(colour_of(label), gradient_top)
-        self.assertGreaterEqual(
-            measured, FLOOR,
-            f'the wizard subtitle is at {measured} on its own background')
+    def test_it_is_readable_in_both_schemes(self):
+        from bitgnome.wizard import FirstRunWizard
+        for dark in (False, True):
+            with self.subTest(dark=dark):
+                self.scheme(dark)
+                wizard = FirstRunWizard(self.app)
+                self.addCleanup(wizard.destroy)
+                wizard.present()
+                pump_until(wizard.get_mapped, limit=5)
+                behind = named_colour(wizard, 'window_bg_color')
+                for name in ('rw-wiz-title', 'rw-wiz-sub', 'rw-wiz-eyebrow'):
+                    self.readable(labelled(wizard.card, name), behind, name)
 
 
 class PreferencesLabelTests(ContrastBase):

@@ -183,7 +183,7 @@ class AppSmokeTests(AppHarness, unittest.TestCase):
         self.assertEqual(len(windows), 1)
         self.assertIs(windows[0], self.win)
 
-    def test_an_empty_config_opens_the_wizard_by_itself(self):
+    def test_an_empty_config_offers_the_two_ways_to_start(self):
         # Measured on a fresh HOME: this is what setUp has to clear before
         # the action tests can tell what they opened.
         from bitgnome.wizard import FirstRunWizard
@@ -196,12 +196,14 @@ class AppSmokeTests(AppHarness, unittest.TestCase):
         app2.activate()
         pump()
         opened = [w for w in toplevels() if isinstance(w, FirstRunWizard)]
+        page = app2.get_active_window().pages.get_visible_child_name()
         self.addCleanup(pump)
         for window in toplevels():
             self.addCleanup(window.destroy)
-        self.assertTrue(
-            opened,
-            'a fresh configuration no longer offers the first-run wizard')
+        self.assertEqual(
+            page, 'welcome',
+            'a fresh configuration no longer offers a way to start')
+        self.assertEqual(opened, [], 'the wizard opens without being asked')
 
     # -------------------------------------------------------- the dialogs
     def _open_each(self):

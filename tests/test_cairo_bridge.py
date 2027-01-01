@@ -124,21 +124,6 @@ class DrawFunctionTests(unittest.TestCase):
         except Exception as exc:  # noqa: BLE001
             self.fail('drawing an unallocated area raised: %s' % exc)
 
-    def test_the_gradient_helper_really_builds_a_gradient(self):
-        """_linear_gradient imports cairo lazily, inside the draw call.
-
-        That lazy import is why the missing bridge never showed up as an
-        ImportError at startup: nothing touches cairo until the first
-        frame, by which time GTK is the one catching the error.
-        """
-        from bitgnome import timeline as timeline_module
-        # It takes the context first and does not use it, which is how the
-        # call site reads; passing a real one anyway rather than None, so
-        # this keeps working if it ever starts using it.
-        gradient = timeline_module._linear_gradient(
-            cairo.Context(self.surface), 0, 0, 10, 0)
-        self.assertIsInstance(gradient, cairo.LinearGradient)
-
 
 class WorkflowTests(unittest.TestCase):
     """The condition, tied where it cannot be skipped.

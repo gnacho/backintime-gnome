@@ -15,10 +15,7 @@ stylesheet kept handing it the light-desktop colours::
 With the class, the same button gets #c3b6f5 instead of #6d54d8 and
 lands at 8.55.
 
-The wizard is the one window that does not need it: it paints its own
-gradient on every desktop and the stylesheet has .rw-wizard rules for
-the widgets inside it. That exception is written down here, so the next
-window to forget the call is not waved through as another one.
+No window is excused: the wizard had its own gradient until #575.
 
 The contrast helpers come from the suite that measured #220 rather than
 being copied: one definition of what readable means.
@@ -42,9 +39,6 @@ sys.path.insert(0, str(ROOT))
 
 from test_wizard_text_contrast import (              # noqa: E402
     FLOOR, ContrastBase, colour_of, contrast, named_colour)
-
-# Always dark by design, with its own .rw-wizard rules for every widget.
-ALLOWED_WITHOUT_IT = {'FirstRunWizard'}
 
 WINDOW_BASES = ('Adw.Window', 'Adw.ApplicationWindow',
                 'Adw.PreferencesWindow', 'Gtk.Window')
@@ -81,28 +75,11 @@ class EveryWindowTests(unittest.TestCase):
 
     def test_every_window_applies_the_theme(self):
         missing = [f'{where} {name}' for where, name, has in windows()
-                   if not has and name not in ALLOWED_WITHOUT_IT]
+                   if not has]
         self.assertEqual(
             missing, [],
             'these windows never call ui.apply_theme(), so the stylesheet '
             'hands them the light-desktop colours on a dark desktop')
-
-    def test_the_wizard_is_the_only_exception_and_it_is_still_dark(self):
-        """It is excused because it paints its own gradient, not by habit."""
-        css = (ROOT / 'bitgnome' / 'style.css').read_text(errors='replace')
-        self.assertTrue(
-            '.rw-wizard {' in css and 'linear-gradient' in css,
-            'the wizard no longer paints its own background, so it needs '
-            'apply_theme() like everything else')
-
-    def test_the_exception_list_is_not_a_dumping_ground(self):
-        names = {name for _where, name, _has in windows()}
-        self.assertTrue(
-            ALLOWED_WITHOUT_IT <= names,
-            'the exception list names a window that no longer exists')
-        self.assertEqual(
-            len(ALLOWED_WITHOUT_IT), 1,
-            'more windows were excused from following the desktop theme')
 
 
 class EncryptionDialogThemeTests(ContrastBase):

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 13:16+0100\n"
+"POT-Creation-Date: 2027-01-01 17:11+0100\n"
 "PO-Revision-Date: 2027-01-01 12:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: Polish\n"
@@ -12,8 +12,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 "
-"|| n%100>14) ? 1 : 2);\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
 
 #: bitgnome/app.py
 msgid "Núcleo de Back In Time: no encontrado"
@@ -83,8 +82,8 @@ msgstr "Błąd podczas importowania silnika Back In Time: {error}"
 
 #: bitgnome/backend.py
 msgid ""
-"El núcleo de Back In Time que tienes instalado no incluye cifrado gocryptfs. "
-"Las copias sin cifrar funcionan con normalidad."
+"El núcleo de Back In Time que tienes instalado no incluye cifrado gocryptfs."
+" Las copias sin cifrar funcionan con normalidad."
 msgstr ""
 "Zainstalowany silnik Back In Time nie zawiera szyfrowania gocryptfs. "
 "Niezaszyfrowane kopie zapasowe działają normalnie."
@@ -147,8 +146,8 @@ msgid ""
 "«{host}» no es un nombre de servidor válido: no puede empezar por «-» ni "
 "llevar espacios"
 msgstr ""
-"„{host}” nie jest prawidłową nazwą serwera: nie może zaczynać się od „-” ani "
-"zawierać spacji"
+"„{host}” nie jest prawidłową nazwą serwera: nie może zaczynać się od „-” ani"
+" zawierać spacji"
 
 #: bitgnome/backend.py
 msgid "Escribe la ruta remota de las copias"
@@ -189,8 +188,8 @@ msgstr "Inny program zmienił konfigurację"
 
 #: bitgnome/backend.py
 msgid ""
-"El motor no pudo escribir la configuración. Revisa los permisos y el espacio "
-"libre en tu carpeta personal."
+"El motor no pudo escribir la configuración. Revisa los permisos y el espacio"
+" libre en tu carpeta personal."
 msgstr ""
 "Silnik nie mógł zapisać konfiguracji. Proszę sprawdzić uprawnienia i wolne "
 "miejsce w katalogu domowym."
@@ -217,7 +216,8 @@ msgstr "To jedyny pozostały profil"
 
 #: bitgnome/backend.py
 msgid ""
-"Este perfil ya usa otro cifrado. Crea un perfil nuevo para el destino remoto."
+"Este perfil ya usa otro cifrado. Crea un perfil nuevo para el destino "
+"remoto."
 msgstr ""
 "Ten profil używa już innego szyfrowania. Proszę utworzyć nowy profil dla "
 "zdalnego miejsca docelowego."
@@ -281,8 +281,8 @@ msgstr "Na tym komputerze brakuje {tool}"
 #: bitgnome/backend.py
 #, python-brace-format
 msgid ""
-"No se puede leer el destino actual del perfil: {error}. Comprueba el destino "
-"antes de activar el cifrado."
+"No se puede leer el destino actual del perfil: {error}. Comprueba el destino"
+" antes de activar el cifrado."
 msgstr ""
 "Nie można odczytać obecnego miejsca docelowego profilu: {error}. Proszę je "
 "sprawdzić przed włączeniem szyfrowania."
@@ -352,7 +352,8 @@ msgstr ""
 "podłączyć i zamontować dysk docelowy przed włączeniem szyfrowania."
 
 #: bitgnome/backend.py bitgnome/encryption.py
-msgid "Elige una carpeta nueva o vacía, o un destino Gocryptfs ya inicializado"
+msgid ""
+"Elige una carpeta nueva o vacía, o un destino Gocryptfs ya inicializado"
 msgstr ""
 "Proszę wybrać nowy lub pusty katalog albo już zainicjowane miejsce docelowe "
 "Gocryptfs"
@@ -601,6 +602,35 @@ msgstr ""
 "Nie działa: ta ścieżka lub coś, co się w niej znajduje, jest na liście "
 "kopiowanych elementów"
 
+#: bitgnome/connect.py bitgnome/window.py
+msgid "Conectar con un respaldo"
+msgstr "Połącz z istniejącą kopią"
+
+#: bitgnome/connect.py
+#, python-brace-format
+msgid "{count} copia"
+msgid_plural "{count} copias"
+msgstr[0] "{count} kopia"
+msgstr[1] "{count} kopie"
+msgstr[2] "{count} kopii"
+
+#: bitgnome/connect.py
+#, python-brace-format
+msgid "{count}, la última del {date}"
+msgstr "{count}, ostatnia z {date}"
+
+#: bitgnome/connect.py
+msgid ""
+"Las copias nuevas se añadirán a estas. Las automáticas quedan desactivadas "
+"hasta que las actives en Ajustes."
+msgstr ""
+"Nowe kopie zostaną dodane do tych. Kopie automatyczne pozostaną wyłączone do"
+" czasu włączenia ich w Ustawieniach."
+
+#: bitgnome/connect.py
+msgid "Conectar"
+msgstr "Połącz"
+
 #: bitgnome/dialogs.py
 msgid "Seguir en segundo plano"
 msgstr "Kontynuuj w tle"
@@ -659,8 +689,8 @@ msgstr "Usuwanie plików, których nie ma w migawce"
 msgid "Peligroso: borra archivos posteriores a la copia"
 msgstr "Niebezpieczne: usuwa pliki późniejsze niż kopia zapasowa"
 
-#: bitgnome/dialogs.py bitgnome/encryption.py bitgnome/ui.py bitgnome/window.py
-#: bitgnome/wizard.py
+#: bitgnome/dialogs.py bitgnome/encryption.py bitgnome/ui.py
+#: bitgnome/window.py bitgnome/wizard.py
 msgid "Cancelar"
 msgstr "Anuluj"
 
@@ -677,16 +707,16 @@ msgstr "Ten katalog znajduje się wewnątrz miejsca docelowego kopii zapasowych"
 #: bitgnome/dialogs.py
 #, python-brace-format
 msgid ""
-"Se borrará de {where} todo lo que no esté en la instantánea, incluido lo que "
-"hayas creado después de la copia. Esto no se puede deshacer."
+"Se borrará de {where} todo lo que no esté en la instantánea, incluido lo que"
+" hayas creado después de la copia. Esto no se puede deshacer."
 msgstr ""
 "Z {where} zostanie usunięte wszystko, czego nie ma w migawce, w tym to, co "
 "utworzono po wykonaniu kopii zapasowej. Tego nie można cofnąć."
 
 #: bitgnome/dialogs.py
 msgid ""
-"Además has desactivado la copia de seguridad de los archivos existentes, así "
-"que no quedará ningún archivo .backup."
+"Además has desactivado la copia de seguridad de los archivos existentes, así"
+" que no quedará ningún archivo .backup."
 msgstr ""
 "Ponadto wyłączono kopię zapasową istniejących plików, więc nie pozostanie "
 "żaden plik .backup."
@@ -769,8 +799,8 @@ msgid ""
 "El archivo está en la instantánea anterior, pero no se puede abrir, así que "
 "no se sabe qué ha cambiado."
 msgstr ""
-"Plik znajduje się w poprzedniej migawce, ale nie można go otworzyć, więc nie "
-"wiadomo, co się zmieniło."
+"Plik znajduje się w poprzedniej migawce, ale nie można go otworzyć, więc nie"
+" wiadomo, co się zmieniło."
 
 #: bitgnome/dialogs.py
 msgid "Anterior"
@@ -819,7 +849,8 @@ msgstr "Żadna migawka nie wykracza poza retencję według wieku ({label})."
 #, python-brace-format
 msgid ""
 "La retención está configurada en {label}, una unidad que el motor no "
-"soporta: solo aplica días, semanas y años. Por antigüedad no se borrará nada."
+"soporta: solo aplica días, semanas y años. Por antigüedad no se borrará "
+"nada."
 msgstr ""
 "Retencja jest ustawiona na: {label}, czyli jednostkę nieobsługiwaną przez "
 "silnik: stosuje on tylko dni, tygodnie i lata. Ze względu na wiek nic nie "
@@ -830,8 +861,8 @@ msgid ""
 "Cambia la conservación a 2 semanas, 1 año o 2 años para que el borrado "
 "automático funcione."
 msgstr ""
-"Aby automatyczne usuwanie działało, proszę zmienić retencję na 2 tygodnie, 1 "
-"rok lub 2 lata."
+"Aby automatyczne usuwanie działało, proszę zmienić retencję na 2 tygodnie, 1"
+" rok lub 2 lata."
 
 #: bitgnome/dialogs.py
 #, python-brace-format
@@ -876,8 +907,8 @@ msgid ""
 "{count} instantánea anterior al {cutoff:%d/%m/%Y} (retención: {label}) se "
 "eliminará en la próxima copia."
 msgid_plural ""
-"{count} instantáneas anteriores al {cutoff:%d/%m/%Y} (retención: {label}) se "
-"eliminarán en la próxima copia."
+"{count} instantáneas anteriores al {cutoff:%d/%m/%Y} (retención: {label}) se"
+" eliminarán en la próxima copia."
 msgstr[0] ""
 "{count} migawka starsza niż {cutoff:%d/%m/%Y} (retencja: {label}) zostanie "
 "usunięta przy następnej kopii zapasowej."
@@ -885,8 +916,8 @@ msgstr[1] ""
 "{count} migawki starsze niż {cutoff:%d/%m/%Y} (retencja: {label}) zostaną "
 "usunięte przy następnej kopii zapasowej."
 msgstr[2] ""
-"{count} migawek starszych niż {cutoff:%d/%m/%Y} (retencja: {label}) zostanie "
-"usuniętych przy następnej kopii zapasowej."
+"{count} migawek starszych niż {cutoff:%d/%m/%Y} (retencja: {label}) zostanie"
+" usuniętych przy następnej kopii zapasowej."
 
 #: bitgnome/dialogs.py
 #, python-brace-format
@@ -909,8 +940,8 @@ msgid ""
 "Hay más archivos de los que se pueden analizar de una vez. No se puede "
 "asegurar qué se perdería; lista incompleta."
 msgstr ""
-"Jest więcej plików, niż można przeanalizować naraz. Nie można mieć pewności, "
-"co zostałoby utracone; lista jest niepełna."
+"Jest więcej plików, niż można przeanalizować naraz. Nie można mieć pewności,"
+" co zostałoby utracone; lista jest niepełna."
 
 #: bitgnome/dialogs.py
 msgid ""
@@ -922,8 +953,8 @@ msgstr ""
 
 #: bitgnome/dialogs.py
 msgid ""
-"Todos los archivos de esas instantáneas existen en alguna instantánea que se "
-"conserva."
+"Todos los archivos de esas instantáneas existen en alguna instantánea que se"
+" conserva."
 msgstr ""
 "Wszystkie pliki z tych migawek istnieją w którejś z zachowywanych migawek."
 
@@ -1028,21 +1059,21 @@ msgstr "Odblokuj"
 
 #: bitgnome/encryption.py
 msgid ""
-"La carpeta de destino no admite escritura con tu usuario. Elige otra carpeta "
-"o revisa los permisos."
+"La carpeta de destino no admite escritura con tu usuario. Elige otra carpeta"
+" o revisa los permisos."
 msgstr ""
 "Obecny użytkownik nie może zapisywać w katalogu docelowym. Proszę wybrać "
 "inny katalog lub sprawdzić uprawnienia."
 
 #: bitgnome/encryption.py
 msgid ""
-"El disco de destino se ha desconectado o ha pasado a solo lectura durante la "
-"operación. Comprueba el cable y el puerto, vuelve a conectarlo y revisa el "
+"El disco de destino se ha desconectado o ha pasado a solo lectura durante la"
+" operación. Comprueba el cable y el puerto, vuelve a conectarlo y revisa el "
 "estado del disco (por ejemplo con `sudo smartctl -a` y un `fsck` de la "
 "partición) antes de reintentar."
 msgstr ""
-"Dysk docelowy został odłączony lub przeszedł w tryb tylko do odczytu podczas "
-"działania. Przed ponowną próbą proszę sprawdzić przewód i port, podłączyć "
+"Dysk docelowy został odłączony lub przeszedł w tryb tylko do odczytu podczas"
+" działania. Przed ponowną próbą proszę sprawdzić przewód i port, podłączyć "
 "dysk ponownie i sprawdzić jego stan (na przykład za pomocą `sudo smartctl "
 "-a` i `fsck` partycji)."
 
@@ -1149,8 +1180,8 @@ msgstr "Zapamiętanie hasła na tym komputerze"
 #: bitgnome/encryption.py bitgnome/wizard.py
 msgid ""
 "Se guarda en el llavero y en el proceso de contraseñas de Back In Time. Si "
-"lo desactivas tendrás que escribirla en cada copia, y las copias programadas "
-"no podrán ejecutarse solas."
+"lo desactivas tendrás que escribirla en cada copia, y las copias programadas"
+" no podrán ejecutarse solas."
 msgstr ""
 "Jest przechowywane w bazie kluczy i w procesie haseł Back In Time. Po "
 "wyłączeniu tej opcji trzeba będzie wpisywać je przy każdej kopii zapasowej, "
@@ -1178,8 +1209,8 @@ msgid ""
 "se va a quedar cifrado igualmente. Si cierras, lo hará sin que veas el "
 "resultado."
 msgstr ""
-"Zamknięcie teraz tego nie cofnie: zaszyfrowany magazyn jest właśnie tworzony "
-"i profil i tak zostanie zaszyfrowany. Po zamknięciu stanie się to bez "
+"Zamknięcie teraz tego nie cofnie: zaszyfrowany magazyn jest właśnie tworzony"
+" i profil i tak zostanie zaszyfrowany. Po zamknięciu stanie się to bez "
 "wyświetlenia wyniku."
 
 #: bitgnome/encryption.py
@@ -1267,8 +1298,8 @@ msgstr "Wystąpił problem"
 
 #: bitgnome/prefs.py
 msgid ""
-"El motor no pudo escribir la configuración. El cambio se ve en pantalla pero "
-"no se ha guardado."
+"El motor no pudo escribir la configuración. El cambio se ve en pantalla pero"
+" no se ha guardado."
 msgstr ""
 "Silnik nie mógł zapisać konfiguracji. Zmiana jest widoczna na ekranie, ale "
 "nie została zapisana."
@@ -1278,7 +1309,8 @@ msgstr ""
 msgid "El cambio se ve en pantalla pero no se ha guardado: {error}"
 msgstr "Zmiana jest widoczna na ekranie, ale nie została zapisana: {error}"
 
-#: bitgnome/prefs.py bitgnome/settings_sheet.py bitgnome/wizard.py
+#: bitgnome/prefs.py bitgnome/settings_sheet.py bitgnome/window.py
+#: bitgnome/wizard.py
 msgid "No se pudo guardar la configuración"
 msgstr "Nie można zapisać konfiguracji"
 
@@ -1393,19 +1425,13 @@ msgstr "Usunąć profil „{name}”?"
 #: bitgnome/prefs.py
 #, python-brace-format
 msgid ""
-"Se borra la configuración del perfil: destino, carpetas y horario. Las "
-"instantáneas que ya tomó NO se borran, se quedan en «{path}»; bórralas tú si "
-"no las quieres.\n"
+"Se borra la configuración del perfil: destino, carpetas y horario. Las instantáneas que ya tomó NO se borran, se quedan en «{path}»; bórralas tú si no las quieres.\n"
 "\n"
-"El núcleo reutiliza los números de perfil, así que un perfil nuevo con el "
-"mismo destino puede acabar viendo estas copias como suyas."
+"El núcleo reutiliza los números de perfil, así que un perfil nuevo con el mismo destino puede acabar viendo estas copias como suyas."
 msgstr ""
-"Zostanie usunięta konfiguracja profilu: miejsce docelowe, katalogi i "
-"harmonogram. Wykonane już migawki NIE zostaną usunięte, pozostaną w "
-"„{path}”; jeśli są niepotrzebne, należy usunąć je samodzielnie.\n"
+"Zostanie usunięta konfiguracja profilu: miejsce docelowe, katalogi i harmonogram. Wykonane już migawki NIE zostaną usunięte, pozostaną w „{path}”; jeśli są niepotrzebne, należy usunąć je samodzielnie.\n"
 "\n"
-"Silnik ponownie wykorzystuje numery profili, więc nowy profil z tym samym "
-"miejscem docelowym może uznać te kopie zapasowe za własne."
+"Silnik ponownie wykorzystuje numery profili, więc nowy profil z tym samym miejscem docelowym może uznać te kopie zapasowe za własne."
 
 #: bitgnome/prefs.py
 msgid "Borrar el perfil"
@@ -1522,8 +1548,8 @@ msgid ""
 "admite: no se programará ninguna copia, de ningún perfil, hasta que elijas "
 "un día de la lista."
 msgstr ""
-"Ten profil ma zapisany dzień tygodnia {weekday}, którego cron nie przyjmuje: "
-"żadna kopia zapasowa żadnego profilu nie zostanie zaplanowana, dopóki nie "
+"Ten profil ma zapisany dzień tygodnia {weekday}, którego cron nie przyjmuje:"
+" żadna kopia zapasowa żadnego profilu nie zostanie zaplanowana, dopóki nie "
 "zostanie wybrany dzień z listy."
 
 #: bitgnome/prefs.py
@@ -1534,8 +1560,8 @@ msgstr "Dzień miesiąca"
 #, python-brace-format
 msgid ""
 "Este perfil tiene guardado el día {day} del mes, que cron no admite: no se "
-"programará ninguna copia, de ningún perfil, hasta que elijas un día del 1 al "
-"28."
+"programará ninguna copia, de ningún perfil, hasta que elijas un día del 1 al"
+" 28."
 msgstr ""
 "Ten profil ma zapisany dzień miesiąca {day}, którego cron nie przyjmuje: "
 "żadna kopia zapasowa żadnego profilu nie zostanie zaplanowana, dopóki nie "
@@ -1568,8 +1594,8 @@ msgid ""
 "programar copias con ella: no se hará ninguna copia hasta que elijas horas, "
 "días, semanas o meses."
 msgstr ""
-"Jednostka powtarzania w tym profilu to {unit}, a silnik nie potrafi planować "
-"z nią kopii zapasowych: żadna kopia zapasowa nie zostanie wykonana, dopóki "
+"Jednostka powtarzania w tym profilu to {unit}, a silnik nie potrafi planować"
+" z nią kopii zapasowych: żadna kopia zapasowa nie zostanie wykonana, dopóki "
 "nie zostaną wybrane godziny, dni, tygodnie lub miesiące."
 
 #: bitgnome/prefs.py
@@ -1591,8 +1617,8 @@ msgstr "Szyfrowanie EncFS"
 #: bitgnome/prefs.py
 msgid ""
 "Este modo necesita un flujo guiado que todavía no está disponible. Usa "
-"Gestionar perfiles con un perfil existente o crea uno nuevo antes de cambiar "
-"el modo."
+"Gestionar perfiles con un perfil existente o crea uno nuevo antes de cambiar"
+" el modo."
 msgstr ""
 "Ten tryb wymaga konfiguracji z pomocą asystenta, która nie jest jeszcze "
 "dostępna. Przed zmianą trybu proszę użyć okna Zarządzanie profilami z "
@@ -1610,8 +1636,8 @@ msgid ""
 "El destino de un perfil cifrado no se cambia desde aquí: crea un perfil "
 "nuevo para conservar las copias anteriores."
 msgstr ""
-"Miejsca docelowego zaszyfrowanego profilu nie zmienia się stąd: aby zachować "
-"poprzednie kopie zapasowe, proszę utworzyć nowy profil."
+"Miejsca docelowego zaszyfrowanego profilu nie zmienia się stąd: aby zachować"
+" poprzednie kopie zapasowe, proszę utworzyć nowy profil."
 
 #: bitgnome/prefs.py
 msgid "No se pudo cambiar el destino"
@@ -1731,7 +1757,8 @@ msgstr "Wzorce wykluczeń"
 #: bitgnome/prefs.py
 msgid "Comodines de rsync: * dentro de un nivel, ** a cualquier profundidad."
 msgstr ""
-"Wieloznaczniki rsync: * w obrębie jednego poziomu, ** na dowolnej głębokości."
+"Wieloznaczniki rsync: * w obrębie jednego poziomu, ** na dowolnej "
+"głębokości."
 
 #: bitgnome/prefs.py
 msgid "Nuevo patrón o ruta…"
@@ -1747,7 +1774,8 @@ msgstr "Wykluczanie plików większych niż"
 
 #: bitgnome/prefs.py
 msgid ""
-"Este motor no sabe aplicar un límite de tamaño: si lo activas, la copia falla"
+"Este motor no sabe aplicar un límite de tamaño: si lo activas, la copia "
+"falla"
 msgstr ""
 "Ten silnik nie potrafi stosować ograniczenia rozmiaru: po włączeniu kopia "
 "zapasowa się nie powiedzie"
@@ -1792,8 +1820,8 @@ msgid ""
 "No se pudo leer la política guardada de este perfil: lo que se muestra aquí "
 "no es tu configuración. Elige una para escribirla."
 msgstr ""
-"Nie można odczytać zapisanych zasad tego profilu: wyświetlane tu dane nie są "
-"konfiguracją użytkownika. Proszę wybrać zasady, aby je zapisać."
+"Nie można odczytać zapisanych zasad tego profilu: wyświetlane tu dane nie są"
+" konfiguracją użytkownika. Proszę wybrać zasady, aby je zapisać."
 
 #: bitgnome/prefs.py
 #, python-brace-format
@@ -1802,7 +1830,8 @@ msgid ""
 "nada hasta que elijas días, semanas o años."
 msgstr ""
 "Jednostka w tym profilu to {unit}, a silnik nie usuwa według tej jednostki: "
-"nic nie zostanie usunięte, dopóki nie zostaną wybrane dni, tygodnie lub lata."
+"nic nie zostanie usunięte, dopóki nie zostaną wybrane dni, tygodnie lub "
+"lata."
 
 #: bitgnome/prefs.py
 msgid "Con este valor se eliminarán todas las copias salvo la más reciente."
@@ -2014,14 +2043,14 @@ msgid ""
 "Borra las instantáneas más antiguas cuando el destino se queda sin espacio, "
 "pero no se pudo leer a partir de cuánto"
 msgstr ""
-"Usuwa najstarsze migawki, gdy w miejscu docelowym zabraknie miejsca, ale nie "
-"można odczytać, od jakiego progu"
+"Usuwa najstarsze migawki, gdy w miejscu docelowym zabraknie miejsca, ale nie"
+" można odczytać, od jakiego progu"
 
 #: bitgnome/retention.py
 #, python-brace-format
 msgid ""
-"Borra las instantáneas más antiguas cuando el destino baja de {value} {unit} "
-"libres"
+"Borra las instantáneas más antiguas cuando el destino baja de {value} {unit}"
+" libres"
 msgstr ""
 "Usuwa najstarsze migawki, gdy w miejscu docelowym jest mniej niż {value} "
 "{unit} wolnego miejsca"
@@ -2045,7 +2074,8 @@ msgstr ""
 msgid ""
 "Borra las instantáneas más antiguas cuando quedan menos del {value} % de "
 "inodos libres"
-msgstr "Usuwa najstarsze migawki, gdy wolnych jest mniej niż {value}% i-węzłów"
+msgstr ""
+"Usuwa najstarsze migawki, gdy wolnych jest mniej niż {value}% i-węzłów"
 
 #: bitgnome/retention.py
 msgid "No se pudo leer la política de borrado inteligente de este perfil"
@@ -2258,7 +2288,8 @@ msgstr "Szyfrowanie Gocryptfs na serwerze przez SSH"
 
 #: bitgnome/settings_sheet.py
 msgid "Cifrado EncFS legado; usa Gestionar perfiles"
-msgstr "Przestarzałe szyfrowanie EncFS; proszę użyć okna Zarządzanie profilami"
+msgstr ""
+"Przestarzałe szyfrowanie EncFS; proszę użyć okna Zarządzanie profilami"
 
 #: bitgnome/settings_sheet.py bitgnome/wizard.py
 msgid "Cifrado"
@@ -2584,8 +2615,8 @@ msgstr "Nie można sprawdzić tożsamości {host}"
 
 #: bitgnome/ui.py
 msgid ""
-"No se ha podido obtener ninguna huella del servidor, así que no hay nada que "
-"comparar. Comprueba que ssh-keygen está instalado y que el servidor "
+"No se ha podido obtener ninguna huella del servidor, así que no hay nada que"
+" comparar. Comprueba que ssh-keygen está instalado y que el servidor "
 "responde, y vuelve a intentarlo."
 msgstr ""
 "Nie udało się uzyskać żadnego odcisku serwera, więc nie ma czego porównać. "
@@ -2600,13 +2631,11 @@ msgstr "Zaufać {host}?"
 #: bitgnome/ui.py
 #, python-brace-format
 msgid ""
-"Compara esta huella con la del servidor antes de aceptarla. Si no coincide, "
-"alguien puede estar suplantándolo.\n"
+"Compara esta huella con la del servidor antes de aceptarla. Si no coincide, alguien puede estar suplantándolo.\n"
 "\n"
 "{prints}"
 msgstr ""
-"Przed przyjęciem tego odcisku proszę porównać go z odciskiem serwera. Jeśli "
-"się nie zgadza, ktoś może podszywać się pod serwer.\n"
+"Przed przyjęciem tego odcisku proszę porównać go z odciskiem serwera. Jeśli się nie zgadza, ktoś może podszywać się pod serwer.\n"
 "\n"
 "{prints}"
 
@@ -2767,16 +2796,14 @@ msgid ""
 "    sudo pacman -S --needed cronie\n"
 "    sudo systemctl enable --now cronie.service\n"
 "\n"
-"Vuelve a abrir la ventana para que se escriba la entrada de las copias "
-"automáticas."
+"Vuelve a abrir la ventana para que se escriba la entrada de las copias automáticas."
 msgstr ""
 "Proszę zainstalować i włączyć menedżera crona:\n"
 "\n"
 "    sudo pacman -S --needed cronie\n"
 "    sudo systemctl enable --now cronie.service\n"
 "\n"
-"Następnie proszę ponownie otworzyć okno, aby zapisać wpis automatycznych "
-"kopii zapasowych."
+"Następnie proszę ponownie otworzyć okno, aby zapisać wpis automatycznych kopii zapasowych."
 
 #: bitgnome/window.py
 msgid ""
@@ -2784,8 +2811,7 @@ msgid ""
 "\n"
 "    sudo systemctl enable --now cronie.service\n"
 "\n"
-"En Debian y Ubuntu el paquete es cron y la unidad cron.service. Con fcron, "
-"fcron.service.\n"
+"En Debian y Ubuntu el paquete es cron y la unidad cron.service. Con fcron, fcron.service.\n"
 "\n"
 "Comprueba el estado con:\n"
 "\n"
@@ -2795,8 +2821,7 @@ msgstr ""
 "\n"
 "    sudo systemctl enable --now cronie.service\n"
 "\n"
-"W systemach Debian i Ubuntu pakiet to cron, a jednostka to cron.service. Dla "
-"fcron jest to fcron.service.\n"
+"W systemach Debian i Ubuntu pakiet to cron, a jednostka to cron.service. Dla fcron jest to fcron.service.\n"
 "\n"
 "Stan można sprawdzić za pomocą:\n"
 "\n"
@@ -2804,97 +2829,51 @@ msgstr ""
 
 #: bitgnome/window.py
 msgid ""
-"El gestor de cron está instalado y en marcha, pero ha rechazado escribir la "
-"entrada. Comprueba si tu usuario puede usarlo:\n"
+"El gestor de cron está instalado y en marcha, pero ha rechazado escribir la entrada. Comprueba si tu usuario puede usarlo:\n"
 "\n"
 "    crontab -l\n"
 "\n"
-"Si responde que no tienes permiso, tu usuario está en /etc/cron.deny o falta "
-"en /etc/cron.allow: pide que lo corrijan quien administre el equipo.\n"
+"Si responde que no tienes permiso, tu usuario está en /etc/cron.deny o falta en /etc/cron.allow: pide que lo corrijan quien administre el equipo.\n"
 "\n"
-"Si responde con normalidad, revisa la hora de la programación en "
-"Preferencias: una hora fuera de rango genera una línea que el crontab no "
-"acepta."
+"Si responde con normalidad, revisa la hora de la programación en Preferencias: una hora fuera de rango genera una línea que el crontab no acepta."
 msgstr ""
-"Menedżer crona jest zainstalowany i działa, ale odmówił zapisania wpisu. "
-"Proszę sprawdzić, czy użytkownik może go używać:\n"
+"Menedżer crona jest zainstalowany i działa, ale odmówił zapisania wpisu. Proszę sprawdzić, czy użytkownik może go używać:\n"
 "\n"
 "    crontab -l\n"
 "\n"
-"Jeśli odpowiedź mówi o braku uprawnień, to użytkownik jest wpisany w /etc/"
-"cron.deny lub brakuje go w /etc/cron.allow: proszę poprosić administratora "
-"komputera o poprawienie tego.\n"
+"Jeśli odpowiedź mówi o braku uprawnień, to użytkownik jest wpisany w /etc/cron.deny lub brakuje go w /etc/cron.allow: proszę poprosić administratora komputera o poprawienie tego.\n"
 "\n"
-"Jeśli odpowiedź jest normalna, proszę sprawdzić godzinę harmonogramu w "
-"Preferencjach: godzina spoza zakresu tworzy wiersz, którego crontab nie "
-"przyjmuje."
+"Jeśli odpowiedź jest normalna, proszę sprawdzić godzinę harmonogramu w Preferencjach: godzina spoza zakresu tworzy wiersz, którego crontab nie przyjmuje."
 
 #: bitgnome/window.py
 msgid ""
-"Las copias al conectar la unidad las programa el paquete Qt de Back In Time "
-"mediante un servicio udev por D-Bus, que no está instalado.\n"
+"Las copias al conectar la unidad las programa el paquete Qt de Back In Time mediante un servicio udev por D-Bus, que no está instalado.\n"
 "\n"
 "Opciones:\n"
 "\n"
-"  - Cambia la programación a una basada en cron (cada hora, cada día o cada "
-"semana).\n"
+"  - Cambia la programación a una basada en cron (cada hora, cada día o cada semana).\n"
 "  - Instala el paquete Qt del núcleo si quieres ese modo."
 msgstr ""
-"Kopie zapasowe po podłączeniu dysku są planowane przez pakiet Qt programu "
-"Back In Time za pomocą usługi udev przez D-Bus, która nie jest "
-"zainstalowana.\n"
+"Kopie zapasowe po podłączeniu dysku są planowane przez pakiet Qt programu Back In Time za pomocą usługi udev przez D-Bus, która nie jest zainstalowana.\n"
 "\n"
 "Możliwości:\n"
 "\n"
-"  - Zmiana harmonogramu na oparty na cronie (co godzinę, codziennie lub co "
-"tydzień).\n"
+"  - Zmiana harmonogramu na oparty na cronie (co godzinę, codziennie lub co tydzień).\n"
 "  - Instalacja pakietu Qt silnika, jeśli ten tryb jest potrzebny."
 
 #: bitgnome/window.py
 msgid ""
-"El valor guardado para la programación de este perfil no es ninguno de los "
-"modos que el núcleo conoce, así que no se puede saber cada cuánto debería "
-"copiarse.\n"
+"El valor guardado para la programación de este perfil no es ninguno de los modos que el núcleo conoce, así que no se puede saber cada cuánto debería copiarse.\n"
 "\n"
-"La entrada de cron, si la hay, sigue donde estaba: esto no la borra ni la "
-"cambia.\n"
+"La entrada de cron, si la hay, sigue donde estaba: esto no la borra ni la cambia.\n"
 "\n"
-"Elige una frecuencia en Preferencias › General y se guardará encima del "
-"valor ilegible."
+"Elige una frecuencia en Preferencias › General y se guardará encima del valor ilegible."
 msgstr ""
-"Zapisana wartość harmonogramu tego profilu nie jest żadnym z trybów znanych "
-"silnikowi, więc nie wiadomo, jak często powinny być wykonywane kopie "
-"zapasowe.\n"
+"Zapisana wartość harmonogramu tego profilu nie jest żadnym z trybów znanych silnikowi, więc nie wiadomo, jak często powinny być wykonywane kopie zapasowe.\n"
 "\n"
-"Wpis crona, jeśli istnieje, jest nadal tam, gdzie był: to go nie usuwa ani "
-"nie zmienia.\n"
+"Wpis crona, jeśli istnieje, jest nadal tam, gdzie był: to go nie usuwa ani nie zmienia.\n"
 "\n"
-"Proszę wybrać częstotliwość w Preferencje › Ogólne, a zastąpi ona "
-"nieczytelną wartość."
-
-#: bitgnome/window.py
-msgid "Copias de seguridad"
-msgstr "Kopie zapasowe"
-
-#: bitgnome/window.py
-msgid "Buscar en el tiempo…"
-msgstr "Szukaj w czasie…"
-
-#: bitgnome/window.py
-msgid "Buscar en el tiempo"
-msgstr "Szukaj w czasie"
-
-#: bitgnome/window.py
-msgid "Crear copia ahora"
-msgstr "Utwórz kopię teraz"
-
-#: bitgnome/window.py
-msgid "Tomar una instantánea ahora (Ctrl+S)"
-msgstr "Wykonaj migawkę teraz (Ctrl+S)"
-
-#: bitgnome/window.py
-msgid "Ajustes (Ctrl+,)"
-msgstr "Ustawienia (Ctrl+,)"
+"Proszę wybrać częstotliwość w Preferencje › Ogólne, a zastąpi ona nieczytelną wartość."
 
 #: bitgnome/window.py
 msgid "Restaurar…"
@@ -2939,6 +2918,30 @@ msgstr "O programie Back In Time"
 #: bitgnome/window.py
 msgid "Menú principal"
 msgstr "Menu główne"
+
+#: bitgnome/window.py
+msgid "Buscar en el tiempo…"
+msgstr "Szukaj w czasie…"
+
+#: bitgnome/window.py
+msgid "Buscar en el tiempo"
+msgstr "Szukaj w czasie"
+
+#: bitgnome/window.py
+msgid "Crear copia ahora"
+msgstr "Utwórz kopię teraz"
+
+#: bitgnome/window.py
+msgid "Tomar una instantánea ahora (Ctrl+S)"
+msgstr "Wykonaj migawkę teraz (Ctrl+S)"
+
+#: bitgnome/window.py
+msgid "Ajustes (Ctrl+,)"
+msgstr "Ustawienia (Ctrl+,)"
+
+#: bitgnome/window.py
+msgid "Configurar mi primer respaldo"
+msgstr "Skonfiguruj pierwszą kopię"
 
 #: bitgnome/window.py
 msgid "Cómo arreglarlo"
@@ -3053,6 +3056,38 @@ msgid "Espera a que termine la operación para abrir el asistente"
 msgstr "Proszę poczekać na zakończenie działania, aby otworzyć asystenta"
 
 #: bitgnome/window.py
+msgid "Este respaldo está cifrado"
+msgstr "Ta kopia jest zaszyfrowana"
+
+#: bitgnome/window.py
+msgid ""
+"Para usarlo, abre «Gestionar perfiles» en el menú y elige el modo cifrado "
+"con esta carpeta y su contraseña."
+msgstr ""
+"Aby jej użyć, należy otworzyć „Zarządzanie profilami” w menu i wybrać tryb "
+"szyfrowany z tym katalogiem i jego hasłem."
+
+#: bitgnome/window.py
+msgid "No se pudo leer la carpeta"
+msgstr "Nie można odczytać katalogu"
+
+#: bitgnome/window.py
+msgid "No hay copias de Back In Time en esa carpeta"
+msgstr "W tym katalogu nie ma kopii programu Back In Time"
+
+#: bitgnome/window.py
+msgid ""
+"Elige la carpeta o el disco donde se guardaban. Dentro tiene que haber una "
+"carpeta llamada «backintime»."
+msgstr ""
+"Należy wybrać katalog lub dysk, na którym były zapisywane. Musi się w nim "
+"znajdować katalog o nazwie „backintime”."
+
+#: bitgnome/window.py
+msgid "Elige dónde están las copias"
+msgstr "Wybór miejsca, w którym są kopie"
+
+#: bitgnome/window.py
 msgid ""
 "Tu último cambio no se ha guardado, para no borrar lo que ese programa ha "
 "escrito. Recarga la configuración y vuelve a hacerlo."
@@ -3094,16 +3129,17 @@ msgstr ""
 
 #: bitgnome/window.py
 msgid ""
-"No se ha podido leer la lista de carpetas copiadas, así que no se ha buscado "
-"en ninguna."
+"No se ha podido leer la lista de carpetas copiadas, así que no se ha buscado"
+" en ninguna."
 msgstr ""
-"Nie można odczytać listy kopiowanych katalogów, więc nie przeszukano żadnego."
+"Nie można odczytać listy kopiowanych katalogów, więc nie przeszukano "
+"żadnego."
 
 #: bitgnome/window.py
 #, python-brace-format
 msgid ""
-"Nada llamado «{text}» en los primeros {depth} niveles de carpetas. Más abajo "
-"no se ha mirado."
+"Nada llamado «{text}» en los primeros {depth} niveles de carpetas. Más abajo"
+" no se ha mirado."
 msgstr ""
 "Brak elementów o nazwie „{text}” na pierwszych poziomach katalogów "
 "({depth}). Głębiej nie szukano."
@@ -3167,10 +3203,6 @@ msgid "Lo que cambió después lleva etiqueta"
 msgstr "To, co zmieniło się później, ma etykietę"
 
 #: bitgnome/window.py
-msgid "Viajando en el tiempo"
-msgstr "Podróż w czasie"
-
-#: bitgnome/window.py
 msgid "Así se veían tus carpetas"
 msgstr "Tak wyglądały katalogi"
 
@@ -3195,10 +3227,6 @@ msgstr "Nie można odczytać daty tego punktu"
 #: bitgnome/window.py
 msgid "Punto sin fecha"
 msgstr "Punkt bez daty"
-
-#: bitgnome/window.py
-msgid "Creando copia…"
-msgstr "Tworzenie kopii zapasowej…"
 
 #: bitgnome/window.py
 msgid "No se puede leer el destino"
@@ -3284,12 +3312,10 @@ msgstr[2] "Zawartość {count} dowiązań nie jest kopiowana"
 #, python-brace-format
 msgid ""
 "{names}\n"
-"activa «Copiar enlaces simbólicos como archivos» en Preferencias para "
-"incluir lo que hay dentro"
+"activa «Copiar enlaces simbólicos como archivos» en Preferencias para incluir lo que hay dentro"
 msgstr ""
 "{names}\n"
-"aby dołączyć zawartość, proszę włączyć „Kopiowanie dowiązań symbolicznych "
-"jako plików” w Preferencjach"
+"aby dołączyć zawartość, proszę włączyć „Kopiowanie dowiązań symbolicznych jako plików” w Preferencjach"
 
 #: bitgnome/window.py
 msgid "Todo protegido"
@@ -3423,7 +3449,8 @@ msgstr "Wyświetl szczegóły"
 #: bitgnome/window.py
 #, python-brace-format
 msgid ""
-"{count} instantánea fuera de retención; no se pudo analizar todo el contenido"
+"{count} instantánea fuera de retención; no se pudo analizar todo el "
+"contenido"
 msgid_plural ""
 "{count} instantáneas fuera de retención; no se pudo analizar todo el "
 "contenido"
@@ -3521,7 +3548,8 @@ msgstr "Błąd migawki: {error}"
 #: bitgnome/window.py
 #, python-brace-format
 msgid "La copia terminó, pero no se pudo comprobar el resultado. {error}"
-msgstr "Kopia zapasowa się zakończyła, ale nie można sprawdzić wyniku. {error}"
+msgstr ""
+"Kopia zapasowa się zakończyła, ale nie można sprawdzić wyniku. {error}"
 
 #: bitgnome/window.py
 msgid "Nada que copiar: no ha cambiado nada desde la última copia"
@@ -3615,9 +3643,11 @@ msgstr "Trwa działanie"
 
 #: bitgnome/window.py
 #, python-brace-format
-msgid "Se está ejecutando una {operation}. Si sales ahora se quedará a medias."
+msgid ""
+"Se está ejecutando una {operation}. Si sales ahora se quedará a medias."
 msgstr ""
-"Trwa {operation}. Zakończenie programu teraz przerwie to działanie w połowie."
+"Trwa {operation}. Zakończenie programu teraz przerwie to działanie w "
+"połowie."
 
 #: bitgnome/window.py
 msgid "Se cerrará al terminar la copia"
@@ -3648,7 +3678,8 @@ msgid "Parar la restauración"
 msgstr "Zatrzymaj przywracanie"
 
 #: bitgnome/window.py
-msgid "Si la paras, los archivos que ya se hayan escrito se quedan como están."
+msgid ""
+"Si la paras, los archivos que ya se hayan escrito se quedan como están."
 msgstr "Po zatrzymaniu już zapisane pliki pozostaną takie, jakie są."
 
 #: bitgnome/window.py
@@ -3657,7 +3688,8 @@ msgstr "Zatrzymywanie przywracania…"
 
 #: bitgnome/window.py
 msgid "La restauración sigue en segundo plano. Te aviso al terminar"
-msgstr "Przywracanie trwa nadal w tle. Po zakończeniu pojawi się powiadomienie"
+msgstr ""
+"Przywracanie trwa nadal w tle. Po zakończeniu pojawi się powiadomienie"
 
 #: bitgnome/window.py
 #, python-brace-format
@@ -3665,7 +3697,8 @@ msgid "Error al restaurar: {error}"
 msgstr "Błąd podczas przywracania: {error}"
 
 #: bitgnome/window.py
-msgid "Restauración detenida. Los archivos ya restaurados se quedan como están"
+msgid ""
+"Restauración detenida. Los archivos ya restaurados se quedan como están"
 msgstr ""
 "Zatrzymano przywracanie. Już przywrócone pliki pozostają takie, jakie są"
 
@@ -3693,8 +3726,8 @@ msgstr "przestać kopiować katalog"
 #: bitgnome/window.py
 #, python-brace-format
 msgid ""
-"No se pudo leer la lista de carpetas copiadas: no se puede saber si «{name}» "
-"es una de ellas"
+"No se pudo leer la lista de carpetas copiadas: no se puede saber si «{name}»"
+" es una de ellas"
 msgstr ""
 "Nie można odczytać listy kopiowanych katalogów: nie wiadomo, czy „{name}” "
 "jest jednym z nich"
@@ -3772,13 +3805,11 @@ msgstr "Nazwanie tego punktu w czasie"
 #: bitgnome/window.py
 #, python-brace-format
 msgid ""
-"Un punto con nombre no se elimina automáticamente por antigüedad. Deja el "
-"nombre vacío para quitarle la protección.\n"
+"Un punto con nombre no se elimina automáticamente por antigüedad. Deja el nombre vacío para quitarle la protección.\n"
 "\n"
 "Instantánea del {label}."
 msgstr ""
-"Punkt z nazwą nie jest usuwany automatycznie ze względu na wiek. "
-"Pozostawienie pustej nazwy usuwa tę ochronę.\n"
+"Punkt z nazwą nie jest usuwany automatycznie ze względu na wiek. Pozostawienie pustej nazwy usuwa tę ochronę.\n"
 "\n"
 "Migawka: {label}."
 
@@ -3866,28 +3897,22 @@ msgstr "Nie można odtworzyć historii: {error}"
 msgid ""
 "{error}\n"
 "\n"
-"Instala el paquete backintime (o backintime-common) o define "
-"BACKINTIME_COMMON apuntando a la carpeta common/ del código fuente."
+"Instala el paquete backintime (o backintime-common) o define BACKINTIME_COMMON apuntando a la carpeta common/ del código fuente."
 msgstr ""
 "{error}\n"
 "\n"
-"Proszę zainstalować pakiet backintime (lub backintime-common) albo ustawić "
-"BACKINTIME_COMMON na katalog common/ kodu źródłowego."
+"Proszę zainstalować pakiet backintime (lub backintime-common) albo ustawić BACKINTIME_COMMON na katalog common/ kodu źródłowego."
 
 #: bitgnome/window.py
 #, python-brace-format
 msgid ""
 "{error}\n"
 "\n"
-"El núcleo de Back In Time está instalado: lo que no se ha podido leer es el "
-"archivo de configuración «{path}». Revisa sus permisos o restáuralo desde "
-"una copia."
+"El núcleo de Back In Time está instalado: lo que no se ha podido leer es el archivo de configuración «{path}». Revisa sus permisos o restáuralo desde una copia."
 msgstr ""
 "{error}\n"
 "\n"
-"Silnik Back In Time jest zainstalowany: nie udało się odczytać pliku "
-"konfiguracji „{path}”. Proszę sprawdzić jego uprawnienia lub przywrócić go z "
-"kopii zapasowej."
+"Silnik Back In Time jest zainstalowany: nie udało się odczytać pliku konfiguracji „{path}”. Proszę sprawdzić jego uprawnienia lub przywrócić go z kopii zapasowej."
 
 #: bitgnome/window.py
 msgid "(ruta desconocida)"
@@ -3918,24 +3943,6 @@ msgid "Primera copia"
 msgstr "Pierwsza kopia zapasowa"
 
 #: bitgnome/wizard.py
-msgid "Bienvenida a Back In Time"
-msgstr "Witamy w programie Back In Time"
-
-#: bitgnome/wizard.py
-msgid "Tu pasado, siempre a mano"
-msgstr "Przeszłość zawsze pod ręką"
-
-#: bitgnome/wizard.py
-msgid ""
-"Copias automáticas de tus carpetas importantes. Recupera cualquier archivo "
-"tal como estaba ayer, la semana pasada o el año pasado. Sin nubes raras: tus "
-"discos, tus reglas."
-msgstr ""
-"Automatyczne kopie zapasowe ważnych katalogów. Każdy plik można odzyskać w "
-"takiej postaci, jaką miał wczoraj, w zeszłym tygodniu lub w zeszłym roku. "
-"Bez dziwnych chmur: własne dyski, własne zasady."
-
-#: bitgnome/wizard.py
 msgid "Paso 1 de 3"
 msgstr "Krok 1 z 3"
 
@@ -3954,7 +3961,8 @@ msgstr ""
 #: bitgnome/wizard.py
 msgid "No se han encontrado carpetas estándar. Usa «Elegir otra carpeta…»."
 msgstr ""
-"Nie odnaleziono standardowych katalogów. Proszę użyć „Wybierz inny katalog…”."
+"Nie odnaleziono standardowych katalogów. Proszę użyć „Wybierz inny "
+"katalog…”."
 
 #: bitgnome/wizard.py
 msgid "Elegir otra carpeta…"
@@ -3995,11 +4003,11 @@ msgstr "Gdzie przechowywać kopie?"
 
 #: bitgnome/wizard.py
 msgid ""
-"Un disco externo es la opción más segura. También vale otro equipo de tu red "
-"(se configura en Ajustes)."
+"Un disco externo es la opción más segura. También vale otro equipo de tu red"
+" (se configura en Ajustes)."
 msgstr ""
-"Dysk zewnętrzny to najbezpieczniejsza opcja. Może to być także inny komputer "
-"w sieci (konfiguruje się go w Ustawieniach)."
+"Dysk zewnętrzny to najbezpieczniejsza opcja. Może to być także inny komputer"
+" w sieci (konfiguruje się go w Ustawieniach)."
 
 #: bitgnome/wizard.py
 msgid "Elegir carpeta o disco…"
@@ -4059,16 +4067,12 @@ msgid "Atrás"
 msgstr "Wstecz"
 
 #: bitgnome/wizard.py
-msgid "Empezar"
-msgstr "Rozpocznij"
+msgid "Crear mi primera copia"
+msgstr "Utwórz pierwszą kopię"
 
 #: bitgnome/wizard.py
 msgid "Continuar"
 msgstr "Kontynuuj"
-
-#: bitgnome/wizard.py
-msgid "Crear mi primera copia"
-msgstr "Utwórz pierwszą kopię"
 
 #: bitgnome/wizard.py
 msgid "Elige al menos una carpeta"
@@ -4081,8 +4085,8 @@ msgstr "Proszę wybrać miejsce docelowe kopii zapasowych"
 #: bitgnome/wizard.py
 #, python-brace-format
 msgid ""
-"El destino está dentro de «{folder}», que vas a respaldar. Elige una carpeta "
-"fuera, o vuelve a elegirla para confirmar."
+"El destino está dentro de «{folder}», que vas a respaldar. Elige una carpeta"
+" fuera, o vuelve a elegirla para confirmar."
 msgstr ""
 "Miejsce docelowe znajduje się wewnątrz „{folder}”, który ma być kopiowany. "
 "Proszę wybrać katalog poza nim lub wybrać ten sam ponownie, aby potwierdzić."
@@ -4166,3 +4170,30 @@ msgstr "Pierwsza kopia zapasowa jest nadal wykonywana"
 #: bitgnome/wizard.py
 msgid "Si cierras ahora, la copia se quedará a medias."
 msgstr "Zamknięcie teraz pozostawi kopię zapasową nieukończoną."
+
+#~ msgid "Copias de seguridad"
+#~ msgstr "Kopie zapasowe"
+
+#~ msgid "Viajando en el tiempo"
+#~ msgstr "Podróż w czasie"
+
+#~ msgid "Creando copia…"
+#~ msgstr "Tworzenie kopii zapasowej…"
+
+#~ msgid "Bienvenida a Back In Time"
+#~ msgstr "Witamy w programie Back In Time"
+
+#~ msgid "Tu pasado, siempre a mano"
+#~ msgstr "Przeszłość zawsze pod ręką"
+
+#~ msgid ""
+#~ "Copias automáticas de tus carpetas importantes. Recupera cualquier archivo "
+#~ "tal como estaba ayer, la semana pasada o el año pasado. Sin nubes raras: tus"
+#~ " discos, tus reglas."
+#~ msgstr ""
+#~ "Automatyczne kopie zapasowe ważnych katalogów. Każdy plik można odzyskać w "
+#~ "takiej postaci, jaką miał wczoraj, w zeszłym tygodniu lub w zeszłym roku. "
+#~ "Bez dziwnych chmur: własne dyski, własne zasady."
+
+#~ msgid "Empezar"
+#~ msgstr "Rozpocznij"
