@@ -156,8 +156,16 @@ Search order for `common/`: `$BACKINTIME_COMMON`,
 ## Languages
 
 Spanish is the source language: the strings live in the code, so a Spanish
-session needs no catalogue at all. English is translated in `po/en.po` and the
-package installs its `.mo` in `/usr/share/locale`.
+session needs no catalogue at all. Every other language has a
+catalogue in `po/`, and the package installs them in `/usr/share/locale`.
+
+The interface is available in 14 languages: Spanish, English, German, French, Italian, Brazilian
+Portuguese, Dutch, Polish, Russian, Ukrainian, Swedish, Turkish, Japanese and
+Simplified Chinese. A text that is not translated yet is shown in English.
+
+Every translation except Spanish and English was made by a machine and has not
+been reviewed by a native speaker. If a text reads wrong, please open an issue
+or send a pull request with the corrected `.po` file.
 
 `BACKINTIME_GNOME_LANG` pins the language regardless of the session locale, for
 example `BACKINTIME_GNOME_LANG=en ./backintime-gnome`.
@@ -168,7 +176,7 @@ live in `capturas/es/`.
 To add a language:
 
 ```bash
-cp po/en.po po/fr.po          # translate the msgstr entries
+cp po/en.po po/cs.po          # translate the msgstr entries
 ./po/update-po.sh             # regenerate the template and merge
 ./po/update-po.sh --build     # compile po/locale/, which a checkout reads
 ```

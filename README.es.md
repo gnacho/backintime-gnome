@@ -159,8 +159,16 @@ Orden de búsqueda de `common/`: `$BACKINTIME_COMMON`,
 ## Idiomas
 
 El castellano es el idioma fuente: las cadenas viven en el código y una sesión
-en castellano no necesita catálogo. El inglés está traducido en `po/en.po` y el
-paquete instala su `.mo` en `/usr/share/locale`.
+en castellano no necesita catálogo. Los demás idiomas tienen su catálogo en
+`po/`, y el paquete los instala en `/usr/share/locale`.
+
+La interfaz está en 14 idiomas: español, inglés, alemán, francés, italiano,
+portugués de Brasil, neerlandés, polaco, ruso, ucraniano, sueco, turco, japonés
+y chino simplificado. Un texto que aún no esté traducido sale en inglés.
+
+Todas las traducciones, menos el español y el inglés, las ha hecho una máquina
+y no las ha revisado ningún nativo. Si un texto suena mal, abre una issue o envía
+un pull request con el `.po` corregido.
 
 `BACKINTIME_GNOME_LANG` fuerza el idioma con independencia del idioma de la
 sesión (por ejemplo `BACKINTIME_GNOME_LANG=en ./backintime-gnome`).
@@ -171,7 +179,7 @@ castellanas están en `capturas/es/`.
 Para añadir un idioma:
 
 ```bash
-cp po/en.po po/fr.po          # traduce los msgstr
+cp po/en.po po/cs.po          # traduce los msgstr
 ./po/update-po.sh             # regenera la plantilla y fusiona
 ./po/update-po.sh --build     # compila po/locale/, que es lo que lee una copia del repo
 ```

@@ -8,7 +8,7 @@ gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
 from gi.repository import Adw, Gdk, GLib, GObject, Gtk, Pango  # noqa: E402
 
-from bitgnome.i18n import _, ngettext  # noqa: E402
+from bitgnome.i18n import _, ngettext, upper  # noqa: E402
 
 
 def has_icon(name):
@@ -86,6 +86,8 @@ def keep_number_when_emptied(spin):
 MONTHS = [_('enero'), _('febrero'), _('marzo'), _('abril'), _('mayo'),
           _('junio'), _('julio'), _('agosto'), _('septiembre'), _('octubre'),
           _('noviembre'), _('diciembre')]
+SHORT_MONTHS = [_('ene'), _('feb'), _('mar'), _('abr'), _('may'), _('jun'),
+                _('jul'), _('ago'), _('sep'), _('oct'), _('nov'), _('dic')]
 DAYS = [_('lunes'), _('martes'), _('miércoles'), _('jueves'), _('viernes'),
         _('sábado'), _('domingo')]
 
@@ -123,7 +125,7 @@ def day_label(when):
 def short_label(when):
     """'4 nov, 09:00'."""
     return _('{number} {month}, {time}').format(
-        number=when.day, month=MONTHS[when.month - 1][:3],
+        number=when.day, month=SHORT_MONTHS[when.month - 1],
         time=f'{when:%H:%M}')
 
 
@@ -195,7 +197,7 @@ def row(title, subtitle=None, suffix=None):
 
 
 def group_title(text):
-    label = Gtk.Label(label=text.upper(), xalign=0)
+    label = Gtk.Label(label=upper(text), xalign=0)
     label.add_css_class('rw-group-title')
     return label
 

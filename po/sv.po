@@ -1,0 +1,4109 @@
+# Swedish translation of backintime-gnome.
+# Machine translation, not reviewed by a native speaker yet.
+msgid ""
+msgstr ""
+"Project-Id-Version: backintime-gnome\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2027-01-01 08:18+0100\n"
+"PO-Revision-Date: 2027-01-01 12:00+0100\n"
+"Last-Translator: gnacho <vnacho@proton.me>\n"
+"Language-Team: Swedish\n"
+"Language: sv\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: bitgnome/app.py
+msgid "Núcleo de Back In Time: no encontrado"
+msgstr "Back In Time-kärna: hittades inte"
+
+#: bitgnome/app.py
+msgid "Núcleo de Back In Time: instalado, versión desconocida"
+msgstr "Back In Time-kärna: installerad, okänd version"
+
+#: bitgnome/app.py
+#, python-brace-format
+msgid "Núcleo de Back In Time: {version}"
+msgstr "Back In Time-kärna: {version}"
+
+#: bitgnome/app.py
+msgid "Equipo de Back In Time · front GNOME"
+msgstr "Back In Time-teamet · GNOME-gränssnitt"
+
+#: bitgnome/app.py
+msgid "Interfaz GTK4 + libadwaita sobre el núcleo de Back In Time."
+msgstr "GTK4- och libadwaita-gränssnitt ovanpå Back In Time-kärnan."
+
+#: bitgnome/app.py bitgnome/prefs.py
+msgid "General"
+msgstr "Allmänt"
+
+#: bitgnome/app.py bitgnome/window.py
+msgid "Tomar instantánea"
+msgstr "Ta ögonblicksbild"
+
+#: bitgnome/app.py bitgnome/dialogs.py bitgnome/window.py
+msgid "Restaurar"
+msgstr "Återställ"
+
+#: bitgnome/app.py bitgnome/settings_sheet.py bitgnome/window.py
+msgid "Ajustes"
+msgstr "Inställningar"
+
+#: bitgnome/app.py
+msgid "Punto anterior"
+msgstr "Föregående punkt"
+
+#: bitgnome/app.py
+msgid "Punto siguiente"
+msgstr "Nästa punkt"
+
+#: bitgnome/app.py bitgnome/window.py
+msgid "Volver al presente"
+msgstr "Tillbaka till nutid"
+
+#: bitgnome/app.py
+msgid "Salir"
+msgstr "Avsluta"
+
+#: bitgnome/backend.py
+msgid "No se encontró el núcleo de Back In Time (common/)."
+msgstr "Back In Time-kärnan hittades inte (common/)."
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "Error importando el núcleo de Back In Time: {error}"
+msgstr "Fel vid import av Back In Time-kärnan: {error}"
+
+#: bitgnome/backend.py
+msgid ""
+"El núcleo de Back In Time que tienes instalado no incluye cifrado gocryptfs. "
+"Las copias sin cifrar funcionan con normalidad."
+msgstr ""
+"Back In Time-kärnan som du har installerad innehåller inte gocryptfs-"
+"kryptering. Okrypterade säkerhetskopior fungerar som vanligt."
+
+#: bitgnome/backend.py
+msgid ""
+"Esta aplicación todavía no puede preparar copias cifradas con el núcleo de "
+"Back In Time que tienes instalado. Las copias sin cifrar funcionan con "
+"normalidad."
+msgstr ""
+"Det här programmet kan ännu inte förbereda krypterade säkerhetskopior med "
+"Back In Time-kärnan som du har installerad. Okrypterade säkerhetskopior "
+"fungerar som vanligt."
+
+#: bitgnome/backend.py
+msgid "Local cifrado (gocryptfs)"
+msgstr "Lokal krypterad (gocryptfs)"
+
+#: bitgnome/backend.py
+msgid "SSH cifrado (gocryptfs)"
+msgstr "SSH krypterad (gocryptfs)"
+
+#: bitgnome/backend.py
+msgid "Local cifrado (EncFS, heredado)"
+msgstr "Lokal krypterad (EncFS, föråldrad)"
+
+#: bitgnome/backend.py
+msgid "SSH cifrado (EncFS, heredado)"
+msgstr "SSH krypterad (EncFS, föråldrad)"
+
+#: bitgnome/backend.py bitgnome/prefs.py
+msgid "horas"
+msgstr "timmar"
+
+#: bitgnome/backend.py bitgnome/prefs.py bitgnome/retention.py
+#: bitgnome/settings_sheet.py
+msgid "días"
+msgstr "dagar"
+
+#: bitgnome/backend.py bitgnome/prefs.py bitgnome/retention.py
+#: bitgnome/settings_sheet.py
+msgid "semanas"
+msgstr "veckor"
+
+#: bitgnome/backend.py bitgnome/prefs.py bitgnome/settings_sheet.py
+msgid "meses"
+msgstr "månader"
+
+#: bitgnome/backend.py bitgnome/retention.py
+msgid "años"
+msgstr "år"
+
+#: bitgnome/backend.py
+msgid "Escribe el servidor SSH"
+msgstr "Ange SSH-servern"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid ""
+"«{host}» no es un nombre de servidor válido: no puede empezar por «-» ni "
+"llevar espacios"
+msgstr ""
+"”{host}” är inte ett giltigt servernamn: det får inte börja med ”-” eller "
+"innehålla blanksteg"
+
+#: bitgnome/backend.py
+msgid "Escribe la ruta remota de las copias"
+msgstr "Ange fjärrsökvägen för säkerhetskopiorna"
+
+#: bitgnome/backend.py
+msgid "Falta sshfs en este equipo: instálalo para usar destinos SSH"
+msgstr "sshfs saknas på den här datorn: installera det för att använda SSH-mål"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "Config no válida (exit {code})"
+msgstr "Ogiltig konfiguration (exit {code})"
+
+#: bitgnome/backend.py
+msgid "Escribe un nombre para el perfil"
+msgstr "Ange ett namn för profilen"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "El nombre no puede pasar de {count} caracteres"
+msgstr "Namnet får inte vara längre än {count} tecken"
+
+#: bitgnome/backend.py
+msgid "El nombre no puede llevar «=», «[», «]» ni saltos de línea"
+msgstr "Namnet får inte innehålla ”=”, ”[”, ”]” eller radbrytningar"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "Ya hay un perfil que se llama «{name}»"
+msgstr "Det finns redan en profil som heter ”{name}”"
+
+#: bitgnome/backend.py bitgnome/window.py
+msgid "Otro programa ha cambiado la configuración"
+msgstr "Ett annat program har ändrat konfigurationen"
+
+#: bitgnome/backend.py
+msgid ""
+"El motor no pudo escribir la configuración. Revisa los permisos y el espacio "
+"libre en tu carpeta personal."
+msgstr ""
+"Motorn kunde inte skriva konfigurationen. Kontrollera rättigheterna och det "
+"lediga utrymmet i din hemmapp."
+
+#: bitgnome/backend.py
+msgid "El núcleo no pudo crear el perfil"
+msgstr "Kärnan kunde inte skapa profilen"
+
+#: bitgnome/backend.py
+msgid "Ese perfil ya no existe"
+msgstr "Den profilen finns inte längre"
+
+#: bitgnome/backend.py
+msgid ""
+"El perfil principal no se puede borrar, el núcleo siempre lo recrea. Puedes "
+"renombrarlo."
+msgstr ""
+"Huvudprofilen kan inte raderas, kärnan återskapar den alltid. Du kan byta "
+"namn på den."
+
+#: bitgnome/backend.py
+msgid "Es el único perfil que queda"
+msgstr "Det är den enda profilen som finns kvar"
+
+#: bitgnome/backend.py
+msgid ""
+"Este perfil ya usa otro cifrado. Crea un perfil nuevo para el destino remoto."
+msgstr ""
+"Den här profilen använder redan en annan kryptering. Skapa en ny profil för "
+"fjärrmålet."
+
+#: bitgnome/backend.py
+msgid ""
+"Este perfil guarda las copias cifradas en un servidor. Crea un perfil nuevo "
+"para cifrarlas en este equipo."
+msgstr ""
+"Den här profilen lagrar säkerhetskopiorna krypterade på en server. Skapa en "
+"ny profil för att kryptera dem på den här datorn."
+
+#: bitgnome/backend.py
+msgid "Escribe un servidor válido: sin espacios y sin empezar por «-»"
+msgstr "Ange en giltig server: inga blanksteg och inte ”-” i början"
+
+#: bitgnome/backend.py
+msgid "El puerto tiene que ser un número entre 1 y 65535"
+msgstr "Porten måste vara ett tal mellan 1 och 65535"
+
+#: bitgnome/backend.py
+msgid "Escribe el usuario del servidor"
+msgstr "Ange användaren på servern"
+
+#: bitgnome/backend.py
+msgid "Escribe un usuario válido: sin espacios y sin empezar por «-»"
+msgstr "Ange en giltig användare: inga blanksteg och inte ”-” i början"
+
+#: bitgnome/backend.py
+msgid ""
+"La ruta remota tiene que ser absoluta (empezar por «/») y no puede llevar "
+"comillas, «$», «\\» ni saltos de línea"
+msgstr ""
+"Fjärrsökvägen måste vara absolut (börja med ”/”) och får inte innehålla "
+"citattecken, ”$”, ”\\” eller radbrytningar"
+
+#: bitgnome/backend.py
+msgid "Falta ssh en este equipo"
+msgstr "ssh saknas på den här datorn"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "No se pudo consultar el servidor: {error}"
+msgstr "Kunde inte fråga servern: {error}"
+
+#: bitgnome/backend.py bitgnome/window.py
+msgid "Núcleo no disponible"
+msgstr "Kärnan är inte tillgänglig"
+
+#: bitgnome/backend.py
+msgid "Este núcleo de Back In Time no admite SSH cifrado con Gocryptfs"
+msgstr "Den här Back In Time-kärnan stöder inte krypterad SSH med Gocryptfs"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "Falta {tool} en este equipo"
+msgstr "{tool} saknas på den här datorn"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid ""
+"No se puede leer el destino actual del perfil: {error}. Comprueba el destino "
+"antes de activar el cifrado."
+msgstr ""
+"Profilens nuvarande mål kan inte läsas: {error}. Kontrollera målet innan du "
+"aktiverar krypteringen."
+
+#: bitgnome/backend.py
+msgid ""
+"El perfil actual ya tiene copias. Crea un perfil nuevo para no ocultar las "
+"instantáneas sin cifrar."
+msgstr ""
+"Den nuvarande profilen har redan säkerhetskopior. Skapa en ny profil så att "
+"de okrypterade ögonblicksbilderna inte döljs."
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid ""
+"La carpeta remota «{path}» tiene ficheros y no es un destino Gocryptfs: no "
+"lleva «gocryptfs.conf». Elige una carpeta vacía o la de un destino cifrado "
+"que ya exista."
+msgstr ""
+"Fjärrmappen ”{path}” innehåller filer och är inte ett Gocryptfs-mål: den "
+"saknar ”gocryptfs.conf”. Välj en tom mapp eller mappen för ett krypterat mål "
+"som redan finns."
+
+#: bitgnome/backend.py bitgnome/encryption.py bitgnome/wizard.py
+msgid "Escribe una contraseña para el cifrado"
+msgstr "Ange ett lösenord för krypteringen"
+
+#: bitgnome/backend.py
+msgid "La carpeta remota tiene ficheros y no es un destino Gocryptfs válido"
+msgstr "Fjärrmappen innehåller filer och är inte ett giltigt Gocryptfs-mål"
+
+#: bitgnome/backend.py
+msgid "Destino no válido"
+msgstr "Ogiltigt mål"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid ""
+"{error} El almacén cifrado quedó creado en «{path}» del servidor: este "
+"equipo se ha dejado como estaba, pero la carpeta remota ya no está vacía."
+msgstr ""
+"{error} Det krypterade lagret hann skapas i ”{path}” på servern: den här "
+"datorn har lämnats som den var, men fjärrmappen är inte längre tom."
+
+#: bitgnome/backend.py
+msgid "El alta guiada solo está disponible para perfiles locales"
+msgstr "Den guidade konfigurationen är endast tillgänglig för lokala profiler"
+
+#: bitgnome/backend.py
+msgid ""
+"No cambies el destino de un perfil cifrado desde aquí. Crea un perfil nuevo "
+"para conservar las copias anteriores."
+msgstr ""
+"Ändra inte målet för en krypterad profil härifrån. Skapa en ny profil för "
+"att behålla de tidigare säkerhetskopiorna."
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid ""
+"No se puede leer el destino actual del perfil: {error}. Conecta y monta el "
+"disco de destino antes de activar el cifrado."
+msgstr ""
+"Profilens nuvarande mål kan inte läsas: {error}. Anslut och montera "
+"måldisken innan du aktiverar krypteringen."
+
+#: bitgnome/backend.py bitgnome/encryption.py
+msgid "Elige una carpeta nueva o vacía, o un destino Gocryptfs ya inicializado"
+msgstr "Välj en ny eller tom mapp, eller ett redan initierat Gocryptfs-mål"
+
+#: bitgnome/backend.py
+msgid "Gocryptfs no está instalado"
+msgstr "Gocryptfs är inte installerat"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid ""
+"La carpeta que contiene el destino no existe: {path}. Si está en un disco "
+"externo, conéctalo y comprueba que está montado antes de continuar."
+msgstr ""
+"Mappen som innehåller målet finns inte: {path}. Om den finns på en extern "
+"disk, anslut den och kontrollera att den är monterad innan du fortsätter."
+
+#: bitgnome/backend.py bitgnome/settings_sheet.py bitgnome/wizard.py
+msgid "sin configurar"
+msgstr "inte konfigurerat"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid ""
+"La llave SSH no ha sido aceptada por {target}. Añádela al usuario remoto."
+msgstr ""
+"SSH-nyckeln godtogs inte av {target}. Lägg till den för fjärranvändaren."
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid ""
+"La clave de {host} no coincide con la guardada en known_hosts. Compruébalo "
+"antes de seguir: así se ve un servidor suplantado."
+msgstr ""
+"Nyckeln för {host} stämmer inte med den som är sparad i known_hosts. "
+"Kontrollera detta innan du fortsätter: så här ser det ut när någon utger sig "
+"för att vara servern."
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "No se puede resolver el nombre {host}"
+msgstr "Kan inte slå upp namnet {host}"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "No se puede conectar a {target} en el puerto {port}"
+msgstr "Kan inte ansluta till {target} på port {port}"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "La comprobación falló: {detail}"
+msgstr "Kontrollen misslyckades: {detail}"
+
+#: bitgnome/backend.py
+msgid "Falta ssh-keyscan en este equipo"
+msgstr "ssh-keyscan saknas på den här datorn"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "El servidor {host} no responde"
+msgstr "Servern {host} svarar inte"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "No se pudo lanzar ssh-keyscan: {error}"
+msgstr "Kunde inte köra ssh-keyscan: {error}"
+
+#: bitgnome/backend.py
+msgid "El servidor no ofreció ninguna clave"
+msgstr "Servern erbjöd ingen nyckel"
+
+#: bitgnome/backend.py
+msgid "No hay ninguna clave que guardar"
+msgstr "Det finns ingen nyckel att spara"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "No se pudo escribir en known_hosts: {error}"
+msgstr "Kunde inte skriva till known_hosts: {error}"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "Clave de {host} guardada en known_hosts"
+msgstr "Nyckeln för {host} sparades i known_hosts"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid ""
+"{host} no está en known_hosts todavía. Comprueba que esta huella es la del "
+"servidor y confía en él para seguir: {prints}"
+msgstr ""
+"{host} finns inte i known_hosts ännu. Kontrollera att det här "
+"fingeravtrycket är serverns och lita på den för att fortsätta: {prints}"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "El servidor {target} no responde en 25 segundos"
+msgstr "Servern {target} svarar inte inom 25 sekunder"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "No se pudo lanzar ssh: {error}"
+msgstr "Kunde inte köra ssh: {error}"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "La ruta {path} existe pero no se puede escribir"
+msgstr "Sökvägen {path} finns men är inte skrivbar"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "La carpeta padre de {path} no existe o no se puede escribir"
+msgstr "Den överordnade mappen till {path} finns inte eller är inte skrivbar"
+
+#: bitgnome/backend.py
+msgid ""
+"El servidor no tiene rsync instalado y Back In Time lo necesita allí para "
+"copiar por SSH"
+msgstr ""
+"Servern har inte rsync installerat, och Back In Time behöver det där för att "
+"kopiera över SSH"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid " · {size} libres"
+msgstr " · {size} ledigt"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "{path} (se creará)"
+msgstr "{path} (kommer att skapas)"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "Conexión correcta con {target} · {rsync}{space} en {where}"
+msgstr "Anslutningen till {target} fungerar · {rsync}{space} i {where}"
+
+#: bitgnome/backend.py
+msgid ""
+"No se pudo leer la configuración de contraseñas de este perfil. Revisa "
+"«Guardar contraseña en el llavero» y «Usar caché de contraseña» en "
+"Preferencias."
+msgstr ""
+"Kunde inte läsa den här profilens lösenordsinställningar. Kontrollera ”Spara "
+"lösenordet i nyckelringen” och ”Använd lösenordscache” i Inställningar."
+
+#: bitgnome/backend.py
+msgid ""
+"El perfil cifrado necesita su contraseña: desbloquéalo para poder leer las "
+"copias."
+msgstr ""
+"Den krypterade profilen behöver sitt lösenord: lås upp den för att kunna "
+"läsa säkerhetskopiorna."
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "El destino sigue montado en {path}"
+msgstr "Målet är fortfarande monterat på {path}"
+
+#: bitgnome/backend.py
+msgid "El destino no respondió al desmontarlo y sigue montado."
+msgstr "Målet svarade inte vid avmonteringen och är fortfarande monterat."
+
+#: bitgnome/backend.py bitgnome/encryption.py bitgnome/wizard.py
+#, python-brace-format
+msgid "No se puede abrir la carpeta de destino: {error}"
+msgstr "Målmappen kan inte öppnas: {error}"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "No se pudo guardar el nombre: {error}"
+msgstr "Kunde inte spara namnet: {error}"
+
+#: bitgnome/backend.py
+msgid ""
+"El motor no guardó el nombre. Suele ser un destino de solo lectura o sin "
+"permisos de escritura."
+msgstr ""
+"Motorn sparade inte namnet. Det beror oftast på att målet är skrivskyddat "
+"eller saknar skrivrättigheter."
+
+#: bitgnome/backend.py
+msgid ""
+"El motor no pudo eliminar la instantánea. Revisa el registro: suele ser "
+"falta de permisos en el destino o un destino de solo lectura."
+msgstr ""
+"Motorn kunde inte radera ögonblicksbilden. Kontrollera loggen: det beror "
+"oftast på att rättigheter saknas på målet eller att målet är skrivskyddat."
+
+#: bitgnome/backend.py
+msgid ""
+"No se pudo leer la opción «Copiar enlaces simbólicos como archivos»: "
+"corrígela en Preferencias antes de copiar"
+msgstr ""
+"Kunde inte läsa alternativet ”Kopiera symboliska länkar som filer”: rätta "
+"det i Inställningar innan du säkerhetskopierar"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "La copia se creó, pero el motor falló al terminar{detail}"
+msgstr "Säkerhetskopian skapades, men motorn misslyckades i slutet{detail}"
+
+#: bitgnome/backend.py bitgnome/window.py
+msgid ""
+"Añade al menos una carpeta o un archivo en Preferencias: hasta entonces no "
+"se harán copias nuevas."
+msgstr ""
+"Lägg till minst en mapp eller en fil i Inställningar: tills dess görs inga "
+"nya säkerhetskopior."
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "La copia falló{detail}"
+msgstr "Säkerhetskopieringen misslyckades{detail}"
+
+#: bitgnome/backend.py
+msgid "el motor no dice dónde está"
+msgstr "motorn säger inte var det finns"
+
+#: bitgnome/backend.py bitgnome/dialogs.py
+msgid "Elige una carpeta de destino"
+msgstr "Välj en målmapp"
+
+#: bitgnome/backend.py bitgnome/dialogs.py
+msgid "Escribe la ruta completa, empezando por «/»"
+msgstr "Ange hela sökvägen, med ”/” i början"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "La carpeta de destino no existe: {folder}"
+msgstr "Målmappen finns inte: {folder}"
+
+#: bitgnome/backend.py
+msgid "No se puede escribir en la carpeta de destino"
+msgstr "Det går inte att skriva till målmappen"
+
+#: bitgnome/backend.py
+msgid ""
+"No tiene efecto: esta ruta, o algo que hay dentro, está en la lista de lo "
+"que se copia"
+msgstr ""
+"Har ingen effekt: den här sökvägen, eller något i den, finns i listan över "
+"det som kopieras"
+
+#: bitgnome/dialogs.py
+msgid "Seguir en segundo plano"
+msgstr "Fortsätt i bakgrunden"
+
+#: bitgnome/dialogs.py
+#, python-brace-format
+msgid "Restaurar «{name}»"
+msgstr "Återställ ”{name}”"
+
+#: bitgnome/dialogs.py
+#, python-brace-format
+msgid "Desde la instantánea «{name}»"
+msgstr "Från ögonblicksbilden ”{name}”"
+
+#: bitgnome/dialogs.py bitgnome/encryption.py bitgnome/wizard.py
+msgid "Destino"
+msgstr "Mål"
+
+#: bitgnome/dialogs.py
+msgid "Ubicación original"
+msgstr "Ursprunglig plats"
+
+#: bitgnome/dialogs.py
+msgid "Otra carpeta…"
+msgstr "Annan mapp…"
+
+#: bitgnome/dialogs.py
+msgid "/ruta/destino"
+msgstr "/sökväg/mål"
+
+#: bitgnome/dialogs.py bitgnome/prefs.py
+msgid "Opciones"
+msgstr "Alternativ"
+
+#: bitgnome/dialogs.py
+msgid "Crear copia de los archivos existentes"
+msgstr "Skapa en kopia av befintliga filer"
+
+#: bitgnome/dialogs.py
+msgid "Renombra los actuales a archivo.backup.YYYYMMDD"
+msgstr "Byter namn på de nuvarande till fil.backup.YYYYMMDD"
+
+#: bitgnome/dialogs.py
+msgid "Restaurar solo archivos nuevos o más recientes"
+msgstr "Återställ endast nya eller nyare filer"
+
+#: bitgnome/dialogs.py
+msgid "Equivale a rsync --update"
+msgstr "Motsvarar rsync --update"
+
+#: bitgnome/dialogs.py
+msgid "Eliminar archivos que no están en la instantánea"
+msgstr "Radera filer som inte finns i ögonblicksbilden"
+
+#: bitgnome/dialogs.py
+msgid "Peligroso: borra archivos posteriores a la copia"
+msgstr "Farligt: raderar filer som är senare än säkerhetskopian"
+
+#: bitgnome/dialogs.py bitgnome/encryption.py bitgnome/ui.py bitgnome/window.py
+#: bitgnome/wizard.py
+msgid "Cancelar"
+msgstr "Avbryt"
+
+#: bitgnome/dialogs.py
+msgid "Ahí están tus copias: restaurar con borrado las eliminaría todas"
+msgstr ""
+"Där finns dina säkerhetskopior: en återställning med radering skulle radera "
+"allihop"
+
+#: bitgnome/dialogs.py
+msgid "Esa carpeta está dentro del destino de las copias"
+msgstr "Den mappen ligger i säkerhetskopiornas mål"
+
+#: bitgnome/dialogs.py
+#, python-brace-format
+msgid ""
+"Se borrará de {where} todo lo que no esté en la instantánea, incluido lo que "
+"hayas creado después de la copia. Esto no se puede deshacer."
+msgstr ""
+"Allt i {where} som inte finns i ögonblicksbilden kommer att raderas, även "
+"det du har skapat efter säkerhetskopieringen. Detta går inte att ångra."
+
+#: bitgnome/dialogs.py
+msgid ""
+"Además has desactivado la copia de seguridad de los archivos existentes, así "
+"que no quedará ningún archivo .backup."
+msgstr ""
+"Du har dessutom stängt av säkerhetskopieringen av befintliga filer, så "
+"ingen .backup-fil kommer att finnas kvar."
+
+#: bitgnome/dialogs.py
+msgid "¿Borrar los archivos que no están en la instantánea?"
+msgstr "Radera filerna som inte finns i ögonblicksbilden?"
+
+#: bitgnome/dialogs.py
+msgid "Restaurar y borrar"
+msgstr "Återställ och radera"
+
+#: bitgnome/dialogs.py
+msgid "Registro de instantáneas"
+msgstr "Logg för ögonblicksbilder"
+
+#: bitgnome/dialogs.py bitgnome/settings_sheet.py
+msgid "Todo"
+msgstr "Allt"
+
+#: bitgnome/dialogs.py
+msgid "Info"
+msgstr "Info"
+
+#: bitgnome/dialogs.py
+msgid "Avisos"
+msgstr "Varningar"
+
+#: bitgnome/dialogs.py
+msgid "Errores"
+msgstr "Fel"
+
+#: bitgnome/dialogs.py
+msgid "cargando…"
+msgstr "läser in…"
+
+#: bitgnome/dialogs.py
+#, python-brace-format
+msgid "No se pudo leer el registro: {error}"
+msgstr "Kunde inte läsa loggen: {error}"
+
+#: bitgnome/dialogs.py
+msgid "Todavía no hay registro: no se ha hecho ninguna copia aún"
+msgstr "Det finns ingen logg ännu: ingen säkerhetskopia har gjorts än"
+
+#: bitgnome/dialogs.py
+msgid "El registro está vacío"
+msgstr "Loggen är tom"
+
+#: bitgnome/dialogs.py
+#, python-brace-format
+msgid "Mostrando las últimas {shown} líneas de {total}."
+msgstr "Visar de sista {shown} raderna av {total}."
+
+#: bitgnome/dialogs.py
+#, python-brace-format
+msgid "Cambios - {name}"
+msgstr "Ändringar - {name}"
+
+#: bitgnome/dialogs.py
+msgid "El archivo es demasiado grande para el diff interno (más de 2 MB)."
+msgstr "Filen är för stor för den inbyggda diff-visningen (mer än 2 MB)."
+
+#: bitgnome/dialogs.py
+msgid "No se puede leer el archivo en la instantánea."
+msgstr "Filen i ögonblicksbilden kan inte läsas."
+
+#: bitgnome/dialogs.py
+msgid ""
+"No hay una instantánea anterior con la que comparar: este es el punto más "
+"antiguo."
+msgstr ""
+"Det finns ingen tidigare ögonblicksbild att jämföra med: det här är den "
+"äldsta punkten."
+
+#: bitgnome/dialogs.py
+msgid "El archivo no existía en la instantánea anterior (es nuevo)."
+msgstr "Filen fanns inte i den föregående ögonblicksbilden (den är ny)."
+
+#: bitgnome/dialogs.py
+msgid ""
+"El archivo está en la instantánea anterior, pero no se puede abrir, así que "
+"no se sabe qué ha cambiado."
+msgstr ""
+"Filen finns i den föregående ögonblicksbilden men kan inte öppnas, så det "
+"går inte att veta vad som har ändrats."
+
+#: bitgnome/dialogs.py
+msgid "Anterior"
+msgstr "Föregående"
+
+#: bitgnome/dialogs.py
+msgid "Actual"
+msgstr "Nuvarande"
+
+#: bitgnome/dialogs.py
+msgid "No se puede comparar línea a línea: el contenido es binario."
+msgstr "Det går inte att jämföra rad för rad: innehållet är binärt."
+
+#: bitgnome/dialogs.py
+#, python-brace-format
+msgid "anterior ({sid})"
+msgstr "föregående ({sid})"
+
+#: bitgnome/dialogs.py
+#, python-brace-format
+msgid "actual ({sid})"
+msgstr "nuvarande ({sid})"
+
+#: bitgnome/dialogs.py
+msgid "Sin diferencias con la instantánea anterior."
+msgstr "Inga skillnader mot den föregående ögonblicksbilden."
+
+#: bitgnome/dialogs.py
+msgid "Retención"
+msgstr "Bevarandetid"
+
+#: bitgnome/dialogs.py
+msgid ""
+"El borrado por antigüedad está desactivado, pero el motor sigue borrando "
+"instantáneas por su cuenta."
+msgstr ""
+"Radering efter ålder är avstängd, men motorn fortsätter att radera "
+"ögonblicksbilder på egen hand."
+
+#: bitgnome/dialogs.py
+#, python-brace-format
+msgid ""
+"Ninguna instantánea queda fuera de la retención por antigüedad ({label})."
+msgstr ""
+"Ingen ögonblicksbild faller utanför bevarandetiden efter ålder ({label})."
+
+#: bitgnome/dialogs.py
+#, python-brace-format
+msgid ""
+"La retención está configurada en {label}, una unidad que el motor no "
+"soporta: solo aplica días, semanas y años. Por antigüedad no se borrará nada."
+msgstr ""
+"Bevarandetiden är inställd på {label}, en enhet som motorn inte stöder: den "
+"tillämpar endast dagar, veckor och år. Inget kommer att raderas på grund av "
+"ålder."
+
+#: bitgnome/dialogs.py
+msgid ""
+"Cambia la conservación a 2 semanas, 1 año o 2 años para que el borrado "
+"automático funcione."
+msgstr ""
+"Ändra bevarandetiden till 2 veckor, 1 år eller 2 år för att den automatiska "
+"raderingen ska fungera."
+
+#: bitgnome/dialogs.py
+#, python-brace-format
+msgid ""
+"La retención está configurada en {label}, pero este núcleo de Back In Time "
+"no la aplica: removeOldSnapshotsDate() devuelve 1/1/1, así que por "
+"antigüedad no se borrará nada."
+msgstr ""
+"Bevarandetiden är inställd på {label}, men den här Back In Time-kärnan "
+"tillämpar den inte: removeOldSnapshotsDate() returnerar 1/1/1, så inget "
+"kommer att raderas på grund av ålder."
+
+#: bitgnome/dialogs.py
+msgid ""
+"No es un problema de esta aplicación: el motor instalado no aplica la regla "
+"de antigüedad."
+msgstr ""
+"Det är inte ett problem i det här programmet: den installerade motorn "
+"tillämpar inte åldersregeln."
+
+#: bitgnome/dialogs.py
+#, python-brace-format
+msgid ""
+"La retención está en {label}, pero ahora mismo no se puede leer el destino, "
+"así que no se puede saber qué instantáneas se borrarían ni qué archivos se "
+"perderían."
+msgstr ""
+"Bevarandetiden är {label}, men just nu går det inte att läsa målet, så det "
+"går inte att veta vilka ögonblicksbilder som skulle raderas eller vilka "
+"filer som skulle gå förlorade."
+
+#: bitgnome/dialogs.py
+msgid ""
+"Conecta el destino y vuelve a revisar la retención. Las instantáneas con "
+"nombre no se borran nunca."
+msgstr ""
+"Anslut målet och granska bevarandetiden igen. Namngivna ögonblicksbilder "
+"raderas aldrig."
+
+#: bitgnome/dialogs.py
+msgid ""
+"{count} instantánea anterior al {cutoff:%d/%m/%Y} (retención: {label}) se "
+"eliminará en la próxima copia."
+msgid_plural ""
+"{count} instantáneas anteriores al {cutoff:%d/%m/%Y} (retención: {label}) se "
+"eliminarán en la próxima copia."
+msgstr[0] ""
+"{count} ögonblicksbild äldre än {cutoff:%d/%m/%Y} (bevarandetid: {label}) "
+"kommer att raderas vid nästa säkerhetskopiering."
+msgstr[1] ""
+"{count} ögonblicksbilder äldre än {cutoff:%d/%m/%Y} (bevarandetid: {label}) "
+"kommer att raderas vid nästa säkerhetskopiering."
+
+#: bitgnome/dialogs.py
+#, python-brace-format
+msgid "<b>Solo existe ahí: {n} archivo</b>"
+msgid_plural "<b>Solo existen ahí: {n} archivos</b>"
+msgstr[0] "<b>Finns endast där: {n} fil</b>"
+msgstr[1] "<b>Finns endast där: {n} filer</b>"
+
+#: bitgnome/dialogs.py
+msgid ""
+"No se pudo leer todo el contenido (permisos o destino sin montar). No se "
+"puede asegurar qué se perdería."
+msgstr ""
+"Allt innehåll kunde inte läsas (rättigheter eller omonterat mål). Det går "
+"inte att säkert säga vad som skulle gå förlorat."
+
+#: bitgnome/dialogs.py
+msgid ""
+"Hay más archivos de los que se pueden analizar de una vez. No se puede "
+"asegurar qué se perdería; lista incompleta."
+msgstr ""
+"Det finns fler filer än vad som kan analyseras på en gång. Det går inte att "
+"säkert säga vad som skulle gå förlorat; listan är ofullständig."
+
+#: bitgnome/dialogs.py
+msgid ""
+"Si se borran esas instantáneas, estos archivos se pierden. No hay versión "
+"más reciente de ellos."
+msgstr ""
+"Om de ögonblicksbilderna raderas går de här filerna förlorade. Det finns "
+"ingen nyare version av dem."
+
+#: bitgnome/dialogs.py
+msgid ""
+"Todos los archivos de esas instantáneas existen en alguna instantánea que se "
+"conserva."
+msgstr ""
+"Alla filer i de ögonblicksbilderna finns i någon ögonblicksbild som behålls."
+
+#: bitgnome/dialogs.py
+#, python-brace-format
+msgid "Con versión en una instantánea que se conserva: <b>{n}</b>"
+msgstr "Med en version i en ögonblicksbild som behålls: <b>{n}</b>"
+
+#: bitgnome/dialogs.py
+msgid "<b>El motor borra además por estas reglas</b>"
+msgstr "<b>Motorn raderar även enligt de här reglerna</b>"
+
+#: bitgnome/dialogs.py
+#, python-brace-format
+msgid ""
+"Con las instantáneas de hoy, el borrado inteligente eliminaría {count} más."
+msgid_plural ""
+"Con las instantáneas de hoy, el borrado inteligente eliminaría {count} más."
+msgstr[0] ""
+"Med dagens ögonblicksbilder skulle {count} till raderas av den smarta "
+"raderingen."
+msgstr[1] ""
+"Med dagens ögonblicksbilder skulle {count} till raderas av den smarta "
+"raderingen."
+
+#: bitgnome/dialogs.py
+msgid ""
+"Los archivos que solo estén en las que elimine el borrado inteligente no se "
+"analizan. El motor también puede borrar más instantáneas para liberar "
+"espacio o inodos."
+msgstr ""
+"Filer som endast finns i de ögonblicksbilder som den smarta raderingen "
+"raderar analyseras inte. Motorn kan även radera fler ögonblicksbilder för "
+"att frigöra utrymme eller inoder."
+
+#: bitgnome/dialogs.py
+msgid ""
+"Este informe solo analiza la regla de antigüedad: en la misma pasada el "
+"motor puede borrar más instantáneas por el borrado inteligente o para "
+"liberar espacio o inodos."
+msgstr ""
+"Den här rapporten analyserar endast åldersregeln: i samma körning kan motorn "
+"radera fler ögonblicksbilder genom den smarta raderingen eller för att "
+"frigöra utrymme eller inoder."
+
+#: bitgnome/dialogs.py
+msgid ""
+"Este informe solo analiza la regla de antigüedad: en la misma pasada el "
+"motor puede borrar más instantáneas para liberar espacio o inodos."
+msgstr ""
+"Den här rapporten analyserar endast åldersregeln: i samma körning kan motorn "
+"radera fler ögonblicksbilder för att frigöra utrymme eller inoder."
+
+#: bitgnome/dialogs.py
+msgid "Abrir ajustes"
+msgstr "Öppna inställningar"
+
+#: bitgnome/dialogs.py bitgnome/prefs.py
+msgid "Entendido"
+msgstr "Jag förstår"
+
+#: bitgnome/dialogs.py
+#, python-brace-format
+msgid ""
+"\n"
+"… y {n} archivo más"
+msgid_plural ""
+"\n"
+"… y {n} archivos más"
+msgstr[0] ""
+"\n"
+"… och {n} fil till"
+msgstr[1] ""
+"\n"
+"… och {n} filer till"
+
+#: bitgnome/dialogs.py
+msgid "Desbloquear el perfil cifrado"
+msgstr "Lås upp den krypterade profilen"
+
+#: bitgnome/dialogs.py
+msgid "Este perfil guarda las copias cifradas"
+msgstr "Den här profilen lagrar säkerhetskopiorna krypterade"
+
+#: bitgnome/dialogs.py
+msgid "Escribe la contraseña del perfil para leer las instantáneas."
+msgstr "Ange profilens lösenord för att läsa ögonblicksbilderna."
+
+#: bitgnome/dialogs.py bitgnome/encryption.py bitgnome/wizard.py
+msgid "Contraseña"
+msgstr "Lösenord"
+
+#: bitgnome/dialogs.py
+msgid "Desbloquear"
+msgstr "Lås upp"
+
+#: bitgnome/encryption.py
+msgid ""
+"La carpeta de destino no admite escritura con tu usuario. Elige otra carpeta "
+"o revisa los permisos."
+msgstr ""
+"Din användare kan inte skriva till målmappen. Välj en annan mapp eller "
+"kontrollera rättigheterna."
+
+#: bitgnome/encryption.py
+msgid ""
+"El disco de destino se ha desconectado o ha pasado a solo lectura durante la "
+"operación. Comprueba el cable y el puerto, vuelve a conectarlo y revisa el "
+"estado del disco (por ejemplo con `sudo smartctl -a` y un `fsck` de la "
+"partición) antes de reintentar."
+msgstr ""
+"Måldisken kopplades från eller blev skrivskyddad under åtgärden. Kontrollera "
+"kabeln och porten, anslut den igen och kontrollera diskens tillstånd (till "
+"exempel med `sudo smartctl -a` och en `fsck` av partitionen) innan du "
+"försöker igen."
+
+#: bitgnome/encryption.py
+msgid "Error desconocido del motor"
+msgstr "Okänt motorfel"
+
+#: bitgnome/encryption.py
+msgid "Cifrar copia"
+msgstr "Kryptera säkerhetskopia"
+
+#: bitgnome/encryption.py
+msgid "Protege tus copias con una contraseña"
+msgstr "Skydda dina säkerhetskopior med ett lösenord"
+
+#: bitgnome/encryption.py
+msgid "Guardar en un servidor por SSH"
+msgstr "Lagra på en server via SSH"
+
+#: bitgnome/encryption.py
+msgid "Guardar en un servidor"
+msgstr "Lagra på en server"
+
+#: bitgnome/encryption.py
+msgid ""
+"Las copias viajan cifradas y se guardan cifradas en el servidor; se "
+"descifran solo en este equipo."
+msgstr ""
+"Säkerhetskopiorna överförs krypterade och lagras krypterade på servern; de "
+"dekrypteras endast på den här datorn."
+
+#: bitgnome/encryption.py
+msgid "Elegir destino…"
+msgstr "Välj mål…"
+
+#: bitgnome/encryption.py
+msgid "Destino cifrado actual"
+msgstr "Nuvarande krypterat mål"
+
+#: bitgnome/encryption.py
+msgid "Usa una carpeta nueva o vacía"
+msgstr "Använd en ny eller tom mapp"
+
+#: bitgnome/encryption.py bitgnome/prefs.py bitgnome/settings_sheet.py
+msgid "Servidor"
+msgstr "Server"
+
+#: bitgnome/encryption.py
+msgid "ejemplo.com o 192.168.1.10"
+msgstr "exempel.com eller 192.168.1.10"
+
+#: bitgnome/encryption.py bitgnome/prefs.py bitgnome/settings_sheet.py
+msgid "Usuario"
+msgstr "Användare"
+
+#: bitgnome/encryption.py
+msgid "usuario del servidor"
+msgstr "användare på servern"
+
+#: bitgnome/encryption.py
+msgid "Carpeta remota"
+msgstr "Fjärrmapp"
+
+#: bitgnome/encryption.py
+msgid "Clave privada (opcional)"
+msgstr "Privat nyckel (valfritt)"
+
+#: bitgnome/encryption.py
+msgid "~/.ssh/id_ed25519"
+msgstr "~/.ssh/id_ed25519"
+
+#: bitgnome/encryption.py bitgnome/prefs.py bitgnome/settings_sheet.py
+msgid "Puerto"
+msgstr "Port"
+
+#: bitgnome/encryption.py
+msgid "Contraseña (vacía para conservar la actual)"
+msgstr "Lösenord (tomt för att behålla det nuvarande)"
+
+#: bitgnome/encryption.py bitgnome/wizard.py
+msgid "Contraseña del cifrado"
+msgstr "Krypteringslösenord"
+
+#: bitgnome/encryption.py bitgnome/wizard.py
+msgid "Confirmar contraseña"
+msgstr "Bekräfta lösenord"
+
+#: bitgnome/encryption.py bitgnome/wizard.py
+msgid "Confirmar contraseña del cifrado"
+msgstr "Bekräfta krypteringslösenord"
+
+#: bitgnome/encryption.py bitgnome/wizard.py
+msgid ""
+"Guarda la contraseña en un lugar seguro: sin ella no podrás restaurar tus "
+"copias."
+msgstr ""
+"Förvara lösenordet på ett säkert ställe: utan det kan du inte återställa "
+"dina säkerhetskopior."
+
+#: bitgnome/encryption.py bitgnome/wizard.py
+msgid "Recordar la contraseña en este equipo"
+msgstr "Kom ihåg lösenordet på den här datorn"
+
+#: bitgnome/encryption.py bitgnome/wizard.py
+msgid ""
+"Se guarda en el llavero y en el proceso de contraseñas de Back In Time. Si "
+"lo desactivas tendrás que escribirla en cada copia, y las copias programadas "
+"no podrán ejecutarse solas."
+msgstr ""
+"Det sparas i nyckelringen och i Back In Times lösenordsprocess. Om du "
+"stänger av detta måste du ange det vid varje säkerhetskopiering, och "
+"schemalagda säkerhetskopieringar kan inte köras på egen hand."
+
+#: bitgnome/encryption.py
+msgid ""
+"No se pudo leer el puerto guardado de este perfil: comprueba el que se "
+"muestra antes de continuar"
+msgstr ""
+"Kunde inte läsa den sparade porten för den här profilen: kontrollera den som "
+"visas innan du fortsätter"
+
+#: bitgnome/encryption.py
+msgid "Activar cifrado"
+msgstr "Aktivera kryptering"
+
+#: bitgnome/encryption.py
+msgid "El cifrado ya se está preparando"
+msgstr "Krypteringen förbereds redan"
+
+#: bitgnome/encryption.py
+msgid ""
+"Cerrar ahora no lo deshace: el almacén cifrado se está creando y el perfil "
+"se va a quedar cifrado igualmente. Si cierras, lo hará sin que veas el "
+"resultado."
+msgstr ""
+"Att stänga nu ångrar det inte: det krypterade lagret håller på att skapas "
+"och profilen kommer att bli krypterad ändå. Om du stänger sker det utan att "
+"du ser resultatet."
+
+#: bitgnome/encryption.py
+msgid "Seguir esperando"
+msgstr "Fortsätt vänta"
+
+#: bitgnome/encryption.py
+msgid "Cerrar igualmente"
+msgstr "Stäng ändå"
+
+#: bitgnome/encryption.py
+msgid "Elegir destino cifrado"
+msgstr "Välj krypterat mål"
+
+#: bitgnome/encryption.py bitgnome/wizard.py
+msgid "Las contraseñas no coinciden"
+msgstr "Lösenorden stämmer inte överens"
+
+#: bitgnome/encryption.py
+msgid "Comprobando el servidor…"
+msgstr "Kontrollerar servern…"
+
+#: bitgnome/encryption.py
+msgid "No se pudo comprobar el servidor"
+msgstr "Kunde inte kontrollera servern"
+
+#: bitgnome/encryption.py bitgnome/prefs.py
+msgid "Servidor desconocido"
+msgstr "Okänd server"
+
+#: bitgnome/encryption.py
+msgid "La carpeta ya tiene un almacén cifrado"
+msgstr "Mappen har redan ett krypterat lager"
+
+#: bitgnome/encryption.py
+#, python-brace-format
+msgid ""
+"«{path}» ya contiene un almacén Gocryptfs. Se usará el que ya está, así que "
+"la contraseña tiene que ser la de ese almacén, no una nueva."
+msgstr ""
+"”{path}” innehåller redan ett Gocryptfs-lager. Det som redan finns kommer "
+"att användas, så lösenordet måste vara det lagrets, inte ett nytt."
+
+#: bitgnome/encryption.py
+msgid "Usar ese almacén"
+msgstr "Använd det lagret"
+
+#: bitgnome/encryption.py bitgnome/wizard.py
+msgid "Preparando el cifrado…"
+msgstr "Förbereder krypteringen…"
+
+#: bitgnome/encryption.py
+msgid "No se pudo preparar el cifrado"
+msgstr "Kunde inte förbereda krypteringen"
+
+#: bitgnome/prefs.py bitgnome/window.py
+msgid "Gestionar perfiles"
+msgstr "Hantera profiler"
+
+#: bitgnome/prefs.py bitgnome/settings_sheet.py bitgnome/window.py
+msgid "Núcleo de Back In Time no disponible"
+msgstr "Back In Time-kärnan är inte tillgänglig"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "No se pudo leer la configuración: {error}"
+msgstr "Kunde inte läsa konfigurationen: {error}"
+
+#: bitgnome/prefs.py
+msgid "Comprobando…"
+msgstr "Kontrollerar…"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "La comprobación falló: {error}"
+msgstr "Kontrollen misslyckades: {error}"
+
+#: bitgnome/prefs.py bitgnome/wizard.py
+msgid "Todo listo"
+msgstr "Allt är klart"
+
+#: bitgnome/prefs.py
+msgid "Hay un problema"
+msgstr "Det finns ett problem"
+
+#: bitgnome/prefs.py
+msgid ""
+"El motor no pudo escribir la configuración. El cambio se ve en pantalla pero "
+"no se ha guardado."
+msgstr ""
+"Motorn kunde inte skriva konfigurationen. Ändringen syns på skärmen men har "
+"inte sparats."
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "El cambio se ve en pantalla pero no se ha guardado: {error}"
+msgstr "Ändringen syns på skärmen men har inte sparats: {error}"
+
+#: bitgnome/prefs.py bitgnome/settings_sheet.py bitgnome/wizard.py
+msgid "No se pudo guardar la configuración"
+msgstr "Kunde inte spara konfigurationen"
+
+#: bitgnome/prefs.py bitgnome/window.py bitgnome/wizard.py
+msgid "Cerrar"
+msgstr "Stäng"
+
+#: bitgnome/prefs.py bitgnome/settings_sheet.py
+msgid ""
+"No se pudo leer esta opción: lo que se muestra aquí no es tu configuración"
+msgstr ""
+"Det här alternativet kunde inte läsas: det som visas här är inte din "
+"konfiguration"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "No se pudo cambiar esta opción: {error}"
+msgstr "Kunde inte ändra det här alternativet: {error}"
+
+#: bitgnome/prefs.py bitgnome/settings_sheet.py
+msgid "Perfiles"
+msgstr "Profiler"
+
+#: bitgnome/prefs.py
+msgid "Cada perfil guarda su propio destino, sus carpetas y su horario."
+msgstr "Varje profil har sitt eget mål, sina egna mappar och sitt eget schema."
+
+#: bitgnome/prefs.py
+msgid "Añadir un perfil"
+msgstr "Lägg till en profil"
+
+#: bitgnome/prefs.py
+msgid "Usar"
+msgstr "Använd"
+
+#: bitgnome/prefs.py
+msgid "Renombrar"
+msgstr "Byt namn"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "Renombrar {name}"
+msgstr "Byt namn på {name}"
+
+#: bitgnome/prefs.py
+msgid "Borrar"
+msgstr "Radera"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "Borrar {name}"
+msgstr "Radera {name}"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "No se pudo crear el perfil: {error}"
+msgstr "Kunde inte skapa profilen: {error}"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "Perfil «{name}» creado. Pulsa «Usar» para configurarlo."
+msgstr ""
+"Profilen ”{name}” har skapats. Tryck på ”Använd” för att konfigurera den."
+
+#: bitgnome/prefs.py
+msgid ""
+"El perfil nuevo empieza sin destino ni carpetas: actívalo con «Usar» y "
+"configúralo."
+msgstr ""
+"Den nya profilen börjar utan mål och mappar: aktivera den med ”Använd” och "
+"konfigurera den."
+
+#: bitgnome/prefs.py
+msgid "Crear"
+msgstr "Skapa"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "No se pudo renombrar: {error}"
+msgstr "Kunde inte byta namn: {error}"
+
+#: bitgnome/prefs.py
+msgid "Renombrar el perfil"
+msgstr "Byt namn på profilen"
+
+#: bitgnome/prefs.py
+msgid "Solo cambia el nombre: el destino y las copias se quedan como están."
+msgstr "Endast namnet ändras: målet och säkerhetskopiorna förblir som de är."
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "No se pudo cambiar de perfil: {error}"
+msgstr "Kunde inte byta profil: {error}"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "No se pudo borrar el perfil: {error}"
+msgstr "Kunde inte radera profilen: {error}"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "Perfil «{name}» borrado. Sus copias siguen en el disco."
+msgstr ""
+"Profilen ”{name}” har raderats. Dess säkerhetskopior finns kvar på disken."
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "¿Borrar el perfil «{name}»?"
+msgstr "Radera profilen ”{name}”?"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid ""
+"Se borra la configuración del perfil: destino, carpetas y horario. Las "
+"instantáneas que ya tomó NO se borran, se quedan en «{path}»; bórralas tú si "
+"no las quieres.\n"
+"\n"
+"El núcleo reutiliza los números de perfil, así que un perfil nuevo con el "
+"mismo destino puede acabar viendo estas copias como suyas."
+msgstr ""
+"Profilens konfiguration raderas: mål, mappar och schema. Ögonblicksbilderna "
+"som den redan har tagit raderas INTE, de finns kvar i ”{path}”; radera dem "
+"själv om du inte vill ha dem.\n"
+"\n"
+"Kärnan återanvänder profilnummer, så en ny profil med samma mål kan komma "
+"att se de här säkerhetskopiorna som sina egna."
+
+#: bitgnome/prefs.py
+msgid "Borrar el perfil"
+msgstr "Radera profilen"
+
+#: bitgnome/prefs.py
+msgid "Modo"
+msgstr "Läge"
+
+#: bitgnome/prefs.py
+msgid "Modo de instantáneas"
+msgstr "Läge för ögonblicksbilder"
+
+#: bitgnome/prefs.py
+msgid "Dónde se guardan las copias"
+msgstr "Var säkerhetskopiorna lagras"
+
+#: bitgnome/prefs.py
+msgid "Guardar instantáneas en"
+msgstr "Lagra ögonblicksbilder i"
+
+#: bitgnome/prefs.py bitgnome/settings_sheet.py
+msgid "Cambiar…"
+msgstr "Ändra…"
+
+#: bitgnome/prefs.py
+msgid "Escribe una ruta o usa «Cambiar…»"
+msgstr "Ange en sökväg eller använd ”Ändra…”"
+
+#: bitgnome/prefs.py bitgnome/settings_sheet.py
+msgid "Ruta remota"
+msgstr "Fjärrsökväg"
+
+#: bitgnome/prefs.py
+msgid "Clave privada"
+msgstr "Privat nyckel"
+
+#: bitgnome/prefs.py
+msgid "Probar la conexión"
+msgstr "Testa anslutningen"
+
+#: bitgnome/prefs.py
+msgid "Comprueba ssh, la ruta remota y que allí haya rsync"
+msgstr "Kontrollerar ssh, fjärrsökvägen och att rsync finns där"
+
+#: bitgnome/prefs.py
+msgid "Probar"
+msgstr "Testa"
+
+#: bitgnome/prefs.py
+msgid "Confiar en el servidor…"
+msgstr "Lita på servern…"
+
+#: bitgnome/prefs.py
+msgid "Programación"
+msgstr "Schema"
+
+#: bitgnome/prefs.py
+msgid "Entrada de cron gestionada por Back In Time"
+msgstr "cron-post som hanteras av Back In Time"
+
+#: bitgnome/prefs.py
+msgid "Programar instantáneas"
+msgstr "Schemalägg ögonblicksbilder"
+
+#: bitgnome/prefs.py
+msgid "(no se pudo leer)"
+msgstr "(kunde inte läsas)"
+
+#: bitgnome/prefs.py
+msgid "Hora"
+msgstr "Timme"
+
+#: bitgnome/prefs.py
+msgid "Minuto"
+msgstr "Minut"
+
+#: bitgnome/prefs.py
+msgid "Día de la semana"
+msgstr "Veckodag"
+
+#: bitgnome/prefs.py bitgnome/ui.py
+msgid "lunes"
+msgstr "måndag"
+
+#: bitgnome/prefs.py bitgnome/ui.py
+msgid "martes"
+msgstr "tisdag"
+
+#: bitgnome/prefs.py bitgnome/ui.py
+msgid "miércoles"
+msgstr "onsdag"
+
+#: bitgnome/prefs.py bitgnome/ui.py
+msgid "jueves"
+msgstr "torsdag"
+
+#: bitgnome/prefs.py bitgnome/ui.py
+msgid "viernes"
+msgstr "fredag"
+
+#: bitgnome/prefs.py bitgnome/ui.py
+msgid "sábado"
+msgstr "lördag"
+
+#: bitgnome/prefs.py bitgnome/ui.py
+msgid "domingo"
+msgstr "söndag"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid ""
+"Este perfil tiene guardado el día de la semana {weekday}, que cron no "
+"admite: no se programará ninguna copia, de ningún perfil, hasta que elijas "
+"un día de la lista."
+msgstr ""
+"Den här profilen har veckodagen {weekday} sparad, vilken cron inte godtar: "
+"ingen säkerhetskopiering, för någon profil, kommer att schemaläggas förrän "
+"du väljer en dag i listan."
+
+#: bitgnome/prefs.py
+msgid "Día del mes"
+msgstr "Dag i månaden"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid ""
+"Este perfil tiene guardado el día {day} del mes, que cron no admite: no se "
+"programará ninguna copia, de ningún perfil, hasta que elijas un día del 1 al "
+"28."
+msgstr ""
+"Den här profilen har dag {day} i månaden sparad, vilken cron inte godtar: "
+"ingen säkerhetskopiering, för någon profil, kommer att schemaläggas förrän "
+"du väljer en dag från 1 till 28."
+
+#: bitgnome/prefs.py
+msgid "Horas (ej. 8,12,18)"
+msgstr "Timmar (t.ex. 8,12,18)"
+
+#: bitgnome/prefs.py
+msgid ""
+"Estas horas no las admite cron: no se programará ninguna copia, de ningún "
+"perfil, hasta que las corrijas."
+msgstr ""
+"cron godtar inte de här timmarna: ingen säkerhetskopiering, för någon "
+"profil, kommer att schemaläggas förrän du rättar dem."
+
+#: bitgnome/prefs.py
+msgid "Repetir cada"
+msgstr "Upprepa var"
+
+#: bitgnome/prefs.py
+msgid "Periodo de repetición"
+msgstr "Upprepningsintervall"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid ""
+"Este perfil usa {unit} como unidad de repetición y el motor no sabe "
+"programar copias con ella: no se hará ninguna copia hasta que elijas horas, "
+"días, semanas o meses."
+msgstr ""
+"Den här profilen använder {unit} som upprepningsenhet och motorn kan inte "
+"schemalägga säkerhetskopieringar med den: ingen säkerhetskopia kommer att "
+"göras förrän du väljer timmar, dagar, veckor eller månader."
+
+#: bitgnome/prefs.py
+msgid "Unidad de repetición"
+msgstr "Upprepningsenhet"
+
+#: bitgnome/prefs.py
+msgid "Escribe horas de 0 a 23 separadas por comas, o */N"
+msgstr "Ange timmar från 0 till 23 avgränsade med kommatecken, eller */N"
+
+#: bitgnome/prefs.py
+msgid "Cambiar el cifrado de sitio"
+msgstr "Flytta krypteringen"
+
+#: bitgnome/prefs.py
+msgid "Cifrado EncFS"
+msgstr "EncFS-kryptering"
+
+#: bitgnome/prefs.py
+msgid ""
+"Este modo necesita un flujo guiado que todavía no está disponible. Usa "
+"Gestionar perfiles con un perfil existente o crea uno nuevo antes de cambiar "
+"el modo."
+msgstr ""
+"Det här läget kräver ett guidat flöde som ännu inte är tillgängligt. Använd "
+"Hantera profiler med en befintlig profil eller skapa en ny innan du ändrar "
+"läget."
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "El cifrado quedó listo, pero el destino sigue montado: {reason}"
+msgstr "Krypteringen är klar, men målet är fortfarande monterat: {reason}"
+
+#: bitgnome/prefs.py
+msgid ""
+"El destino de un perfil cifrado no se cambia desde aquí: crea un perfil "
+"nuevo para conservar las copias anteriores."
+msgstr ""
+"Målet för en krypterad profil ändras inte härifrån: skapa en ny profil för "
+"att behålla de tidigare säkerhetskopiorna."
+
+#: bitgnome/prefs.py
+msgid "No se pudo cambiar el destino"
+msgstr "Kunde inte ändra målet"
+
+#: bitgnome/prefs.py
+msgid ""
+"Este perfil está cifrado. Crea un perfil nuevo para no ocultar las copias "
+"que ya tiene."
+msgstr ""
+"Den här profilen är krypterad. Skapa en ny profil så att säkerhetskopiorna "
+"som den redan har inte döljs."
+
+#: bitgnome/prefs.py bitgnome/settings_sheet.py bitgnome/wizard.py
+msgid "El destino está dentro de la copia"
+msgstr "Målet ligger inuti det som säkerhetskopieras"
+
+#: bitgnome/prefs.py bitgnome/settings_sheet.py bitgnome/wizard.py
+msgid "Usarla igualmente"
+msgstr "Använd den ändå"
+
+#: bitgnome/prefs.py bitgnome/settings_sheet.py
+msgid "Elegir carpeta de destino"
+msgstr "Välj målmapp"
+
+#: bitgnome/prefs.py
+msgid "Incluir"
+msgstr "Inkludera"
+
+#: bitgnome/prefs.py
+msgid "Carpetas y archivos a respaldar"
+msgstr "Mappar och filer att säkerhetskopiera"
+
+#: bitgnome/prefs.py
+msgid "rsync enlaza los archivos sin cambios: no ocupan espacio extra."
+msgstr "rsync länkar oförändrade filer: de tar inget extra utrymme."
+
+#: bitgnome/prefs.py
+msgid "Añadir…"
+msgstr "Lägg till…"
+
+#: bitgnome/prefs.py
+msgid "Carpeta…"
+msgstr "Mapp…"
+
+#: bitgnome/prefs.py
+msgid "Archivo…"
+msgstr "Fil…"
+
+#: bitgnome/prefs.py bitgnome/window.py
+msgid "No se pudo leer la lista de carpetas"
+msgstr "Kunde inte läsa listan över mappar"
+
+#: bitgnome/prefs.py
+msgid ""
+"Lo que se muestra aquí no es tu configuración: este perfil puede estar "
+"copiando carpetas que no aparecen. Revisa el archivo de configuración antes "
+"de cambiar nada."
+msgstr ""
+"Det som visas här är inte din konfiguration: den här profilen kan kopiera "
+"mappar som inte syns. Kontrollera konfigurationsfilen innan du ändrar något."
+
+#: bitgnome/prefs.py bitgnome/window.py
+msgid "carpeta"
+msgstr "mapp"
+
+#: bitgnome/prefs.py
+msgid "archivo"
+msgstr "fil"
+
+#: bitgnome/prefs.py
+msgid "Ya no está en el disco: la copia no incluye esta ruta"
+msgstr ""
+"Finns inte längre på disken: säkerhetskopian innehåller inte den här sökvägen"
+
+#: bitgnome/prefs.py
+msgid "Es un enlace: la copia no guarda nada de esta carpeta"
+msgstr "Det är en länk: säkerhetskopian sparar ingenting från den här mappen"
+
+#: bitgnome/prefs.py
+msgid "Es un enlace: la copia guarda el enlace, no el archivo al que apunta"
+msgstr "Det är en länk: säkerhetskopian sparar länken, inte filen den pekar på"
+
+#: bitgnome/prefs.py
+msgid "Quitar de la copia"
+msgstr "Ta bort från säkerhetskopieringen"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "Quitar «{path}» de la copia"
+msgstr "Ta bort ”{path}” från säkerhetskopieringen"
+
+#: bitgnome/prefs.py bitgnome/settings_sheet.py
+msgid ""
+"No se pudo leer la lista de carpetas: añadir ahora borraría las que no se "
+"han podido leer"
+msgstr ""
+"Kunde inte läsa listan över mappar: att lägga till nu skulle radera de "
+"mappar som inte kunde läsas"
+
+#: bitgnome/prefs.py bitgnome/settings_sheet.py bitgnome/wizard.py
+msgid "Añadir a la copia"
+msgstr "Lägg till i säkerhetskopieringen"
+
+#: bitgnome/prefs.py
+msgid "Excluir"
+msgstr "Exkludera"
+
+#: bitgnome/prefs.py
+msgid "Patrones de exclusión"
+msgstr "Exkluderingsmönster"
+
+#: bitgnome/prefs.py
+msgid "Comodines de rsync: * dentro de un nivel, ** a cualquier profundidad."
+msgstr "Jokertecken för rsync: * inom en nivå, ** på valfritt djup."
+
+#: bitgnome/prefs.py
+msgid "Nuevo patrón o ruta…"
+msgstr "Nytt mönster eller ny sökväg…"
+
+#: bitgnome/prefs.py
+msgid "Por tamaño"
+msgstr "Efter storlek"
+
+#: bitgnome/prefs.py
+msgid "Excluir archivos mayores de"
+msgstr "Exkludera filer större än"
+
+#: bitgnome/prefs.py
+msgid ""
+"Este motor no sabe aplicar un límite de tamaño: si lo activas, la copia falla"
+msgstr ""
+"Den här motorn kan inte tillämpa en storleksgräns: om du aktiverar den "
+"misslyckas säkerhetskopieringen"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid ""
+"Este perfil tiene guardado el valor {stored}, que este control no puede "
+"mostrar: se mantendrá {stored} mientras no cambies este número."
+msgstr ""
+"Den här profilen har värdet {stored} sparat, vilket den här kontrollen inte "
+"kan visa: {stored} behålls så länge du inte ändrar det här talet."
+
+#: bitgnome/prefs.py
+msgid "Con este valor solo se copiarán los archivos vacíos."
+msgstr "Med det här värdet kopieras endast tomma filer."
+
+#: bitgnome/prefs.py
+msgid "Quitar esta exclusión"
+msgstr "Ta bort den här exkluderingen"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "Quitar la exclusión «{pattern}»"
+msgstr "Ta bort exkluderingen ”{pattern}”"
+
+#: bitgnome/prefs.py
+msgid "Autoeliminar"
+msgstr "Automatisk radering"
+
+#: bitgnome/prefs.py
+msgid "Antigüedad"
+msgstr "Ålder"
+
+#: bitgnome/prefs.py
+msgid "Eliminar instantáneas más antiguas de"
+msgstr "Radera ögonblicksbilder äldre än"
+
+#: bitgnome/prefs.py
+msgid ""
+"No se pudo leer la política guardada de este perfil: lo que se muestra aquí "
+"no es tu configuración. Elige una para escribirla."
+msgstr ""
+"Kunde inte läsa den sparade policyn för den här profilen: det som visas här "
+"är inte din konfiguration. Välj en för att skriva den."
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid ""
+"Este perfil usa {unit} y el motor no borra con esa unidad: no se eliminará "
+"nada hasta que elijas días, semanas o años."
+msgstr ""
+"Den här profilen använder {unit} och motorn raderar inte med den enheten: "
+"inget kommer att raderas förrän du väljer dagar, veckor eller år."
+
+#: bitgnome/prefs.py
+msgid "Con este valor se eliminarán todas las copias salvo la más reciente."
+msgstr ""
+"Med det här värdet kommer alla säkerhetskopior utom den senaste att raderas."
+
+#: bitgnome/prefs.py
+msgid "Eliminación inteligente"
+msgstr "Smart radering"
+
+#: bitgnome/prefs.py
+msgid "Tras cada instantánea se aplica este patrón de conservación."
+msgstr "Efter varje ögonblicksbild tillämpas det här bevarandemönstret."
+
+#: bitgnome/prefs.py
+msgid "Conservar solo lo que indica el patrón"
+msgstr "Behåll endast det som mönstret anger"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid ""
+"Este perfil tiene guardado {stored} y este control solo llega a {shown}: se "
+"conservará {stored} mientras no cambies este número."
+msgstr ""
+"Den här profilen har {stored} sparat och den här kontrollen går bara till "
+"{shown}: {stored} behålls så länge du inte ändrar det här talet."
+
+#: bitgnome/prefs.py
+msgid "Conservar todas durante (días)"
+msgstr "Behåll alla i (dagar)"
+
+#: bitgnome/prefs.py
+msgid "Conservar una al día durante (días)"
+msgstr "Behåll en per dag i (dagar)"
+
+#: bitgnome/prefs.py
+msgid "Conservar una a la semana durante (semanas)"
+msgstr "Behåll en per vecka i (veckor)"
+
+#: bitgnome/prefs.py
+msgid "Conservar una al mes durante (meses)"
+msgstr "Behåll en per månad i (månader)"
+
+#: bitgnome/prefs.py
+msgid "Notificaciones"
+msgstr "Aviseringar"
+
+#: bitgnome/prefs.py
+msgid "Notificar errores y avisos"
+msgstr "Avisera om fel och varningar"
+
+#: bitgnome/prefs.py
+msgid "Rendimiento"
+msgstr "Prestanda"
+
+#: bitgnome/prefs.py
+msgid " Este motor aplica las dos juntas: al cambiar una cambia la otra."
+msgstr ""
+" Den här motorn tillämpar båda tillsammans: ändrar du den ena ändras den "
+"andra."
+
+#: bitgnome/prefs.py
+msgid "Ejecutar cron con nice -n19"
+msgstr "Kör cron med nice -n19"
+
+#: bitgnome/prefs.py
+msgid "Menor prioridad de CPU"
+msgstr "Lägre CPU-prioritet"
+
+#: bitgnome/prefs.py
+msgid "Ejecutar cron con ionice -c2 -n7"
+msgstr "Kör cron med ionice -c2 -n7"
+
+#: bitgnome/prefs.py
+msgid "Menor prioridad de E/S"
+msgstr "Lägre I/O-prioritet"
+
+#: bitgnome/prefs.py
+msgid "Restauración y archivos"
+msgstr "Återställning och filer"
+
+#: bitgnome/prefs.py
+msgid "Copia de seguridad antes de restaurar"
+msgstr "Säkerhetskopiera före återställning"
+
+#: bitgnome/prefs.py
+msgid "Continuar aunque haya errores"
+msgstr "Fortsätt även vid fel"
+
+#: bitgnome/prefs.py
+msgid "Conserva instantáneas incompletas"
+msgstr "Behåller ofullständiga ögonblicksbilder"
+
+#: bitgnome/prefs.py
+msgid "Usar sumas de comprobación"
+msgstr "Använd kontrollsummor"
+
+#: bitgnome/prefs.py
+msgid "Más lento, pero más fiable que fecha+tamaño"
+msgstr "Långsammare, men pålitligare än datum+storlek"
+
+#: bitgnome/prefs.py
+msgid "Copiar enlaces simbólicos como archivos"
+msgstr "Kopiera symboliska länkar som filer"
+
+#: bitgnome/prefs.py bitgnome/settings_sheet.py
+msgid "Preservar ACL"
+msgstr "Bevara ACL"
+
+#: bitgnome/prefs.py
+msgid "Preservar atributos extendidos (xattr)"
+msgstr "Bevara utökade attribut (xattr)"
+
+#: bitgnome/prefs.py bitgnome/settings_sheet.py
+msgid "Avanzado"
+msgstr "Avancerat"
+
+#: bitgnome/prefs.py
+msgid "Modo rsync completo"
+msgstr "Fullständigt rsync-läge"
+
+#: bitgnome/prefs.py
+msgid "Una sola pasada; más fiel pero más lento"
+msgstr "En enda körning; mer exakt men långsammare"
+
+#: bitgnome/prefs.py
+msgid "Sumas de comprobación en rsync completo"
+msgstr "Kontrollsummor i fullständig rsync"
+
+#: bitgnome/prefs.py
+msgid "Comprobar comandos en el remoto"
+msgstr "Kontrollera kommandon på fjärrdatorn"
+
+#: bitgnome/prefs.py
+msgid "Comprobar que el remoto está en línea (ping)"
+msgstr "Kontrollera att fjärrdatorn är ansluten (ping)"
+
+#: bitgnome/prefs.py
+msgid "Guardar contraseña en el llavero"
+msgstr "Spara lösenordet i nyckelringen"
+
+#: bitgnome/prefs.py
+msgid "Usar caché de contraseña"
+msgstr "Använd lösenordscache"
+
+#: bitgnome/prefs.py
+msgid "Registro y cron"
+msgstr "Logg och cron"
+
+#: bitgnome/prefs.py
+msgid "Redirigir stdout a /dev/null en cron"
+msgstr "Omdirigera stdout till /dev/null i cron"
+
+#: bitgnome/prefs.py
+msgid "Redirigir stderr a /dev/null en cron"
+msgstr "Omdirigera stderr till /dev/null i cron"
+
+#: bitgnome/prefs.py
+msgid "No copiar con batería"
+msgstr "Säkerhetskopiera inte vid batteridrift"
+
+#: bitgnome/retention.py
+#, python-brace-format
+msgid "{n} semana"
+msgid_plural "{n} semanas"
+msgstr[0] "{n} vecka"
+msgstr[1] "{n} veckor"
+
+#: bitgnome/retention.py
+#, python-brace-format
+msgid "{n} año"
+msgid_plural "{n} años"
+msgstr[0] "{n} år"
+msgstr[1] "{n} år"
+
+#: bitgnome/retention.py
+#, python-brace-format
+msgid "{n} mes"
+msgid_plural "{n} meses"
+msgstr[0] "{n} månad"
+msgstr[1] "{n} månader"
+
+#: bitgnome/retention.py
+#, python-brace-format
+msgid "{n} hora"
+msgid_plural "{n} horas"
+msgstr[0] "{n} timme"
+msgstr[1] "{n} timmar"
+
+#: bitgnome/retention.py
+#, python-brace-format
+msgid "{n} día"
+msgid_plural "{n} días"
+msgstr[0] "{n} dag"
+msgstr[1] "{n} dagar"
+
+#: bitgnome/retention.py
+msgid ""
+"No se pudo leer si este perfil borra instantáneas al quedarse sin espacio"
+msgstr ""
+"Kunde inte läsa om den här profilen raderar ögonblicksbilder när utrymmet "
+"tar slut"
+
+#: bitgnome/retention.py
+msgid ""
+"Borra las instantáneas más antiguas cuando el destino se queda sin espacio, "
+"pero no se pudo leer a partir de cuánto"
+msgstr ""
+"Raderar de äldsta ögonblicksbilderna när målet får slut på utrymme, men det "
+"gick inte att läsa vid vilken gräns"
+
+#: bitgnome/retention.py
+#, python-brace-format
+msgid ""
+"Borra las instantáneas más antiguas cuando el destino baja de {value} {unit} "
+"libres"
+msgstr ""
+"Raderar de äldsta ögonblicksbilderna när målet har mindre än {value} {unit} "
+"ledigt"
+
+#: bitgnome/retention.py
+msgid ""
+"No se pudo leer si este perfil borra instantáneas al quedarse sin inodos"
+msgstr ""
+"Kunde inte läsa om den här profilen raderar ögonblicksbilder när inoderna "
+"tar slut"
+
+#: bitgnome/retention.py
+msgid ""
+"Borra las instantáneas más antiguas cuando quedan pocos inodos libres, pero "
+"no se pudo leer a partir de cuántos"
+msgstr ""
+"Raderar de äldsta ögonblicksbilderna när få lediga inoder återstår, men det "
+"gick inte att läsa vid vilken gräns"
+
+#: bitgnome/retention.py
+#, python-brace-format
+msgid ""
+"Borra las instantáneas más antiguas cuando quedan menos del {value} % de "
+"inodos libres"
+msgstr ""
+"Raderar de äldsta ögonblicksbilderna när mindre än {value} % av inoderna är "
+"lediga"
+
+#: bitgnome/retention.py
+msgid "No se pudo leer la política de borrado inteligente de este perfil"
+msgstr "Kunde inte läsa policyn för smart radering för den här profilen"
+
+#: bitgnome/retention.py
+#, python-brace-format
+msgid ""
+"Borrado inteligente: conserva todas {keep_all} días, una al día {per_day} "
+"días, una por semana {per_week} semanas, una al mes {per_month} meses y una "
+"al año, siempre"
+msgstr ""
+"Smart radering: behåller alla i {keep_all} dagar, en per dag i {per_day} "
+"dagar, en per vecka i {per_week} veckor, en per månad i {per_month} månader "
+"och en per år, för alltid"
+
+#: bitgnome/settings_sheet.py
+msgid "Manual"
+msgstr "Manuellt"
+
+#: bitgnome/settings_sheet.py
+msgid "Al arrancar"
+msgstr "Vid uppstart"
+
+#: bitgnome/settings_sheet.py
+msgid "Cada 5 minutos"
+msgstr "Var 5:e minut"
+
+#: bitgnome/settings_sheet.py
+msgid "Cada 10 minutos"
+msgstr "Var 10:e minut"
+
+#: bitgnome/settings_sheet.py
+msgid "Cada 30 minutos"
+msgstr "Var 30:e minut"
+
+#: bitgnome/settings_sheet.py bitgnome/wizard.py
+msgid "Cada hora"
+msgstr "Varje timme"
+
+#: bitgnome/settings_sheet.py
+msgid "Cada 2 horas"
+msgstr "Varannan timme"
+
+#: bitgnome/settings_sheet.py
+msgid "Cada 4 horas"
+msgstr "Var 4:e timme"
+
+#: bitgnome/settings_sheet.py
+msgid "Cada 6 horas"
+msgstr "Var 6:e timme"
+
+#: bitgnome/settings_sheet.py
+msgid "Cada 12 horas"
+msgstr "Var 12:e timme"
+
+#: bitgnome/settings_sheet.py
+msgid "Horas personalizadas"
+msgstr "Anpassade timmar"
+
+#: bitgnome/settings_sheet.py bitgnome/wizard.py
+msgid "Cada día"
+msgstr "Varje dag"
+
+#: bitgnome/settings_sheet.py
+msgid "Repetidamente (anacron)"
+msgstr "Upprepat (anacron)"
+
+#: bitgnome/settings_sheet.py
+msgid "Al conectar la unidad"
+msgstr "När enheten ansluts"
+
+#: bitgnome/settings_sheet.py bitgnome/wizard.py
+msgid "Cada semana"
+msgstr "Varje vecka"
+
+#: bitgnome/settings_sheet.py
+msgid "Cada mes"
+msgstr "Varje månad"
+
+#: bitgnome/settings_sheet.py
+msgid "Cada año"
+msgstr "Varje år"
+
+#: bitgnome/settings_sheet.py
+msgid "No se pudo comprobar el estado de cron"
+msgstr "Kunde inte kontrollera cron-tjänstens status"
+
+#: bitgnome/settings_sheet.py
+msgid "Al conectar la unidad no está disponible"
+msgstr "”När enheten ansluts” är inte tillgängligt"
+
+#: bitgnome/settings_sheet.py
+msgid "No se pudo leer la programación"
+msgstr "Kunde inte läsa schemat"
+
+#: bitgnome/settings_sheet.py
+msgid "No depende de cron"
+msgstr "Beror inte på cron"
+
+#: bitgnome/settings_sheet.py
+msgid "No hay cron instalado: no se ejecutará"
+msgstr "cron är inte installerat: det kommer inte att köras"
+
+#: bitgnome/settings_sheet.py
+msgid "Cron instalado pero su servicio está parado"
+msgstr "cron är installerat men dess tjänst är stoppad"
+
+#: bitgnome/settings_sheet.py
+msgid "Listo: cron está activo"
+msgstr "Klart: cron är aktivt"
+
+#: bitgnome/settings_sheet.py
+msgid "Cerrar ajustes"
+msgstr "Stäng inställningar"
+
+#: bitgnome/settings_sheet.py
+#, python-brace-format
+msgid "{reason}: no se ha cambiado nada"
+msgstr "{reason}: inget har ändrats"
+
+#: bitgnome/settings_sheet.py
+msgid "Qué se copia"
+msgstr "Vad som kopieras"
+
+#: bitgnome/settings_sheet.py
+msgid ""
+"No se pudo leer la lista de carpetas de este perfil: lo que se muestra aquí "
+"no es tu configuración"
+msgstr ""
+"Kunde inte läsa listan över mappar för den här profilen: det som visas här "
+"är inte din konfiguration"
+
+#: bitgnome/settings_sheet.py
+msgid "+ Añadir carpeta"
+msgstr "+ Lägg till mapp"
+
+#: bitgnome/settings_sheet.py
+msgid "Esa carpeta ya está en la lista"
+msgstr "Den mappen finns redan i listan"
+
+#: bitgnome/settings_sheet.py
+msgid "Cada cuánto"
+msgstr "Hur ofta"
+
+#: bitgnome/settings_sheet.py
+msgid "Cuándo crear puntos de restauración"
+msgstr "När återställningspunkter ska skapas"
+
+#: bitgnome/settings_sheet.py
+#, python-brace-format
+msgid "Ahora: {mode}"
+msgstr "Nu: {mode}"
+
+#: bitgnome/settings_sheet.py bitgnome/wizard.py
+msgid "Frecuencia"
+msgstr "Frekvens"
+
+#: bitgnome/settings_sheet.py
+msgid "Estado"
+msgstr "Status"
+
+#: bitgnome/settings_sheet.py
+msgid "Comprobando el servicio de cron…"
+msgstr "Kontrollerar cron-tjänsten…"
+
+#: bitgnome/settings_sheet.py
+msgid "Notificaciones del escritorio"
+msgstr "Skrivbordsaviseringar"
+
+#: bitgnome/settings_sheet.py
+msgid "Avisar si una copia falla"
+msgstr "Meddela om en säkerhetskopiering misslyckas"
+
+#: bitgnome/settings_sheet.py
+msgid "Dónde"
+msgstr "Var"
+
+#: bitgnome/settings_sheet.py
+#, python-brace-format
+msgid "Perfil en modo {mode}: la ruta se edita en Gestionar perfiles"
+msgstr "Profil i läget {mode}: sökvägen redigeras i Hantera profiler"
+
+#: bitgnome/settings_sheet.py
+#, python-brace-format
+msgid "Destino ({mode})"
+msgstr "Mål ({mode})"
+
+#: bitgnome/settings_sheet.py
+#, python-brace-format
+msgid "Cifrado activo ({backend})"
+msgstr "Kryptering aktiv ({backend})"
+
+#: bitgnome/settings_sheet.py
+msgid "Configurar cifrado…"
+msgstr "Konfigurera kryptering…"
+
+#: bitgnome/settings_sheet.py
+msgid "Protege el contenido de las copias"
+msgstr "Skyddar säkerhetskopiornas innehåll"
+
+#: bitgnome/settings_sheet.py
+msgid "Cifrar copia…"
+msgstr "Kryptera säkerhetskopia…"
+
+#: bitgnome/settings_sheet.py
+msgid "Cifrado Gocryptfs en un servidor por SSH"
+msgstr "Gocryptfs-kryptering på en server via SSH"
+
+#: bitgnome/settings_sheet.py
+msgid "Cifrado EncFS legado; usa Gestionar perfiles"
+msgstr "Föråldrad EncFS-kryptering; använd Hantera profiler"
+
+#: bitgnome/settings_sheet.py bitgnome/wizard.py
+msgid "Cifrado"
+msgstr "Kryptering"
+
+#: bitgnome/settings_sheet.py
+#, python-brace-format
+msgid "No se pudo cambiar el destino: {error}"
+msgstr "Kunde inte ändra målet: {error}"
+
+#: bitgnome/settings_sheet.py bitgnome/wizard.py
+msgid "Conservación"
+msgstr "Bevarandetid"
+
+#: bitgnome/settings_sheet.py
+msgid "2 semanas"
+msgstr "2 veckor"
+
+#: bitgnome/settings_sheet.py
+msgid "1 año"
+msgstr "1 år"
+
+#: bitgnome/settings_sheet.py
+msgid "2 años"
+msgstr "2 år"
+
+#: bitgnome/settings_sheet.py
+msgid "Siempre"
+msgstr "För alltid"
+
+#: bitgnome/settings_sheet.py
+msgid "Las más antiguas se eliminan solas para hacer hueco"
+msgstr "De äldsta raderas automatiskt för att ge plats"
+
+#: bitgnome/settings_sheet.py
+msgid ""
+"No se pudo leer la política guardada de este perfil. Elige una para "
+"escribirla"
+msgstr ""
+"Kunde inte läsa den sparade policyn för den här profilen. Välj en för att "
+"skriva den"
+
+#: bitgnome/settings_sheet.py
+#, python-brace-format
+msgid "Ahora: {count} {unit}"
+msgstr "Nu: {count} {unit}"
+
+#: bitgnome/settings_sheet.py
+msgid "(el motor no borra con esta unidad)"
+msgstr "(motorn raderar inte med den här enheten)"
+
+#: bitgnome/settings_sheet.py
+msgid "Conservar copias durante"
+msgstr "Behåll säkerhetskopior i"
+
+#: bitgnome/settings_sheet.py
+msgid "No se pudo cambiar la conservación"
+msgstr "Kunde inte ändra bevarandetiden"
+
+#: bitgnome/settings_sheet.py
+msgid "Excluir archivos o patrones"
+msgstr "Exkludera filer eller mönster"
+
+#: bitgnome/settings_sheet.py
+msgid "*/node_modules"
+msgstr "*/node_modules"
+
+#: bitgnome/settings_sheet.py
+msgid "Añadir"
+msgstr "Lägg till"
+
+#: bitgnome/settings_sheet.py
+msgid "Ese patrón ya está en la lista"
+msgstr "Det mönstret finns redan i listan"
+
+#: bitgnome/settings_sheet.py
+msgid "Sin exclusiones"
+msgstr "Inga exkluderingar"
+
+#: bitgnome/settings_sheet.py
+msgid "Equipo remoto (SSH)"
+msgstr "Fjärrdator (SSH)"
+
+#: bitgnome/settings_sheet.py
+msgid "Puerto SSH no válido"
+msgstr "Ogiltig SSH-port"
+
+#: bitgnome/settings_sheet.py
+msgid "Conservación inteligente"
+msgstr "Smart bevarandetid"
+
+#: bitgnome/settings_sheet.py
+msgid "Una copia al día, otra a la semana…"
+msgstr "En säkerhetskopia per dag, en annan per vecka…"
+
+#: bitgnome/settings_sheet.py
+msgid "Activa"
+msgstr "Aktiv"
+
+#: bitgnome/settings_sheet.py
+msgid "Conservar todas durante"
+msgstr "Behåll alla i"
+
+#: bitgnome/settings_sheet.py
+msgid "Una al día durante"
+msgstr "En per dag i"
+
+#: bitgnome/settings_sheet.py
+msgid "Una a la semana durante"
+msgstr "En per vecka i"
+
+#: bitgnome/settings_sheet.py
+msgid "Una al mes durante"
+msgstr "En per månad i"
+
+#: bitgnome/settings_sheet.py
+msgid "rsync y registro"
+msgstr "rsync och logg"
+
+#: bitgnome/settings_sheet.py
+msgid "Sumas de comprobación"
+msgstr "Kontrollsummor"
+
+#: bitgnome/settings_sheet.py
+msgid "Detecta cambios por contenido, no por fecha"
+msgstr "Upptäcker ändringar efter innehåll, inte efter datum"
+
+#: bitgnome/settings_sheet.py
+msgid "Atributos de control de acceso"
+msgstr "Attribut för åtkomstkontroll"
+
+#: bitgnome/settings_sheet.py
+msgid "Preservar atributos extendidos"
+msgstr "Bevara utökade attribut"
+
+#: bitgnome/settings_sheet.py
+msgid "xattrs del sistema de archivos"
+msgstr "filsystemets xattr"
+
+#: bitgnome/settings_sheet.py
+msgid "Solo errores"
+msgstr "Endast fel"
+
+#: bitgnome/settings_sheet.py
+msgid "Cambios"
+msgstr "Ändringar"
+
+#: bitgnome/settings_sheet.py
+msgid "Detalle del takesnapshot.log"
+msgstr "Detaljnivå i takesnapshot.log"
+
+#: bitgnome/settings_sheet.py
+msgid "Nivel de registro"
+msgstr "Loggnivå"
+
+#: bitgnome/settings_sheet.py
+msgid "Gestionar perfiles…"
+msgstr "Hantera profiler…"
+
+#: bitgnome/settings_sheet.py
+msgid "No se pudo cambiar de perfil"
+msgstr "Kunde inte byta profil"
+
+#: bitgnome/ui.py
+msgid "enero"
+msgstr "januari"
+
+#: bitgnome/ui.py
+msgid "febrero"
+msgstr "februari"
+
+#: bitgnome/ui.py
+msgid "marzo"
+msgstr "mars"
+
+#: bitgnome/ui.py
+msgid "abril"
+msgstr "april"
+
+#: bitgnome/ui.py
+msgid "mayo"
+msgstr "maj"
+
+#: bitgnome/ui.py
+msgid "junio"
+msgstr "juni"
+
+#: bitgnome/ui.py
+msgid "julio"
+msgstr "juli"
+
+#: bitgnome/ui.py
+msgid "agosto"
+msgstr "augusti"
+
+#: bitgnome/ui.py
+msgid "septiembre"
+msgstr "september"
+
+#: bitgnome/ui.py
+msgid "octubre"
+msgstr "oktober"
+
+#: bitgnome/ui.py
+msgid "noviembre"
+msgstr "november"
+
+#: bitgnome/ui.py
+msgid "diciembre"
+msgstr "december"
+
+#: bitgnome/ui.py
+msgid "ene"
+msgstr "jan."
+
+#: bitgnome/ui.py
+msgid "feb"
+msgstr "feb."
+
+#: bitgnome/ui.py
+msgid "mar"
+msgstr "mars"
+
+#: bitgnome/ui.py
+msgid "abr"
+msgstr "apr."
+
+#: bitgnome/ui.py
+msgid "may"
+msgstr "maj"
+
+#: bitgnome/ui.py
+msgid "jun"
+msgstr "juni"
+
+#: bitgnome/ui.py
+msgid "jul"
+msgstr "juli"
+
+#: bitgnome/ui.py
+msgid "ago"
+msgstr "aug."
+
+#: bitgnome/ui.py
+msgid "sep"
+msgstr "sep."
+
+#: bitgnome/ui.py
+msgid "oct"
+msgstr "okt."
+
+#: bitgnome/ui.py
+msgid "nov"
+msgstr "nov."
+
+#: bitgnome/ui.py
+msgid "dic"
+msgstr "dec."
+
+#: bitgnome/ui.py
+#, python-brace-format
+msgid "{day} {number} de {month}"
+msgstr "{day} {number} {month}"
+
+#: bitgnome/ui.py
+#, python-brace-format
+msgid "{number} {month}, {time}"
+msgstr "{number} {month}, {time}"
+
+#: bitgnome/ui.py
+msgid "hoy"
+msgstr "i dag"
+
+#: bitgnome/ui.py
+msgid "ayer"
+msgstr "i går"
+
+#: bitgnome/ui.py
+#, python-brace-format
+msgid "hace {n} día"
+msgid_plural "hace {n} días"
+msgstr[0] "för {n} dag sedan"
+msgstr[1] "för {n} dagar sedan"
+
+#: bitgnome/ui.py
+#, python-brace-format
+msgid "hace {n} semana"
+msgid_plural "hace {n} semanas"
+msgstr[0] "för {n} vecka sedan"
+msgstr[1] "för {n} veckor sedan"
+
+#: bitgnome/ui.py
+#, python-brace-format
+msgid "hace {n} mes"
+msgid_plural "hace {n} meses"
+msgstr[0] "för {n} månad sedan"
+msgstr[1] "för {n} månader sedan"
+
+#: bitgnome/ui.py
+#, python-brace-format
+msgid "hace {n} año"
+msgid_plural "hace {n} años"
+msgstr[0] "för {n} år sedan"
+msgstr[1] "för {n} år sedan"
+
+#: bitgnome/ui.py
+msgid "Quitar"
+msgstr "Ta bort"
+
+#: bitgnome/ui.py
+#, python-brace-format
+msgid "Quitar {label}"
+msgstr "Ta bort {label}"
+
+#: bitgnome/ui.py
+#, python-brace-format
+msgid "No se puede comprobar la identidad de {host}"
+msgstr "Kan inte kontrollera identiteten för {host}"
+
+#: bitgnome/ui.py
+msgid ""
+"No se ha podido obtener ninguna huella del servidor, así que no hay nada que "
+"comparar. Comprueba que ssh-keygen está instalado y que el servidor "
+"responde, y vuelve a intentarlo."
+msgstr ""
+"Det gick inte att hämta något fingeravtryck från servern, så det finns inget "
+"att jämföra. Kontrollera att ssh-keygen är installerat och att servern "
+"svarar, och försök igen."
+
+#: bitgnome/ui.py
+#, python-brace-format
+msgid "¿Confiar en {host}?"
+msgstr "Lita på {host}?"
+
+#: bitgnome/ui.py
+#, python-brace-format
+msgid ""
+"Compara esta huella con la del servidor antes de aceptarla. Si no coincide, "
+"alguien puede estar suplantándolo.\n"
+"\n"
+"{prints}"
+msgstr ""
+"Jämför det här fingeravtrycket med serverns innan du godtar det. Om det inte "
+"stämmer kan någon utge sig för att vara servern.\n"
+"\n"
+"{prints}"
+
+#: bitgnome/ui.py
+msgid "Confiar"
+msgstr "Lita på"
+
+#: bitgnome/ui.py
+#, python-brace-format
+msgid ""
+"Vas a guardar las copias dentro de «{folder}», una de las carpetas que "
+"respaldas. Las copias y los originales acabarán en el mismo disco, y una "
+"restauración las devolverá dentro de sí mismas. Mejor elige una carpeta "
+"fuera, o en otro disco."
+msgstr ""
+"Du är på väg att lagra säkerhetskopiorna i ”{folder}”, en av mapparna som du "
+"säkerhetskopierar. Kopiorna och originalen hamnar på samma disk, och en "
+"återställning lägger tillbaka kopiorna inuti sig själva. Välj hellre en mapp "
+"utanför, eller på en annan disk."
+
+#: bitgnome/window.py
+msgid "No hay cron instalado"
+msgstr "cron är inte installerat"
+
+#: bitgnome/window.py
+msgid "El servicio de cron no está corriendo"
+msgstr "cron-tjänsten körs inte"
+
+#: bitgnome/window.py
+msgid "El crontab no se pudo actualizar"
+msgstr "Kunde inte uppdatera crontab"
+
+#: bitgnome/window.py
+msgid "sin copias automáticas"
+msgstr "inga automatiska säkerhetskopior"
+
+#: bitgnome/window.py
+msgid "cuando arranques el equipo"
+msgstr "när du startar datorn"
+
+#: bitgnome/window.py
+msgid "en menos de 5 minutos"
+msgstr "inom 5 minuter"
+
+#: bitgnome/window.py
+msgid "en menos de 10 minutos"
+msgstr "inom 10 minuter"
+
+#: bitgnome/window.py
+msgid "en menos de 30 minutos"
+msgstr "inom 30 minuter"
+
+#: bitgnome/window.py
+msgid "en menos de una hora"
+msgstr "inom en timme"
+
+#: bitgnome/window.py
+msgid "en menos de 2 horas"
+msgstr "inom 2 timmar"
+
+#: bitgnome/window.py
+msgid "en menos de 4 horas"
+msgstr "inom 4 timmar"
+
+#: bitgnome/window.py
+msgid "en menos de 6 horas"
+msgstr "inom 6 timmar"
+
+#: bitgnome/window.py
+msgid "en menos de 12 horas"
+msgstr "inom 12 timmar"
+
+#: bitgnome/window.py
+msgid "a la hora configurada"
+msgstr "vid den inställda tiden"
+
+#: bitgnome/window.py
+msgid "cuando el equipo lleve un rato encendido"
+msgstr "när datorn har varit på en stund"
+
+#: bitgnome/window.py
+msgid "la semana que viene"
+msgstr "nästa vecka"
+
+#: bitgnome/window.py
+msgid "el mes que viene"
+msgstr "nästa månad"
+
+#: bitgnome/window.py
+msgid "el año que viene"
+msgstr "nästa år"
+
+#: bitgnome/window.py
+msgid "cuando conectes la unidad"
+msgstr "när du ansluter enheten"
+
+#: bitgnome/window.py
+msgid "la próxima, no se pudo leer la programación"
+msgstr "nästa: schemat kunde inte läsas"
+
+#: bitgnome/window.py
+msgid "la próxima, ninguna: la programación no está instalada"
+msgstr "nästa: ingen, schemat är inte installerat"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "la próxima, mañana a las {hour:02d}:{minute:02d}"
+msgstr "nästa: i morgon kl. {hour:02d}:{minute:02d}"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "la próxima, {text}"
+msgstr "nästa: {text}"
+
+#: bitgnome/window.py
+msgid "sin programación"
+msgstr "inget schema"
+
+#: bitgnome/window.py
+msgid "No hay cron instalado: las copias automáticas no se ejecutarán"
+msgstr ""
+"cron är inte installerat: automatiska säkerhetskopieringar kommer inte att "
+"köras"
+
+#: bitgnome/window.py
+msgid ""
+"El modo «al conectar la unidad» no está disponible en esta instalación: no "
+"hay servicio udev del núcleo."
+msgstr ""
+"Läget ”när enheten ansluts” är inte tillgängligt i den här installationen: "
+"kärnans udev-tjänst saknas."
+
+#: bitgnome/window.py
+msgid ""
+"No se pudo leer la programación de este perfil: elige una en Preferencias "
+"para dejarla escrita."
+msgstr ""
+"Kunde inte läsa schemat för den här profilen: välj ett i Inställningar så "
+"att det skrivs."
+
+#: bitgnome/window.py
+msgid ""
+"El sistema no ha aceptado la entrada de cron: la programación no está "
+"instalada y las copias automáticas no se ejecutarán"
+msgstr ""
+"Systemet godtog inte cron-posten: schemat är inte installerat och "
+"automatiska säkerhetskopieringar kommer inte att köras"
+
+#: bitgnome/window.py
+msgid ""
+"El servicio de cron está parado: las copias automáticas no se ejecutarán"
+msgstr ""
+"cron-tjänsten är stoppad: automatiska säkerhetskopieringar kommer inte att "
+"köras"
+
+#: bitgnome/window.py
+msgid ""
+"Instala un gestor de cron y actívalo:\n"
+"\n"
+"    sudo pacman -S --needed cronie\n"
+"    sudo systemctl enable --now cronie.service\n"
+"\n"
+"Vuelve a abrir la ventana para que se escriba la entrada de las copias "
+"automáticas."
+msgstr ""
+"Installera en cron-hanterare och aktivera den:\n"
+"\n"
+"    sudo pacman -S --needed cronie\n"
+"    sudo systemctl enable --now cronie.service\n"
+"\n"
+"Öppna fönstret igen så att posten för de automatiska säkerhetskopieringarna "
+"skrivs."
+
+#: bitgnome/window.py
+msgid ""
+"El paquete de cron está instalado pero su servicio no se está ejecutando:\n"
+"\n"
+"    sudo systemctl enable --now cronie.service\n"
+"\n"
+"En Debian y Ubuntu el paquete es cron y la unidad cron.service. Con fcron, "
+"fcron.service.\n"
+"\n"
+"Comprueba el estado con:\n"
+"\n"
+"    systemctl is-active cronie.service"
+msgstr ""
+"cron-paketet är installerat men dess tjänst körs inte:\n"
+"\n"
+"    sudo systemctl enable --now cronie.service\n"
+"\n"
+"I Debian och Ubuntu heter paketet cron och enheten cron.service. Med fcron, "
+"fcron.service.\n"
+"\n"
+"Kontrollera statusen med:\n"
+"\n"
+"    systemctl is-active cronie.service"
+
+#: bitgnome/window.py
+msgid ""
+"El gestor de cron está instalado y en marcha, pero ha rechazado escribir la "
+"entrada. Comprueba si tu usuario puede usarlo:\n"
+"\n"
+"    crontab -l\n"
+"\n"
+"Si responde que no tienes permiso, tu usuario está en /etc/cron.deny o falta "
+"en /etc/cron.allow: pide que lo corrijan quien administre el equipo.\n"
+"\n"
+"Si responde con normalidad, revisa la hora de la programación en "
+"Preferencias: una hora fuera de rango genera una línea que el crontab no "
+"acepta."
+msgstr ""
+"cron-hanteraren är installerad och igång, men den har vägrat att skriva "
+"posten. Kontrollera om din användare får använda den:\n"
+"\n"
+"    crontab -l\n"
+"\n"
+"Om svaret är att du saknar behörighet finns din användare i /etc/cron.deny "
+"eller saknas i /etc/cron.allow: be den som administrerar datorn att rätta "
+"det.\n"
+"\n"
+"Om svaret är normalt, kontrollera schemats tid i Inställningar: en timme "
+"utanför intervallet ger en rad som crontab inte godtar."
+
+#: bitgnome/window.py
+msgid ""
+"Las copias al conectar la unidad las programa el paquete Qt de Back In Time "
+"mediante un servicio udev por D-Bus, que no está instalado.\n"
+"\n"
+"Opciones:\n"
+"\n"
+"  - Cambia la programación a una basada en cron (cada hora, cada día o cada "
+"semana).\n"
+"  - Instala el paquete Qt del núcleo si quieres ese modo."
+msgstr ""
+"Säkerhetskopieringar när enheten ansluts schemaläggs av Back In Times Qt-"
+"paket genom en udev-tjänst via D-Bus, som inte är installerad.\n"
+"\n"
+"Alternativ:\n"
+"\n"
+"  - Ändra schemat till ett som bygger på cron (varje timme, varje dag eller "
+"varje vecka).\n"
+"  - Installera kärnans Qt-paket om du vill ha det läget."
+
+#: bitgnome/window.py
+msgid ""
+"El valor guardado para la programación de este perfil no es ninguno de los "
+"modos que el núcleo conoce, así que no se puede saber cada cuánto debería "
+"copiarse.\n"
+"\n"
+"La entrada de cron, si la hay, sigue donde estaba: esto no la borra ni la "
+"cambia.\n"
+"\n"
+"Elige una frecuencia en Preferencias › General y se guardará encima del "
+"valor ilegible."
+msgstr ""
+"Värdet som är sparat för den här profilens schema är inte något av de lägen "
+"som kärnan känner till, så det går inte att veta hur ofta den borde "
+"säkerhetskopieras.\n"
+"\n"
+"cron-posten, om den finns, är kvar där den var: detta varken raderar eller "
+"ändrar den.\n"
+"\n"
+"Välj en frekvens i Inställningar › Allmänt så skrivs den över det oläsliga "
+"värdet."
+
+#: bitgnome/window.py
+msgid "Copias de seguridad"
+msgstr "Säkerhetskopior"
+
+#: bitgnome/window.py
+msgid "Buscar en el tiempo…"
+msgstr "Sök i tiden…"
+
+#: bitgnome/window.py
+msgid "Buscar en el tiempo"
+msgstr "Sök i tiden"
+
+#: bitgnome/window.py
+msgid "Crear copia ahora"
+msgstr "Skapa säkerhetskopia nu"
+
+#: bitgnome/window.py
+msgid "Tomar una instantánea ahora (Ctrl+S)"
+msgstr "Ta en ögonblicksbild nu (Ctrl+S)"
+
+#: bitgnome/window.py
+msgid "Ajustes (Ctrl+,)"
+msgstr "Inställningar (Ctrl+,)"
+
+#: bitgnome/window.py
+msgid "Restaurar…"
+msgstr "Återställ…"
+
+#: bitgnome/window.py
+msgid "Restaurar en otra ubicación…"
+msgstr "Återställ till annan plats…"
+
+#: bitgnome/window.py
+msgid "Registro de la instantánea"
+msgstr "Ögonblicksbildens logg"
+
+#: bitgnome/window.py
+msgid "Comparar con la anterior"
+msgstr "Jämför med den föregående"
+
+#: bitgnome/window.py
+msgid "Nombrar esta instantánea…"
+msgstr "Namnge den här ögonblicksbilden…"
+
+#: bitgnome/window.py
+msgid "Eliminar esta instantánea"
+msgstr "Radera den här ögonblicksbilden"
+
+#: bitgnome/window.py
+msgid "Revisar retención"
+msgstr "Granska bevarandetid"
+
+#: bitgnome/window.py
+msgid "Asistente de configuración"
+msgstr "Konfigurationsguide"
+
+#: bitgnome/window.py
+msgid "Atajos de teclado"
+msgstr "Tangentbordsgenvägar"
+
+#: bitgnome/window.py
+msgid "Acerca de Back In Time"
+msgstr "Om Back In Time"
+
+#: bitgnome/window.py
+msgid "Menú principal"
+msgstr "Huvudmeny"
+
+#: bitgnome/window.py
+msgid "Cómo arreglarlo"
+msgstr "Så åtgärdar du det"
+
+#: bitgnome/window.py
+msgid "Cómo arreglar las copias automáticas"
+msgstr "Så åtgärdar du de automatiska säkerhetskopieringarna"
+
+#: bitgnome/window.py
+msgid "Copias automáticas"
+msgstr "Automatiska säkerhetskopior"
+
+#: bitgnome/window.py
+msgid "Tus carpetas protegidas"
+msgstr "Dina skyddade mappar"
+
+#: bitgnome/window.py
+msgid "Doble clic para entrar"
+msgstr "Dubbelklicka för att öppna"
+
+#: bitgnome/window.py
+msgid "Cuadrícula"
+msgstr "Rutnät"
+
+#: bitgnome/window.py
+msgid "Vista de cuadrícula"
+msgstr "Rutnätsvy"
+
+#: bitgnome/window.py
+msgid "Lista"
+msgstr "Lista"
+
+#: bitgnome/window.py
+msgid "Vista de lista"
+msgstr "Listvy"
+
+#: bitgnome/window.py
+msgid "Nada por aquí"
+msgstr "Inget här"
+
+#: bitgnome/window.py
+msgid "Carpeta vacía en este momento"
+msgstr "Mappen är tom vid den här tidpunkten"
+
+#: bitgnome/window.py
+msgid "Reproducir el paso del tiempo"
+msgstr "Spela upp tidens gång"
+
+#: bitgnome/window.py
+msgid "Ahora"
+msgstr "Nu"
+
+#: bitgnome/window.py
+msgid "Estado actual de tus archivos"
+msgstr "Dina filers nuvarande tillstånd"
+
+#: bitgnome/window.py
+msgid "Ver cambios"
+msgstr "Visa ändringar"
+
+#: bitgnome/window.py
+msgid "Dejar de copiar"
+msgstr "Sluta säkerhetskopiera"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "No se pudo montar el destino: {message}"
+msgstr "Kunde inte montera målet: {message}"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "El destino anterior sigue montado: {reason}"
+msgstr "Det föregående målet är fortfarande monterat: {reason}"
+
+#: bitgnome/window.py
+msgid ""
+"No se pudo leer la configuración de contraseñas de este perfil, así que no "
+"se puede desbloquear. Revísala en Preferencias."
+msgstr ""
+"Kunde inte läsa den här profilens lösenordsinställningar, så den kan inte "
+"låsas upp. Kontrollera dem i Inställningar."
+
+#: bitgnome/window.py
+msgid "Preferencias"
+msgstr "Inställningar"
+
+#: bitgnome/window.py
+msgid ""
+"El perfil cifrado sigue bloqueado. Vuelve a intentarlo cuando quieras ver "
+"las copias"
+msgstr ""
+"Den krypterade profilen är fortfarande låst. Försök igen när du vill se "
+"säkerhetskopiorna"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "No se pudo guardar la contraseña: {error}"
+msgstr "Kunde inte spara lösenordet: {error}"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "No se pudo programar la copia: {reason}"
+msgstr "Kunde inte schemalägga säkerhetskopieringen: {reason}"
+
+#: bitgnome/window.py
+msgid "No se pudo programar la copia automática"
+msgstr "Kunde inte schemalägga den automatiska säkerhetskopieringen"
+
+#: bitgnome/window.py
+msgid "Espera a que termine la operación para abrir el asistente"
+msgstr "Vänta tills åtgärden är klar för att öppna guiden"
+
+#: bitgnome/window.py
+msgid ""
+"Tu último cambio no se ha guardado, para no borrar lo que ese programa ha "
+"escrito. Recarga la configuración y vuelve a hacerlo."
+msgstr ""
+"Din senaste ändring har inte sparats, för att inte radera det som det andra "
+"programmet har skrivit. Läs in konfigurationen igen och gör om ändringen."
+
+#: bitgnome/window.py bitgnome/wizard.py
+msgid "Ahora no"
+msgstr "Inte nu"
+
+#: bitgnome/window.py
+msgid "Recargar"
+msgstr "Läs in igen"
+
+#: bitgnome/window.py
+msgid "No se pudo leer la configuración"
+msgstr "Kunde inte läsa konfigurationen"
+
+#: bitgnome/window.py
+msgid "Configuración recargada"
+msgstr "Konfigurationen har lästs in igen"
+
+#: bitgnome/window.py
+msgid "Espera a que termine la operación en curso"
+msgstr "Vänta tills den pågående åtgärden är klar"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "{reason} para {what}"
+msgstr "{reason} för att {what}"
+
+#: bitgnome/window.py
+msgid "Espera a que termine la operación para cambiar de perfil o destino"
+msgstr "Vänta tills åtgärden är klar för att byta profil eller mål"
+
+#: bitgnome/window.py
+msgid ""
+"No se ha podido leer la lista de carpetas copiadas, así que no se ha buscado "
+"en ninguna."
+msgstr ""
+"Listan över kopierade mappar kunde inte läsas, så ingen av dem har "
+"genomsökts."
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid ""
+"Nada llamado «{text}» en los primeros {depth} niveles de carpetas. Más abajo "
+"no se ha mirado."
+msgstr ""
+"Inget med namnet ”{text}” i de första {depth} mappnivåerna. Längre ned har "
+"ingen sökning gjorts."
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Búsqueda hasta {depth} niveles de carpetas"
+msgstr "Sökning ned till {depth} mappnivåer"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid ""
+"Nada llamado «{text}» en lo que se ha podido leer: {count} carpetas no se "
+"han podido abrir."
+msgstr ""
+"Inget med namnet ”{text}” i det som kunde läsas: {count} mappar kunde inte "
+"öppnas."
+
+#: bitgnome/window.py
+msgid "Búsqueda incompleta"
+msgstr "Ofullständig sökning"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Nada llamado «{text}» en este punto."
+msgstr "Inget med namnet ”{text}” vid den här punkten."
+
+#: bitgnome/window.py
+msgid "Búsqueda en todo el perfil"
+msgstr "Sökning i hela profilen"
+
+#: bitgnome/window.py
+msgid "Sin resultados"
+msgstr "Inga resultat"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Primeros {count} resultados; hay más"
+msgstr "De första {count} resultaten; det finns fler"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Resultados hasta {depth} niveles de carpetas ({count})"
+msgstr "Resultat ned till {depth} mappnivåer ({count})"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Resultados ({count}); {missing} carpeta sin leer"
+msgid_plural "Resultados ({count}); {missing} carpetas sin leer"
+msgstr[0] "Resultat ({count}); {missing} oläst mapp"
+msgstr[1] "Resultat ({count}); {missing} olästa mappar"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Resultados en todo el perfil ({count})"
+msgstr "Resultat i hela profilen ({count})"
+
+#: bitgnome/window.py
+msgid "Lo que cambió después lleva etiqueta"
+msgstr "Det som ändrades senare har en etikett"
+
+#: bitgnome/window.py
+msgid "Viajando en el tiempo"
+msgstr "Reser i tiden"
+
+#: bitgnome/window.py
+msgid "Así se veían tus carpetas"
+msgstr "Så här såg dina mappar ut"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Así estaba todo <b>{ago}</b> a las {time}"
+msgstr "Så här såg allt ut <b>{ago}</b> kl. {time}"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "{day} · {time}"
+msgstr "{day} · {time}"
+
+#: bitgnome/window.py
+msgid "Fecha desconocida"
+msgstr "Okänt datum"
+
+#: bitgnome/window.py
+msgid "No se pudo leer la fecha de este punto"
+msgstr "Kunde inte läsa datumet för den här punkten"
+
+#: bitgnome/window.py
+msgid "Punto sin fecha"
+msgstr "Punkt utan datum"
+
+#: bitgnome/window.py
+msgid "Creando copia…"
+msgstr "Skapar säkerhetskopia…"
+
+#: bitgnome/window.py
+msgid "No se puede leer el destino"
+msgstr "Målet kan inte läsas"
+
+#: bitgnome/window.py
+msgid "No hay nada que copiar"
+msgstr "Det finns inget att kopiera"
+
+#: bitgnome/window.py
+msgid "Sin copias todavía"
+msgstr "Inga säkerhetskopior ännu"
+
+#: bitgnome/window.py
+msgid "Crea la primera copia para empezar a viajar en el tiempo."
+msgstr "Skapa den första säkerhetskopian för att börja resa i tiden."
+
+#: bitgnome/window.py
+msgid "Última copia con errores"
+msgstr "Senaste säkerhetskopian hade fel"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "{count} punto en el tiempo · revisa el registro"
+msgid_plural "{count} puntos en el tiempo · revisa el registro"
+msgstr[0] "{count} tidpunkt · kontrollera loggen"
+msgstr[1] "{count} tidpunkter · kontrollera loggen"
+
+#: bitgnome/window.py
+msgid "La copia programada no se ejecuta"
+msgstr "Den schemalagda säkerhetskopieringen körs inte"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid ""
+"Última copia {last} · la programación debería haberla hecho ya · revisa la "
+"configuración"
+msgstr ""
+"Senaste säkerhetskopia {last} · schemat borde redan ha gjort en ny · "
+"kontrollera konfigurationen"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Falta una carpeta de la copia"
+msgid_plural "Faltan {count} carpetas de la copia"
+msgstr[0] "En mapp saknas i säkerhetskopian"
+msgstr[1] "{count} mappar saknas i säkerhetskopian"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "{names} y {count} más"
+msgstr "{names} och {count} till"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid ""
+"{names}\n"
+"ya no está en el disco, así que la copia no la incluye"
+msgid_plural ""
+"{names}\n"
+"ya no están en el disco, así que la copia no las incluye"
+msgstr[0] ""
+"{names}\n"
+"finns inte längre på disken, så säkerhetskopian innehåller den inte"
+msgstr[1] ""
+"{names}\n"
+"finns inte längre på disken, så säkerhetskopian innehåller dem inte"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "El contenido de un enlace no se copia"
+msgid_plural "El contenido de {count} enlaces no se copia"
+msgstr[0] "Innehållet i en länk kopieras inte"
+msgstr[1] "Innehållet i {count} länkar kopieras inte"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid ""
+"{names}\n"
+"activa «Copiar enlaces simbólicos como archivos» en Preferencias para "
+"incluir lo que hay dentro"
+msgstr ""
+"{names}\n"
+"aktivera ”Kopiera symboliska länkar som filer” i Inställningar för att "
+"inkludera det som finns i dem"
+
+#: bitgnome/window.py
+msgid "Todo protegido"
+msgstr "Allt är skyddat"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid " · {count} con errores"
+msgstr " · {count} med fel"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "{count} punto en el tiempo"
+msgid_plural "{count} puntos en el tiempo"
+msgstr[0] "{count} tidpunkt"
+msgstr[1] "{count} tidpunkter"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid ""
+"Última copia {last} · {next}\n"
+"{folders} · {points}{extra}"
+msgstr ""
+"Senaste säkerhetskopia {last} · {next}\n"
+"{folders} · {points}{extra}"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Destino · <b>{free} libres</b> ({pct}%)"
+msgstr "Mål · <b>{free} ledigt</b> ({pct}%)"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Destino · <b>{name}</b>"
+msgstr "Mål · <b>{name}</b>"
+
+#: bitgnome/window.py
+msgid "Destino · sin configurar"
+msgstr "Mål · inte konfigurerat"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "punto {index} de {total}"
+msgstr "punkt {index} av {total}"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "{text} · protegido: «{name}»"
+msgstr "{text} · skyddad: ”{name}”"
+
+#: bitgnome/window.py
+msgid "sin fecha"
+msgstr "inget datum"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "{ago} a las {time}"
+msgstr "{ago} kl. {time}"
+
+#: bitgnome/window.py
+msgid "Retención · <b>no se pudo leer</b>"
+msgstr "Bevarandetid · <b>kunde inte läsas</b>"
+
+#: bitgnome/window.py
+msgid "Retención · <b>solo por espacio libre</b>"
+msgstr "Bevarandetid · <b>endast efter ledigt utrymme</b>"
+
+#: bitgnome/window.py
+msgid "Retención · <b>sin límite</b>"
+msgstr "Bevarandetid · <b>obegränsad</b>"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Retención · <b>{label}</b>"
+msgstr "Bevarandetid · <b>{label}</b>"
+
+#: bitgnome/window.py
+msgid "Tus carpetas"
+msgstr "Dina mappar"
+
+#: bitgnome/window.py
+msgid "Prueba con otro nombre."
+msgstr "Prova med ett annat namn."
+
+#: bitgnome/window.py
+msgid "Carpeta vacía en este momento."
+msgstr "Mappen är tom vid den här tidpunkten."
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Primeros {count} de {total}"
+msgstr "De första {count} av {total}"
+
+#: bitgnome/window.py
+msgid "Carpeta no disponible"
+msgstr "Mappen är inte tillgänglig"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "No existe o no hay permisos: {path}"
+msgstr "Finns inte eller så saknas rättigheter: {path}"
+
+#: bitgnome/window.py
+msgid "No se pudo leer"
+msgstr "Kunde inte läsas"
+
+#: bitgnome/window.py
+msgid "Se borró después"
+msgstr "Raderades senare"
+
+#: bitgnome/window.py
+msgid "Cambió después"
+msgstr "Ändrades senare"
+
+#: bitgnome/window.py
+msgid "Restaurar esta versión"
+msgstr "Återställ den här versionen"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "La retención ({label}) no se aplica: por antigüedad no se borra nada"
+msgstr ""
+"Bevarandetiden ({label}) tillämpas inte: inget raderas på grund av ålder"
+
+#: bitgnome/window.py
+msgid "Ver detalle"
+msgstr "Visa detaljer"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid ""
+"{count} instantánea fuera de retención; no se pudo analizar todo el contenido"
+msgid_plural ""
+"{count} instantáneas fuera de retención; no se pudo analizar todo el "
+"contenido"
+msgstr[0] ""
+"{count} ögonblicksbild utanför bevarandetiden; allt innehåll kunde inte "
+"analyseras"
+msgstr[1] ""
+"{count} ögonblicksbilder utanför bevarandetiden; allt innehåll kunde inte "
+"analyseras"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "{count} instantánea fuera de retención: {lost}"
+msgid_plural "{count} instantáneas fuera de retención: {lost}"
+msgstr[0] "{count} ögonblicksbild utanför bevarandetiden: {lost}"
+msgstr[1] "{count} ögonblicksbilder utanför bevarandetiden: {lost}"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "{n} archivo solo existe ahí"
+msgid_plural "{n} archivos solo existen ahí"
+msgstr[0] "{n} fil finns endast där"
+msgstr[1] "{n} filer finns endast där"
+
+#: bitgnome/window.py
+msgid "Todavía no hay instantáneas"
+msgstr "Det finns inga ögonblicksbilder ännu"
+
+#: bitgnome/window.py
+msgid "No se pudo comprobar qué borraría el motor"
+msgstr "Kunde inte kontrollera vad motorn skulle radera"
+
+#: bitgnome/window.py
+msgid "El motor no borrará ninguna instantánea"
+msgstr "Motorn kommer inte att radera någon ögonblicksbild"
+
+#: bitgnome/window.py
+msgid "No hay instantáneas fuera de retención"
+msgstr "Det finns inga ögonblicksbilder utanför bevarandetiden"
+
+#: bitgnome/window.py
+msgid "Ya hay una instantánea en curso"
+msgstr "En ögonblicksbild håller redan på att tas"
+
+#: bitgnome/window.py
+msgid "crear una copia"
+msgstr "skapa en säkerhetskopia"
+
+#: bitgnome/window.py
+msgid "Copiando…"
+msgstr "Kopierar…"
+
+#: bitgnome/window.py
+msgid "Tomando instantánea"
+msgstr "Tar ögonblicksbild"
+
+#: bitgnome/window.py
+msgid "Iniciando rsync…"
+msgstr "Startar rsync…"
+
+#: bitgnome/window.py bitgnome/wizard.py
+msgid "Parar la copia"
+msgstr "Stoppa säkerhetskopieringen"
+
+#: bitgnome/window.py bitgnome/wizard.py
+msgid "Deteniendo la copia…"
+msgstr "Stoppar säkerhetskopieringen…"
+
+#: bitgnome/window.py
+msgid "La copia sigue en segundo plano. Te aviso al terminar"
+msgstr ""
+"Säkerhetskopieringen fortsätter i bakgrunden. Jag meddelar dig när den är "
+"klar"
+
+#: bitgnome/window.py bitgnome/wizard.py
+#, python-brace-format
+msgid "No se pudo descartar la copia parcial: {error}"
+msgstr "Kunde inte kasta den partiella säkerhetskopian: {error}"
+
+#: bitgnome/window.py
+msgid "Copia detenida. No se guardó nada"
+msgstr "Säkerhetskopieringen stoppades. Inget sparades"
+
+#: bitgnome/window.py
+msgid "La copia terminó antes de poder detenerla"
+msgstr "Säkerhetskopieringen blev klar innan den kunde stoppas"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Error en la instantánea: {error}"
+msgstr "Fel i ögonblicksbilden: {error}"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "La copia terminó, pero no se pudo comprobar el resultado. {error}"
+msgstr ""
+"Säkerhetskopieringen blev klar, men resultatet kunde inte kontrolleras. "
+"{error}"
+
+#: bitgnome/window.py
+msgid "Nada que copiar: no ha cambiado nada desde la última copia"
+msgstr "Inget att kopiera: inget har ändrats sedan den senaste säkerhetskopian"
+
+#: bitgnome/window.py
+msgid "Punto en el tiempo creado"
+msgstr "Tidpunkten har skapats"
+
+#: bitgnome/window.py
+msgid "Ver ahora"
+msgstr "Visa nu"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "{folders} carpeta vigilada"
+msgid_plural "{folders} carpetas vigiladas"
+msgstr[0] "{folders} bevakad mapp"
+msgstr[1] "{folders} bevakade mappar"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "{files} archivo vigilado"
+msgid_plural "{files} archivos vigilados"
+msgstr[0] "{files} bevakad fil"
+msgstr[1] "{files} bevakade filer"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "{folders} y {files} vigilados"
+msgstr "{folders} och {files} bevakas"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "{count} carpeta"
+msgid_plural "{count} carpetas"
+msgstr[0] "{count} mapp"
+msgstr[1] "{count} mappar"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "{count} archivo"
+msgid_plural "{count} archivos"
+msgstr[0] "{count} fil"
+msgstr[1] "{count} filer"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Sin copia nueva. No se encontró en el disco: {names}"
+msgstr "Ingen ny säkerhetskopia. Hittades inte på disken: {names}"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Sin copia nueva. El contenido de los enlaces no se copia: {names}"
+msgstr "Ingen ny säkerhetskopia. Innehållet i länkar kopieras inte: {names}"
+
+#: bitgnome/window.py
+msgid "Hay una copia en curso"
+msgstr "En säkerhetskopiering pågår"
+
+#: bitgnome/window.py
+msgid "Si sales ahora, la copia se quedará a medias."
+msgstr "Om du avslutar nu blir säkerhetskopian halvfärdig."
+
+#: bitgnome/window.py
+msgid "Esperar"
+msgstr "Vänta"
+
+#: bitgnome/window.py bitgnome/wizard.py
+msgid "Detener y salir"
+msgstr "Stoppa och avsluta"
+
+#: bitgnome/window.py
+msgid "La está ejecutando el asistente. Si sales ahora se quedará a medias."
+msgstr "Guiden kör den. Om du avslutar nu blir den halvfärdig."
+
+#: bitgnome/window.py
+msgid "Deteniendo la copia y saliendo…"
+msgstr "Stoppar säkerhetskopieringen och avslutar…"
+
+#: bitgnome/window.py
+msgid "Hay una operación en curso"
+msgstr "En åtgärd pågår"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Se está ejecutando una {operation}. Si sales ahora se quedará a medias."
+msgstr "En {operation} pågår. Om du avslutar nu blir den halvfärdig."
+
+#: bitgnome/window.py
+msgid "Se cerrará al terminar la copia"
+msgstr "Stängs när säkerhetskopieringen är klar"
+
+#: bitgnome/window.py
+msgid "restaurar"
+msgstr "återställa"
+
+#: bitgnome/window.py
+msgid "Viaja a un punto en el tiempo para restaurar"
+msgstr "Res till en tidpunkt för att återställa"
+
+#: bitgnome/window.py
+msgid "Selecciona un archivo o carpeta"
+msgstr "Välj en fil eller mapp"
+
+#: bitgnome/window.py
+msgid "restauración"
+msgstr "återställning"
+
+#: bitgnome/window.py
+msgid "Restaurando"
+msgstr "Återställer"
+
+#: bitgnome/window.py
+msgid "Parar la restauración"
+msgstr "Stoppa återställningen"
+
+#: bitgnome/window.py
+msgid "Si la paras, los archivos que ya se hayan escrito se quedan como están."
+msgstr "Om du stoppar den förblir de filer som redan har skrivits som de är."
+
+#: bitgnome/window.py
+msgid "Deteniendo la restauración…"
+msgstr "Stoppar återställningen…"
+
+#: bitgnome/window.py
+msgid "La restauración sigue en segundo plano. Te aviso al terminar"
+msgstr ""
+"Återställningen fortsätter i bakgrunden. Jag meddelar dig när den är klar"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Error al restaurar: {error}"
+msgstr "Fel vid återställning: {error}"
+
+#: bitgnome/window.py
+msgid "Restauración detenida. Los archivos ya restaurados se quedan como están"
+msgstr ""
+"Återställningen stoppades. Filer som redan har återställts förblir som de är"
+
+#: bitgnome/window.py
+msgid "Ver registro"
+msgstr "Visa logg"
+
+#: bitgnome/window.py
+msgid "No se ha restaurado nada: los archivos no están en su sitio"
+msgstr "Inget har återställts: filerna finns inte på sin plats"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Restaurado a medias: {count} de {total} no han vuelto"
+msgstr "Delvis återställt: {count} av {total} kom inte tillbaka"
+
+#: bitgnome/window.py
+msgid "Restaurado"
+msgstr "Återställt"
+
+#: bitgnome/window.py
+msgid "dejar de copiar una carpeta"
+msgstr "sluta säkerhetskopiera en mapp"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid ""
+"No se pudo leer la lista de carpetas copiadas: no se puede saber si «{name}» "
+"es una de ellas"
+msgstr ""
+"Kunde inte läsa listan över kopierade mappar: det går inte att veta om "
+"”{name}” är en av dem"
+
+#: bitgnome/window.py
+msgid "No se pudo guardar el cambio"
+msgstr "Kunde inte spara ändringen"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "No se pudo quitar la carpeta: {error}"
+msgstr "Kunde inte ta bort mappen: {error}"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "«{name}» ya no se copiará"
+msgstr "”{name}” kommer inte längre att kopieras"
+
+#: bitgnome/window.py
+msgid "Deshacer"
+msgstr "Ångra"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "«{name}» ya estaba excluido"
+msgstr "”{name}” var redan exkluderad"
+
+#: bitgnome/window.py
+msgid "No se pudo guardar la exclusión"
+msgstr "Kunde inte spara exkluderingen"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "No se pudo excluir: {error}"
+msgstr "Kunde inte exkludera: {error}"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "«{name}» dejará de copiarse"
+msgstr "”{name}” kommer att sluta kopieras"
+
+#: bitgnome/window.py
+msgid "volver a copiar una carpeta"
+msgstr "säkerhetskopiera en mapp igen"
+
+#: bitgnome/window.py
+msgid "Vuelve a estar protegida"
+msgstr "Den är skyddad igen"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "No se pudo deshacer: {error}"
+msgstr "Kunde inte ångra: {error}"
+
+#: bitgnome/window.py
+msgid "volver a copiar un archivo"
+msgstr "säkerhetskopiera en fil igen"
+
+#: bitgnome/window.py
+msgid "Sigue protegido"
+msgstr "Fortfarande skyddad"
+
+#: bitgnome/window.py
+msgid "nombrar una instantánea"
+msgstr "namnge en ögonblicksbild"
+
+#: bitgnome/window.py
+msgid "Elige un punto en el tiempo primero"
+msgstr "Välj en tidpunkt först"
+
+#: bitgnome/window.py
+msgid "Nombrar este punto en el tiempo"
+msgstr "Namnge den här tidpunkten"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid ""
+"Un punto con nombre no se elimina automáticamente por antigüedad. Deja el "
+"nombre vacío para quitarle la protección.\n"
+"\n"
+"Instantánea del {label}."
+msgstr ""
+"En namngiven punkt raderas inte automatiskt på grund av ålder. Lämna namnet "
+"tomt för att ta bort skyddet.\n"
+"\n"
+"Ögonblicksbild från {label}."
+
+#: bitgnome/window.py
+msgid "Nombre de la instantánea"
+msgstr "Ögonblicksbildens namn"
+
+#: bitgnome/window.py
+msgid "Guardar"
+msgstr "Spara"
+
+#: bitgnome/window.py
+msgid "nombrado"
+msgstr "namngivning"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Error al nombrar: {error}"
+msgstr "Fel vid namngivning: {error}"
+
+#: bitgnome/window.py
+msgid "Punto protegido de la eliminación automática"
+msgstr "Punkten är skyddad mot automatisk radering"
+
+#: bitgnome/window.py
+msgid "Nombre quitado"
+msgstr "Namnet har tagits bort"
+
+#: bitgnome/window.py
+msgid "borrar una instantánea"
+msgstr "radera en ögonblicksbild"
+
+#: bitgnome/window.py
+msgid "¿Eliminar este punto en el tiempo?"
+msgstr "Radera den här tidpunkten?"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid ""
+"Se eliminará permanentemente la instantánea del {label}. Esta acción no se "
+"puede deshacer."
+msgstr ""
+"Ögonblicksbilden från {label} kommer att raderas permanent. Åtgärden går "
+"inte att ångra."
+
+#: bitgnome/window.py
+msgid "Eliminar"
+msgstr "Radera"
+
+#: bitgnome/window.py
+msgid "eliminación"
+msgstr "radering"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Error al eliminar: {error}"
+msgstr "Fel vid radering: {error}"
+
+#: bitgnome/window.py
+msgid "Punto en el tiempo eliminado"
+msgstr "Tidpunkten har raderats"
+
+#: bitgnome/window.py
+msgid "Registro de la restauración"
+msgstr "Återställningslogg"
+
+#: bitgnome/window.py
+msgid "«Ahora» no tiene con qué comparar: elige un punto"
+msgstr "”Nu” har inget att jämföra med: välj en punkt"
+
+#: bitgnome/window.py
+msgid "Selecciona un archivo para comparar"
+msgstr "Välj en fil att jämföra"
+
+#: bitgnome/window.py
+msgid "La comparación funciona con archivos, no carpetas"
+msgstr "Jämförelsen fungerar med filer, inte mappar"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "No se pudo reproducir el historial: {error}"
+msgstr "Kunde inte spela upp historiken: {error}"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid ""
+"{error}\n"
+"\n"
+"Instala el paquete backintime (o backintime-common) o define "
+"BACKINTIME_COMMON apuntando a la carpeta common/ del código fuente."
+msgstr ""
+"{error}\n"
+"\n"
+"Installera paketet backintime (eller backintime-common) eller ange "
+"BACKINTIME_COMMON så att den pekar på mappen common/ i källkoden."
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid ""
+"{error}\n"
+"\n"
+"El núcleo de Back In Time está instalado: lo que no se ha podido leer es el "
+"archivo de configuración «{path}». Revisa sus permisos o restáuralo desde "
+"una copia."
+msgstr ""
+"{error}\n"
+"\n"
+"Back In Time-kärnan är installerad: det som inte kunde läsas är "
+"konfigurationsfilen ”{path}”. Kontrollera dess rättigheter eller återställ "
+"den från en säkerhetskopia."
+
+#: bitgnome/window.py
+msgid "(ruta desconocida)"
+msgstr "(okänd sökväg)"
+
+#: bitgnome/wizard.py
+msgid "Para trabajo intenso"
+msgstr "För intensivt arbete"
+
+#: bitgnome/wizard.py
+msgid "El equilibrio perfecto"
+msgstr "Den perfekta balansen"
+
+#: bitgnome/wizard.py
+msgid "Si cambian poco"
+msgstr "Om de ändras sällan"
+
+#: bitgnome/wizard.py
+msgid "Solo cuando yo diga"
+msgstr "Bara när jag säger till"
+
+#: bitgnome/wizard.py
+msgid "Control total"
+msgstr "Full kontroll"
+
+#: bitgnome/wizard.py
+msgid "Primera copia"
+msgstr "Första säkerhetskopian"
+
+#: bitgnome/wizard.py
+msgid "Bienvenida a Rewind"
+msgstr "Välkommen till Rewind"
+
+#: bitgnome/wizard.py
+msgid "Tu pasado, siempre a mano"
+msgstr "Ditt förflutna, alltid nära till hands"
+
+#: bitgnome/wizard.py
+msgid ""
+"Copias automáticas de tus carpetas importantes. Recupera cualquier archivo "
+"tal como estaba ayer, la semana pasada o el año pasado. Sin nubes raras: tus "
+"discos, tus reglas."
+msgstr ""
+"Automatiska säkerhetskopior av dina viktiga mappar. Få tillbaka vilken fil "
+"som helst precis som den var i går, förra veckan eller förra året. Inga "
+"konstiga moln: dina diskar, dina regler."
+
+#: bitgnome/wizard.py
+msgid "Paso 1 de 3"
+msgstr "Steg 1 av 3"
+
+#: bitgnome/wizard.py
+msgid "¿Qué quieres proteger?"
+msgstr "Vad vill du skydda?"
+
+#: bitgnome/wizard.py
+msgid ""
+"Elige las carpetas que no querrías perder jamás. Puedes cambiarlo cuando "
+"quieras."
+msgstr ""
+"Välj mapparna som du aldrig skulle vilja förlora. Du kan ändra det när du "
+"vill."
+
+#: bitgnome/wizard.py
+msgid "No se han encontrado carpetas estándar. Usa «Elegir otra carpeta…»."
+msgstr "Inga standardmappar hittades. Använd ”Välj en annan mapp…”."
+
+#: bitgnome/wizard.py
+msgid "Elegir otra carpeta…"
+msgstr "Välj en annan mapp…"
+
+#: bitgnome/wizard.py
+msgid " y más"
+msgstr " med flera"
+
+#: bitgnome/wizard.py
+#, python-brace-format
+msgid "Se mantienen además: {names}{more}"
+msgstr "Behålls också: {names}{more}"
+
+#: bitgnome/wizard.py
+msgid "Paso 2 de 3"
+msgstr "Steg 2 av 3"
+
+#: bitgnome/wizard.py
+msgid "¿Cada cuánto hacemos copia?"
+msgstr "Hur ofta ska vi säkerhetskopiera?"
+
+#: bitgnome/wizard.py
+msgid ""
+"Rewind trabaja solo en segundo plano. Cada punto en el tiempo ocupa poco: lo "
+"que no cambió no se duplica."
+msgstr ""
+"Rewind arbetar på egen hand i bakgrunden. Varje tidpunkt tar lite plats: det "
+"som inte har ändrats dupliceras inte."
+
+#: bitgnome/wizard.py
+msgid "Paso 3 de 3"
+msgstr "Steg 3 av 3"
+
+#: bitgnome/wizard.py
+msgid "¿Dónde lo guardamos?"
+msgstr "Var ska vi lagra det?"
+
+#: bitgnome/wizard.py
+msgid ""
+"Un disco externo es la opción más segura. También vale otro equipo de tu red "
+"(se configura en Ajustes)."
+msgstr ""
+"En extern disk är det säkraste alternativet. En annan dator i ditt nätverk "
+"fungerar också (det konfigureras i Inställningar)."
+
+#: bitgnome/wizard.py
+msgid "Elegir carpeta o disco…"
+msgstr "Välj mapp eller disk…"
+
+#: bitgnome/wizard.py
+#, python-brace-format
+msgid "Este perfil usa el modo {mode}: el destino se cambia en Ajustes."
+msgstr "Den här profilen använder läget {mode}: målet ändras i Inställningar."
+
+#: bitgnome/wizard.py
+msgid "Cifrar la copia"
+msgstr "Kryptera säkerhetskopian"
+
+#: bitgnome/wizard.py
+#, python-brace-format
+msgid "Cifrado con {engine}"
+msgstr "Krypterad med {engine}"
+
+#: bitgnome/wizard.py
+#, python-brace-format
+msgid "Destino actual: {folder}"
+msgstr "Nuvarande mål: {folder}"
+
+#: bitgnome/wizard.py
+#, python-brace-format
+msgid "{destination} · {free} libres de {total}"
+msgstr "{destination} · {free} ledigt av {total}"
+
+#: bitgnome/wizard.py
+msgid "Carpeta de destino"
+msgstr "Målmapp"
+
+#: bitgnome/wizard.py
+msgid "Esto es lo que haré"
+msgstr "Det här kommer jag att göra"
+
+#: bitgnome/wizard.py
+msgid "Carpetas"
+msgstr "Mappar"
+
+#: bitgnome/wizard.py
+msgid "ninguna"
+msgstr "inga"
+
+#: bitgnome/wizard.py
+msgid "2 años (limpieza automática)"
+msgstr "2 år (automatisk rensning)"
+
+#: bitgnome/wizard.py
+msgid "Salir sin configurar nada"
+msgstr "Avsluta utan att konfigurera något"
+
+#: bitgnome/wizard.py
+msgid "Atrás"
+msgstr "Bakåt"
+
+#: bitgnome/wizard.py
+msgid "Empezar"
+msgstr "Börja"
+
+#: bitgnome/wizard.py
+msgid "Continuar"
+msgstr "Fortsätt"
+
+#: bitgnome/wizard.py
+msgid "Crear mi primera copia"
+msgstr "Skapa min första säkerhetskopia"
+
+#: bitgnome/wizard.py
+msgid "Elige al menos una carpeta"
+msgstr "Välj minst en mapp"
+
+#: bitgnome/wizard.py
+msgid "Elige un destino para las copias"
+msgstr "Välj ett mål för säkerhetskopiorna"
+
+#: bitgnome/wizard.py
+#, python-brace-format
+msgid ""
+"El destino está dentro de «{folder}», que vas a respaldar. Elige una carpeta "
+"fuera, o vuelve a elegirla para confirmar."
+msgstr ""
+"Målet ligger i ”{folder}”, som du är på väg att säkerhetskopiera. Välj en "
+"mapp utanför, eller välj den igen för att bekräfta."
+
+#: bitgnome/wizard.py
+msgid "Elige una carpeta nueva o vacía para cifrar"
+msgstr "Välj en ny eller tom mapp att kryptera"
+
+#: bitgnome/wizard.py
+msgid ""
+"No se pudo leer la lista de carpetas de este perfil: no se ha cambiado para "
+"no borrar las que no se han podido leer"
+msgstr ""
+"Kunde inte läsa listan över mappar för den här profilen: den har inte "
+"ändrats, för att inte radera dem som inte kunde läsas"
+
+#: bitgnome/wizard.py
+#, python-brace-format
+msgid "No se pudo guardar: {error}"
+msgstr "Kunde inte spara: {error}"
+
+#: bitgnome/wizard.py
+#, python-brace-format
+msgid "No se pudo preparar el cifrado: {error}"
+msgstr "Kunde inte förbereda krypteringen: {error}"
+
+#: bitgnome/wizard.py
+msgid "sin detalle"
+msgstr "inga detaljer"
+
+#: bitgnome/wizard.py
+msgid "Trabajando"
+msgstr "Arbetar"
+
+#: bitgnome/wizard.py
+msgid "Primera copia en marcha"
+msgstr "Den första säkerhetskopieringen pågår"
+
+#: bitgnome/wizard.py
+msgid "Los archivos que no cambian no se duplican: solo se enlazan."
+msgstr "Filer som inte ändras dupliceras inte: de länkas bara."
+
+#: bitgnome/wizard.py
+msgid "Preparando…"
+msgstr "Förbereder…"
+
+#: bitgnome/wizard.py
+msgid "Ya hay otra copia en curso. Espera a que termine."
+msgstr "En annan säkerhetskopiering pågår redan. Vänta tills den är klar."
+
+#: bitgnome/wizard.py
+msgid "Copia detenida. No se guardó nada."
+msgstr "Säkerhetskopieringen stoppades. Inget sparades."
+
+#: bitgnome/wizard.py
+#, python-brace-format
+msgid "Copia detenida, pero la copia incompleta sigue en el destino. {error}"
+msgstr ""
+"Säkerhetskopieringen stoppades, men den ofullständiga säkerhetskopian finns "
+"kvar i målet. {error}"
+
+#: bitgnome/wizard.py
+#, python-brace-format
+msgid "La primera copia falló: {detail}"
+msgstr "Den första säkerhetskopieringen misslyckades: {detail}"
+
+#: bitgnome/wizard.py
+msgid "Primera copia terminada"
+msgstr "Den första säkerhetskopian är klar"
+
+#: bitgnome/wizard.py
+msgid "Reintentar"
+msgstr "Försök igen"
+
+#: bitgnome/wizard.py
+msgid "La primera copia sigue en marcha"
+msgstr "Den första säkerhetskopieringen pågår fortfarande"
+
+#: bitgnome/wizard.py
+msgid "Si cierras ahora, la copia se quedará a medias."
+msgstr "Om du stänger nu blir säkerhetskopian halvfärdig."
