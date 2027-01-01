@@ -66,7 +66,7 @@ class ScheduleOverdueTests(unittest.TestCase):
         self.app.backend = self.backend
         self.win = MainWindow(self.app)
         self.addCleanup(self.win.destroy)
-        self.root = Path(tempfile.mkdtemp(prefix='rewind-overdue-'))
+        self.root = Path(tempfile.mkdtemp(prefix='bitgnome-overdue-'))
         self.backend.set_destination_path(str(self.root))
         # A working profile copies something: with an empty list the engine
         # refuses to run and the front page says so instead (#533).

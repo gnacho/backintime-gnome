@@ -1,4 +1,11 @@
-# Back In Time - interfaz GNOME (GTK4 + libadwaita)
+# Back In Time para GNOME (GTK4 + libadwaita)
+
+[![Hay cosas que solo pasan una vez: Back In Time para GNOME](web/src/assets/og-es.jpg)](https://backintime.cloudless.club/es/)
+
+**¿Acabas de llegar? Empieza por [backintime.cloudless.club](https://backintime.cloudless.club/es/).**
+Cuenta para qué sirve la aplicación, sin tecnicismos, y te deja recorrer la
+historia de una carpeta en el navegador antes de instalar nada. Está en los
+mismos 14 idiomas que la aplicación.
 
 Interfaz nativa de GNOME para [Back In Time](https://github.com/bit-team/backintime).
 No reimplementa el motor: importa `common/` de Back In Time y maneja
@@ -124,7 +131,7 @@ Sin instalar nada, se puede apuntar la interfaz a una copia del núcleo:
 BACKINTIME_COMMON=/ruta/a/backintime-2.0.0-rc2/common backintime-gnome
 ```
 
-Instala `/usr/bin/backintime-gnome` y la entrada de menú *Back In Time (GNOME)*.
+Instala `/usr/bin/backintime-gnome` y la entrada de menú *Back In Time para GNOME*.
 
 Los paquetes opcionales habilitan los modos de programación automática:
 
@@ -187,9 +194,7 @@ cp po/en.po po/cs.po          # traduce los msgstr
 ## Funciones
 
 La interfaz gira alrededor de dos preguntas: *¿está todo protegido ahora mismo?*
-y *¿cómo estaban mis archivos hace tres días?*. El nombre de diseño de ese
-planteamiento es **Rewind**; el paquete y el repositorio conservan el nombre
-`backintime-gnome`.
+y *¿cómo estaban mis archivos hace tres días?*.
 
 - **Modo presente**: tarjeta de estado con la última y la próxima instantánea,
   número de carpetas vigiladas, puntos en el tiempo, espacio libre en el destino
@@ -248,7 +253,7 @@ planteamiento es **Rewind**; el paquete y el repositorio conservan el nombre
   en un servidor remoto. La app valida la contraseña, inicializa el destino con
   el gestor de montajes de Back In Time, comprueba la ruta descifrada de las
   instantáneas y solo entonces persiste el perfil. Las contraseñas no pasan
-  nunca a la configuración ni a los registros de Rewind. Se aceptan destinos
+  nunca a la configuración ni a los registros de la aplicación. Se aceptan destinos
   Gocryptfs ya existentes y se rechaza un directorio no vacío sin
   `gocryptfs.conf`. Con un destino remoto la carpeta se inspecciona por SSH
   *antes* de escribir nada, así que una carpeta ocupada se rechaza con palabras

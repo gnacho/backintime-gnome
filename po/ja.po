@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 08:18+0100\n"
+"POT-Creation-Date: 2027-01-01 13:16+0100\n"
 "PO-Revision-Date: 2027-01-01 12:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: Japanese\n"
@@ -26,6 +26,10 @@ msgstr "Back In Time エンジン: インストール済み、バージョン不
 #, python-brace-format
 msgid "Núcleo de Back In Time: {version}"
 msgstr "Back In Time エンジン: {version}"
+
+#: bitgnome/app.py bitgnome/window.py
+msgid "Back In Time para GNOME"
+msgstr "Back In Time for GNOME"
 
 #: bitgnome/app.py
 msgid "Equipo de Back In Time · front GNOME"
@@ -3828,8 +3832,8 @@ msgid "Primera copia"
 msgstr "最初のバックアップ"
 
 #: bitgnome/wizard.py
-msgid "Bienvenida a Rewind"
-msgstr "Rewind へようこそ"
+msgid "Bienvenida a Back In Time"
+msgstr "Back In Time へようこそ"
 
 #: bitgnome/wizard.py
 msgid "Tu pasado, siempre a mano"
@@ -3888,11 +3892,11 @@ msgstr "どのくらいの頻度でバックアップしますか?"
 
 #: bitgnome/wizard.py
 msgid ""
-"Rewind trabaja solo en segundo plano. Cada punto en el tiempo ocupa poco: lo "
-"que no cambió no se duplica."
+"Back In Time trabaja solo en segundo plano. Cada punto en el tiempo ocupa "
+"poco: lo que no cambió no se duplica."
 msgstr ""
-"Rewind はバックグラウンドで自動的に動作します。各時点が使う容量はわずかです。"
-"変わっていないものは複製されません。"
+"Back In Time はバックグラウンドで自動的に動作します。各時点が使う容量はわずか"
+"です。変わっていないものは複製されません。"
 
 #: bitgnome/wizard.py
 msgid "Paso 3 de 3"

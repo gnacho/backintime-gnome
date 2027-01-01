@@ -82,7 +82,7 @@ class BackInTimeApp(Adw.Application):
 
     def do_activate(self):
         from bitgnome.window import MainWindow
-        # A second launch (another `rewind`, or `rewind --first-run`) has to
+        # A second launch (another `backintime-gnome`, with or without `--first-run`) has to
         # present the main window already open instead of creating another
         # one, and has to find it even when a dialog has the focus.
         win = self.main_window() or MainWindow(self)
@@ -132,13 +132,13 @@ class BackInTimeApp(Adw.Application):
         from bitgnome import backend as engine
         from bitgnome import ui
         from bitgnome.ui import has_icon
-        icon = 'rewind' if has_icon('rewind') else 'document-revert-symbolic'
+        icon = APP_ID if has_icon(APP_ID) else 'document-revert-symbolic'
         # Adw.AboutDialog on libadwaita 1.5 and newer, Adw.AboutWindow on
         # Debian 12, which has no such class. The parent is handed over by
         # ui.present_dialog instead of in the constructor, because the new
         # one is not a window and has no transient-for (#316).
         dialog = ui.about_class()(
-            application_name='Rewind',
+            application_name=_('Back In Time para GNOME'),
             application_icon=icon,
             version=__version__,
             developer_name=_('Equipo de Back In Time · front GNOME'),
@@ -151,7 +151,7 @@ class BackInTimeApp(Adw.Application):
         # Where the copy button in Troubleshooting points: the path is what
         # makes a bug report answerable when the wrong core is loaded.
         dialog.set_debug_info('\n'.join((
-            f'Rewind {__version__}',
+            f'backintime-gnome {__version__}',
             self._engine_line(),
             f'common/: {engine.common_path() or "-"}',
         )))

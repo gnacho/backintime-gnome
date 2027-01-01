@@ -1,4 +1,4 @@
-"""Main window - "Rewind" layout.
+"""Main window.
 
 Present mode answers "is everything protected?", time mode answers "what
 did my files look like three days ago?". A timeline scrubber at the bottom
@@ -24,7 +24,7 @@ gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango  # noqa: E402
 
-from bitgnome import ui  # noqa: E402
+from bitgnome import APP_ID, ui  # noqa: E402
 from bitgnome.backend import (Worker, format_size, newest_snapshot_path,
                               snapshot_was_created)  # noqa: E402
 from bitgnome.i18n import _, ngettext  # noqa: E402
@@ -230,7 +230,7 @@ def cron_fix_text(status):
 
 class MainWindow(Adw.ApplicationWindow):
     def __init__(self, app):
-        super().__init__(application=app, title='Rewind')
+        super().__init__(application=app, title=_('Back In Time para GNOME'))
         self.set_default_size(1160, 780)
         self.app = app
         self.backend = app.backend
@@ -355,8 +355,8 @@ class MainWindow(Adw.ApplicationWindow):
 
         brand = Gtk.Box(spacing=10)
         brand.set_valign(Gtk.Align.CENTER)
-        if ui.has_icon('rewind'):
-            logo = Gtk.Image(icon_name='rewind', pixel_size=28)
+        if ui.has_icon(APP_ID):
+            logo = Gtk.Image(icon_name=APP_ID, pixel_size=28)
             logo.set_valign(Gtk.Align.CENTER)
         else:
             logo = Gtk.Box()
@@ -371,7 +371,7 @@ class MainWindow(Adw.ApplicationWindow):
 
         titles = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
         titles.set_valign(Gtk.Align.CENTER)
-        self.title_main = Gtk.Label(label='Rewind', xalign=0)
+        self.title_main = Gtk.Label(label='Back In Time', xalign=0)
         self.title_main.add_css_class('rw-title')
         self.title_sub = Gtk.Label(label=_('Copias de seguridad'), xalign=0)
         self.title_sub.add_css_class('rw-subtitle')

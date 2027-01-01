@@ -58,7 +58,7 @@ class UnreadableDestinationTests(unittest.TestCase):
         self.app.backend = self.backend
         self.win = MainWindow(self.app)
         self.addCleanup(self.win.destroy)
-        self.root = Path(tempfile.mkdtemp(prefix='rewind-destination-'))
+        self.root = Path(tempfile.mkdtemp(prefix='bitgnome-destination-'))
         self.addCleanup(self._restore_permissions)
         self.backend.set_destination_path(str(self.root))
         # A working profile copies something: with an empty list the engine

@@ -640,8 +640,8 @@ class RsyncPortTests(unittest.TestCase):
         self.assertTrue(self.backend.cfg.sshCheckCommands())
 
 
-@unittest.skipUnless(os.environ.get('REWIND_SSH_E2E') == '1',
-                     'set REWIND_SSH_E2E=1 to run the real remote mount; it '
+@unittest.skipUnless(os.environ.get('BITGNOME_SSH_E2E') == '1',
+                     'set BITGNOME_SSH_E2E=1 to run the real remote mount; it '
                      'writes a throwaway key into the real known_hosts')
 class RemoteMountTests(unittest.TestCase):
     """The whole thing, mount included, against the throwaway server.

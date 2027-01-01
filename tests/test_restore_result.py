@@ -41,7 +41,7 @@ class RestoreResultTests(unittest.TestCase):
         self.backend = Backend()
         if self.backend.cfg is None:
             self.skipTest('the Back In Time core is not available')
-        self.base = Path(tempfile.mkdtemp(prefix='rewind-restore-'))
+        self.base = Path(tempfile.mkdtemp(prefix='bitgnome-restore-'))
         self.source = self.base / 'origen'
         self.source.mkdir()
         self.destination = self.base / 'destino'

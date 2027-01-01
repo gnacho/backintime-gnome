@@ -305,7 +305,19 @@ class EncryptionFailureTests(unittest.TestCase):
         target = Path(self.home.name) / 'destino'
         ok, message = write_probe(target)
         self.assertTrue(ok, message)
-        self.assertFalse((target / '.rewind-write-probe').exists())
+        self.assertFalse((target / '.backintime-gnome-write-probe').exists())
+
+    def test_a_probe_left_by_an_older_version_does_not_lock_the_disk(self):
+        from bitgnome.encryption import (
+            destination_is_empty_or_initialized, write_probe)
+
+        target = Path(self.home.name) / 'destino'
+        target.mkdir()
+        for name in ('.rewind-write-probe', '.rewind-write-probe.probe'):
+            (target / name).write_bytes(b'probe')
+        self.assertTrue(destination_is_empty_or_initialized(target))
+        self.assertTrue(write_probe(target)[0])
+        self.assertEqual(list(target.iterdir()), [])
 
     def test_a_probe_that_fails_mid_write_leaves_nothing_behind(self):
         # The probe is there for the disk dropping off the bus during the
