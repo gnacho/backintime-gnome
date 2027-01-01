@@ -1,9 +1,9 @@
 #!/bin/sh
-# Refresh the translation template and merge it into the English catalogue.
+# Refresh the translation template and merge it into every catalogue.
 #
 # Spanish is the source language, so there is no es.po: a Spanish session uses
-# the strings written in the code. Every other language needs a catalogue, and
-# only English ships today.
+# the strings written in the code. English has to be complete, because
+# it is what the other languages show for a text they do not have yet.
 #
 #   ./po/update-po.sh          regenerate the template and merge
 #   ./po/update-po.sh --build  also compile every catalogue into po/locale/,
@@ -25,10 +25,10 @@ xgettext \
   --output="$here/backintime-gnome.pot" \
   bitgnome/*.py
 
-if [ -f "$here/en.po" ]; then
-  msgmerge --quiet --update --backup=none "$here/en.po" \
+for catalogue in "$here"/*.po; do
+  msgmerge --quiet --update --backup=none "$catalogue" \
     "$here/backintime-gnome.pot"
-fi
+done
 
 for catalogue in "$here"/*.po; do
   [ -e "$catalogue" ] || continue

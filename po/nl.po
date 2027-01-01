@@ -1,0 +1,4137 @@
+# Dutch translation of backintime-gnome.
+# Machine translation, not reviewed by a native speaker yet.
+msgid ""
+msgstr ""
+"Project-Id-Version: backintime-gnome\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2027-01-01 08:18+0100\n"
+"PO-Revision-Date: 2027-01-01 12:00+0100\n"
+"Last-Translator: gnacho <vnacho@proton.me>\n"
+"Language-Team: Dutch\n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: bitgnome/app.py
+msgid "Núcleo de Back In Time: no encontrado"
+msgstr "Back In Time-engine: niet gevonden"
+
+#: bitgnome/app.py
+msgid "Núcleo de Back In Time: instalado, versión desconocida"
+msgstr "Back In Time-engine: geïnstalleerd, versie onbekend"
+
+#: bitgnome/app.py
+#, python-brace-format
+msgid "Núcleo de Back In Time: {version}"
+msgstr "Back In Time-engine: {version}"
+
+#: bitgnome/app.py
+msgid "Equipo de Back In Time · front GNOME"
+msgstr "Back In Time-team · GNOME-interface"
+
+#: bitgnome/app.py
+msgid "Interfaz GTK4 + libadwaita sobre el núcleo de Back In Time."
+msgstr "GTK4 + libadwaita-interface voor de Back In Time-engine."
+
+#: bitgnome/app.py bitgnome/prefs.py
+msgid "General"
+msgstr "Algemeen"
+
+#: bitgnome/app.py bitgnome/window.py
+msgid "Tomar instantánea"
+msgstr "Momentopname maken"
+
+#: bitgnome/app.py bitgnome/dialogs.py bitgnome/window.py
+msgid "Restaurar"
+msgstr "Herstellen"
+
+#: bitgnome/app.py bitgnome/settings_sheet.py bitgnome/window.py
+msgid "Ajustes"
+msgstr "Instellingen"
+
+#: bitgnome/app.py
+msgid "Punto anterior"
+msgstr "Vorig punt"
+
+#: bitgnome/app.py
+msgid "Punto siguiente"
+msgstr "Volgend punt"
+
+#: bitgnome/app.py bitgnome/window.py
+msgid "Volver al presente"
+msgstr "Terug naar het heden"
+
+#: bitgnome/app.py
+msgid "Salir"
+msgstr "Afsluiten"
+
+#: bitgnome/backend.py
+msgid "No se encontró el núcleo de Back In Time (common/)."
+msgstr "De Back In Time-engine is niet gevonden (common/)."
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "Error importando el núcleo de Back In Time: {error}"
+msgstr "Fout bij het importeren van de Back In Time-engine: {error}"
+
+#: bitgnome/backend.py
+msgid ""
+"El núcleo de Back In Time que tienes instalado no incluye cifrado gocryptfs. "
+"Las copias sin cifrar funcionan con normalidad."
+msgstr ""
+"De geïnstalleerde Back In Time-engine bevat geen gocryptfs-versleuteling. "
+"Onversleutelde back-ups werken zoals gewoonlijk."
+
+#: bitgnome/backend.py
+msgid ""
+"Esta aplicación todavía no puede preparar copias cifradas con el núcleo de "
+"Back In Time que tienes instalado. Las copias sin cifrar funcionan con "
+"normalidad."
+msgstr ""
+"Deze toepassing kan met de geïnstalleerde Back In Time-engine nog geen "
+"versleutelde back-ups instellen. Onversleutelde back-ups werken zoals "
+"gewoonlijk."
+
+#: bitgnome/backend.py
+msgid "Local cifrado (gocryptfs)"
+msgstr "Lokaal versleuteld (gocryptfs)"
+
+#: bitgnome/backend.py
+msgid "SSH cifrado (gocryptfs)"
+msgstr "SSH versleuteld (gocryptfs)"
+
+#: bitgnome/backend.py
+msgid "Local cifrado (EncFS, heredado)"
+msgstr "Lokaal versleuteld (EncFS, verouderd)"
+
+#: bitgnome/backend.py
+msgid "SSH cifrado (EncFS, heredado)"
+msgstr "SSH versleuteld (EncFS, verouderd)"
+
+#: bitgnome/backend.py bitgnome/prefs.py
+msgid "horas"
+msgstr "uren"
+
+#: bitgnome/backend.py bitgnome/prefs.py bitgnome/retention.py
+#: bitgnome/settings_sheet.py
+msgid "días"
+msgstr "dagen"
+
+#: bitgnome/backend.py bitgnome/prefs.py bitgnome/retention.py
+#: bitgnome/settings_sheet.py
+msgid "semanas"
+msgstr "weken"
+
+#: bitgnome/backend.py bitgnome/prefs.py bitgnome/settings_sheet.py
+msgid "meses"
+msgstr "maanden"
+
+#: bitgnome/backend.py bitgnome/retention.py
+msgid "años"
+msgstr "jaren"
+
+#: bitgnome/backend.py
+msgid "Escribe el servidor SSH"
+msgstr "Voer de SSH-server in"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid ""
+"«{host}» no es un nombre de servidor válido: no puede empezar por «-» ni "
+"llevar espacios"
+msgstr ""
+"‘{host}’ is geen geldige servernaam: deze mag niet met ‘-’ beginnen en geen "
+"spaties bevatten"
+
+#: bitgnome/backend.py
+msgid "Escribe la ruta remota de las copias"
+msgstr "Voer het externe pad voor de back-ups in"
+
+#: bitgnome/backend.py
+msgid "Falta sshfs en este equipo: instálalo para usar destinos SSH"
+msgstr ""
+"sshfs ontbreekt op deze computer: installeer het om SSH-bestemmingen te "
+"gebruiken"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "Config no válida (exit {code})"
+msgstr "Ongeldige configuratie (exit {code})"
+
+#: bitgnome/backend.py
+msgid "Escribe un nombre para el perfil"
+msgstr "Voer een naam voor het profiel in"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "El nombre no puede pasar de {count} caracteres"
+msgstr "De naam mag niet langer zijn dan {count} tekens"
+
+#: bitgnome/backend.py
+msgid "El nombre no puede llevar «=», «[», «]» ni saltos de línea"
+msgstr "De naam mag geen ‘=’, ‘[’, ‘]’ of regeleinden bevatten"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "Ya hay un perfil que se llama «{name}»"
+msgstr "Er is al een profiel met de naam ‘{name}’"
+
+#: bitgnome/backend.py bitgnome/window.py
+msgid "Otro programa ha cambiado la configuración"
+msgstr "Een ander programma heeft de configuratie gewijzigd"
+
+#: bitgnome/backend.py
+msgid ""
+"El motor no pudo escribir la configuración. Revisa los permisos y el espacio "
+"libre en tu carpeta personal."
+msgstr ""
+"De engine kon de configuratie niet wegschrijven. Controleer de "
+"toegangsrechten en de vrije ruimte in uw persoonlijke map."
+
+#: bitgnome/backend.py
+msgid "El núcleo no pudo crear el perfil"
+msgstr "De engine kon het profiel niet aanmaken"
+
+#: bitgnome/backend.py
+msgid "Ese perfil ya no existe"
+msgstr "Dat profiel bestaat niet meer"
+
+#: bitgnome/backend.py
+msgid ""
+"El perfil principal no se puede borrar, el núcleo siempre lo recrea. Puedes "
+"renombrarlo."
+msgstr ""
+"Het hoofdprofiel kan niet worden verwijderd, de engine maakt het altijd "
+"opnieuw aan. U kunt het hernoemen."
+
+#: bitgnome/backend.py
+msgid "Es el único perfil que queda"
+msgstr "Dit is het enige overgebleven profiel"
+
+#: bitgnome/backend.py
+msgid ""
+"Este perfil ya usa otro cifrado. Crea un perfil nuevo para el destino remoto."
+msgstr ""
+"Dit profiel gebruikt al een andere versleuteling. Maak een nieuw profiel aan "
+"voor de externe bestemming."
+
+#: bitgnome/backend.py
+msgid ""
+"Este perfil guarda las copias cifradas en un servidor. Crea un perfil nuevo "
+"para cifrarlas en este equipo."
+msgstr ""
+"Dit profiel bewaart de back-ups versleuteld op een server. Maak een nieuw "
+"profiel aan om ze op deze computer te versleutelen."
+
+#: bitgnome/backend.py
+msgid "Escribe un servidor válido: sin espacios y sin empezar por «-»"
+msgstr "Voer een geldige server in: zonder spaties en niet beginnend met ‘-’"
+
+#: bitgnome/backend.py
+msgid "El puerto tiene que ser un número entre 1 y 65535"
+msgstr "De poort moet een getal tussen 1 en 65535 zijn"
+
+#: bitgnome/backend.py
+msgid "Escribe el usuario del servidor"
+msgstr "Voer de gebruiker van de server in"
+
+#: bitgnome/backend.py
+msgid "Escribe un usuario válido: sin espacios y sin empezar por «-»"
+msgstr ""
+"Voer een geldige gebruiker in: zonder spaties en niet beginnend met ‘-’"
+
+#: bitgnome/backend.py
+msgid ""
+"La ruta remota tiene que ser absoluta (empezar por «/») y no puede llevar "
+"comillas, «$», «\\» ni saltos de línea"
+msgstr ""
+"Het externe pad moet absoluut zijn (beginnen met ‘/’) en mag geen "
+"aanhalingstekens, ‘$’, ‘\\’ of regeleinden bevatten"
+
+#: bitgnome/backend.py
+msgid "Falta ssh en este equipo"
+msgstr "ssh ontbreekt op deze computer"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "No se pudo consultar el servidor: {error}"
+msgstr "Kon de server niet raadplegen: {error}"
+
+#: bitgnome/backend.py bitgnome/window.py
+msgid "Núcleo no disponible"
+msgstr "Engine niet beschikbaar"
+
+#: bitgnome/backend.py
+msgid "Este núcleo de Back In Time no admite SSH cifrado con Gocryptfs"
+msgstr ""
+"Deze Back In Time-engine ondersteunt geen met Gocryptfs versleutelde SSH"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "Falta {tool} en este equipo"
+msgstr "{tool} ontbreekt op deze computer"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid ""
+"No se puede leer el destino actual del perfil: {error}. Comprueba el destino "
+"antes de activar el cifrado."
+msgstr ""
+"De huidige bestemming van het profiel kan niet worden gelezen: {error}. "
+"Controleer de bestemming voordat u de versleuteling inschakelt."
+
+#: bitgnome/backend.py
+msgid ""
+"El perfil actual ya tiene copias. Crea un perfil nuevo para no ocultar las "
+"instantáneas sin cifrar."
+msgstr ""
+"Het huidige profiel heeft al back-ups. Maak een nieuw profiel aan om de "
+"onversleutelde momentopnamen niet te verbergen."
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid ""
+"La carpeta remota «{path}» tiene ficheros y no es un destino Gocryptfs: no "
+"lleva «gocryptfs.conf». Elige una carpeta vacía o la de un destino cifrado "
+"que ya exista."
+msgstr ""
+"De externe map ‘{path}’ bevat bestanden en is geen Gocryptfs-bestemming: "
+"‘gocryptfs.conf’ ontbreekt. Kies een lege map of die van een versleutelde "
+"bestemming die al bestaat."
+
+#: bitgnome/backend.py bitgnome/encryption.py bitgnome/wizard.py
+msgid "Escribe una contraseña para el cifrado"
+msgstr "Voer een wachtwoord voor de versleuteling in"
+
+#: bitgnome/backend.py
+msgid "La carpeta remota tiene ficheros y no es un destino Gocryptfs válido"
+msgstr "De externe map bevat bestanden en is geen geldige Gocryptfs-bestemming"
+
+#: bitgnome/backend.py
+msgid "Destino no válido"
+msgstr "Ongeldige bestemming"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid ""
+"{error} El almacén cifrado quedó creado en «{path}» del servidor: este "
+"equipo se ha dejado como estaba, pero la carpeta remota ya no está vacía."
+msgstr ""
+"{error} De versleutelde opslag is aangemaakt in ‘{path}’ op de server: deze "
+"computer is gelaten zoals hij was, maar de externe map is niet meer leeg."
+
+#: bitgnome/backend.py
+msgid "El alta guiada solo está disponible para perfiles locales"
+msgstr "De begeleide installatie is alleen beschikbaar voor lokale profielen"
+
+#: bitgnome/backend.py
+msgid ""
+"No cambies el destino de un perfil cifrado desde aquí. Crea un perfil nuevo "
+"para conservar las copias anteriores."
+msgstr ""
+"Wijzig de bestemming van een versleuteld profiel niet vanaf hier. Maak een "
+"nieuw profiel aan om de eerdere back-ups te behouden."
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid ""
+"No se puede leer el destino actual del perfil: {error}. Conecta y monta el "
+"disco de destino antes de activar el cifrado."
+msgstr ""
+"De huidige bestemming van het profiel kan niet worden gelezen: {error}. "
+"Sluit de bestemmingsschijf aan en koppel deze aan voordat u de versleuteling "
+"inschakelt."
+
+#: bitgnome/backend.py bitgnome/encryption.py
+msgid "Elige una carpeta nueva o vacía, o un destino Gocryptfs ya inicializado"
+msgstr ""
+"Kies een nieuwe of lege map, of een Gocryptfs-bestemming die al is ingesteld"
+
+#: bitgnome/backend.py
+msgid "Gocryptfs no está instalado"
+msgstr "Gocryptfs is niet geïnstalleerd"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid ""
+"La carpeta que contiene el destino no existe: {path}. Si está en un disco "
+"externo, conéctalo y comprueba que está montado antes de continuar."
+msgstr ""
+"De map die de bestemming bevat bestaat niet: {path}. Als deze op een externe "
+"schijf staat, sluit die dan aan en controleer of hij is aangekoppeld voordat "
+"u verdergaat."
+
+#: bitgnome/backend.py bitgnome/settings_sheet.py bitgnome/wizard.py
+msgid "sin configurar"
+msgstr "niet ingesteld"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid ""
+"La llave SSH no ha sido aceptada por {target}. Añádela al usuario remoto."
+msgstr ""
+"De SSH-sleutel is niet geaccepteerd door {target}. Voeg deze toe aan de "
+"externe gebruiker."
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid ""
+"La clave de {host} no coincide con la guardada en known_hosts. Compruébalo "
+"antes de seguir: así se ve un servidor suplantado."
+msgstr ""
+"De sleutel van {host} komt niet overeen met die in known_hosts. Controleer "
+"dit voordat u verdergaat: zo ziet een server eruit waarvoor iemand anders "
+"zich uitgeeft."
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "No se puede resolver el nombre {host}"
+msgstr "De naam {host} kan niet worden herleid"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "No se puede conectar a {target} en el puerto {port}"
+msgstr "Kan geen verbinding maken met {target} op poort {port}"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "La comprobación falló: {detail}"
+msgstr "De controle is mislukt: {detail}"
+
+#: bitgnome/backend.py
+msgid "Falta ssh-keyscan en este equipo"
+msgstr "ssh-keyscan ontbreekt op deze computer"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "El servidor {host} no responde"
+msgstr "De server {host} reageert niet"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "No se pudo lanzar ssh-keyscan: {error}"
+msgstr "Kon ssh-keyscan niet starten: {error}"
+
+#: bitgnome/backend.py
+msgid "El servidor no ofreció ninguna clave"
+msgstr "De server heeft geen sleutel aangeboden"
+
+#: bitgnome/backend.py
+msgid "No hay ninguna clave que guardar"
+msgstr "Er is geen sleutel om op te slaan"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "No se pudo escribir en known_hosts: {error}"
+msgstr "Kon niet naar known_hosts schrijven: {error}"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "Clave de {host} guardada en known_hosts"
+msgstr "Sleutel van {host} opgeslagen in known_hosts"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid ""
+"{host} no está en known_hosts todavía. Comprueba que esta huella es la del "
+"servidor y confía en él para seguir: {prints}"
+msgstr ""
+"{host} staat nog niet in known_hosts. Controleer of deze vingerafdruk die "
+"van de server is en vertrouw de server om verder te gaan: {prints}"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "El servidor {target} no responde en 25 segundos"
+msgstr "De server {target} reageert niet binnen 25 seconden"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "No se pudo lanzar ssh: {error}"
+msgstr "Kon ssh niet starten: {error}"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "La ruta {path} existe pero no se puede escribir"
+msgstr "Het pad {path} bestaat, maar er kan niet naar worden geschreven"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "La carpeta padre de {path} no existe o no se puede escribir"
+msgstr ""
+"De bovenliggende map van {path} bestaat niet of er kan niet naar worden "
+"geschreven"
+
+#: bitgnome/backend.py
+msgid ""
+"El servidor no tiene rsync instalado y Back In Time lo necesita allí para "
+"copiar por SSH"
+msgstr ""
+"Op de server is rsync niet geïnstalleerd en Back In Time heeft het daar "
+"nodig om via SSH te kopiëren"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid " · {size} libres"
+msgstr " · {size} vrij"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "{path} (se creará)"
+msgstr "{path} (wordt aangemaakt)"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "Conexión correcta con {target} · {rsync}{space} en {where}"
+msgstr "Verbinding met {target} geslaagd · {rsync}{space} in {where}"
+
+#: bitgnome/backend.py
+msgid ""
+"No se pudo leer la configuración de contraseñas de este perfil. Revisa "
+"«Guardar contraseña en el llavero» y «Usar caché de contraseña» en "
+"Preferencias."
+msgstr ""
+"Kon de wachtwoordinstellingen van dit profiel niet lezen. Controleer "
+"‘Wachtwoord in de sleutelbos opslaan’ en ‘Wachtwoordcache gebruiken’ in "
+"Voorkeuren."
+
+#: bitgnome/backend.py
+msgid ""
+"El perfil cifrado necesita su contraseña: desbloquéalo para poder leer las "
+"copias."
+msgstr ""
+"Het versleutelde profiel heeft zijn wachtwoord nodig: ontgrendel het om de "
+"back-ups te kunnen lezen."
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "El destino sigue montado en {path}"
+msgstr "De bestemming is nog steeds aangekoppeld op {path}"
+
+#: bitgnome/backend.py
+msgid "El destino no respondió al desmontarlo y sigue montado."
+msgstr ""
+"De bestemming reageerde niet bij het afkoppelen en is nog steeds "
+"aangekoppeld."
+
+#: bitgnome/backend.py bitgnome/encryption.py bitgnome/wizard.py
+#, python-brace-format
+msgid "No se puede abrir la carpeta de destino: {error}"
+msgstr "De bestemmingsmap kan niet worden geopend: {error}"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "No se pudo guardar el nombre: {error}"
+msgstr "Kon de naam niet opslaan: {error}"
+
+#: bitgnome/backend.py
+msgid ""
+"El motor no guardó el nombre. Suele ser un destino de solo lectura o sin "
+"permisos de escritura."
+msgstr ""
+"De engine heeft de naam niet opgeslagen. Meestal is de bestemming alleen-"
+"lezen of ontbreken er schrijfrechten."
+
+#: bitgnome/backend.py
+msgid ""
+"El motor no pudo eliminar la instantánea. Revisa el registro: suele ser "
+"falta de permisos en el destino o un destino de solo lectura."
+msgstr ""
+"De engine kon de momentopname niet verwijderen. Controleer het logboek: "
+"meestal ontbreken er rechten op de bestemming of is de bestemming alleen-"
+"lezen."
+
+#: bitgnome/backend.py
+msgid ""
+"No se pudo leer la opción «Copiar enlaces simbólicos como archivos»: "
+"corrígela en Preferencias antes de copiar"
+msgstr ""
+"Kon de optie ‘Symbolische koppelingen als bestanden kopiëren’ niet lezen: "
+"corrigeer deze in Voorkeuren voordat u een back-up maakt"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "La copia se creó, pero el motor falló al terminar{detail}"
+msgstr ""
+"De back-up is gemaakt, maar de engine is bij het afronden mislukt{detail}"
+
+#: bitgnome/backend.py bitgnome/window.py
+msgid ""
+"Añade al menos una carpeta o un archivo en Preferencias: hasta entonces no "
+"se harán copias nuevas."
+msgstr ""
+"Voeg in Voorkeuren minstens één map of bestand toe: tot die tijd worden er "
+"geen nieuwe back-ups gemaakt."
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "La copia falló{detail}"
+msgstr "De back-up is mislukt{detail}"
+
+#: bitgnome/backend.py
+msgid "el motor no dice dónde está"
+msgstr "de engine geeft niet aan waar het is"
+
+#: bitgnome/backend.py bitgnome/dialogs.py
+msgid "Elige una carpeta de destino"
+msgstr "Kies een bestemmingsmap"
+
+#: bitgnome/backend.py bitgnome/dialogs.py
+msgid "Escribe la ruta completa, empezando por «/»"
+msgstr "Voer het volledige pad in, beginnend met ‘/’"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "La carpeta de destino no existe: {folder}"
+msgstr "De bestemmingsmap bestaat niet: {folder}"
+
+#: bitgnome/backend.py
+msgid "No se puede escribir en la carpeta de destino"
+msgstr "Er kan niet naar de bestemmingsmap worden geschreven"
+
+#: bitgnome/backend.py
+msgid ""
+"No tiene efecto: esta ruta, o algo que hay dentro, está en la lista de lo "
+"que se copia"
+msgstr ""
+"Heeft geen effect: dit pad, of iets daarbinnen, staat in de lijst van wat er "
+"wordt gekopieerd"
+
+#: bitgnome/dialogs.py
+msgid "Seguir en segundo plano"
+msgstr "Doorgaan op de achtergrond"
+
+#: bitgnome/dialogs.py
+#, python-brace-format
+msgid "Restaurar «{name}»"
+msgstr "‘{name}’ herstellen"
+
+#: bitgnome/dialogs.py
+#, python-brace-format
+msgid "Desde la instantánea «{name}»"
+msgstr "Uit de momentopname ‘{name}’"
+
+#: bitgnome/dialogs.py bitgnome/encryption.py bitgnome/wizard.py
+msgid "Destino"
+msgstr "Bestemming"
+
+#: bitgnome/dialogs.py
+msgid "Ubicación original"
+msgstr "Oorspronkelijke locatie"
+
+#: bitgnome/dialogs.py
+msgid "Otra carpeta…"
+msgstr "Andere map…"
+
+#: bitgnome/dialogs.py
+msgid "/ruta/destino"
+msgstr "/pad/bestemming"
+
+#: bitgnome/dialogs.py bitgnome/prefs.py
+msgid "Opciones"
+msgstr "Opties"
+
+#: bitgnome/dialogs.py
+msgid "Crear copia de los archivos existentes"
+msgstr "Back-up maken van bestaande bestanden"
+
+#: bitgnome/dialogs.py
+msgid "Renombra los actuales a archivo.backup.YYYYMMDD"
+msgstr "Hernoemt de huidige naar bestand.backup.YYYYMMDD"
+
+#: bitgnome/dialogs.py
+msgid "Restaurar solo archivos nuevos o más recientes"
+msgstr "Alleen nieuwe of recentere bestanden herstellen"
+
+#: bitgnome/dialogs.py
+msgid "Equivale a rsync --update"
+msgstr "Komt overeen met rsync --update"
+
+#: bitgnome/dialogs.py
+msgid "Eliminar archivos que no están en la instantánea"
+msgstr "Bestanden verwijderen die niet in de momentopname staan"
+
+#: bitgnome/dialogs.py
+msgid "Peligroso: borra archivos posteriores a la copia"
+msgstr "Gevaarlijk: verwijdert bestanden die nieuwer zijn dan de back-up"
+
+#: bitgnome/dialogs.py bitgnome/encryption.py bitgnome/ui.py bitgnome/window.py
+#: bitgnome/wizard.py
+msgid "Cancelar"
+msgstr "Annuleren"
+
+#: bitgnome/dialogs.py
+msgid "Ahí están tus copias: restaurar con borrado las eliminaría todas"
+msgstr ""
+"Daar staan uw back-ups: herstellen met verwijderen zou ze allemaal wissen"
+
+#: bitgnome/dialogs.py
+msgid "Esa carpeta está dentro del destino de las copias"
+msgstr "Die map bevindt zich binnen de bestemming van de back-ups"
+
+#: bitgnome/dialogs.py
+#, python-brace-format
+msgid ""
+"Se borrará de {where} todo lo que no esté en la instantánea, incluido lo que "
+"hayas creado después de la copia. Esto no se puede deshacer."
+msgstr ""
+"Alles wat niet in de momentopname staat, wordt verwijderd uit {where}, "
+"inclusief wat u na de back-up hebt aangemaakt. Dit kan niet ongedaan worden "
+"gemaakt."
+
+#: bitgnome/dialogs.py
+msgid ""
+"Además has desactivado la copia de seguridad de los archivos existentes, así "
+"que no quedará ningún archivo .backup."
+msgstr ""
+"Bovendien hebt u de back-up van de bestaande bestanden uitgeschakeld, dus er "
+"blijft geen enkel .backup-bestand over."
+
+#: bitgnome/dialogs.py
+msgid "¿Borrar los archivos que no están en la instantánea?"
+msgstr "Bestanden verwijderen die niet in de momentopname staan?"
+
+#: bitgnome/dialogs.py
+msgid "Restaurar y borrar"
+msgstr "Herstellen en verwijderen"
+
+#: bitgnome/dialogs.py
+msgid "Registro de instantáneas"
+msgstr "Logboek van momentopnamen"
+
+#: bitgnome/dialogs.py bitgnome/settings_sheet.py
+msgid "Todo"
+msgstr "Alles"
+
+#: bitgnome/dialogs.py
+msgid "Info"
+msgstr "Info"
+
+#: bitgnome/dialogs.py
+msgid "Avisos"
+msgstr "Waarschuwingen"
+
+#: bitgnome/dialogs.py
+msgid "Errores"
+msgstr "Fouten"
+
+#: bitgnome/dialogs.py
+msgid "cargando…"
+msgstr "laden…"
+
+#: bitgnome/dialogs.py
+#, python-brace-format
+msgid "No se pudo leer el registro: {error}"
+msgstr "Kon het logboek niet lezen: {error}"
+
+#: bitgnome/dialogs.py
+msgid "Todavía no hay registro: no se ha hecho ninguna copia aún"
+msgstr "Er is nog geen logboek: er is nog geen enkele back-up gemaakt"
+
+#: bitgnome/dialogs.py
+msgid "El registro está vacío"
+msgstr "Het logboek is leeg"
+
+#: bitgnome/dialogs.py
+#, python-brace-format
+msgid "Mostrando las últimas {shown} líneas de {total}."
+msgstr "De laatste {shown} van {total} regels worden getoond."
+
+#: bitgnome/dialogs.py
+#, python-brace-format
+msgid "Cambios - {name}"
+msgstr "Wijzigingen - {name}"
+
+#: bitgnome/dialogs.py
+msgid "El archivo es demasiado grande para el diff interno (más de 2 MB)."
+msgstr ""
+"Het bestand is te groot voor de ingebouwde vergelijking (meer dan 2 MB)."
+
+#: bitgnome/dialogs.py
+msgid "No se puede leer el archivo en la instantánea."
+msgstr "Het bestand in de momentopname kan niet worden gelezen."
+
+#: bitgnome/dialogs.py
+msgid ""
+"No hay una instantánea anterior con la que comparar: este es el punto más "
+"antiguo."
+msgstr ""
+"Er is geen eerdere momentopname om mee te vergelijken: dit is het oudste "
+"punt."
+
+#: bitgnome/dialogs.py
+msgid "El archivo no existía en la instantánea anterior (es nuevo)."
+msgstr "Het bestand bestond niet in de vorige momentopname (het is nieuw)."
+
+#: bitgnome/dialogs.py
+msgid ""
+"El archivo está en la instantánea anterior, pero no se puede abrir, así que "
+"no se sabe qué ha cambiado."
+msgstr ""
+"Het bestand staat in de vorige momentopname, maar kan niet worden geopend, "
+"dus het is niet bekend wat er is gewijzigd."
+
+#: bitgnome/dialogs.py
+msgid "Anterior"
+msgstr "Vorige"
+
+#: bitgnome/dialogs.py
+msgid "Actual"
+msgstr "Huidige"
+
+#: bitgnome/dialogs.py
+msgid "No se puede comparar línea a línea: el contenido es binario."
+msgstr "Kan niet regel voor regel vergelijken: de inhoud is binair."
+
+#: bitgnome/dialogs.py
+#, python-brace-format
+msgid "anterior ({sid})"
+msgstr "vorige ({sid})"
+
+#: bitgnome/dialogs.py
+#, python-brace-format
+msgid "actual ({sid})"
+msgstr "huidige ({sid})"
+
+#: bitgnome/dialogs.py
+msgid "Sin diferencias con la instantánea anterior."
+msgstr "Geen verschillen met de vorige momentopname."
+
+#: bitgnome/dialogs.py
+msgid "Retención"
+msgstr "Bewaartermijn"
+
+#: bitgnome/dialogs.py
+msgid ""
+"El borrado por antigüedad está desactivado, pero el motor sigue borrando "
+"instantáneas por su cuenta."
+msgstr ""
+"Verwijderen op leeftijd is uitgeschakeld, maar de engine blijft uit zichzelf "
+"momentopnamen verwijderen."
+
+#: bitgnome/dialogs.py
+#, python-brace-format
+msgid ""
+"Ninguna instantánea queda fuera de la retención por antigüedad ({label})."
+msgstr ""
+"Geen enkele momentopname valt buiten de bewaartermijn op leeftijd ({label})."
+
+#: bitgnome/dialogs.py
+#, python-brace-format
+msgid ""
+"La retención está configurada en {label}, una unidad que el motor no "
+"soporta: solo aplica días, semanas y años. Por antigüedad no se borrará nada."
+msgstr ""
+"De bewaartermijn is ingesteld op {label}, een eenheid die de engine niet "
+"ondersteunt: deze past alleen dagen, weken en jaren toe. Er wordt niets "
+"verwijderd op basis van leeftijd."
+
+#: bitgnome/dialogs.py
+msgid ""
+"Cambia la conservación a 2 semanas, 1 año o 2 años para que el borrado "
+"automático funcione."
+msgstr ""
+"Wijzig de bewaartermijn naar 2 weken, 1 jaar of 2 jaar om het automatisch "
+"verwijderen te laten werken."
+
+#: bitgnome/dialogs.py
+#, python-brace-format
+msgid ""
+"La retención está configurada en {label}, pero este núcleo de Back In Time "
+"no la aplica: removeOldSnapshotsDate() devuelve 1/1/1, así que por "
+"antigüedad no se borrará nada."
+msgstr ""
+"De bewaartermijn is ingesteld op {label}, maar deze Back In Time-engine past "
+"die niet toe: removeOldSnapshotsDate() geeft 1/1/1 terug, dus er wordt niets "
+"verwijderd op basis van leeftijd."
+
+#: bitgnome/dialogs.py
+msgid ""
+"No es un problema de esta aplicación: el motor instalado no aplica la regla "
+"de antigüedad."
+msgstr ""
+"Dit is geen probleem van deze toepassing: de geïnstalleerde engine past de "
+"leeftijdsregel niet toe."
+
+#: bitgnome/dialogs.py
+#, python-brace-format
+msgid ""
+"La retención está en {label}, pero ahora mismo no se puede leer el destino, "
+"así que no se puede saber qué instantáneas se borrarían ni qué archivos se "
+"perderían."
+msgstr ""
+"De bewaartermijn staat op {label}, maar de bestemming kan op dit moment niet "
+"worden gelezen, dus het is niet te zeggen welke momentopnamen zouden worden "
+"verwijderd en welke bestanden verloren zouden gaan."
+
+#: bitgnome/dialogs.py
+msgid ""
+"Conecta el destino y vuelve a revisar la retención. Las instantáneas con "
+"nombre no se borran nunca."
+msgstr ""
+"Sluit de bestemming aan en controleer de bewaartermijn opnieuw. "
+"Momentopnamen met een naam worden nooit verwijderd."
+
+#: bitgnome/dialogs.py
+msgid ""
+"{count} instantánea anterior al {cutoff:%d/%m/%Y} (retención: {label}) se "
+"eliminará en la próxima copia."
+msgid_plural ""
+"{count} instantáneas anteriores al {cutoff:%d/%m/%Y} (retención: {label}) se "
+"eliminarán en la próxima copia."
+msgstr[0] ""
+"{count} momentopname van vóór {cutoff:%d/%m/%Y} (bewaartermijn: {label}) "
+"wordt bij de volgende back-up verwijderd."
+msgstr[1] ""
+"{count} momentopnamen van vóór {cutoff:%d/%m/%Y} (bewaartermijn: {label}) "
+"worden bij de volgende back-up verwijderd."
+
+#: bitgnome/dialogs.py
+#, python-brace-format
+msgid "<b>Solo existe ahí: {n} archivo</b>"
+msgid_plural "<b>Solo existen ahí: {n} archivos</b>"
+msgstr[0] "<b>Bestaat alleen daar: {n} bestand</b>"
+msgstr[1] "<b>Bestaan alleen daar: {n} bestanden</b>"
+
+#: bitgnome/dialogs.py
+msgid ""
+"No se pudo leer todo el contenido (permisos o destino sin montar). No se "
+"puede asegurar qué se perdería."
+msgstr ""
+"Kon niet alle inhoud lezen (toegangsrechten of bestemming niet "
+"aangekoppeld). Er is niet met zekerheid te zeggen wat er verloren zou gaan."
+
+#: bitgnome/dialogs.py
+msgid ""
+"Hay más archivos de los que se pueden analizar de una vez. No se puede "
+"asegurar qué se perdería; lista incompleta."
+msgstr ""
+"Er zijn meer bestanden dan er in één keer kunnen worden geanalyseerd. Er is "
+"niet met zekerheid te zeggen wat er verloren zou gaan; lijst onvolledig."
+
+#: bitgnome/dialogs.py
+msgid ""
+"Si se borran esas instantáneas, estos archivos se pierden. No hay versión "
+"más reciente de ellos."
+msgstr ""
+"Als die momentopnamen worden verwijderd, gaan deze bestanden verloren. Er is "
+"geen recentere versie van."
+
+#: bitgnome/dialogs.py
+msgid ""
+"Todos los archivos de esas instantáneas existen en alguna instantánea que se "
+"conserva."
+msgstr ""
+"Alle bestanden in die momentopnamen bestaan in minstens één momentopname die "
+"bewaard blijft."
+
+#: bitgnome/dialogs.py
+#, python-brace-format
+msgid "Con versión en una instantánea que se conserva: <b>{n}</b>"
+msgstr "Met een versie in een momentopname die bewaard blijft: <b>{n}</b>"
+
+#: bitgnome/dialogs.py
+msgid "<b>El motor borra además por estas reglas</b>"
+msgstr "<b>De engine verwijdert daarnaast volgens deze regels</b>"
+
+#: bitgnome/dialogs.py
+#, python-brace-format
+msgid ""
+"Con las instantáneas de hoy, el borrado inteligente eliminaría {count} más."
+msgid_plural ""
+"Con las instantáneas de hoy, el borrado inteligente eliminaría {count} más."
+msgstr[0] ""
+"Met de momentopnamen van vandaag zou slim verwijderen er nog {count} wissen."
+msgstr[1] ""
+"Met de momentopnamen van vandaag zou slim verwijderen er nog {count} wissen."
+
+#: bitgnome/dialogs.py
+msgid ""
+"Los archivos que solo estén en las que elimine el borrado inteligente no se "
+"analizan. El motor también puede borrar más instantáneas para liberar "
+"espacio o inodos."
+msgstr ""
+"Bestanden die alleen voorkomen in de momentopnamen die slim verwijderen "
+"wist, worden niet geanalyseerd. De engine kan ook meer momentopnamen "
+"verwijderen om ruimte of inodes vrij te maken."
+
+#: bitgnome/dialogs.py
+msgid ""
+"Este informe solo analiza la regla de antigüedad: en la misma pasada el "
+"motor puede borrar más instantáneas por el borrado inteligente o para "
+"liberar espacio o inodos."
+msgstr ""
+"Dit rapport analyseert alleen de leeftijdsregel: in dezelfde ronde kan de "
+"engine meer momentopnamen verwijderen door slim verwijderen of om ruimte of "
+"inodes vrij te maken."
+
+#: bitgnome/dialogs.py
+msgid ""
+"Este informe solo analiza la regla de antigüedad: en la misma pasada el "
+"motor puede borrar más instantáneas para liberar espacio o inodos."
+msgstr ""
+"Dit rapport analyseert alleen de leeftijdsregel: in dezelfde ronde kan de "
+"engine meer momentopnamen verwijderen om ruimte of inodes vrij te maken."
+
+#: bitgnome/dialogs.py
+msgid "Abrir ajustes"
+msgstr "Instellingen openen"
+
+#: bitgnome/dialogs.py bitgnome/prefs.py
+msgid "Entendido"
+msgstr "Begrepen"
+
+#: bitgnome/dialogs.py
+#, python-brace-format
+msgid ""
+"\n"
+"… y {n} archivo más"
+msgid_plural ""
+"\n"
+"… y {n} archivos más"
+msgstr[0] ""
+"\n"
+"… en nog {n} bestand"
+msgstr[1] ""
+"\n"
+"… en nog {n} bestanden"
+
+#: bitgnome/dialogs.py
+msgid "Desbloquear el perfil cifrado"
+msgstr "Versleuteld profiel ontgrendelen"
+
+#: bitgnome/dialogs.py
+msgid "Este perfil guarda las copias cifradas"
+msgstr "Dit profiel bewaart de back-ups versleuteld"
+
+#: bitgnome/dialogs.py
+msgid "Escribe la contraseña del perfil para leer las instantáneas."
+msgstr "Voer het wachtwoord van het profiel in om de momentopnamen te lezen."
+
+#: bitgnome/dialogs.py bitgnome/encryption.py bitgnome/wizard.py
+msgid "Contraseña"
+msgstr "Wachtwoord"
+
+#: bitgnome/dialogs.py
+msgid "Desbloquear"
+msgstr "Ontgrendelen"
+
+#: bitgnome/encryption.py
+msgid ""
+"La carpeta de destino no admite escritura con tu usuario. Elige otra carpeta "
+"o revisa los permisos."
+msgstr ""
+"Met uw gebruiker kan niet naar de bestemmingsmap worden geschreven. Kies een "
+"andere map of controleer de toegangsrechten."
+
+#: bitgnome/encryption.py
+msgid ""
+"El disco de destino se ha desconectado o ha pasado a solo lectura durante la "
+"operación. Comprueba el cable y el puerto, vuelve a conectarlo y revisa el "
+"estado del disco (por ejemplo con `sudo smartctl -a` y un `fsck` de la "
+"partición) antes de reintentar."
+msgstr ""
+"De bestemmingsschijf is tijdens de bewerking losgekoppeld of alleen-lezen "
+"geworden. Controleer de kabel en de poort, sluit de schijf opnieuw aan en "
+"controleer de toestand ervan (bijvoorbeeld met `sudo smartctl -a` en een "
+"`fsck` van de partitie) voordat u het opnieuw probeert."
+
+#: bitgnome/encryption.py
+msgid "Error desconocido del motor"
+msgstr "Onbekende fout van de engine"
+
+#: bitgnome/encryption.py
+msgid "Cifrar copia"
+msgstr "Back-up versleutelen"
+
+#: bitgnome/encryption.py
+msgid "Protege tus copias con una contraseña"
+msgstr "Bescherm uw back-ups met een wachtwoord"
+
+#: bitgnome/encryption.py
+msgid "Guardar en un servidor por SSH"
+msgstr "Via SSH op een server opslaan"
+
+#: bitgnome/encryption.py
+msgid "Guardar en un servidor"
+msgstr "Op een server opslaan"
+
+#: bitgnome/encryption.py
+msgid ""
+"Las copias viajan cifradas y se guardan cifradas en el servidor; se "
+"descifran solo en este equipo."
+msgstr ""
+"De back-ups worden versleuteld verzonden en versleuteld op de server "
+"opgeslagen; ze worden alleen op deze computer ontsleuteld."
+
+#: bitgnome/encryption.py
+msgid "Elegir destino…"
+msgstr "Bestemming kiezen…"
+
+#: bitgnome/encryption.py
+msgid "Destino cifrado actual"
+msgstr "Huidige versleutelde bestemming"
+
+#: bitgnome/encryption.py
+msgid "Usa una carpeta nueva o vacía"
+msgstr "Gebruik een nieuwe of lege map"
+
+#: bitgnome/encryption.py bitgnome/prefs.py bitgnome/settings_sheet.py
+msgid "Servidor"
+msgstr "Server"
+
+#: bitgnome/encryption.py
+msgid "ejemplo.com o 192.168.1.10"
+msgstr "voorbeeld.nl of 192.168.1.10"
+
+#: bitgnome/encryption.py bitgnome/prefs.py bitgnome/settings_sheet.py
+msgid "Usuario"
+msgstr "Gebruiker"
+
+#: bitgnome/encryption.py
+msgid "usuario del servidor"
+msgstr "gebruiker van de server"
+
+#: bitgnome/encryption.py
+msgid "Carpeta remota"
+msgstr "Externe map"
+
+#: bitgnome/encryption.py
+msgid "Clave privada (opcional)"
+msgstr "Privésleutel (optioneel)"
+
+#: bitgnome/encryption.py
+msgid "~/.ssh/id_ed25519"
+msgstr "~/.ssh/id_ed25519"
+
+#: bitgnome/encryption.py bitgnome/prefs.py bitgnome/settings_sheet.py
+msgid "Puerto"
+msgstr "Poort"
+
+#: bitgnome/encryption.py
+msgid "Contraseña (vacía para conservar la actual)"
+msgstr "Wachtwoord (leeg om het huidige te behouden)"
+
+#: bitgnome/encryption.py bitgnome/wizard.py
+msgid "Contraseña del cifrado"
+msgstr "Versleutelingswachtwoord"
+
+#: bitgnome/encryption.py bitgnome/wizard.py
+msgid "Confirmar contraseña"
+msgstr "Wachtwoord bevestigen"
+
+#: bitgnome/encryption.py bitgnome/wizard.py
+msgid "Confirmar contraseña del cifrado"
+msgstr "Versleutelingswachtwoord bevestigen"
+
+#: bitgnome/encryption.py bitgnome/wizard.py
+msgid ""
+"Guarda la contraseña en un lugar seguro: sin ella no podrás restaurar tus "
+"copias."
+msgstr ""
+"Bewaar het wachtwoord op een veilige plek: zonder het wachtwoord kunt u uw "
+"back-ups niet herstellen."
+
+#: bitgnome/encryption.py bitgnome/wizard.py
+msgid "Recordar la contraseña en este equipo"
+msgstr "Wachtwoord op deze computer onthouden"
+
+#: bitgnome/encryption.py bitgnome/wizard.py
+msgid ""
+"Se guarda en el llavero y en el proceso de contraseñas de Back In Time. Si "
+"lo desactivas tendrás que escribirla en cada copia, y las copias programadas "
+"no podrán ejecutarse solas."
+msgstr ""
+"Het wordt bewaard in de sleutelbos en in het wachtwoordproces van Back In "
+"Time. Als u dit uitschakelt, moet u het bij elke back-up invoeren en kunnen "
+"geplande back-ups niet zelfstandig worden uitgevoerd."
+
+#: bitgnome/encryption.py
+msgid ""
+"No se pudo leer el puerto guardado de este perfil: comprueba el que se "
+"muestra antes de continuar"
+msgstr ""
+"Kon de opgeslagen poort van dit profiel niet lezen: controleer de getoonde "
+"poort voordat u verdergaat"
+
+#: bitgnome/encryption.py
+msgid "Activar cifrado"
+msgstr "Versleuteling inschakelen"
+
+#: bitgnome/encryption.py
+msgid "El cifrado ya se está preparando"
+msgstr "De versleuteling wordt al voorbereid"
+
+#: bitgnome/encryption.py
+msgid ""
+"Cerrar ahora no lo deshace: el almacén cifrado se está creando y el perfil "
+"se va a quedar cifrado igualmente. Si cierras, lo hará sin que veas el "
+"resultado."
+msgstr ""
+"Nu sluiten maakt het niet ongedaan: de versleutelde opslag wordt aangemaakt "
+"en het profiel wordt hoe dan ook versleuteld. Als u sluit, gebeurt dit "
+"zonder dat u het resultaat ziet."
+
+#: bitgnome/encryption.py
+msgid "Seguir esperando"
+msgstr "Blijven wachten"
+
+#: bitgnome/encryption.py
+msgid "Cerrar igualmente"
+msgstr "Toch sluiten"
+
+#: bitgnome/encryption.py
+msgid "Elegir destino cifrado"
+msgstr "Versleutelde bestemming kiezen"
+
+#: bitgnome/encryption.py bitgnome/wizard.py
+msgid "Las contraseñas no coinciden"
+msgstr "De wachtwoorden komen niet overeen"
+
+#: bitgnome/encryption.py
+msgid "Comprobando el servidor…"
+msgstr "Server controleren…"
+
+#: bitgnome/encryption.py
+msgid "No se pudo comprobar el servidor"
+msgstr "Kon de server niet controleren"
+
+#: bitgnome/encryption.py bitgnome/prefs.py
+msgid "Servidor desconocido"
+msgstr "Onbekende server"
+
+#: bitgnome/encryption.py
+msgid "La carpeta ya tiene un almacén cifrado"
+msgstr "De map bevat al een versleutelde opslag"
+
+#: bitgnome/encryption.py
+#, python-brace-format
+msgid ""
+"«{path}» ya contiene un almacén Gocryptfs. Se usará el que ya está, así que "
+"la contraseña tiene que ser la de ese almacén, no una nueva."
+msgstr ""
+"‘{path}’ bevat al een Gocryptfs-opslag. De bestaande wordt gebruikt, dus het "
+"wachtwoord moet dat van die opslag zijn, geen nieuw."
+
+#: bitgnome/encryption.py
+msgid "Usar ese almacén"
+msgstr "Die opslag gebruiken"
+
+#: bitgnome/encryption.py bitgnome/wizard.py
+msgid "Preparando el cifrado…"
+msgstr "Versleuteling voorbereiden…"
+
+#: bitgnome/encryption.py
+msgid "No se pudo preparar el cifrado"
+msgstr "Kon de versleuteling niet voorbereiden"
+
+#: bitgnome/prefs.py bitgnome/window.py
+msgid "Gestionar perfiles"
+msgstr "Profielen beheren"
+
+#: bitgnome/prefs.py bitgnome/settings_sheet.py bitgnome/window.py
+msgid "Núcleo de Back In Time no disponible"
+msgstr "Back In Time-engine niet beschikbaar"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "No se pudo leer la configuración: {error}"
+msgstr "Kon de configuratie niet lezen: {error}"
+
+#: bitgnome/prefs.py
+msgid "Comprobando…"
+msgstr "Controleren…"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "La comprobación falló: {error}"
+msgstr "De controle is mislukt: {error}"
+
+#: bitgnome/prefs.py bitgnome/wizard.py
+msgid "Todo listo"
+msgstr "Alles gereed"
+
+#: bitgnome/prefs.py
+msgid "Hay un problema"
+msgstr "Er is een probleem"
+
+#: bitgnome/prefs.py
+msgid ""
+"El motor no pudo escribir la configuración. El cambio se ve en pantalla pero "
+"no se ha guardado."
+msgstr ""
+"De engine kon de configuratie niet wegschrijven. De wijziging is op het "
+"scherm te zien, maar is niet opgeslagen."
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "El cambio se ve en pantalla pero no se ha guardado: {error}"
+msgstr ""
+"De wijziging is op het scherm te zien, maar is niet opgeslagen: {error}"
+
+#: bitgnome/prefs.py bitgnome/settings_sheet.py bitgnome/wizard.py
+msgid "No se pudo guardar la configuración"
+msgstr "Kon de configuratie niet opslaan"
+
+#: bitgnome/prefs.py bitgnome/window.py bitgnome/wizard.py
+msgid "Cerrar"
+msgstr "Sluiten"
+
+#: bitgnome/prefs.py bitgnome/settings_sheet.py
+msgid ""
+"No se pudo leer esta opción: lo que se muestra aquí no es tu configuración"
+msgstr ""
+"Kon deze optie niet lezen: wat hier wordt getoond is niet uw configuratie"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "No se pudo cambiar esta opción: {error}"
+msgstr "Kon deze optie niet wijzigen: {error}"
+
+#: bitgnome/prefs.py bitgnome/settings_sheet.py
+msgid "Perfiles"
+msgstr "Profielen"
+
+#: bitgnome/prefs.py
+msgid "Cada perfil guarda su propio destino, sus carpetas y su horario."
+msgstr "Elk profiel bewaart zijn eigen bestemming, mappen en planning."
+
+#: bitgnome/prefs.py
+msgid "Añadir un perfil"
+msgstr "Profiel toevoegen"
+
+#: bitgnome/prefs.py
+msgid "Usar"
+msgstr "Gebruiken"
+
+#: bitgnome/prefs.py
+msgid "Renombrar"
+msgstr "Hernoemen"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "Renombrar {name}"
+msgstr "{name} hernoemen"
+
+#: bitgnome/prefs.py
+msgid "Borrar"
+msgstr "Verwijderen"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "Borrar {name}"
+msgstr "{name} verwijderen"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "No se pudo crear el perfil: {error}"
+msgstr "Kon het profiel niet aanmaken: {error}"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "Perfil «{name}» creado. Pulsa «Usar» para configurarlo."
+msgstr "Profiel ‘{name}’ aangemaakt. Klik op ‘Gebruiken’ om het in te stellen."
+
+#: bitgnome/prefs.py
+msgid ""
+"El perfil nuevo empieza sin destino ni carpetas: actívalo con «Usar» y "
+"configúralo."
+msgstr ""
+"Het nieuwe profiel begint zonder bestemming en zonder mappen: activeer het "
+"met ‘Gebruiken’ en stel het in."
+
+#: bitgnome/prefs.py
+msgid "Crear"
+msgstr "Aanmaken"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "No se pudo renombrar: {error}"
+msgstr "Kon niet hernoemen: {error}"
+
+#: bitgnome/prefs.py
+msgid "Renombrar el perfil"
+msgstr "Profiel hernoemen"
+
+#: bitgnome/prefs.py
+msgid "Solo cambia el nombre: el destino y las copias se quedan como están."
+msgstr ""
+"Alleen de naam verandert: de bestemming en de back-ups blijven zoals ze zijn."
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "No se pudo cambiar de perfil: {error}"
+msgstr "Kon niet van profiel wisselen: {error}"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "No se pudo borrar el perfil: {error}"
+msgstr "Kon het profiel niet verwijderen: {error}"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "Perfil «{name}» borrado. Sus copias siguen en el disco."
+msgstr "Profiel ‘{name}’ verwijderd. De back-ups ervan staan nog op de schijf."
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "¿Borrar el perfil «{name}»?"
+msgstr "Profiel ‘{name}’ verwijderen?"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid ""
+"Se borra la configuración del perfil: destino, carpetas y horario. Las "
+"instantáneas que ya tomó NO se borran, se quedan en «{path}»; bórralas tú si "
+"no las quieres.\n"
+"\n"
+"El núcleo reutiliza los números de perfil, así que un perfil nuevo con el "
+"mismo destino puede acabar viendo estas copias como suyas."
+msgstr ""
+"De configuratie van het profiel wordt verwijderd: bestemming, mappen en "
+"planning. De momentopnamen die al zijn gemaakt worden NIET verwijderd, ze "
+"blijven in ‘{path}’ staan; verwijder ze zelf als u ze niet wilt.\n"
+"\n"
+"De engine hergebruikt profielnummers, dus een nieuw profiel met dezelfde "
+"bestemming kan deze back-ups als zijn eigen back-ups gaan zien."
+
+#: bitgnome/prefs.py
+msgid "Borrar el perfil"
+msgstr "Profiel verwijderen"
+
+#: bitgnome/prefs.py
+msgid "Modo"
+msgstr "Modus"
+
+#: bitgnome/prefs.py
+msgid "Modo de instantáneas"
+msgstr "Momentopnamemodus"
+
+#: bitgnome/prefs.py
+msgid "Dónde se guardan las copias"
+msgstr "Waar de back-ups worden opgeslagen"
+
+#: bitgnome/prefs.py
+msgid "Guardar instantáneas en"
+msgstr "Momentopnamen opslaan in"
+
+#: bitgnome/prefs.py bitgnome/settings_sheet.py
+msgid "Cambiar…"
+msgstr "Wijzigen…"
+
+#: bitgnome/prefs.py
+msgid "Escribe una ruta o usa «Cambiar…»"
+msgstr "Voer een pad in of gebruik ‘Wijzigen…’"
+
+#: bitgnome/prefs.py bitgnome/settings_sheet.py
+msgid "Ruta remota"
+msgstr "Extern pad"
+
+#: bitgnome/prefs.py
+msgid "Clave privada"
+msgstr "Privésleutel"
+
+#: bitgnome/prefs.py
+msgid "Probar la conexión"
+msgstr "Verbinding testen"
+
+#: bitgnome/prefs.py
+msgid "Comprueba ssh, la ruta remota y que allí haya rsync"
+msgstr "Controleert ssh, het externe pad en of rsync daar aanwezig is"
+
+#: bitgnome/prefs.py
+msgid "Probar"
+msgstr "Testen"
+
+#: bitgnome/prefs.py
+msgid "Confiar en el servidor…"
+msgstr "Server vertrouwen…"
+
+#: bitgnome/prefs.py
+msgid "Programación"
+msgstr "Planning"
+
+#: bitgnome/prefs.py
+msgid "Entrada de cron gestionada por Back In Time"
+msgstr "cron-regel beheerd door Back In Time"
+
+#: bitgnome/prefs.py
+msgid "Programar instantáneas"
+msgstr "Momentopnamen plannen"
+
+#: bitgnome/prefs.py
+msgid "(no se pudo leer)"
+msgstr "(kon niet worden gelezen)"
+
+#: bitgnome/prefs.py
+msgid "Hora"
+msgstr "Uur"
+
+#: bitgnome/prefs.py
+msgid "Minuto"
+msgstr "Minuut"
+
+#: bitgnome/prefs.py
+msgid "Día de la semana"
+msgstr "Dag van de week"
+
+#: bitgnome/prefs.py bitgnome/ui.py
+msgid "lunes"
+msgstr "maandag"
+
+#: bitgnome/prefs.py bitgnome/ui.py
+msgid "martes"
+msgstr "dinsdag"
+
+#: bitgnome/prefs.py bitgnome/ui.py
+msgid "miércoles"
+msgstr "woensdag"
+
+#: bitgnome/prefs.py bitgnome/ui.py
+msgid "jueves"
+msgstr "donderdag"
+
+#: bitgnome/prefs.py bitgnome/ui.py
+msgid "viernes"
+msgstr "vrijdag"
+
+#: bitgnome/prefs.py bitgnome/ui.py
+msgid "sábado"
+msgstr "zaterdag"
+
+#: bitgnome/prefs.py bitgnome/ui.py
+msgid "domingo"
+msgstr "zondag"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid ""
+"Este perfil tiene guardado el día de la semana {weekday}, que cron no "
+"admite: no se programará ninguna copia, de ningún perfil, hasta que elijas "
+"un día de la lista."
+msgstr ""
+"In dit profiel is weekdag {weekday} opgeslagen, die cron niet accepteert: er "
+"wordt geen enkele back-up gepland, van geen enkel profiel, totdat u een dag "
+"uit de lijst kiest."
+
+#: bitgnome/prefs.py
+msgid "Día del mes"
+msgstr "Dag van de maand"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid ""
+"Este perfil tiene guardado el día {day} del mes, que cron no admite: no se "
+"programará ninguna copia, de ningún perfil, hasta que elijas un día del 1 al "
+"28."
+msgstr ""
+"In dit profiel is dag {day} van de maand opgeslagen, die cron niet "
+"accepteert: er wordt geen enkele back-up gepland, van geen enkel profiel, "
+"totdat u een dag van 1 tot en met 28 kiest."
+
+#: bitgnome/prefs.py
+msgid "Horas (ej. 8,12,18)"
+msgstr "Uren (bijv. 8,12,18)"
+
+#: bitgnome/prefs.py
+msgid ""
+"Estas horas no las admite cron: no se programará ninguna copia, de ningún "
+"perfil, hasta que las corrijas."
+msgstr ""
+"cron accepteert deze uren niet: er wordt geen enkele back-up gepland, van "
+"geen enkel profiel, totdat u ze corrigeert."
+
+#: bitgnome/prefs.py
+msgid "Repetir cada"
+msgstr "Herhalen elke"
+
+#: bitgnome/prefs.py
+msgid "Periodo de repetición"
+msgstr "Herhalingsinterval"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid ""
+"Este perfil usa {unit} como unidad de repetición y el motor no sabe "
+"programar copias con ella: no se hará ninguna copia hasta que elijas horas, "
+"días, semanas o meses."
+msgstr ""
+"Dit profiel gebruikt {unit} als herhalingseenheid en de engine kan daarmee "
+"geen back-ups plannen: er wordt geen enkele back-up gemaakt totdat u uren, "
+"dagen, weken of maanden kiest."
+
+#: bitgnome/prefs.py
+msgid "Unidad de repetición"
+msgstr "Herhalingseenheid"
+
+#: bitgnome/prefs.py
+msgid "Escribe horas de 0 a 23 separadas por comas, o */N"
+msgstr "Voer uren van 0 tot en met 23 in, gescheiden door komma's, of */N"
+
+#: bitgnome/prefs.py
+msgid "Cambiar el cifrado de sitio"
+msgstr "De versleuteling verplaatsen"
+
+#: bitgnome/prefs.py
+msgid "Cifrado EncFS"
+msgstr "EncFS-versleuteling"
+
+#: bitgnome/prefs.py
+msgid ""
+"Este modo necesita un flujo guiado que todavía no está disponible. Usa "
+"Gestionar perfiles con un perfil existente o crea uno nuevo antes de cambiar "
+"el modo."
+msgstr ""
+"Deze modus vereist een begeleide procedure die nog niet beschikbaar is. "
+"Gebruik ‘Profielen beheren’ met een bestaand profiel of maak een nieuw "
+"profiel aan voordat u de modus wijzigt."
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "El cifrado quedó listo, pero el destino sigue montado: {reason}"
+msgstr ""
+"De versleuteling is gereed, maar de bestemming is nog steeds aangekoppeld: "
+"{reason}"
+
+#: bitgnome/prefs.py
+msgid ""
+"El destino de un perfil cifrado no se cambia desde aquí: crea un perfil "
+"nuevo para conservar las copias anteriores."
+msgstr ""
+"De bestemming van een versleuteld profiel wordt niet vanaf hier gewijzigd: "
+"maak een nieuw profiel aan om de eerdere back-ups te behouden."
+
+#: bitgnome/prefs.py
+msgid "No se pudo cambiar el destino"
+msgstr "Kon de bestemming niet wijzigen"
+
+#: bitgnome/prefs.py
+msgid ""
+"Este perfil está cifrado. Crea un perfil nuevo para no ocultar las copias "
+"que ya tiene."
+msgstr ""
+"Dit profiel is versleuteld. Maak een nieuw profiel aan om de back-ups die "
+"het al heeft niet te verbergen."
+
+#: bitgnome/prefs.py bitgnome/settings_sheet.py bitgnome/wizard.py
+msgid "El destino está dentro de la copia"
+msgstr "De bestemming bevindt zich binnen de back-up"
+
+#: bitgnome/prefs.py bitgnome/settings_sheet.py bitgnome/wizard.py
+msgid "Usarla igualmente"
+msgstr "Toch gebruiken"
+
+#: bitgnome/prefs.py bitgnome/settings_sheet.py
+msgid "Elegir carpeta de destino"
+msgstr "Bestemmingsmap kiezen"
+
+#: bitgnome/prefs.py
+msgid "Incluir"
+msgstr "Opnemen"
+
+#: bitgnome/prefs.py
+msgid "Carpetas y archivos a respaldar"
+msgstr "Mappen en bestanden voor de back-up"
+
+#: bitgnome/prefs.py
+msgid "rsync enlaza los archivos sin cambios: no ocupan espacio extra."
+msgstr "rsync koppelt ongewijzigde bestanden: ze nemen geen extra ruimte in."
+
+#: bitgnome/prefs.py
+msgid "Añadir…"
+msgstr "Toevoegen…"
+
+#: bitgnome/prefs.py
+msgid "Carpeta…"
+msgstr "Map…"
+
+#: bitgnome/prefs.py
+msgid "Archivo…"
+msgstr "Bestand…"
+
+#: bitgnome/prefs.py bitgnome/window.py
+msgid "No se pudo leer la lista de carpetas"
+msgstr "Kon de lijst met mappen niet lezen"
+
+#: bitgnome/prefs.py
+msgid ""
+"Lo que se muestra aquí no es tu configuración: este perfil puede estar "
+"copiando carpetas que no aparecen. Revisa el archivo de configuración antes "
+"de cambiar nada."
+msgstr ""
+"Wat hier wordt getoond is niet uw configuratie: dit profiel kopieert "
+"mogelijk mappen die hier niet staan. Controleer het configuratiebestand "
+"voordat u iets wijzigt."
+
+#: bitgnome/prefs.py bitgnome/window.py
+msgid "carpeta"
+msgstr "map"
+
+#: bitgnome/prefs.py
+msgid "archivo"
+msgstr "bestand"
+
+#: bitgnome/prefs.py
+msgid "Ya no está en el disco: la copia no incluye esta ruta"
+msgstr "Niet meer op de schijf: de back-up bevat dit pad niet"
+
+#: bitgnome/prefs.py
+msgid "Es un enlace: la copia no guarda nada de esta carpeta"
+msgstr "Dit is een koppeling: de back-up bewaart niets uit deze map"
+
+#: bitgnome/prefs.py
+msgid "Es un enlace: la copia guarda el enlace, no el archivo al que apunta"
+msgstr ""
+"Dit is een koppeling: de back-up bewaart de koppeling, niet het bestand "
+"waarnaar deze verwijst"
+
+#: bitgnome/prefs.py
+msgid "Quitar de la copia"
+msgstr "Uit de back-up halen"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "Quitar «{path}» de la copia"
+msgstr "‘{path}’ uit de back-up halen"
+
+#: bitgnome/prefs.py bitgnome/settings_sheet.py
+msgid ""
+"No se pudo leer la lista de carpetas: añadir ahora borraría las que no se "
+"han podido leer"
+msgstr ""
+"Kon de lijst met mappen niet lezen: nu toevoegen zou de mappen wissen die "
+"niet konden worden gelezen"
+
+#: bitgnome/prefs.py bitgnome/settings_sheet.py bitgnome/wizard.py
+msgid "Añadir a la copia"
+msgstr "Aan back-up toevoegen"
+
+#: bitgnome/prefs.py
+msgid "Excluir"
+msgstr "Uitsluiten"
+
+#: bitgnome/prefs.py
+msgid "Patrones de exclusión"
+msgstr "Uitsluitingspatronen"
+
+#: bitgnome/prefs.py
+msgid "Comodines de rsync: * dentro de un nivel, ** a cualquier profundidad."
+msgstr "rsync-jokertekens: * binnen één niveau, ** op elke diepte."
+
+#: bitgnome/prefs.py
+msgid "Nuevo patrón o ruta…"
+msgstr "Nieuw patroon of pad…"
+
+#: bitgnome/prefs.py
+msgid "Por tamaño"
+msgstr "Op grootte"
+
+#: bitgnome/prefs.py
+msgid "Excluir archivos mayores de"
+msgstr "Bestanden uitsluiten die groter zijn dan"
+
+#: bitgnome/prefs.py
+msgid ""
+"Este motor no sabe aplicar un límite de tamaño: si lo activas, la copia falla"
+msgstr ""
+"Deze engine kan geen groottelimiet toepassen: als u deze inschakelt, mislukt "
+"de back-up"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid ""
+"Este perfil tiene guardado el valor {stored}, que este control no puede "
+"mostrar: se mantendrá {stored} mientras no cambies este número."
+msgstr ""
+"In dit profiel is de waarde {stored} opgeslagen, die dit besturingselement "
+"niet kan tonen: {stored} blijft behouden zolang u dit getal niet wijzigt."
+
+#: bitgnome/prefs.py
+msgid "Con este valor solo se copiarán los archivos vacíos."
+msgstr "Met deze waarde worden alleen lege bestanden gekopieerd."
+
+#: bitgnome/prefs.py
+msgid "Quitar esta exclusión"
+msgstr "Deze uitsluiting weghalen"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "Quitar la exclusión «{pattern}»"
+msgstr "De uitsluiting ‘{pattern}’ weghalen"
+
+#: bitgnome/prefs.py
+msgid "Autoeliminar"
+msgstr "Automatisch verwijderen"
+
+#: bitgnome/prefs.py
+msgid "Antigüedad"
+msgstr "Leeftijd"
+
+#: bitgnome/prefs.py
+msgid "Eliminar instantáneas más antiguas de"
+msgstr "Momentopnamen verwijderen die ouder zijn dan"
+
+#: bitgnome/prefs.py
+msgid ""
+"No se pudo leer la política guardada de este perfil: lo que se muestra aquí "
+"no es tu configuración. Elige una para escribirla."
+msgstr ""
+"Kon het opgeslagen beleid van dit profiel niet lezen: wat hier wordt getoond "
+"is niet uw configuratie. Kies er een om het weg te schrijven."
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid ""
+"Este perfil usa {unit} y el motor no borra con esa unidad: no se eliminará "
+"nada hasta que elijas días, semanas o años."
+msgstr ""
+"Dit profiel gebruikt {unit} en de engine verwijdert niet met die eenheid: er "
+"wordt niets verwijderd totdat u dagen, weken of jaren kiest."
+
+#: bitgnome/prefs.py
+msgid "Con este valor se eliminarán todas las copias salvo la más reciente."
+msgstr ""
+"Met deze waarde worden alle back-ups verwijderd, behalve de meest recente."
+
+#: bitgnome/prefs.py
+msgid "Eliminación inteligente"
+msgstr "Slim verwijderen"
+
+#: bitgnome/prefs.py
+msgid "Tras cada instantánea se aplica este patrón de conservación."
+msgstr "Na elke momentopname wordt dit bewaarpatroon toegepast."
+
+#: bitgnome/prefs.py
+msgid "Conservar solo lo que indica el patrón"
+msgstr "Alleen bewaren wat het patroon aangeeft"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid ""
+"Este perfil tiene guardado {stored} y este control solo llega a {shown}: se "
+"conservará {stored} mientras no cambies este número."
+msgstr ""
+"In dit profiel is {stored} opgeslagen en dit besturingselement gaat maar tot "
+"{shown}: {stored} blijft behouden zolang u dit getal niet wijzigt."
+
+#: bitgnome/prefs.py
+msgid "Conservar todas durante (días)"
+msgstr "Alles bewaren gedurende (dagen)"
+
+#: bitgnome/prefs.py
+msgid "Conservar una al día durante (días)"
+msgstr "Eén per dag bewaren gedurende (dagen)"
+
+#: bitgnome/prefs.py
+msgid "Conservar una a la semana durante (semanas)"
+msgstr "Eén per week bewaren gedurende (weken)"
+
+#: bitgnome/prefs.py
+msgid "Conservar una al mes durante (meses)"
+msgstr "Eén per maand bewaren gedurende (maanden)"
+
+#: bitgnome/prefs.py
+msgid "Notificaciones"
+msgstr "Meldingen"
+
+#: bitgnome/prefs.py
+msgid "Notificar errores y avisos"
+msgstr "Fouten en waarschuwingen melden"
+
+#: bitgnome/prefs.py
+msgid "Rendimiento"
+msgstr "Prestaties"
+
+#: bitgnome/prefs.py
+msgid " Este motor aplica las dos juntas: al cambiar una cambia la otra."
+msgstr ""
+" Deze engine past beide samen toe: als u de ene wijzigt, verandert de andere "
+"mee."
+
+#: bitgnome/prefs.py
+msgid "Ejecutar cron con nice -n19"
+msgstr "cron uitvoeren met nice -n19"
+
+#: bitgnome/prefs.py
+msgid "Menor prioridad de CPU"
+msgstr "Lagere CPU-prioriteit"
+
+#: bitgnome/prefs.py
+msgid "Ejecutar cron con ionice -c2 -n7"
+msgstr "cron uitvoeren met ionice -c2 -n7"
+
+#: bitgnome/prefs.py
+msgid "Menor prioridad de E/S"
+msgstr "Lagere I/O-prioriteit"
+
+#: bitgnome/prefs.py
+msgid "Restauración y archivos"
+msgstr "Herstel en bestanden"
+
+#: bitgnome/prefs.py
+msgid "Copia de seguridad antes de restaurar"
+msgstr "Back-up maken vóór herstel"
+
+#: bitgnome/prefs.py
+msgid "Continuar aunque haya errores"
+msgstr "Doorgaan ondanks fouten"
+
+#: bitgnome/prefs.py
+msgid "Conserva instantáneas incompletas"
+msgstr "Bewaart onvolledige momentopnamen"
+
+#: bitgnome/prefs.py
+msgid "Usar sumas de comprobación"
+msgstr "Controlesommen gebruiken"
+
+#: bitgnome/prefs.py
+msgid "Más lento, pero más fiable que fecha+tamaño"
+msgstr "Langzamer, maar betrouwbaarder dan datum+grootte"
+
+#: bitgnome/prefs.py
+msgid "Copiar enlaces simbólicos como archivos"
+msgstr "Symbolische koppelingen als bestanden kopiëren"
+
+#: bitgnome/prefs.py bitgnome/settings_sheet.py
+msgid "Preservar ACL"
+msgstr "ACL behouden"
+
+#: bitgnome/prefs.py
+msgid "Preservar atributos extendidos (xattr)"
+msgstr "Uitgebreide attributen behouden (xattr)"
+
+#: bitgnome/prefs.py bitgnome/settings_sheet.py
+msgid "Avanzado"
+msgstr "Geavanceerd"
+
+#: bitgnome/prefs.py
+msgid "Modo rsync completo"
+msgstr "Volledige rsync-modus"
+
+#: bitgnome/prefs.py
+msgid "Una sola pasada; más fiel pero más lento"
+msgstr "Eén enkele ronde; getrouwer maar langzamer"
+
+#: bitgnome/prefs.py
+msgid "Sumas de comprobación en rsync completo"
+msgstr "Controlesommen bij volledige rsync"
+
+#: bitgnome/prefs.py
+msgid "Comprobar comandos en el remoto"
+msgstr "Opdrachten op de externe computer controleren"
+
+#: bitgnome/prefs.py
+msgid "Comprobar que el remoto está en línea (ping)"
+msgstr "Controleren of de externe computer online is (ping)"
+
+#: bitgnome/prefs.py
+msgid "Guardar contraseña en el llavero"
+msgstr "Wachtwoord in de sleutelbos opslaan"
+
+#: bitgnome/prefs.py
+msgid "Usar caché de contraseña"
+msgstr "Wachtwoordcache gebruiken"
+
+#: bitgnome/prefs.py
+msgid "Registro y cron"
+msgstr "Logboek en cron"
+
+#: bitgnome/prefs.py
+msgid "Redirigir stdout a /dev/null en cron"
+msgstr "stdout in cron omleiden naar /dev/null"
+
+#: bitgnome/prefs.py
+msgid "Redirigir stderr a /dev/null en cron"
+msgstr "stderr in cron omleiden naar /dev/null"
+
+#: bitgnome/prefs.py
+msgid "No copiar con batería"
+msgstr "Geen back-up maken op accustroom"
+
+#: bitgnome/retention.py
+#, python-brace-format
+msgid "{n} semana"
+msgid_plural "{n} semanas"
+msgstr[0] "{n} week"
+msgstr[1] "{n} weken"
+
+#: bitgnome/retention.py
+#, python-brace-format
+msgid "{n} año"
+msgid_plural "{n} años"
+msgstr[0] "{n} jaar"
+msgstr[1] "{n} jaar"
+
+#: bitgnome/retention.py
+#, python-brace-format
+msgid "{n} mes"
+msgid_plural "{n} meses"
+msgstr[0] "{n} maand"
+msgstr[1] "{n} maanden"
+
+#: bitgnome/retention.py
+#, python-brace-format
+msgid "{n} hora"
+msgid_plural "{n} horas"
+msgstr[0] "{n} uur"
+msgstr[1] "{n} uur"
+
+#: bitgnome/retention.py
+#, python-brace-format
+msgid "{n} día"
+msgid_plural "{n} días"
+msgstr[0] "{n} dag"
+msgstr[1] "{n} dagen"
+
+#: bitgnome/retention.py
+msgid ""
+"No se pudo leer si este perfil borra instantáneas al quedarse sin espacio"
+msgstr ""
+"Kon niet lezen of dit profiel momentopnamen verwijdert wanneer de ruimte "
+"opraakt"
+
+#: bitgnome/retention.py
+msgid ""
+"Borra las instantáneas más antiguas cuando el destino se queda sin espacio, "
+"pero no se pudo leer a partir de cuánto"
+msgstr ""
+"Verwijdert de oudste momentopnamen wanneer de ruimte op de bestemming "
+"opraakt, maar kon niet lezen vanaf welke grens"
+
+#: bitgnome/retention.py
+#, python-brace-format
+msgid ""
+"Borra las instantáneas más antiguas cuando el destino baja de {value} {unit} "
+"libres"
+msgstr ""
+"Verwijdert de oudste momentopnamen wanneer er op de bestemming minder dan "
+"{value} {unit} vrij is"
+
+#: bitgnome/retention.py
+msgid ""
+"No se pudo leer si este perfil borra instantáneas al quedarse sin inodos"
+msgstr ""
+"Kon niet lezen of dit profiel momentopnamen verwijdert wanneer de inodes "
+"opraken"
+
+#: bitgnome/retention.py
+msgid ""
+"Borra las instantáneas más antiguas cuando quedan pocos inodos libres, pero "
+"no se pudo leer a partir de cuántos"
+msgstr ""
+"Verwijdert de oudste momentopnamen wanneer er weinig vrije inodes over zijn, "
+"maar kon niet lezen vanaf welke grens"
+
+#: bitgnome/retention.py
+#, python-brace-format
+msgid ""
+"Borra las instantáneas más antiguas cuando quedan menos del {value} % de "
+"inodos libres"
+msgstr ""
+"Verwijdert de oudste momentopnamen wanneer minder dan {value} % van de "
+"inodes vrij is"
+
+#: bitgnome/retention.py
+msgid "No se pudo leer la política de borrado inteligente de este perfil"
+msgstr "Kon het beleid voor slim verwijderen van dit profiel niet lezen"
+
+#: bitgnome/retention.py
+#, python-brace-format
+msgid ""
+"Borrado inteligente: conserva todas {keep_all} días, una al día {per_day} "
+"días, una por semana {per_week} semanas, una al mes {per_month} meses y una "
+"al año, siempre"
+msgstr ""
+"Slim verwijderen: bewaart ze allemaal gedurende {keep_all} dagen, één per "
+"dag gedurende {per_day} dagen, één per week gedurende {per_week} weken, één "
+"per maand gedurende {per_month} maanden en één per jaar, voor altijd"
+
+#: bitgnome/settings_sheet.py
+msgid "Manual"
+msgstr "Handmatig"
+
+#: bitgnome/settings_sheet.py
+msgid "Al arrancar"
+msgstr "Bij het opstarten"
+
+#: bitgnome/settings_sheet.py
+msgid "Cada 5 minutos"
+msgstr "Elke 5 minuten"
+
+#: bitgnome/settings_sheet.py
+msgid "Cada 10 minutos"
+msgstr "Elke 10 minuten"
+
+#: bitgnome/settings_sheet.py
+msgid "Cada 30 minutos"
+msgstr "Elke 30 minuten"
+
+#: bitgnome/settings_sheet.py bitgnome/wizard.py
+msgid "Cada hora"
+msgstr "Elk uur"
+
+#: bitgnome/settings_sheet.py
+msgid "Cada 2 horas"
+msgstr "Elke 2 uur"
+
+#: bitgnome/settings_sheet.py
+msgid "Cada 4 horas"
+msgstr "Elke 4 uur"
+
+#: bitgnome/settings_sheet.py
+msgid "Cada 6 horas"
+msgstr "Elke 6 uur"
+
+#: bitgnome/settings_sheet.py
+msgid "Cada 12 horas"
+msgstr "Elke 12 uur"
+
+#: bitgnome/settings_sheet.py
+msgid "Horas personalizadas"
+msgstr "Aangepaste uren"
+
+#: bitgnome/settings_sheet.py bitgnome/wizard.py
+msgid "Cada día"
+msgstr "Elke dag"
+
+#: bitgnome/settings_sheet.py
+msgid "Repetidamente (anacron)"
+msgstr "Herhaaldelijk (anacron)"
+
+#: bitgnome/settings_sheet.py
+msgid "Al conectar la unidad"
+msgstr "Bij het aansluiten van de schijf"
+
+#: bitgnome/settings_sheet.py bitgnome/wizard.py
+msgid "Cada semana"
+msgstr "Elke week"
+
+#: bitgnome/settings_sheet.py
+msgid "Cada mes"
+msgstr "Elke maand"
+
+#: bitgnome/settings_sheet.py
+msgid "Cada año"
+msgstr "Elk jaar"
+
+#: bitgnome/settings_sheet.py
+msgid "No se pudo comprobar el estado de cron"
+msgstr "Kon de status van cron niet controleren"
+
+#: bitgnome/settings_sheet.py
+msgid "Al conectar la unidad no está disponible"
+msgstr "‘Bij het aansluiten van de schijf’ is niet beschikbaar"
+
+#: bitgnome/settings_sheet.py
+msgid "No se pudo leer la programación"
+msgstr "Kon de planning niet lezen"
+
+#: bitgnome/settings_sheet.py
+msgid "No depende de cron"
+msgstr "Niet afhankelijk van cron"
+
+#: bitgnome/settings_sheet.py
+msgid "No hay cron instalado: no se ejecutará"
+msgstr "cron is niet geïnstalleerd: er wordt niets uitgevoerd"
+
+#: bitgnome/settings_sheet.py
+msgid "Cron instalado pero su servicio está parado"
+msgstr "cron is geïnstalleerd, maar de dienst is gestopt"
+
+#: bitgnome/settings_sheet.py
+msgid "Listo: cron está activo"
+msgstr "Gereed: cron is actief"
+
+#: bitgnome/settings_sheet.py
+msgid "Cerrar ajustes"
+msgstr "Instellingen sluiten"
+
+#: bitgnome/settings_sheet.py
+#, python-brace-format
+msgid "{reason}: no se ha cambiado nada"
+msgstr "{reason}: er is niets gewijzigd"
+
+#: bitgnome/settings_sheet.py
+msgid "Qué se copia"
+msgstr "Wat er wordt gekopieerd"
+
+#: bitgnome/settings_sheet.py
+msgid ""
+"No se pudo leer la lista de carpetas de este perfil: lo que se muestra aquí "
+"no es tu configuración"
+msgstr ""
+"Kon de lijst met mappen van dit profiel niet lezen: wat hier wordt getoond "
+"is niet uw configuratie"
+
+#: bitgnome/settings_sheet.py
+msgid "+ Añadir carpeta"
+msgstr "+ Map toevoegen"
+
+#: bitgnome/settings_sheet.py
+msgid "Esa carpeta ya está en la lista"
+msgstr "Die map staat al in de lijst"
+
+#: bitgnome/settings_sheet.py
+msgid "Cada cuánto"
+msgstr "Hoe vaak"
+
+#: bitgnome/settings_sheet.py
+msgid "Cuándo crear puntos de restauración"
+msgstr "Wanneer er herstelpunten worden gemaakt"
+
+#: bitgnome/settings_sheet.py
+#, python-brace-format
+msgid "Ahora: {mode}"
+msgstr "Nu: {mode}"
+
+#: bitgnome/settings_sheet.py bitgnome/wizard.py
+msgid "Frecuencia"
+msgstr "Frequentie"
+
+#: bitgnome/settings_sheet.py
+msgid "Estado"
+msgstr "Status"
+
+#: bitgnome/settings_sheet.py
+msgid "Comprobando el servicio de cron…"
+msgstr "cron-dienst controleren…"
+
+#: bitgnome/settings_sheet.py
+msgid "Notificaciones del escritorio"
+msgstr "Bureaubladmeldingen"
+
+#: bitgnome/settings_sheet.py
+msgid "Avisar si una copia falla"
+msgstr "Waarschuwen als een back-up mislukt"
+
+#: bitgnome/settings_sheet.py
+msgid "Dónde"
+msgstr "Waar"
+
+#: bitgnome/settings_sheet.py
+#, python-brace-format
+msgid "Perfil en modo {mode}: la ruta se edita en Gestionar perfiles"
+msgstr "Profiel in modus {mode}: het pad wordt bewerkt in ‘Profielen beheren’"
+
+#: bitgnome/settings_sheet.py
+#, python-brace-format
+msgid "Destino ({mode})"
+msgstr "Bestemming ({mode})"
+
+#: bitgnome/settings_sheet.py
+#, python-brace-format
+msgid "Cifrado activo ({backend})"
+msgstr "Versleuteling actief ({backend})"
+
+#: bitgnome/settings_sheet.py
+msgid "Configurar cifrado…"
+msgstr "Versleuteling instellen…"
+
+#: bitgnome/settings_sheet.py
+msgid "Protege el contenido de las copias"
+msgstr "Beschermt de inhoud van de back-ups"
+
+#: bitgnome/settings_sheet.py
+msgid "Cifrar copia…"
+msgstr "Back-up versleutelen…"
+
+#: bitgnome/settings_sheet.py
+msgid "Cifrado Gocryptfs en un servidor por SSH"
+msgstr "Gocryptfs-versleuteling op een server via SSH"
+
+#: bitgnome/settings_sheet.py
+msgid "Cifrado EncFS legado; usa Gestionar perfiles"
+msgstr "Verouderde EncFS-versleuteling; gebruik ‘Profielen beheren’"
+
+#: bitgnome/settings_sheet.py bitgnome/wizard.py
+msgid "Cifrado"
+msgstr "Versleuteling"
+
+#: bitgnome/settings_sheet.py
+#, python-brace-format
+msgid "No se pudo cambiar el destino: {error}"
+msgstr "Kon de bestemming niet wijzigen: {error}"
+
+#: bitgnome/settings_sheet.py bitgnome/wizard.py
+msgid "Conservación"
+msgstr "Bewaartermijn"
+
+#: bitgnome/settings_sheet.py
+msgid "2 semanas"
+msgstr "2 weken"
+
+#: bitgnome/settings_sheet.py
+msgid "1 año"
+msgstr "1 jaar"
+
+#: bitgnome/settings_sheet.py
+msgid "2 años"
+msgstr "2 jaar"
+
+#: bitgnome/settings_sheet.py
+msgid "Siempre"
+msgstr "Altijd"
+
+#: bitgnome/settings_sheet.py
+msgid "Las más antiguas se eliminan solas para hacer hueco"
+msgstr "De oudste worden automatisch verwijderd om ruimte te maken"
+
+#: bitgnome/settings_sheet.py
+msgid ""
+"No se pudo leer la política guardada de este perfil. Elige una para "
+"escribirla"
+msgstr ""
+"Kon het opgeslagen beleid van dit profiel niet lezen. Kies er een om het weg "
+"te schrijven"
+
+#: bitgnome/settings_sheet.py
+#, python-brace-format
+msgid "Ahora: {count} {unit}"
+msgstr "Nu: {count} {unit}"
+
+#: bitgnome/settings_sheet.py
+msgid "(el motor no borra con esta unidad)"
+msgstr "(de engine verwijdert niet met deze eenheid)"
+
+#: bitgnome/settings_sheet.py
+msgid "Conservar copias durante"
+msgstr "Back-ups bewaren gedurende"
+
+#: bitgnome/settings_sheet.py
+msgid "No se pudo cambiar la conservación"
+msgstr "Kon de bewaartermijn niet wijzigen"
+
+#: bitgnome/settings_sheet.py
+msgid "Excluir archivos o patrones"
+msgstr "Bestanden of patronen uitsluiten"
+
+#: bitgnome/settings_sheet.py
+msgid "*/node_modules"
+msgstr "*/node_modules"
+
+#: bitgnome/settings_sheet.py
+msgid "Añadir"
+msgstr "Toevoegen"
+
+#: bitgnome/settings_sheet.py
+msgid "Ese patrón ya está en la lista"
+msgstr "Dat patroon staat al in de lijst"
+
+#: bitgnome/settings_sheet.py
+msgid "Sin exclusiones"
+msgstr "Geen uitsluitingen"
+
+#: bitgnome/settings_sheet.py
+msgid "Equipo remoto (SSH)"
+msgstr "Externe computer (SSH)"
+
+#: bitgnome/settings_sheet.py
+msgid "Puerto SSH no válido"
+msgstr "Ongeldige SSH-poort"
+
+#: bitgnome/settings_sheet.py
+msgid "Conservación inteligente"
+msgstr "Slimme bewaartermijn"
+
+#: bitgnome/settings_sheet.py
+msgid "Una copia al día, otra a la semana…"
+msgstr "Eén back-up per dag, nog een per week…"
+
+#: bitgnome/settings_sheet.py
+msgid "Activa"
+msgstr "Actief"
+
+#: bitgnome/settings_sheet.py
+msgid "Conservar todas durante"
+msgstr "Alles bewaren gedurende"
+
+#: bitgnome/settings_sheet.py
+msgid "Una al día durante"
+msgstr "Eén per dag gedurende"
+
+#: bitgnome/settings_sheet.py
+msgid "Una a la semana durante"
+msgstr "Eén per week gedurende"
+
+#: bitgnome/settings_sheet.py
+msgid "Una al mes durante"
+msgstr "Eén per maand gedurende"
+
+#: bitgnome/settings_sheet.py
+msgid "rsync y registro"
+msgstr "rsync en logboek"
+
+#: bitgnome/settings_sheet.py
+msgid "Sumas de comprobación"
+msgstr "Controlesommen"
+
+#: bitgnome/settings_sheet.py
+msgid "Detecta cambios por contenido, no por fecha"
+msgstr "Detecteert wijzigingen op inhoud, niet op datum"
+
+#: bitgnome/settings_sheet.py
+msgid "Atributos de control de acceso"
+msgstr "Attributen voor toegangsbeheer"
+
+#: bitgnome/settings_sheet.py
+msgid "Preservar atributos extendidos"
+msgstr "Uitgebreide attributen behouden"
+
+#: bitgnome/settings_sheet.py
+msgid "xattrs del sistema de archivos"
+msgstr "xattrs van het bestandssysteem"
+
+#: bitgnome/settings_sheet.py
+msgid "Solo errores"
+msgstr "Alleen fouten"
+
+#: bitgnome/settings_sheet.py
+msgid "Cambios"
+msgstr "Wijzigingen"
+
+#: bitgnome/settings_sheet.py
+msgid "Detalle del takesnapshot.log"
+msgstr "Detailniveau van takesnapshot.log"
+
+#: bitgnome/settings_sheet.py
+msgid "Nivel de registro"
+msgstr "Logboekniveau"
+
+#: bitgnome/settings_sheet.py
+msgid "Gestionar perfiles…"
+msgstr "Profielen beheren…"
+
+#: bitgnome/settings_sheet.py
+msgid "No se pudo cambiar de perfil"
+msgstr "Kon niet van profiel wisselen"
+
+#: bitgnome/ui.py
+msgid "enero"
+msgstr "januari"
+
+#: bitgnome/ui.py
+msgid "febrero"
+msgstr "februari"
+
+#: bitgnome/ui.py
+msgid "marzo"
+msgstr "maart"
+
+#: bitgnome/ui.py
+msgid "abril"
+msgstr "april"
+
+#: bitgnome/ui.py
+msgid "mayo"
+msgstr "mei"
+
+#: bitgnome/ui.py
+msgid "junio"
+msgstr "juni"
+
+#: bitgnome/ui.py
+msgid "julio"
+msgstr "juli"
+
+#: bitgnome/ui.py
+msgid "agosto"
+msgstr "augustus"
+
+#: bitgnome/ui.py
+msgid "septiembre"
+msgstr "september"
+
+#: bitgnome/ui.py
+msgid "octubre"
+msgstr "oktober"
+
+#: bitgnome/ui.py
+msgid "noviembre"
+msgstr "november"
+
+#: bitgnome/ui.py
+msgid "diciembre"
+msgstr "december"
+
+#: bitgnome/ui.py
+msgid "ene"
+msgstr "jan"
+
+#: bitgnome/ui.py
+msgid "feb"
+msgstr "feb"
+
+#: bitgnome/ui.py
+msgid "mar"
+msgstr "mrt"
+
+#: bitgnome/ui.py
+msgid "abr"
+msgstr "apr"
+
+#: bitgnome/ui.py
+msgid "may"
+msgstr "mei"
+
+#: bitgnome/ui.py
+msgid "jun"
+msgstr "jun"
+
+#: bitgnome/ui.py
+msgid "jul"
+msgstr "jul"
+
+#: bitgnome/ui.py
+msgid "ago"
+msgstr "aug"
+
+#: bitgnome/ui.py
+msgid "sep"
+msgstr "sep"
+
+#: bitgnome/ui.py
+msgid "oct"
+msgstr "okt"
+
+#: bitgnome/ui.py
+msgid "nov"
+msgstr "nov"
+
+#: bitgnome/ui.py
+msgid "dic"
+msgstr "dec"
+
+#: bitgnome/ui.py
+#, python-brace-format
+msgid "{day} {number} de {month}"
+msgstr "{day} {number} {month}"
+
+#: bitgnome/ui.py
+#, python-brace-format
+msgid "{number} {month}, {time}"
+msgstr "{number} {month}, {time}"
+
+#: bitgnome/ui.py
+msgid "hoy"
+msgstr "vandaag"
+
+#: bitgnome/ui.py
+msgid "ayer"
+msgstr "gisteren"
+
+#: bitgnome/ui.py
+#, python-brace-format
+msgid "hace {n} día"
+msgid_plural "hace {n} días"
+msgstr[0] "{n} dag geleden"
+msgstr[1] "{n} dagen geleden"
+
+#: bitgnome/ui.py
+#, python-brace-format
+msgid "hace {n} semana"
+msgid_plural "hace {n} semanas"
+msgstr[0] "{n} week geleden"
+msgstr[1] "{n} weken geleden"
+
+#: bitgnome/ui.py
+#, python-brace-format
+msgid "hace {n} mes"
+msgid_plural "hace {n} meses"
+msgstr[0] "{n} maand geleden"
+msgstr[1] "{n} maanden geleden"
+
+#: bitgnome/ui.py
+#, python-brace-format
+msgid "hace {n} año"
+msgid_plural "hace {n} años"
+msgstr[0] "{n} jaar geleden"
+msgstr[1] "{n} jaar geleden"
+
+#: bitgnome/ui.py
+msgid "Quitar"
+msgstr "Weghalen"
+
+#: bitgnome/ui.py
+#, python-brace-format
+msgid "Quitar {label}"
+msgstr "{label} weghalen"
+
+#: bitgnome/ui.py
+#, python-brace-format
+msgid "No se puede comprobar la identidad de {host}"
+msgstr "De identiteit van {host} kan niet worden gecontroleerd"
+
+#: bitgnome/ui.py
+msgid ""
+"No se ha podido obtener ninguna huella del servidor, así que no hay nada que "
+"comparar. Comprueba que ssh-keygen está instalado y que el servidor "
+"responde, y vuelve a intentarlo."
+msgstr ""
+"Er kon geen vingerafdruk van de server worden opgehaald, dus er is niets om "
+"te vergelijken. Controleer of ssh-keygen is geïnstalleerd en of de server "
+"reageert, en probeer het opnieuw."
+
+#: bitgnome/ui.py
+#, python-brace-format
+msgid "¿Confiar en {host}?"
+msgstr "{host} vertrouwen?"
+
+#: bitgnome/ui.py
+#, python-brace-format
+msgid ""
+"Compara esta huella con la del servidor antes de aceptarla. Si no coincide, "
+"alguien puede estar suplantándolo.\n"
+"\n"
+"{prints}"
+msgstr ""
+"Vergelijk deze vingerafdruk met die van de server voordat u hem accepteert. "
+"Als hij niet overeenkomt, doet iemand zich mogelijk voor als de server.\n"
+"\n"
+"{prints}"
+
+#: bitgnome/ui.py
+msgid "Confiar"
+msgstr "Vertrouwen"
+
+#: bitgnome/ui.py
+#, python-brace-format
+msgid ""
+"Vas a guardar las copias dentro de «{folder}», una de las carpetas que "
+"respaldas. Las copias y los originales acabarán en el mismo disco, y una "
+"restauración las devolverá dentro de sí mismas. Mejor elige una carpeta "
+"fuera, o en otro disco."
+msgstr ""
+"U staat op het punt de back-ups op te slaan binnen ‘{folder}’, een van de "
+"mappen waarvan u een back-up maakt. De back-ups en de originelen komen dan "
+"op dezelfde schijf te staan, en bij herstel worden ze binnen zichzelf "
+"teruggezet. Kies liever een map daarbuiten, of op een andere schijf."
+
+#: bitgnome/window.py
+msgid "No hay cron instalado"
+msgstr "cron is niet geïnstalleerd"
+
+#: bitgnome/window.py
+msgid "El servicio de cron no está corriendo"
+msgstr "De cron-dienst draait niet"
+
+#: bitgnome/window.py
+msgid "El crontab no se pudo actualizar"
+msgstr "Kon de crontab niet bijwerken"
+
+#: bitgnome/window.py
+msgid "sin copias automáticas"
+msgstr "geen automatische back-ups"
+
+#: bitgnome/window.py
+msgid "cuando arranques el equipo"
+msgstr "bij het opstarten van de computer"
+
+#: bitgnome/window.py
+msgid "en menos de 5 minutos"
+msgstr "binnen 5 minuten"
+
+#: bitgnome/window.py
+msgid "en menos de 10 minutos"
+msgstr "binnen 10 minuten"
+
+#: bitgnome/window.py
+msgid "en menos de 30 minutos"
+msgstr "binnen 30 minuten"
+
+#: bitgnome/window.py
+msgid "en menos de una hora"
+msgstr "binnen een uur"
+
+#: bitgnome/window.py
+msgid "en menos de 2 horas"
+msgstr "binnen 2 uur"
+
+#: bitgnome/window.py
+msgid "en menos de 4 horas"
+msgstr "binnen 4 uur"
+
+#: bitgnome/window.py
+msgid "en menos de 6 horas"
+msgstr "binnen 6 uur"
+
+#: bitgnome/window.py
+msgid "en menos de 12 horas"
+msgstr "binnen 12 uur"
+
+#: bitgnome/window.py
+msgid "a la hora configurada"
+msgstr "op de ingestelde tijd"
+
+#: bitgnome/window.py
+msgid "cuando el equipo lleve un rato encendido"
+msgstr "wanneer de computer een tijdje aanstaat"
+
+#: bitgnome/window.py
+msgid "la semana que viene"
+msgstr "volgende week"
+
+#: bitgnome/window.py
+msgid "el mes que viene"
+msgstr "volgende maand"
+
+#: bitgnome/window.py
+msgid "el año que viene"
+msgstr "volgend jaar"
+
+#: bitgnome/window.py
+msgid "cuando conectes la unidad"
+msgstr "bij het aansluiten van de schijf"
+
+#: bitgnome/window.py
+msgid "la próxima, no se pudo leer la programación"
+msgstr "volgende: kon de planning niet lezen"
+
+#: bitgnome/window.py
+msgid "la próxima, ninguna: la programación no está instalada"
+msgstr "volgende: geen, de planning is niet geïnstalleerd"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "la próxima, mañana a las {hour:02d}:{minute:02d}"
+msgstr "volgende: morgen om {hour:02d}:{minute:02d}"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "la próxima, {text}"
+msgstr "volgende: {text}"
+
+#: bitgnome/window.py
+msgid "sin programación"
+msgstr "geen planning"
+
+#: bitgnome/window.py
+msgid "No hay cron instalado: las copias automáticas no se ejecutarán"
+msgstr ""
+"cron is niet geïnstalleerd: automatische back-ups worden niet uitgevoerd"
+
+#: bitgnome/window.py
+msgid ""
+"El modo «al conectar la unidad» no está disponible en esta instalación: no "
+"hay servicio udev del núcleo."
+msgstr ""
+"De modus ‘Bij het aansluiten van de schijf’ is niet beschikbaar in deze "
+"installatie: de udev-dienst van de engine ontbreekt."
+
+#: bitgnome/window.py
+msgid ""
+"No se pudo leer la programación de este perfil: elige una en Preferencias "
+"para dejarla escrita."
+msgstr ""
+"Kon de planning van dit profiel niet lezen: kies er een in Voorkeuren om "
+"deze vast te leggen."
+
+#: bitgnome/window.py
+msgid ""
+"El sistema no ha aceptado la entrada de cron: la programación no está "
+"instalada y las copias automáticas no se ejecutarán"
+msgstr ""
+"Het systeem heeft de cron-regel niet geaccepteerd: de planning is niet "
+"geïnstalleerd en automatische back-ups worden niet uitgevoerd"
+
+#: bitgnome/window.py
+msgid ""
+"El servicio de cron está parado: las copias automáticas no se ejecutarán"
+msgstr ""
+"De cron-dienst is gestopt: automatische back-ups worden niet uitgevoerd"
+
+#: bitgnome/window.py
+msgid ""
+"Instala un gestor de cron y actívalo:\n"
+"\n"
+"    sudo pacman -S --needed cronie\n"
+"    sudo systemctl enable --now cronie.service\n"
+"\n"
+"Vuelve a abrir la ventana para que se escriba la entrada de las copias "
+"automáticas."
+msgstr ""
+"Installeer een cron-dienst en schakel deze in:\n"
+"\n"
+"    sudo pacman -S --needed cronie\n"
+"    sudo systemctl enable --now cronie.service\n"
+"\n"
+"Open het venster opnieuw om de regel voor de automatische back-ups te laten "
+"wegschrijven."
+
+#: bitgnome/window.py
+msgid ""
+"El paquete de cron está instalado pero su servicio no se está ejecutando:\n"
+"\n"
+"    sudo systemctl enable --now cronie.service\n"
+"\n"
+"En Debian y Ubuntu el paquete es cron y la unidad cron.service. Con fcron, "
+"fcron.service.\n"
+"\n"
+"Comprueba el estado con:\n"
+"\n"
+"    systemctl is-active cronie.service"
+msgstr ""
+"Het cron-pakket is geïnstalleerd, maar de dienst wordt niet uitgevoerd:\n"
+"\n"
+"    sudo systemctl enable --now cronie.service\n"
+"\n"
+"Op Debian en Ubuntu heet het pakket cron en de unit cron.service. Bij fcron "
+"is dat fcron.service.\n"
+"\n"
+"Controleer de status met:\n"
+"\n"
+"    systemctl is-active cronie.service"
+
+#: bitgnome/window.py
+msgid ""
+"El gestor de cron está instalado y en marcha, pero ha rechazado escribir la "
+"entrada. Comprueba si tu usuario puede usarlo:\n"
+"\n"
+"    crontab -l\n"
+"\n"
+"Si responde que no tienes permiso, tu usuario está en /etc/cron.deny o falta "
+"en /etc/cron.allow: pide que lo corrijan quien administre el equipo.\n"
+"\n"
+"Si responde con normalidad, revisa la hora de la programación en "
+"Preferencias: una hora fuera de rango genera una línea que el crontab no "
+"acepta."
+msgstr ""
+"De cron-dienst is geïnstalleerd en actief, maar heeft geweigerd de regel weg "
+"te schrijven. Controleer of uw gebruiker er gebruik van mag maken:\n"
+"\n"
+"    crontab -l\n"
+"\n"
+"Als het antwoord is dat u geen toestemming hebt, staat uw gebruiker in /etc/"
+"cron.deny of ontbreekt deze in /etc/cron.allow: vraag de beheerder van de "
+"computer dit te corrigeren.\n"
+"\n"
+"Als het antwoord normaal is, controleer dan het tijdstip van de planning in "
+"Voorkeuren: een uur buiten het geldige bereik levert een regel op die de "
+"crontab niet accepteert."
+
+#: bitgnome/window.py
+msgid ""
+"Las copias al conectar la unidad las programa el paquete Qt de Back In Time "
+"mediante un servicio udev por D-Bus, que no está instalado.\n"
+"\n"
+"Opciones:\n"
+"\n"
+"  - Cambia la programación a una basada en cron (cada hora, cada día o cada "
+"semana).\n"
+"  - Instala el paquete Qt del núcleo si quieres ese modo."
+msgstr ""
+"Back-ups bij het aansluiten van de schijf worden gepland door het Qt-pakket "
+"van Back In Time via een udev-dienst over D-Bus, die niet is geïnstalleerd.\n"
+"\n"
+"Mogelijkheden:\n"
+"\n"
+"  - Wijzig de planning naar een op basis van cron (elk uur, elke dag of elke "
+"week).\n"
+"  - Installeer het Qt-pakket van de engine als u die modus wilt."
+
+#: bitgnome/window.py
+msgid ""
+"El valor guardado para la programación de este perfil no es ninguno de los "
+"modos que el núcleo conoce, así que no se puede saber cada cuánto debería "
+"copiarse.\n"
+"\n"
+"La entrada de cron, si la hay, sigue donde estaba: esto no la borra ni la "
+"cambia.\n"
+"\n"
+"Elige una frecuencia en Preferencias › General y se guardará encima del "
+"valor ilegible."
+msgstr ""
+"De opgeslagen waarde voor de planning van dit profiel is geen van de modi "
+"die de engine kent, dus het is niet te zeggen hoe vaak er een back-up zou "
+"moeten worden gemaakt.\n"
+"\n"
+"De cron-regel, als die er is, staat nog waar hij stond: dit verwijdert of "
+"wijzigt hem niet.\n"
+"\n"
+"Kies een frequentie in Voorkeuren › Algemeen en deze wordt over de "
+"onleesbare waarde heen geschreven."
+
+#: bitgnome/window.py
+msgid "Copias de seguridad"
+msgstr "Back-ups"
+
+#: bitgnome/window.py
+msgid "Buscar en el tiempo…"
+msgstr "Zoeken in de tijd…"
+
+#: bitgnome/window.py
+msgid "Buscar en el tiempo"
+msgstr "Zoeken in de tijd"
+
+#: bitgnome/window.py
+msgid "Crear copia ahora"
+msgstr "Nu back-up maken"
+
+#: bitgnome/window.py
+msgid "Tomar una instantánea ahora (Ctrl+S)"
+msgstr "Nu een momentopname maken (Ctrl+S)"
+
+#: bitgnome/window.py
+msgid "Ajustes (Ctrl+,)"
+msgstr "Instellingen (Ctrl+,)"
+
+#: bitgnome/window.py
+msgid "Restaurar…"
+msgstr "Herstellen…"
+
+#: bitgnome/window.py
+msgid "Restaurar en otra ubicación…"
+msgstr "Herstellen naar een andere locatie…"
+
+#: bitgnome/window.py
+msgid "Registro de la instantánea"
+msgstr "Logboek van de momentopname"
+
+#: bitgnome/window.py
+msgid "Comparar con la anterior"
+msgstr "Vergelijken met de vorige"
+
+#: bitgnome/window.py
+msgid "Nombrar esta instantánea…"
+msgstr "Deze momentopname een naam geven…"
+
+#: bitgnome/window.py
+msgid "Eliminar esta instantánea"
+msgstr "Deze momentopname verwijderen"
+
+#: bitgnome/window.py
+msgid "Revisar retención"
+msgstr "Bewaartermijn controleren"
+
+#: bitgnome/window.py
+msgid "Asistente de configuración"
+msgstr "Configuratieassistent"
+
+#: bitgnome/window.py
+msgid "Atajos de teclado"
+msgstr "Sneltoetsen"
+
+#: bitgnome/window.py
+msgid "Acerca de Back In Time"
+msgstr "Over Back In Time"
+
+#: bitgnome/window.py
+msgid "Menú principal"
+msgstr "Hoofdmenu"
+
+#: bitgnome/window.py
+msgid "Cómo arreglarlo"
+msgstr "Hoe dit op te lossen"
+
+#: bitgnome/window.py
+msgid "Cómo arreglar las copias automáticas"
+msgstr "Automatische back-ups repareren"
+
+#: bitgnome/window.py
+msgid "Copias automáticas"
+msgstr "Automatische back-ups"
+
+#: bitgnome/window.py
+msgid "Tus carpetas protegidas"
+msgstr "Uw beschermde mappen"
+
+#: bitgnome/window.py
+msgid "Doble clic para entrar"
+msgstr "Dubbelklik om te openen"
+
+#: bitgnome/window.py
+msgid "Cuadrícula"
+msgstr "Raster"
+
+#: bitgnome/window.py
+msgid "Vista de cuadrícula"
+msgstr "Rasterweergave"
+
+#: bitgnome/window.py
+msgid "Lista"
+msgstr "Lijst"
+
+#: bitgnome/window.py
+msgid "Vista de lista"
+msgstr "Lijstweergave"
+
+#: bitgnome/window.py
+msgid "Nada por aquí"
+msgstr "Niets te zien"
+
+#: bitgnome/window.py
+msgid "Carpeta vacía en este momento"
+msgstr "Map leeg op dit moment"
+
+#: bitgnome/window.py
+msgid "Reproducir el paso del tiempo"
+msgstr "Het verloop van de tijd afspelen"
+
+#: bitgnome/window.py
+msgid "Ahora"
+msgstr "Nu"
+
+#: bitgnome/window.py
+msgid "Estado actual de tus archivos"
+msgstr "Huidige toestand van uw bestanden"
+
+#: bitgnome/window.py
+msgid "Ver cambios"
+msgstr "Wijzigingen tonen"
+
+#: bitgnome/window.py
+msgid "Dejar de copiar"
+msgstr "Geen back-up meer maken"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "No se pudo montar el destino: {message}"
+msgstr "Kon de bestemming niet aankoppelen: {message}"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "El destino anterior sigue montado: {reason}"
+msgstr "De vorige bestemming is nog steeds aangekoppeld: {reason}"
+
+#: bitgnome/window.py
+msgid ""
+"No se pudo leer la configuración de contraseñas de este perfil, así que no "
+"se puede desbloquear. Revísala en Preferencias."
+msgstr ""
+"Kon de wachtwoordinstellingen van dit profiel niet lezen, dus het kan niet "
+"worden ontgrendeld. Controleer ze in Voorkeuren."
+
+#: bitgnome/window.py
+msgid "Preferencias"
+msgstr "Voorkeuren"
+
+#: bitgnome/window.py
+msgid ""
+"El perfil cifrado sigue bloqueado. Vuelve a intentarlo cuando quieras ver "
+"las copias"
+msgstr ""
+"Het versleutelde profiel is nog steeds vergrendeld. Probeer het opnieuw "
+"wanneer u de back-ups wilt zien"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "No se pudo guardar la contraseña: {error}"
+msgstr "Kon het wachtwoord niet opslaan: {error}"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "No se pudo programar la copia: {reason}"
+msgstr "Kon de back-up niet plannen: {reason}"
+
+#: bitgnome/window.py
+msgid "No se pudo programar la copia automática"
+msgstr "Kon de automatische back-up niet plannen"
+
+#: bitgnome/window.py
+msgid "Espera a que termine la operación para abrir el asistente"
+msgstr "Wacht tot de bewerking is voltooid om de assistent te openen"
+
+#: bitgnome/window.py
+msgid ""
+"Tu último cambio no se ha guardado, para no borrar lo que ese programa ha "
+"escrito. Recarga la configuración y vuelve a hacerlo."
+msgstr ""
+"Uw laatste wijziging is niet opgeslagen, om niet te wissen wat dat programma "
+"heeft weggeschreven. Herlaad de configuratie en voer de wijziging opnieuw "
+"door."
+
+#: bitgnome/window.py bitgnome/wizard.py
+msgid "Ahora no"
+msgstr "Niet nu"
+
+#: bitgnome/window.py
+msgid "Recargar"
+msgstr "Herladen"
+
+#: bitgnome/window.py
+msgid "No se pudo leer la configuración"
+msgstr "Kon de configuratie niet lezen"
+
+#: bitgnome/window.py
+msgid "Configuración recargada"
+msgstr "Configuratie herladen"
+
+#: bitgnome/window.py
+msgid "Espera a que termine la operación en curso"
+msgstr "Wacht tot de huidige bewerking is voltooid"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "{reason} para {what}"
+msgstr "{reason} om {what}"
+
+#: bitgnome/window.py
+msgid "Espera a que termine la operación para cambiar de perfil o destino"
+msgstr ""
+"Wacht tot de bewerking is voltooid om van profiel of bestemming te wisselen"
+
+#: bitgnome/window.py
+msgid ""
+"No se ha podido leer la lista de carpetas copiadas, así que no se ha buscado "
+"en ninguna."
+msgstr ""
+"Kon de lijst met gekopieerde mappen niet lezen, dus er is in geen enkele map "
+"gezocht."
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid ""
+"Nada llamado «{text}» en los primeros {depth} niveles de carpetas. Más abajo "
+"no se ha mirado."
+msgstr ""
+"Niets met de naam ‘{text}’ in de eerste {depth} mapniveaus. Dieper is niet "
+"gezocht."
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Búsqueda hasta {depth} niveles de carpetas"
+msgstr "Gezocht tot {depth} mapniveaus diep"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid ""
+"Nada llamado «{text}» en lo que se ha podido leer: {count} carpetas no se "
+"han podido abrir."
+msgstr ""
+"Niets met de naam ‘{text}’ in wat kon worden gelezen: {count} mappen konden "
+"niet worden geopend."
+
+#: bitgnome/window.py
+msgid "Búsqueda incompleta"
+msgstr "Onvolledige zoekopdracht"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Nada llamado «{text}» en este punto."
+msgstr "Niets met de naam ‘{text}’ op dit punt."
+
+#: bitgnome/window.py
+msgid "Búsqueda en todo el perfil"
+msgstr "Zoeken in het hele profiel"
+
+#: bitgnome/window.py
+msgid "Sin resultados"
+msgstr "Geen resultaten"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Primeros {count} resultados; hay más"
+msgstr "Eerste {count} resultaten; er zijn er meer"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Resultados hasta {depth} niveles de carpetas ({count})"
+msgstr "Resultaten tot {depth} mapniveaus diep ({count})"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Resultados ({count}); {missing} carpeta sin leer"
+msgid_plural "Resultados ({count}); {missing} carpetas sin leer"
+msgstr[0] "Resultaten ({count}); {missing} map niet gelezen"
+msgstr[1] "Resultaten ({count}); {missing} mappen niet gelezen"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Resultados en todo el perfil ({count})"
+msgstr "Resultaten in het hele profiel ({count})"
+
+#: bitgnome/window.py
+msgid "Lo que cambió después lleva etiqueta"
+msgstr "Wat daarna is gewijzigd, heeft een label"
+
+#: bitgnome/window.py
+msgid "Viajando en el tiempo"
+msgstr "Op reis door de tijd"
+
+#: bitgnome/window.py
+msgid "Así se veían tus carpetas"
+msgstr "Zo zagen uw mappen eruit"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Así estaba todo <b>{ago}</b> a las {time}"
+msgstr "Zo was alles <b>{ago}</b> om {time}"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "{day} · {time}"
+msgstr "{day} · {time}"
+
+#: bitgnome/window.py
+msgid "Fecha desconocida"
+msgstr "Onbekende datum"
+
+#: bitgnome/window.py
+msgid "No se pudo leer la fecha de este punto"
+msgstr "Kon de datum van dit punt niet lezen"
+
+#: bitgnome/window.py
+msgid "Punto sin fecha"
+msgstr "Punt zonder datum"
+
+#: bitgnome/window.py
+msgid "Creando copia…"
+msgstr "Bezig met back-up maken…"
+
+#: bitgnome/window.py
+msgid "No se puede leer el destino"
+msgstr "De bestemming kan niet worden gelezen"
+
+#: bitgnome/window.py
+msgid "No hay nada que copiar"
+msgstr "Er is niets om te kopiëren"
+
+#: bitgnome/window.py
+msgid "Sin copias todavía"
+msgstr "Nog geen back-ups"
+
+#: bitgnome/window.py
+msgid "Crea la primera copia para empezar a viajar en el tiempo."
+msgstr "Maak de eerste back-up om door de tijd te gaan reizen."
+
+#: bitgnome/window.py
+msgid "Última copia con errores"
+msgstr "Laatste back-up met fouten"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "{count} punto en el tiempo · revisa el registro"
+msgid_plural "{count} puntos en el tiempo · revisa el registro"
+msgstr[0] "{count} punt in de tijd · controleer het logboek"
+msgstr[1] "{count} punten in de tijd · controleer het logboek"
+
+#: bitgnome/window.py
+msgid "La copia programada no se ejecuta"
+msgstr "De geplande back-up wordt niet uitgevoerd"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid ""
+"Última copia {last} · la programación debería haberla hecho ya · revisa la "
+"configuración"
+msgstr ""
+"Laatste back-up {last} · volgens de planning had die er al moeten zijn · "
+"controleer de configuratie"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Falta una carpeta de la copia"
+msgid_plural "Faltan {count} carpetas de la copia"
+msgstr[0] "Er ontbreekt een map van de back-up"
+msgstr[1] "Er ontbreken {count} mappen van de back-up"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "{names} y {count} más"
+msgstr "{names} en nog {count}"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid ""
+"{names}\n"
+"ya no está en el disco, así que la copia no la incluye"
+msgid_plural ""
+"{names}\n"
+"ya no están en el disco, así que la copia no las incluye"
+msgstr[0] ""
+"{names}\n"
+"staat niet meer op de schijf, dus de back-up bevat deze map niet"
+msgstr[1] ""
+"{names}\n"
+"staan niet meer op de schijf, dus de back-up bevat deze mappen niet"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "El contenido de un enlace no se copia"
+msgid_plural "El contenido de {count} enlaces no se copia"
+msgstr[0] "De inhoud van een koppeling wordt niet gekopieerd"
+msgstr[1] "De inhoud van {count} koppelingen wordt niet gekopieerd"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid ""
+"{names}\n"
+"activa «Copiar enlaces simbólicos como archivos» en Preferencias para "
+"incluir lo que hay dentro"
+msgstr ""
+"{names}\n"
+"schakel ‘Symbolische koppelingen als bestanden kopiëren’ in Voorkeuren in om "
+"de inhoud op te nemen"
+
+#: bitgnome/window.py
+msgid "Todo protegido"
+msgstr "Alles beschermd"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid " · {count} con errores"
+msgstr " · {count} met fouten"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "{count} punto en el tiempo"
+msgid_plural "{count} puntos en el tiempo"
+msgstr[0] "{count} punt in de tijd"
+msgstr[1] "{count} punten in de tijd"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid ""
+"Última copia {last} · {next}\n"
+"{folders} · {points}{extra}"
+msgstr ""
+"Laatste back-up {last} · {next}\n"
+"{folders} · {points}{extra}"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Destino · <b>{free} libres</b> ({pct}%)"
+msgstr "Bestemming · <b>{free} vrij</b> ({pct}%)"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Destino · <b>{name}</b>"
+msgstr "Bestemming · <b>{name}</b>"
+
+#: bitgnome/window.py
+msgid "Destino · sin configurar"
+msgstr "Bestemming · niet ingesteld"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "punto {index} de {total}"
+msgstr "punt {index} van {total}"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "{text} · protegido: «{name}»"
+msgstr "{text} · beschermd: ‘{name}’"
+
+#: bitgnome/window.py
+msgid "sin fecha"
+msgstr "geen datum"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "{ago} a las {time}"
+msgstr "{ago} om {time}"
+
+#: bitgnome/window.py
+msgid "Retención · <b>no se pudo leer</b>"
+msgstr "Bewaartermijn · <b>kon niet worden gelezen</b>"
+
+#: bitgnome/window.py
+msgid "Retención · <b>solo por espacio libre</b>"
+msgstr "Bewaartermijn · <b>alleen op vrije ruimte</b>"
+
+#: bitgnome/window.py
+msgid "Retención · <b>sin límite</b>"
+msgstr "Bewaartermijn · <b>onbeperkt</b>"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Retención · <b>{label}</b>"
+msgstr "Bewaartermijn · <b>{label}</b>"
+
+#: bitgnome/window.py
+msgid "Tus carpetas"
+msgstr "Uw mappen"
+
+#: bitgnome/window.py
+msgid "Prueba con otro nombre."
+msgstr "Probeer een andere naam."
+
+#: bitgnome/window.py
+msgid "Carpeta vacía en este momento."
+msgstr "Map leeg op dit moment."
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Primeros {count} de {total}"
+msgstr "Eerste {count} van {total}"
+
+#: bitgnome/window.py
+msgid "Carpeta no disponible"
+msgstr "Map niet beschikbaar"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "No existe o no hay permisos: {path}"
+msgstr "Bestaat niet of geen toegangsrechten: {path}"
+
+#: bitgnome/window.py
+msgid "No se pudo leer"
+msgstr "Kon niet lezen"
+
+#: bitgnome/window.py
+msgid "Se borró después"
+msgstr "Daarna verwijderd"
+
+#: bitgnome/window.py
+msgid "Cambió después"
+msgstr "Daarna gewijzigd"
+
+#: bitgnome/window.py
+msgid "Restaurar esta versión"
+msgstr "Deze versie herstellen"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "La retención ({label}) no se aplica: por antigüedad no se borra nada"
+msgstr ""
+"De bewaartermijn ({label}) wordt niet toegepast: er wordt niets verwijderd "
+"op basis van leeftijd"
+
+#: bitgnome/window.py
+msgid "Ver detalle"
+msgstr "Details tonen"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid ""
+"{count} instantánea fuera de retención; no se pudo analizar todo el contenido"
+msgid_plural ""
+"{count} instantáneas fuera de retención; no se pudo analizar todo el "
+"contenido"
+msgstr[0] ""
+"{count} momentopname buiten de bewaartermijn; kon niet alle inhoud analyseren"
+msgstr[1] ""
+"{count} momentopnamen buiten de bewaartermijn; kon niet alle inhoud "
+"analyseren"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "{count} instantánea fuera de retención: {lost}"
+msgid_plural "{count} instantáneas fuera de retención: {lost}"
+msgstr[0] "{count} momentopname buiten de bewaartermijn: {lost}"
+msgstr[1] "{count} momentopnamen buiten de bewaartermijn: {lost}"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "{n} archivo solo existe ahí"
+msgid_plural "{n} archivos solo existen ahí"
+msgstr[0] "{n} bestand bestaat alleen daar"
+msgstr[1] "{n} bestanden bestaan alleen daar"
+
+#: bitgnome/window.py
+msgid "Todavía no hay instantáneas"
+msgstr "Er zijn nog geen momentopnamen"
+
+#: bitgnome/window.py
+msgid "No se pudo comprobar qué borraría el motor"
+msgstr "Kon niet controleren wat de engine zou verwijderen"
+
+#: bitgnome/window.py
+msgid "El motor no borrará ninguna instantánea"
+msgstr "De engine zal geen enkele momentopname verwijderen"
+
+#: bitgnome/window.py
+msgid "No hay instantáneas fuera de retención"
+msgstr "Er zijn geen momentopnamen buiten de bewaartermijn"
+
+#: bitgnome/window.py
+msgid "Ya hay una instantánea en curso"
+msgstr "Er wordt al een momentopname gemaakt"
+
+#: bitgnome/window.py
+msgid "crear una copia"
+msgstr "een back-up te maken"
+
+#: bitgnome/window.py
+msgid "Copiando…"
+msgstr "Bezig met kopiëren…"
+
+#: bitgnome/window.py
+msgid "Tomando instantánea"
+msgstr "Bezig met momentopname maken"
+
+#: bitgnome/window.py
+msgid "Iniciando rsync…"
+msgstr "rsync starten…"
+
+#: bitgnome/window.py bitgnome/wizard.py
+msgid "Parar la copia"
+msgstr "Back-up stoppen"
+
+#: bitgnome/window.py bitgnome/wizard.py
+msgid "Deteniendo la copia…"
+msgstr "Bezig met stoppen van de back-up…"
+
+#: bitgnome/window.py
+msgid "La copia sigue en segundo plano. Te aviso al terminar"
+msgstr ""
+"De back-up gaat door op de achtergrond. U krijgt bericht wanneer deze klaar "
+"is"
+
+#: bitgnome/window.py bitgnome/wizard.py
+#, python-brace-format
+msgid "No se pudo descartar la copia parcial: {error}"
+msgstr "Kon de gedeeltelijke back-up niet weggooien: {error}"
+
+#: bitgnome/window.py
+msgid "Copia detenida. No se guardó nada"
+msgstr "Back-up gestopt. Er is niets opgeslagen"
+
+#: bitgnome/window.py
+msgid "La copia terminó antes de poder detenerla"
+msgstr "De back-up was klaar voordat deze kon worden gestopt"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Error en la instantánea: {error}"
+msgstr "Fout bij de momentopname: {error}"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "La copia terminó, pero no se pudo comprobar el resultado. {error}"
+msgstr ""
+"De back-up is klaar, maar het resultaat kon niet worden gecontroleerd. "
+"{error}"
+
+#: bitgnome/window.py
+msgid "Nada que copiar: no ha cambiado nada desde la última copia"
+msgstr "Niets om te kopiëren: er is niets gewijzigd sinds de laatste back-up"
+
+#: bitgnome/window.py
+msgid "Punto en el tiempo creado"
+msgstr "Punt in de tijd gemaakt"
+
+#: bitgnome/window.py
+msgid "Ver ahora"
+msgstr "Nu bekijken"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "{folders} carpeta vigilada"
+msgid_plural "{folders} carpetas vigiladas"
+msgstr[0] "{folders} bewaakte map"
+msgstr[1] "{folders} bewaakte mappen"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "{files} archivo vigilado"
+msgid_plural "{files} archivos vigilados"
+msgstr[0] "{files} bewaakt bestand"
+msgstr[1] "{files} bewaakte bestanden"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "{folders} y {files} vigilados"
+msgstr "{folders} en {files} bewaakt"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "{count} carpeta"
+msgid_plural "{count} carpetas"
+msgstr[0] "{count} map"
+msgstr[1] "{count} mappen"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "{count} archivo"
+msgid_plural "{count} archivos"
+msgstr[0] "{count} bestand"
+msgstr[1] "{count} bestanden"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Sin copia nueva. No se encontró en el disco: {names}"
+msgstr "Geen nieuwe back-up. Niet gevonden op de schijf: {names}"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Sin copia nueva. El contenido de los enlaces no se copia: {names}"
+msgstr ""
+"Geen nieuwe back-up. De inhoud van koppelingen wordt niet gekopieerd: {names}"
+
+#: bitgnome/window.py
+msgid "Hay una copia en curso"
+msgstr "Er is een back-up bezig"
+
+#: bitgnome/window.py
+msgid "Si sales ahora, la copia se quedará a medias."
+msgstr "Als u nu afsluit, blijft de back-up onvoltooid."
+
+#: bitgnome/window.py
+msgid "Esperar"
+msgstr "Wachten"
+
+#: bitgnome/window.py bitgnome/wizard.py
+msgid "Detener y salir"
+msgstr "Stoppen en afsluiten"
+
+#: bitgnome/window.py
+msgid "La está ejecutando el asistente. Si sales ahora se quedará a medias."
+msgstr ""
+"De assistent voert deze uit. Als u nu afsluit, blijft de back-up onvoltooid."
+
+#: bitgnome/window.py
+msgid "Deteniendo la copia y saliendo…"
+msgstr "Bezig met stoppen van de back-up en afsluiten…"
+
+#: bitgnome/window.py
+msgid "Hay una operación en curso"
+msgstr "Er is een bewerking bezig"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Se está ejecutando una {operation}. Si sales ahora se quedará a medias."
+msgstr "Er is een {operation} bezig. Als u nu afsluit, blijft deze onvoltooid."
+
+#: bitgnome/window.py
+msgid "Se cerrará al terminar la copia"
+msgstr "Wordt gesloten zodra de back-up klaar is"
+
+#: bitgnome/window.py
+msgid "restaurar"
+msgstr "te herstellen"
+
+#: bitgnome/window.py
+msgid "Viaja a un punto en el tiempo para restaurar"
+msgstr "Reis naar een punt in de tijd om te herstellen"
+
+#: bitgnome/window.py
+msgid "Selecciona un archivo o carpeta"
+msgstr "Selecteer een bestand of map"
+
+#: bitgnome/window.py
+msgid "restauración"
+msgstr "herstelbewerking"
+
+#: bitgnome/window.py
+msgid "Restaurando"
+msgstr "Bezig met herstellen"
+
+#: bitgnome/window.py
+msgid "Parar la restauración"
+msgstr "Herstel stoppen"
+
+#: bitgnome/window.py
+msgid "Si la paras, los archivos que ya se hayan escrito se quedan como están."
+msgstr ""
+"Als u het herstel stopt, blijven de bestanden die al zijn geschreven zoals "
+"ze zijn."
+
+#: bitgnome/window.py
+msgid "Deteniendo la restauración…"
+msgstr "Bezig met stoppen van het herstel…"
+
+#: bitgnome/window.py
+msgid "La restauración sigue en segundo plano. Te aviso al terminar"
+msgstr ""
+"Het herstel gaat door op de achtergrond. U krijgt bericht wanneer het klaar "
+"is"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Error al restaurar: {error}"
+msgstr "Fout bij het herstellen: {error}"
+
+#: bitgnome/window.py
+msgid "Restauración detenida. Los archivos ya restaurados se quedan como están"
+msgstr ""
+"Herstel gestopt. De bestanden die al zijn hersteld blijven zoals ze zijn"
+
+#: bitgnome/window.py
+msgid "Ver registro"
+msgstr "Logboek tonen"
+
+#: bitgnome/window.py
+msgid "No se ha restaurado nada: los archivos no están en su sitio"
+msgstr "Er is niets hersteld: de bestanden staan niet op hun plaats"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Restaurado a medias: {count} de {total} no han vuelto"
+msgstr "Gedeeltelijk hersteld: {count} van {total} zijn niet teruggekomen"
+
+#: bitgnome/window.py
+msgid "Restaurado"
+msgstr "Hersteld"
+
+#: bitgnome/window.py
+msgid "dejar de copiar una carpeta"
+msgstr "geen back-up meer van een map te maken"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid ""
+"No se pudo leer la lista de carpetas copiadas: no se puede saber si «{name}» "
+"es una de ellas"
+msgstr ""
+"Kon de lijst met gekopieerde mappen niet lezen: het is niet te zeggen of "
+"‘{name}’ daar een van is"
+
+#: bitgnome/window.py
+msgid "No se pudo guardar el cambio"
+msgstr "Kon de wijziging niet opslaan"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "No se pudo quitar la carpeta: {error}"
+msgstr "Kon de map niet weghalen: {error}"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "«{name}» ya no se copiará"
+msgstr "Van ‘{name}’ wordt geen back-up meer gemaakt"
+
+#: bitgnome/window.py
+msgid "Deshacer"
+msgstr "Ongedaan maken"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "«{name}» ya estaba excluido"
+msgstr "‘{name}’ was al uitgesloten"
+
+#: bitgnome/window.py
+msgid "No se pudo guardar la exclusión"
+msgstr "Kon de uitsluiting niet opslaan"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "No se pudo excluir: {error}"
+msgstr "Kon niet uitsluiten: {error}"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "«{name}» dejará de copiarse"
+msgstr "Van ‘{name}’ wordt voortaan geen back-up meer gemaakt"
+
+#: bitgnome/window.py
+msgid "volver a copiar una carpeta"
+msgstr "weer een back-up van een map te maken"
+
+#: bitgnome/window.py
+msgid "Vuelve a estar protegida"
+msgstr "Weer beschermd"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "No se pudo deshacer: {error}"
+msgstr "Kon niet ongedaan maken: {error}"
+
+#: bitgnome/window.py
+msgid "volver a copiar un archivo"
+msgstr "weer een back-up van een bestand te maken"
+
+#: bitgnome/window.py
+msgid "Sigue protegido"
+msgstr "Blijft beschermd"
+
+#: bitgnome/window.py
+msgid "nombrar una instantánea"
+msgstr "een momentopname een naam te geven"
+
+#: bitgnome/window.py
+msgid "Elige un punto en el tiempo primero"
+msgstr "Kies eerst een punt in de tijd"
+
+#: bitgnome/window.py
+msgid "Nombrar este punto en el tiempo"
+msgstr "Dit punt in de tijd een naam geven"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid ""
+"Un punto con nombre no se elimina automáticamente por antigüedad. Deja el "
+"nombre vacío para quitarle la protección.\n"
+"\n"
+"Instantánea del {label}."
+msgstr ""
+"Een punt met een naam wordt niet automatisch verwijderd op basis van "
+"leeftijd. Laat de naam leeg om de bescherming op te heffen.\n"
+"\n"
+"Momentopname van {label}."
+
+#: bitgnome/window.py
+msgid "Nombre de la instantánea"
+msgstr "Naam van de momentopname"
+
+#: bitgnome/window.py
+msgid "Guardar"
+msgstr "Opslaan"
+
+#: bitgnome/window.py
+msgid "nombrado"
+msgstr "naamgeving"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Error al nombrar: {error}"
+msgstr "Fout bij het geven van een naam: {error}"
+
+#: bitgnome/window.py
+msgid "Punto protegido de la eliminación automática"
+msgstr "Punt beschermd tegen automatisch verwijderen"
+
+#: bitgnome/window.py
+msgid "Nombre quitado"
+msgstr "Naam weggehaald"
+
+#: bitgnome/window.py
+msgid "borrar una instantánea"
+msgstr "een momentopname te verwijderen"
+
+#: bitgnome/window.py
+msgid "¿Eliminar este punto en el tiempo?"
+msgstr "Dit punt in de tijd verwijderen?"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid ""
+"Se eliminará permanentemente la instantánea del {label}. Esta acción no se "
+"puede deshacer."
+msgstr ""
+"De momentopname van {label} wordt definitief verwijderd. Deze actie kan niet "
+"ongedaan worden gemaakt."
+
+#: bitgnome/window.py
+msgid "Eliminar"
+msgstr "Verwijderen"
+
+#: bitgnome/window.py
+msgid "eliminación"
+msgstr "verwijdering"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Error al eliminar: {error}"
+msgstr "Fout bij het verwijderen: {error}"
+
+#: bitgnome/window.py
+msgid "Punto en el tiempo eliminado"
+msgstr "Punt in de tijd verwijderd"
+
+#: bitgnome/window.py
+msgid "Registro de la restauración"
+msgstr "Logboek van het herstel"
+
+#: bitgnome/window.py
+msgid "«Ahora» no tiene con qué comparar: elige un punto"
+msgstr "‘Nu’ heeft niets om mee te vergelijken: kies een punt"
+
+#: bitgnome/window.py
+msgid "Selecciona un archivo para comparar"
+msgstr "Selecteer een bestand om te vergelijken"
+
+#: bitgnome/window.py
+msgid "La comparación funciona con archivos, no carpetas"
+msgstr "Vergelijken werkt met bestanden, niet met mappen"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "No se pudo reproducir el historial: {error}"
+msgstr "Kon de geschiedenis niet afspelen: {error}"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid ""
+"{error}\n"
+"\n"
+"Instala el paquete backintime (o backintime-common) o define "
+"BACKINTIME_COMMON apuntando a la carpeta common/ del código fuente."
+msgstr ""
+"{error}\n"
+"\n"
+"Installeer het pakket backintime (of backintime-common) of laat "
+"BACKINTIME_COMMON verwijzen naar de map common/ van de broncode."
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid ""
+"{error}\n"
+"\n"
+"El núcleo de Back In Time está instalado: lo que no se ha podido leer es el "
+"archivo de configuración «{path}». Revisa sus permisos o restáuralo desde "
+"una copia."
+msgstr ""
+"{error}\n"
+"\n"
+"De Back In Time-engine is geïnstalleerd: wat niet kon worden gelezen is het "
+"configuratiebestand ‘{path}’. Controleer de toegangsrechten of herstel het "
+"vanuit een back-up."
+
+#: bitgnome/window.py
+msgid "(ruta desconocida)"
+msgstr "(onbekend pad)"
+
+#: bitgnome/wizard.py
+msgid "Para trabajo intenso"
+msgstr "Voor intensief werk"
+
+#: bitgnome/wizard.py
+msgid "El equilibrio perfecto"
+msgstr "De perfecte balans"
+
+#: bitgnome/wizard.py
+msgid "Si cambian poco"
+msgstr "Als ze weinig veranderen"
+
+#: bitgnome/wizard.py
+msgid "Solo cuando yo diga"
+msgstr "Alleen wanneer ik het zeg"
+
+#: bitgnome/wizard.py
+msgid "Control total"
+msgstr "Volledige controle"
+
+#: bitgnome/wizard.py
+msgid "Primera copia"
+msgstr "Eerste back-up"
+
+#: bitgnome/wizard.py
+msgid "Bienvenida a Rewind"
+msgstr "Welkom bij Rewind"
+
+#: bitgnome/wizard.py
+msgid "Tu pasado, siempre a mano"
+msgstr "Uw verleden, altijd bij de hand"
+
+#: bitgnome/wizard.py
+msgid ""
+"Copias automáticas de tus carpetas importantes. Recupera cualquier archivo "
+"tal como estaba ayer, la semana pasada o el año pasado. Sin nubes raras: tus "
+"discos, tus reglas."
+msgstr ""
+"Automatische back-ups van uw belangrijke mappen. Haal elk bestand terug "
+"zoals het gisteren, vorige week of vorig jaar was. Geen vreemde clouds: uw "
+"schijven, uw regels."
+
+#: bitgnome/wizard.py
+msgid "Paso 1 de 3"
+msgstr "Stap 1 van 3"
+
+#: bitgnome/wizard.py
+msgid "¿Qué quieres proteger?"
+msgstr "Wat wilt u beschermen?"
+
+#: bitgnome/wizard.py
+msgid ""
+"Elige las carpetas que no querrías perder jamás. Puedes cambiarlo cuando "
+"quieras."
+msgstr ""
+"Kies de mappen die u nooit zou willen verliezen. U kunt dit op elk moment "
+"wijzigen."
+
+#: bitgnome/wizard.py
+msgid "No se han encontrado carpetas estándar. Usa «Elegir otra carpeta…»."
+msgstr "Er zijn geen standaardmappen gevonden. Gebruik ‘Andere map kiezen…’."
+
+#: bitgnome/wizard.py
+msgid "Elegir otra carpeta…"
+msgstr "Andere map kiezen…"
+
+#: bitgnome/wizard.py
+msgid " y más"
+msgstr " en meer"
+
+#: bitgnome/wizard.py
+#, python-brace-format
+msgid "Se mantienen además: {names}{more}"
+msgstr "Blijven ook behouden: {names}{more}"
+
+#: bitgnome/wizard.py
+msgid "Paso 2 de 3"
+msgstr "Stap 2 van 3"
+
+#: bitgnome/wizard.py
+msgid "¿Cada cuánto hacemos copia?"
+msgstr "Hoe vaak maken we een back-up?"
+
+#: bitgnome/wizard.py
+msgid ""
+"Rewind trabaja solo en segundo plano. Cada punto en el tiempo ocupa poco: lo "
+"que no cambió no se duplica."
+msgstr ""
+"Rewind werkt zelfstandig op de achtergrond. Elk punt in de tijd neemt weinig "
+"ruimte in: wat niet is gewijzigd, wordt niet gedupliceerd."
+
+#: bitgnome/wizard.py
+msgid "Paso 3 de 3"
+msgstr "Stap 3 van 3"
+
+#: bitgnome/wizard.py
+msgid "¿Dónde lo guardamos?"
+msgstr "Waar slaan we het op?"
+
+#: bitgnome/wizard.py
+msgid ""
+"Un disco externo es la opción más segura. También vale otro equipo de tu red "
+"(se configura en Ajustes)."
+msgstr ""
+"Een externe schijf is de veiligste keuze. Een andere computer in uw netwerk "
+"kan ook (in te stellen via Instellingen)."
+
+#: bitgnome/wizard.py
+msgid "Elegir carpeta o disco…"
+msgstr "Map of schijf kiezen…"
+
+#: bitgnome/wizard.py
+#, python-brace-format
+msgid "Este perfil usa el modo {mode}: el destino se cambia en Ajustes."
+msgstr ""
+"Dit profiel gebruikt de modus {mode}: de bestemming wijzigt u in "
+"Instellingen."
+
+#: bitgnome/wizard.py
+msgid "Cifrar la copia"
+msgstr "De back-up versleutelen"
+
+#: bitgnome/wizard.py
+#, python-brace-format
+msgid "Cifrado con {engine}"
+msgstr "Versleuteld met {engine}"
+
+#: bitgnome/wizard.py
+#, python-brace-format
+msgid "Destino actual: {folder}"
+msgstr "Huidige bestemming: {folder}"
+
+#: bitgnome/wizard.py
+#, python-brace-format
+msgid "{destination} · {free} libres de {total}"
+msgstr "{destination} · {free} vrij van {total}"
+
+#: bitgnome/wizard.py
+msgid "Carpeta de destino"
+msgstr "Bestemmingsmap"
+
+#: bitgnome/wizard.py
+msgid "Esto es lo que haré"
+msgstr "Dit gaat er gebeuren"
+
+#: bitgnome/wizard.py
+msgid "Carpetas"
+msgstr "Mappen"
+
+#: bitgnome/wizard.py
+msgid "ninguna"
+msgstr "geen"
+
+#: bitgnome/wizard.py
+msgid "2 años (limpieza automática)"
+msgstr "2 jaar (automatisch opruimen)"
+
+#: bitgnome/wizard.py
+msgid "Salir sin configurar nada"
+msgstr "Afsluiten zonder iets in te stellen"
+
+#: bitgnome/wizard.py
+msgid "Atrás"
+msgstr "Terug"
+
+#: bitgnome/wizard.py
+msgid "Empezar"
+msgstr "Beginnen"
+
+#: bitgnome/wizard.py
+msgid "Continuar"
+msgstr "Doorgaan"
+
+#: bitgnome/wizard.py
+msgid "Crear mi primera copia"
+msgstr "Mijn eerste back-up maken"
+
+#: bitgnome/wizard.py
+msgid "Elige al menos una carpeta"
+msgstr "Kies minstens één map"
+
+#: bitgnome/wizard.py
+msgid "Elige un destino para las copias"
+msgstr "Kies een bestemming voor de back-ups"
+
+#: bitgnome/wizard.py
+#, python-brace-format
+msgid ""
+"El destino está dentro de «{folder}», que vas a respaldar. Elige una carpeta "
+"fuera, o vuelve a elegirla para confirmar."
+msgstr ""
+"De bestemming bevindt zich binnen ‘{folder}’, waarvan u een back-up gaat "
+"maken. Kies een map daarbuiten, of kies deze opnieuw om te bevestigen."
+
+#: bitgnome/wizard.py
+msgid "Elige una carpeta nueva o vacía para cifrar"
+msgstr "Kies een nieuwe of lege map om te versleutelen"
+
+#: bitgnome/wizard.py
+msgid ""
+"No se pudo leer la lista de carpetas de este perfil: no se ha cambiado para "
+"no borrar las que no se han podido leer"
+msgstr ""
+"Kon de lijst met mappen van dit profiel niet lezen: deze is niet gewijzigd "
+"om de mappen die niet konden worden gelezen niet te wissen"
+
+#: bitgnome/wizard.py
+#, python-brace-format
+msgid "No se pudo guardar: {error}"
+msgstr "Kon niet opslaan: {error}"
+
+#: bitgnome/wizard.py
+#, python-brace-format
+msgid "No se pudo preparar el cifrado: {error}"
+msgstr "Kon de versleuteling niet voorbereiden: {error}"
+
+#: bitgnome/wizard.py
+msgid "sin detalle"
+msgstr "geen details"
+
+#: bitgnome/wizard.py
+msgid "Trabajando"
+msgstr "Bezig"
+
+#: bitgnome/wizard.py
+msgid "Primera copia en marcha"
+msgstr "Eerste back-up bezig"
+
+#: bitgnome/wizard.py
+msgid "Los archivos que no cambian no se duplican: solo se enlazan."
+msgstr ""
+"Bestanden die niet veranderen worden niet gedupliceerd: ze worden alleen "
+"gekoppeld."
+
+#: bitgnome/wizard.py
+msgid "Preparando…"
+msgstr "Voorbereiden…"
+
+#: bitgnome/wizard.py
+msgid "Ya hay otra copia en curso. Espera a que termine."
+msgstr "Er is al een andere back-up bezig. Wacht tot deze klaar is."
+
+#: bitgnome/wizard.py
+msgid "Copia detenida. No se guardó nada."
+msgstr "Back-up gestopt. Er is niets opgeslagen."
+
+#: bitgnome/wizard.py
+#, python-brace-format
+msgid "Copia detenida, pero la copia incompleta sigue en el destino. {error}"
+msgstr ""
+"Back-up gestopt, maar de onvolledige back-up staat nog op de bestemming. "
+"{error}"
+
+#: bitgnome/wizard.py
+#, python-brace-format
+msgid "La primera copia falló: {detail}"
+msgstr "De eerste back-up is mislukt: {detail}"
+
+#: bitgnome/wizard.py
+msgid "Primera copia terminada"
+msgstr "Eerste back-up voltooid"
+
+#: bitgnome/wizard.py
+msgid "Reintentar"
+msgstr "Opnieuw proberen"
+
+#: bitgnome/wizard.py
+msgid "La primera copia sigue en marcha"
+msgstr "De eerste back-up is nog bezig"
+
+#: bitgnome/wizard.py
+msgid "Si cierras ahora, la copia se quedará a medias."
+msgstr "Als u nu sluit, blijft de back-up onvoltooid."

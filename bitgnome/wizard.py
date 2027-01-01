@@ -19,7 +19,7 @@ from . import ui  # noqa: E402
 from .backend import Worker  # noqa: E402
 from .encryption import (destination_is_empty_or_initialized,  # noqa: E402
                          destination_unreadable)
-from bitgnome.i18n import _  # noqa: E402
+from bitgnome.i18n import _, upper  # noqa: E402
 
 SCHEDULE_CHOICES = [
     ('hour', _('Cada hora'), _('Para trabajo intenso')),
@@ -218,7 +218,7 @@ class FirstRunWizard(Adw.Window):
             self._step_progress()
 
     def _title(self, eyebrow, title, subtitle=None):
-        label = Gtk.Label(label=eyebrow.upper(), xalign=0)
+        label = Gtk.Label(label=upper(eyebrow), xalign=0)
         label.add_css_class('rw-wiz-eyebrow')
         self.card.append(label)
         heading = Gtk.Label(label=title, xalign=0)

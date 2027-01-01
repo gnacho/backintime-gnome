@@ -6,9 +6,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: backintime-gnome 0.7.0\n"
+"Project-Id-Version: backintime-gnome 0.7.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 18:04+0100\n"
+"POT-Creation-Date: 2027-01-01 08:18+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2240,6 +2240,54 @@ msgstr ""
 
 #: bitgnome/ui.py
 msgid "diciembre"
+msgstr ""
+
+#: bitgnome/ui.py
+msgid "ene"
+msgstr ""
+
+#: bitgnome/ui.py
+msgid "feb"
+msgstr ""
+
+#: bitgnome/ui.py
+msgid "mar"
+msgstr ""
+
+#: bitgnome/ui.py
+msgid "abr"
+msgstr ""
+
+#: bitgnome/ui.py
+msgid "may"
+msgstr ""
+
+#: bitgnome/ui.py
+msgid "jun"
+msgstr ""
+
+#: bitgnome/ui.py
+msgid "jul"
+msgstr ""
+
+#: bitgnome/ui.py
+msgid "ago"
+msgstr ""
+
+#: bitgnome/ui.py
+msgid "sep"
+msgstr ""
+
+#: bitgnome/ui.py
+msgid "oct"
+msgstr ""
+
+#: bitgnome/ui.py
+msgid "nov"
+msgstr ""
+
+#: bitgnome/ui.py
+msgid "dic"
 msgstr ""
 
 #: bitgnome/ui.py

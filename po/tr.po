@@ -1,0 +1,4063 @@
+# Turkish translation of backintime-gnome.
+# Machine translation, not reviewed by a native speaker yet.
+msgid ""
+msgstr ""
+"Project-Id-Version: backintime-gnome\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2027-01-01 08:18+0100\n"
+"PO-Revision-Date: 2027-01-01 12:00+0100\n"
+"Last-Translator: gnacho <vnacho@proton.me>\n"
+"Language-Team: Turkish\n"
+"Language: tr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: bitgnome/app.py
+msgid "Núcleo de Back In Time: no encontrado"
+msgstr "Back In Time motoru: bulunamadı"
+
+#: bitgnome/app.py
+msgid "Núcleo de Back In Time: instalado, versión desconocida"
+msgstr "Back In Time motoru: kurulu, sürümü bilinmiyor"
+
+#: bitgnome/app.py
+#, python-brace-format
+msgid "Núcleo de Back In Time: {version}"
+msgstr "Back In Time motoru: {version}"
+
+#: bitgnome/app.py
+msgid "Equipo de Back In Time · front GNOME"
+msgstr "Back In Time ekibi · GNOME ön yüzü"
+
+#: bitgnome/app.py
+msgid "Interfaz GTK4 + libadwaita sobre el núcleo de Back In Time."
+msgstr "Back In Time motoru üzerinde GTK4 + libadwaita arayüzü."
+
+#: bitgnome/app.py bitgnome/prefs.py
+msgid "General"
+msgstr "Genel"
+
+#: bitgnome/app.py bitgnome/window.py
+msgid "Tomar instantánea"
+msgstr "Anlık Görüntü Al"
+
+#: bitgnome/app.py bitgnome/dialogs.py bitgnome/window.py
+msgid "Restaurar"
+msgstr "Geri Yükle"
+
+#: bitgnome/app.py bitgnome/settings_sheet.py bitgnome/window.py
+msgid "Ajustes"
+msgstr "Ayarlar"
+
+#: bitgnome/app.py
+msgid "Punto anterior"
+msgstr "Önceki nokta"
+
+#: bitgnome/app.py
+msgid "Punto siguiente"
+msgstr "Sonraki nokta"
+
+#: bitgnome/app.py bitgnome/window.py
+msgid "Volver al presente"
+msgstr "Şimdiye dön"
+
+#: bitgnome/app.py
+msgid "Salir"
+msgstr "Çık"
+
+#: bitgnome/backend.py
+msgid "No se encontró el núcleo de Back In Time (common/)."
+msgstr "Back In Time motoru bulunamadı (common/)."
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "Error importando el núcleo de Back In Time: {error}"
+msgstr "Back In Time motoru içe aktarılırken hata: {error}"
+
+#: bitgnome/backend.py
+msgid ""
+"El núcleo de Back In Time que tienes instalado no incluye cifrado gocryptfs. "
+"Las copias sin cifrar funcionan con normalidad."
+msgstr ""
+"Kurulu Back In Time motoru gocryptfs şifrelemesini içermiyor. Şifresiz "
+"yedekler normal şekilde çalışır."
+
+#: bitgnome/backend.py
+msgid ""
+"Esta aplicación todavía no puede preparar copias cifradas con el núcleo de "
+"Back In Time que tienes instalado. Las copias sin cifrar funcionan con "
+"normalidad."
+msgstr ""
+"Bu uygulama, kurulu Back In Time motoruyla henüz şifreli yedek "
+"hazırlayamıyor. Şifresiz yedekler normal şekilde çalışır."
+
+#: bitgnome/backend.py
+msgid "Local cifrado (gocryptfs)"
+msgstr "Şifreli yerel (gocryptfs)"
+
+#: bitgnome/backend.py
+msgid "SSH cifrado (gocryptfs)"
+msgstr "Şifreli SSH (gocryptfs)"
+
+#: bitgnome/backend.py
+msgid "Local cifrado (EncFS, heredado)"
+msgstr "Şifreli yerel (EncFS, eski)"
+
+#: bitgnome/backend.py
+msgid "SSH cifrado (EncFS, heredado)"
+msgstr "Şifreli SSH (EncFS, eski)"
+
+#: bitgnome/backend.py bitgnome/prefs.py
+msgid "horas"
+msgstr "saat"
+
+#: bitgnome/backend.py bitgnome/prefs.py bitgnome/retention.py
+#: bitgnome/settings_sheet.py
+msgid "días"
+msgstr "gün"
+
+#: bitgnome/backend.py bitgnome/prefs.py bitgnome/retention.py
+#: bitgnome/settings_sheet.py
+msgid "semanas"
+msgstr "hafta"
+
+#: bitgnome/backend.py bitgnome/prefs.py bitgnome/settings_sheet.py
+msgid "meses"
+msgstr "ay"
+
+#: bitgnome/backend.py bitgnome/retention.py
+msgid "años"
+msgstr "yıl"
+
+#: bitgnome/backend.py
+msgid "Escribe el servidor SSH"
+msgstr "SSH sunucusunu girin"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid ""
+"«{host}» no es un nombre de servidor válido: no puede empezar por «-» ni "
+"llevar espacios"
+msgstr ""
+"“{host}” geçerli bir sunucu adı değil: “-” ile başlayamaz ve boşluk içeremez"
+
+#: bitgnome/backend.py
+msgid "Escribe la ruta remota de las copias"
+msgstr "Yedeklerin uzak yolunu girin"
+
+#: bitgnome/backend.py
+msgid "Falta sshfs en este equipo: instálalo para usar destinos SSH"
+msgstr "Bu bilgisayarda sshfs eksik: SSH hedeflerini kullanmak için kurun"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "Config no válida (exit {code})"
+msgstr "Geçersiz yapılandırma (exit {code})"
+
+#: bitgnome/backend.py
+msgid "Escribe un nombre para el perfil"
+msgstr "Profil için bir ad girin"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "El nombre no puede pasar de {count} caracteres"
+msgstr "Ad {count} karakterden uzun olamaz"
+
+#: bitgnome/backend.py
+msgid "El nombre no puede llevar «=», «[», «]» ni saltos de línea"
+msgstr "Ad “=”, “[”, “]” veya satır sonu içeremez"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "Ya hay un perfil que se llama «{name}»"
+msgstr "“{name}” adlı bir profil zaten var"
+
+#: bitgnome/backend.py bitgnome/window.py
+msgid "Otro programa ha cambiado la configuración"
+msgstr "Başka bir program yapılandırmayı değiştirdi"
+
+#: bitgnome/backend.py
+msgid ""
+"El motor no pudo escribir la configuración. Revisa los permisos y el espacio "
+"libre en tu carpeta personal."
+msgstr ""
+"Motor yapılandırmayı yazamadı. Ev klasörünüzdeki izinleri ve boş alanı "
+"denetleyin."
+
+#: bitgnome/backend.py
+msgid "El núcleo no pudo crear el perfil"
+msgstr "Motor profili oluşturamadı"
+
+#: bitgnome/backend.py
+msgid "Ese perfil ya no existe"
+msgstr "Bu profil artık yok"
+
+#: bitgnome/backend.py
+msgid ""
+"El perfil principal no se puede borrar, el núcleo siempre lo recrea. Puedes "
+"renombrarlo."
+msgstr ""
+"Ana profil silinemez, motor onu her zaman yeniden oluşturur. Yeniden "
+"adlandırabilirsiniz."
+
+#: bitgnome/backend.py
+msgid "Es el único perfil que queda"
+msgstr "Kalan tek profil bu"
+
+#: bitgnome/backend.py
+msgid ""
+"Este perfil ya usa otro cifrado. Crea un perfil nuevo para el destino remoto."
+msgstr ""
+"Bu profil zaten başka bir şifreleme kullanıyor. Uzak hedef için yeni bir "
+"profil oluşturun."
+
+#: bitgnome/backend.py
+msgid ""
+"Este perfil guarda las copias cifradas en un servidor. Crea un perfil nuevo "
+"para cifrarlas en este equipo."
+msgstr ""
+"Bu profil yedekleri bir sunucuda şifreli olarak saklıyor. Bunları bu "
+"bilgisayarda şifrelemek için yeni bir profil oluşturun."
+
+#: bitgnome/backend.py
+msgid "Escribe un servidor válido: sin espacios y sin empezar por «-»"
+msgstr "Geçerli bir sunucu girin: boşluk içermemeli ve “-” ile başlamamalı"
+
+#: bitgnome/backend.py
+msgid "El puerto tiene que ser un número entre 1 y 65535"
+msgstr "Bağlantı noktası 1 ile 65535 arasında bir sayı olmalı"
+
+#: bitgnome/backend.py
+msgid "Escribe el usuario del servidor"
+msgstr "Sunucunun kullanıcı adını girin"
+
+#: bitgnome/backend.py
+msgid "Escribe un usuario válido: sin espacios y sin empezar por «-»"
+msgstr ""
+"Geçerli bir kullanıcı adı girin: boşluk içermemeli ve “-” ile başlamamalı"
+
+#: bitgnome/backend.py
+msgid ""
+"La ruta remota tiene que ser absoluta (empezar por «/») y no puede llevar "
+"comillas, «$», «\\» ni saltos de línea"
+msgstr ""
+"Uzak yol mutlak olmalı (“/” ile başlamalı) ve tırnak işareti, “$”, “\\” veya "
+"satır sonu içermemeli"
+
+#: bitgnome/backend.py
+msgid "Falta ssh en este equipo"
+msgstr "Bu bilgisayarda ssh eksik"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "No se pudo consultar el servidor: {error}"
+msgstr "Sunucu sorgulanamadı: {error}"
+
+#: bitgnome/backend.py bitgnome/window.py
+msgid "Núcleo no disponible"
+msgstr "Motor kullanılamıyor"
+
+#: bitgnome/backend.py
+msgid "Este núcleo de Back In Time no admite SSH cifrado con Gocryptfs"
+msgstr "Bu Back In Time motoru Gocryptfs ile şifreli SSH desteklemiyor"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "Falta {tool} en este equipo"
+msgstr "Bu bilgisayarda {tool} eksik"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid ""
+"No se puede leer el destino actual del perfil: {error}. Comprueba el destino "
+"antes de activar el cifrado."
+msgstr ""
+"Profilin geçerli hedefi okunamıyor: {error}. Şifrelemeyi etkinleştirmeden "
+"önce hedefi denetleyin."
+
+#: bitgnome/backend.py
+msgid ""
+"El perfil actual ya tiene copias. Crea un perfil nuevo para no ocultar las "
+"instantáneas sin cifrar."
+msgstr ""
+"Geçerli profilde zaten yedekler var. Şifresiz anlık görüntülerin "
+"gizlenmemesi için yeni bir profil oluşturun."
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid ""
+"La carpeta remota «{path}» tiene ficheros y no es un destino Gocryptfs: no "
+"lleva «gocryptfs.conf». Elige una carpeta vacía o la de un destino cifrado "
+"que ya exista."
+msgstr ""
+"“{path}” uzak klasöründe dosyalar var ve bu bir Gocryptfs hedefi değil: "
+"“gocryptfs.conf” yok. Boş bir klasör ya da var olan şifreli bir hedefin "
+"klasörünü seçin."
+
+#: bitgnome/backend.py bitgnome/encryption.py bitgnome/wizard.py
+msgid "Escribe una contraseña para el cifrado"
+msgstr "Şifreleme için bir parola girin"
+
+#: bitgnome/backend.py
+msgid "La carpeta remota tiene ficheros y no es un destino Gocryptfs válido"
+msgstr "Uzak klasörde dosyalar var ve bu geçerli bir Gocryptfs hedefi değil"
+
+#: bitgnome/backend.py
+msgid "Destino no válido"
+msgstr "Geçersiz hedef"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid ""
+"{error} El almacén cifrado quedó creado en «{path}» del servidor: este "
+"equipo se ha dejado como estaba, pero la carpeta remota ya no está vacía."
+msgstr ""
+"{error} Şifreli depo sunucuda “{path}” konumunda oluşturulmuş durumda: bu "
+"bilgisayar olduğu gibi bırakıldı, ancak uzak klasör artık boş değil."
+
+#: bitgnome/backend.py
+msgid "El alta guiada solo está disponible para perfiles locales"
+msgstr "Yönlendirmeli kurulum yalnızca yerel profiller için kullanılabilir"
+
+#: bitgnome/backend.py
+msgid ""
+"No cambies el destino de un perfil cifrado desde aquí. Crea un perfil nuevo "
+"para conservar las copias anteriores."
+msgstr ""
+"Şifreli bir profilin hedefini buradan değiştirmeyin. Önceki yedekleri "
+"korumak için yeni bir profil oluşturun."
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid ""
+"No se puede leer el destino actual del perfil: {error}. Conecta y monta el "
+"disco de destino antes de activar el cifrado."
+msgstr ""
+"Profilin geçerli hedefi okunamıyor: {error}. Şifrelemeyi etkinleştirmeden "
+"önce hedef diski takıp bağlayın."
+
+#: bitgnome/backend.py bitgnome/encryption.py
+msgid "Elige una carpeta nueva o vacía, o un destino Gocryptfs ya inicializado"
+msgstr ""
+"Yeni veya boş bir klasör ya da önceden hazırlanmış bir Gocryptfs hedefi seçin"
+
+#: bitgnome/backend.py
+msgid "Gocryptfs no está instalado"
+msgstr "Gocryptfs kurulu değil"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid ""
+"La carpeta que contiene el destino no existe: {path}. Si está en un disco "
+"externo, conéctalo y comprueba que está montado antes de continuar."
+msgstr ""
+"Hedefi içeren klasör yok: {path}. Harici bir diskteyse devam etmeden önce "
+"diski takın ve bağlı olduğunu denetleyin."
+
+#: bitgnome/backend.py bitgnome/settings_sheet.py bitgnome/wizard.py
+msgid "sin configurar"
+msgstr "ayarlanmadı"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid ""
+"La llave SSH no ha sido aceptada por {target}. Añádela al usuario remoto."
+msgstr ""
+"SSH anahtarı {target} tarafından kabul edilmedi. Anahtarı uzak kullanıcıya "
+"ekleyin."
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid ""
+"La clave de {host} no coincide con la guardada en known_hosts. Compruébalo "
+"antes de seguir: así se ve un servidor suplantado."
+msgstr ""
+"{host} anahtarı known_hosts içinde kayıtlı olanla eşleşmiyor. Devam etmeden "
+"önce bunu denetleyin: taklit edilen bir sunucu böyle görünür."
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "No se puede resolver el nombre {host}"
+msgstr "{host} adı çözümlenemiyor"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "No se puede conectar a {target} en el puerto {port}"
+msgstr "{target} hedefine {port} bağlantı noktasından bağlanılamıyor"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "La comprobación falló: {detail}"
+msgstr "Denetim başarısız oldu: {detail}"
+
+#: bitgnome/backend.py
+msgid "Falta ssh-keyscan en este equipo"
+msgstr "Bu bilgisayarda ssh-keyscan eksik"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "El servidor {host} no responde"
+msgstr "{host} sunucusu yanıt vermiyor"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "No se pudo lanzar ssh-keyscan: {error}"
+msgstr "ssh-keyscan çalıştırılamadı: {error}"
+
+#: bitgnome/backend.py
+msgid "El servidor no ofreció ninguna clave"
+msgstr "Sunucu hiçbir anahtar sunmadı"
+
+#: bitgnome/backend.py
+msgid "No hay ninguna clave que guardar"
+msgstr "Kaydedilecek anahtar yok"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "No se pudo escribir en known_hosts: {error}"
+msgstr "known_hosts dosyasına yazılamadı: {error}"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "Clave de {host} guardada en known_hosts"
+msgstr "{host} anahtarı known_hosts dosyasına kaydedildi"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid ""
+"{host} no está en known_hosts todavía. Comprueba que esta huella es la del "
+"servidor y confía en él para seguir: {prints}"
+msgstr ""
+"{host} henüz known_hosts içinde değil. Bu parmak izinin sunucuya ait "
+"olduğunu denetleyin ve devam etmek için sunucuya güvenin: {prints}"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "El servidor {target} no responde en 25 segundos"
+msgstr "{target} sunucusu 25 saniye içinde yanıt vermiyor"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "No se pudo lanzar ssh: {error}"
+msgstr "ssh çalıştırılamadı: {error}"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "La ruta {path} existe pero no se puede escribir"
+msgstr "{path} yolu var ama yazılamıyor"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "La carpeta padre de {path} no existe o no se puede escribir"
+msgstr "{path} yolunun üst klasörü yok veya yazılamıyor"
+
+#: bitgnome/backend.py
+msgid ""
+"El servidor no tiene rsync instalado y Back In Time lo necesita allí para "
+"copiar por SSH"
+msgstr ""
+"Sunucuda rsync kurulu değil ve Back In Time, SSH üzerinden kopyalamak için "
+"orada rsync gerektirir"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid " · {size} libres"
+msgstr " · {size} boş"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "{path} (se creará)"
+msgstr "{path} (oluşturulacak)"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "Conexión correcta con {target} · {rsync}{space} en {where}"
+msgstr "{target} ile bağlantı çalışıyor · {rsync}{space} · {where}"
+
+#: bitgnome/backend.py
+msgid ""
+"No se pudo leer la configuración de contraseñas de este perfil. Revisa "
+"«Guardar contraseña en el llavero» y «Usar caché de contraseña» en "
+"Preferencias."
+msgstr ""
+"Bu profilin parola yapılandırması okunamadı. Tercihler'de “Parolayı "
+"anahtarlığa kaydet” ve “Parola önbelleğini kullan” seçeneklerini denetleyin."
+
+#: bitgnome/backend.py
+msgid ""
+"El perfil cifrado necesita su contraseña: desbloquéalo para poder leer las "
+"copias."
+msgstr ""
+"Şifreli profilin parolası gerekiyor: yedekleri okuyabilmek için profilin "
+"kilidini açın."
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "El destino sigue montado en {path}"
+msgstr "Hedef hâlâ {path} konumunda bağlı"
+
+#: bitgnome/backend.py
+msgid "El destino no respondió al desmontarlo y sigue montado."
+msgstr "Hedef, bağı kaldırılırken yanıt vermedi ve hâlâ bağlı."
+
+#: bitgnome/backend.py bitgnome/encryption.py bitgnome/wizard.py
+#, python-brace-format
+msgid "No se puede abrir la carpeta de destino: {error}"
+msgstr "Hedef klasör açılamıyor: {error}"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "No se pudo guardar el nombre: {error}"
+msgstr "Ad kaydedilemedi: {error}"
+
+#: bitgnome/backend.py
+msgid ""
+"El motor no guardó el nombre. Suele ser un destino de solo lectura o sin "
+"permisos de escritura."
+msgstr ""
+"Motor adı kaydetmedi. Genellikle nedeni salt okunur ya da yazma izni olmayan "
+"bir hedeftir."
+
+#: bitgnome/backend.py
+msgid ""
+"El motor no pudo eliminar la instantánea. Revisa el registro: suele ser "
+"falta de permisos en el destino o un destino de solo lectura."
+msgstr ""
+"Motor anlık görüntüyü silemedi. Günlüğü inceleyin: nedeni genellikle hedefte "
+"izin eksikliği ya da salt okunur bir hedeftir."
+
+#: bitgnome/backend.py
+msgid ""
+"No se pudo leer la opción «Copiar enlaces simbólicos como archivos»: "
+"corrígela en Preferencias antes de copiar"
+msgstr ""
+"“Sembolik bağları dosya olarak kopyala” seçeneği okunamadı: yedeklemeden "
+"önce Tercihler'de düzeltin"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "La copia se creó, pero el motor falló al terminar{detail}"
+msgstr "Yedek oluşturuldu, ancak motor bitirirken hata verdi{detail}"
+
+#: bitgnome/backend.py bitgnome/window.py
+msgid ""
+"Añade al menos una carpeta o un archivo en Preferencias: hasta entonces no "
+"se harán copias nuevas."
+msgstr ""
+"Tercihler'de en az bir klasör veya dosya ekleyin: o zamana kadar yeni yedek "
+"alınmayacak."
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "La copia falló{detail}"
+msgstr "Yedekleme başarısız oldu{detail}"
+
+#: bitgnome/backend.py
+msgid "el motor no dice dónde está"
+msgstr "motor nerede olduğunu bildirmiyor"
+
+#: bitgnome/backend.py bitgnome/dialogs.py
+msgid "Elige una carpeta de destino"
+msgstr "Bir hedef klasör seçin"
+
+#: bitgnome/backend.py bitgnome/dialogs.py
+msgid "Escribe la ruta completa, empezando por «/»"
+msgstr "“/” ile başlayarak tam yolu girin"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid "La carpeta de destino no existe: {folder}"
+msgstr "Hedef klasör yok: {folder}"
+
+#: bitgnome/backend.py
+msgid "No se puede escribir en la carpeta de destino"
+msgstr "Hedef klasöre yazılamıyor"
+
+#: bitgnome/backend.py
+msgid ""
+"No tiene efecto: esta ruta, o algo que hay dentro, está en la lista de lo "
+"que se copia"
+msgstr "Etkisi yok: bu yol veya içindeki bir şey, kopyalananlar listesinde"
+
+#: bitgnome/dialogs.py
+msgid "Seguir en segundo plano"
+msgstr "Arka Planda Sürdür"
+
+#: bitgnome/dialogs.py
+#, python-brace-format
+msgid "Restaurar «{name}»"
+msgstr "“{name}” Geri Yükle"
+
+#: bitgnome/dialogs.py
+#, python-brace-format
+msgid "Desde la instantánea «{name}»"
+msgstr "“{name}” anlık görüntüsünden"
+
+#: bitgnome/dialogs.py bitgnome/encryption.py bitgnome/wizard.py
+msgid "Destino"
+msgstr "Hedef"
+
+#: bitgnome/dialogs.py
+msgid "Ubicación original"
+msgstr "Özgün konum"
+
+#: bitgnome/dialogs.py
+msgid "Otra carpeta…"
+msgstr "Başka klasör…"
+
+#: bitgnome/dialogs.py
+msgid "/ruta/destino"
+msgstr "/hedef/yolu"
+
+#: bitgnome/dialogs.py bitgnome/prefs.py
+msgid "Opciones"
+msgstr "Seçenekler"
+
+#: bitgnome/dialogs.py
+msgid "Crear copia de los archivos existentes"
+msgstr "Var olan dosyaları yedekle"
+
+#: bitgnome/dialogs.py
+msgid "Renombra los actuales a archivo.backup.YYYYMMDD"
+msgstr "Şimdikileri dosya.backup.YYYYMMDD olarak yeniden adlandırır"
+
+#: bitgnome/dialogs.py
+msgid "Restaurar solo archivos nuevos o más recientes"
+msgstr "Yalnızca yeni veya daha güncel dosyaları geri yükle"
+
+#: bitgnome/dialogs.py
+msgid "Equivale a rsync --update"
+msgstr "rsync --update ile eşdeğer"
+
+#: bitgnome/dialogs.py
+msgid "Eliminar archivos que no están en la instantánea"
+msgstr "Anlık görüntüde olmayan dosyaları sil"
+
+#: bitgnome/dialogs.py
+msgid "Peligroso: borra archivos posteriores a la copia"
+msgstr "Tehlikeli: yedekten sonraki dosyaları siler"
+
+#: bitgnome/dialogs.py bitgnome/encryption.py bitgnome/ui.py bitgnome/window.py
+#: bitgnome/wizard.py
+msgid "Cancelar"
+msgstr "İptal"
+
+#: bitgnome/dialogs.py
+msgid "Ahí están tus copias: restaurar con borrado las eliminaría todas"
+msgstr "Yedekleriniz orada: silerek geri yüklemek hepsini silerdi"
+
+#: bitgnome/dialogs.py
+msgid "Esa carpeta está dentro del destino de las copias"
+msgstr "Bu klasör, yedeklerin hedefinin içinde"
+
+#: bitgnome/dialogs.py
+#, python-brace-format
+msgid ""
+"Se borrará de {where} todo lo que no esté en la instantánea, incluido lo que "
+"hayas creado después de la copia. Esto no se puede deshacer."
+msgstr ""
+"{where} konumunda anlık görüntüde olmayan her şey, yedekten sonra "
+"oluşturduklarınız da dahil, silinecek. Bu geri alınamaz."
+
+#: bitgnome/dialogs.py
+msgid ""
+"Además has desactivado la copia de seguridad de los archivos existentes, así "
+"que no quedará ningún archivo .backup."
+msgstr ""
+"Ayrıca var olan dosyaların yedeklenmesini kapattınız, bu yüzden geriye "
+"hiçbir .backup dosyası kalmayacak."
+
+#: bitgnome/dialogs.py
+msgid "¿Borrar los archivos que no están en la instantánea?"
+msgstr "Anlık görüntüde olmayan dosyalar silinsin mi?"
+
+#: bitgnome/dialogs.py
+msgid "Restaurar y borrar"
+msgstr "Geri Yükle ve Sil"
+
+#: bitgnome/dialogs.py
+msgid "Registro de instantáneas"
+msgstr "Anlık Görüntü Günlüğü"
+
+#: bitgnome/dialogs.py bitgnome/settings_sheet.py
+msgid "Todo"
+msgstr "Tümü"
+
+#: bitgnome/dialogs.py
+msgid "Info"
+msgstr "Bilgi"
+
+#: bitgnome/dialogs.py
+msgid "Avisos"
+msgstr "Uyarılar"
+
+#: bitgnome/dialogs.py
+msgid "Errores"
+msgstr "Hatalar"
+
+#: bitgnome/dialogs.py
+msgid "cargando…"
+msgstr "yükleniyor…"
+
+#: bitgnome/dialogs.py
+#, python-brace-format
+msgid "No se pudo leer el registro: {error}"
+msgstr "Günlük okunamadı: {error}"
+
+#: bitgnome/dialogs.py
+msgid "Todavía no hay registro: no se ha hecho ninguna copia aún"
+msgstr "Henüz günlük yok: şimdiye kadar hiç yedek alınmadı"
+
+#: bitgnome/dialogs.py
+msgid "El registro está vacío"
+msgstr "Günlük boş"
+
+#: bitgnome/dialogs.py
+#, python-brace-format
+msgid "Mostrando las últimas {shown} líneas de {total}."
+msgstr "{total} satırın son {shown} satırı gösteriliyor."
+
+#: bitgnome/dialogs.py
+#, python-brace-format
+msgid "Cambios - {name}"
+msgstr "Değişiklikler - {name}"
+
+#: bitgnome/dialogs.py
+msgid "El archivo es demasiado grande para el diff interno (más de 2 MB)."
+msgstr "Dosya yerleşik karşılaştırma için çok büyük (2 MB'tan fazla)."
+
+#: bitgnome/dialogs.py
+msgid "No se puede leer el archivo en la instantánea."
+msgstr "Anlık görüntüdeki dosya okunamıyor."
+
+#: bitgnome/dialogs.py
+msgid ""
+"No hay una instantánea anterior con la que comparar: este es el punto más "
+"antiguo."
+msgstr "Karşılaştırılacak daha önceki bir anlık görüntü yok: bu en eski nokta."
+
+#: bitgnome/dialogs.py
+msgid "El archivo no existía en la instantánea anterior (es nuevo)."
+msgstr "Dosya önceki anlık görüntüde yoktu (yeni)."
+
+#: bitgnome/dialogs.py
+msgid ""
+"El archivo está en la instantánea anterior, pero no se puede abrir, así que "
+"no se sabe qué ha cambiado."
+msgstr ""
+"Dosya önceki anlık görüntüde var ama açılamıyor, bu yüzden neyin değiştiği "
+"bilinmiyor."
+
+#: bitgnome/dialogs.py
+msgid "Anterior"
+msgstr "Önceki"
+
+#: bitgnome/dialogs.py
+msgid "Actual"
+msgstr "Geçerli"
+
+#: bitgnome/dialogs.py
+msgid "No se puede comparar línea a línea: el contenido es binario."
+msgstr "Satır satır karşılaştırılamıyor: içerik ikili."
+
+#: bitgnome/dialogs.py
+#, python-brace-format
+msgid "anterior ({sid})"
+msgstr "önceki ({sid})"
+
+#: bitgnome/dialogs.py
+#, python-brace-format
+msgid "actual ({sid})"
+msgstr "geçerli ({sid})"
+
+#: bitgnome/dialogs.py
+msgid "Sin diferencias con la instantánea anterior."
+msgstr "Önceki anlık görüntüyle fark yok."
+
+#: bitgnome/dialogs.py
+msgid "Retención"
+msgstr "Saklama"
+
+#: bitgnome/dialogs.py
+msgid ""
+"El borrado por antigüedad está desactivado, pero el motor sigue borrando "
+"instantáneas por su cuenta."
+msgstr ""
+"Yaşa göre silme kapalı, ancak motor anlık görüntüleri kendiliğinden silmeyi "
+"sürdürüyor."
+
+#: bitgnome/dialogs.py
+#, python-brace-format
+msgid ""
+"Ninguna instantánea queda fuera de la retención por antigüedad ({label})."
+msgstr "Yaşa göre saklamanın ({label}) dışında kalan anlık görüntü yok."
+
+#: bitgnome/dialogs.py
+#, python-brace-format
+msgid ""
+"La retención está configurada en {label}, una unidad que el motor no "
+"soporta: solo aplica días, semanas y años. Por antigüedad no se borrará nada."
+msgstr ""
+"Saklama {label} olarak ayarlı, bu motorun desteklemediği bir birim: yalnızca "
+"gün, hafta ve yıl uygulanır. Yaş nedeniyle hiçbir şey silinmeyecek."
+
+#: bitgnome/dialogs.py
+msgid ""
+"Cambia la conservación a 2 semanas, 1 año o 2 años para que el borrado "
+"automático funcione."
+msgstr ""
+"Otomatik silmenin çalışması için saklamayı 2 hafta, 1 yıl veya 2 yıl olarak "
+"değiştirin."
+
+#: bitgnome/dialogs.py
+#, python-brace-format
+msgid ""
+"La retención está configurada en {label}, pero este núcleo de Back In Time "
+"no la aplica: removeOldSnapshotsDate() devuelve 1/1/1, así que por "
+"antigüedad no se borrará nada."
+msgstr ""
+"Saklama {label} olarak ayarlı, ancak bu Back In Time motoru bunu "
+"uygulamıyor: removeOldSnapshotsDate() 1/1/1 döndürüyor, bu yüzden yaş "
+"nedeniyle hiçbir şey silinmeyecek."
+
+#: bitgnome/dialogs.py
+msgid ""
+"No es un problema de esta aplicación: el motor instalado no aplica la regla "
+"de antigüedad."
+msgstr ""
+"Bu, bu uygulamanın bir sorunu değil: kurulu motor yaş kuralını uygulamıyor."
+
+#: bitgnome/dialogs.py
+#, python-brace-format
+msgid ""
+"La retención está en {label}, pero ahora mismo no se puede leer el destino, "
+"así que no se puede saber qué instantáneas se borrarían ni qué archivos se "
+"perderían."
+msgstr ""
+"Saklama {label} olarak ayarlı, ancak hedef şu anda okunamıyor, bu yüzden "
+"hangi anlık görüntülerin silineceği ve hangi dosyaların kaybedileceği "
+"bilinemiyor."
+
+#: bitgnome/dialogs.py
+msgid ""
+"Conecta el destino y vuelve a revisar la retención. Las instantáneas con "
+"nombre no se borran nunca."
+msgstr ""
+"Hedefi bağlayın ve saklamayı yeniden gözden geçirin. Adlandırılmış anlık "
+"görüntüler hiçbir zaman silinmez."
+
+#: bitgnome/dialogs.py
+msgid ""
+"{count} instantánea anterior al {cutoff:%d/%m/%Y} (retención: {label}) se "
+"eliminará en la próxima copia."
+msgid_plural ""
+"{count} instantáneas anteriores al {cutoff:%d/%m/%Y} (retención: {label}) se "
+"eliminarán en la próxima copia."
+msgstr[0] ""
+"{cutoff:%d/%m/%Y} tarihinden eski {count} anlık görüntü (saklama: {label}) "
+"bir sonraki yedeklemede silinecek."
+msgstr[1] ""
+"{cutoff:%d/%m/%Y} tarihinden eski {count} anlık görüntü (saklama: {label}) "
+"bir sonraki yedeklemede silinecek."
+
+#: bitgnome/dialogs.py
+#, python-brace-format
+msgid "<b>Solo existe ahí: {n} archivo</b>"
+msgid_plural "<b>Solo existen ahí: {n} archivos</b>"
+msgstr[0] "<b>Yalnızca orada var: {n} dosya</b>"
+msgstr[1] "<b>Yalnızca orada var: {n} dosya</b>"
+
+#: bitgnome/dialogs.py
+msgid ""
+"No se pudo leer todo el contenido (permisos o destino sin montar). No se "
+"puede asegurar qué se perdería."
+msgstr ""
+"İçeriğin tamamı okunamadı (izinler veya bağlı olmayan hedef). Neyin "
+"kaybedileceği kesin olarak söylenemez."
+
+#: bitgnome/dialogs.py
+msgid ""
+"Hay más archivos de los que se pueden analizar de una vez. No se puede "
+"asegurar qué se perdería; lista incompleta."
+msgstr ""
+"Bir seferde çözümlenebilecek olandan daha fazla dosya var. Neyin "
+"kaybedileceği kesin olarak söylenemez; liste eksik."
+
+#: bitgnome/dialogs.py
+msgid ""
+"Si se borran esas instantáneas, estos archivos se pierden. No hay versión "
+"más reciente de ellos."
+msgstr ""
+"Bu anlık görüntüler silinirse bu dosyalar kaybolur. Bunların daha yeni bir "
+"sürümü yok."
+
+#: bitgnome/dialogs.py
+msgid ""
+"Todos los archivos de esas instantáneas existen en alguna instantánea que se "
+"conserva."
+msgstr ""
+"Bu anlık görüntülerdeki tüm dosyalar, saklanan anlık görüntülerden birinde "
+"var."
+
+#: bitgnome/dialogs.py
+#, python-brace-format
+msgid "Con versión en una instantánea que se conserva: <b>{n}</b>"
+msgstr "Saklanan bir anlık görüntüde sürümü olanlar: <b>{n}</b>"
+
+#: bitgnome/dialogs.py
+msgid "<b>El motor borra además por estas reglas</b>"
+msgstr "<b>Motor ayrıca şu kurallara göre siler</b>"
+
+#: bitgnome/dialogs.py
+#, python-brace-format
+msgid ""
+"Con las instantáneas de hoy, el borrado inteligente eliminaría {count} más."
+msgid_plural ""
+"Con las instantáneas de hoy, el borrado inteligente eliminaría {count} más."
+msgstr[0] "Bugünkü anlık görüntülerle akıllı silme {count} tane daha silerdi."
+msgstr[1] "Bugünkü anlık görüntülerle akıllı silme {count} tane daha silerdi."
+
+#: bitgnome/dialogs.py
+msgid ""
+"Los archivos que solo estén en las que elimine el borrado inteligente no se "
+"analizan. El motor también puede borrar más instantáneas para liberar "
+"espacio o inodos."
+msgstr ""
+"Yalnızca akıllı silmenin sildiği anlık görüntülerde bulunan dosyalar "
+"çözümlenmez. Motor ayrıca alan veya inode boşaltmak için daha fazla anlık "
+"görüntü silebilir."
+
+#: bitgnome/dialogs.py
+msgid ""
+"Este informe solo analiza la regla de antigüedad: en la misma pasada el "
+"motor puede borrar más instantáneas por el borrado inteligente o para "
+"liberar espacio o inodos."
+msgstr ""
+"Bu rapor yalnızca yaş kuralını çözümler: motor aynı geçişte akıllı silme "
+"nedeniyle ya da alan veya inode boşaltmak için daha fazla anlık görüntü "
+"silebilir."
+
+#: bitgnome/dialogs.py
+msgid ""
+"Este informe solo analiza la regla de antigüedad: en la misma pasada el "
+"motor puede borrar más instantáneas para liberar espacio o inodos."
+msgstr ""
+"Bu rapor yalnızca yaş kuralını çözümler: motor aynı geçişte alan veya inode "
+"boşaltmak için daha fazla anlık görüntü silebilir."
+
+#: bitgnome/dialogs.py
+msgid "Abrir ajustes"
+msgstr "Ayarları Aç"
+
+#: bitgnome/dialogs.py bitgnome/prefs.py
+msgid "Entendido"
+msgstr "Anladım"
+
+#: bitgnome/dialogs.py
+#, python-brace-format
+msgid ""
+"\n"
+"… y {n} archivo más"
+msgid_plural ""
+"\n"
+"… y {n} archivos más"
+msgstr[0] ""
+"\n"
+"… ve {n} dosya daha"
+msgstr[1] ""
+"\n"
+"… ve {n} dosya daha"
+
+#: bitgnome/dialogs.py
+msgid "Desbloquear el perfil cifrado"
+msgstr "Şifreli Profilin Kilidini Aç"
+
+#: bitgnome/dialogs.py
+msgid "Este perfil guarda las copias cifradas"
+msgstr "Bu profil yedekleri şifreli saklıyor"
+
+#: bitgnome/dialogs.py
+msgid "Escribe la contraseña del perfil para leer las instantáneas."
+msgstr "Anlık görüntüleri okumak için profilin parolasını girin."
+
+#: bitgnome/dialogs.py bitgnome/encryption.py bitgnome/wizard.py
+msgid "Contraseña"
+msgstr "Parola"
+
+#: bitgnome/dialogs.py
+msgid "Desbloquear"
+msgstr "Kilidi Aç"
+
+#: bitgnome/encryption.py
+msgid ""
+"La carpeta de destino no admite escritura con tu usuario. Elige otra carpeta "
+"o revisa los permisos."
+msgstr ""
+"Kullanıcınız hedef klasöre yazamıyor. Başka bir klasör seçin veya izinleri "
+"denetleyin."
+
+#: bitgnome/encryption.py
+msgid ""
+"El disco de destino se ha desconectado o ha pasado a solo lectura durante la "
+"operación. Comprueba el cable y el puerto, vuelve a conectarlo y revisa el "
+"estado del disco (por ejemplo con `sudo smartctl -a` y un `fsck` de la "
+"partición) antes de reintentar."
+msgstr ""
+"İşlem sırasında hedef diskin bağlantısı kesildi veya disk salt okunur duruma "
+"geçti. Yeniden denemeden önce kabloyu ve bağlantı noktasını denetleyin, "
+"diski yeniden takın ve durumunu inceleyin (örneğin `sudo smartctl -a` ve "
+"bölüm üzerinde bir `fsck` ile)."
+
+#: bitgnome/encryption.py
+msgid "Error desconocido del motor"
+msgstr "Bilinmeyen motor hatası"
+
+#: bitgnome/encryption.py
+msgid "Cifrar copia"
+msgstr "Yedeği Şifrele"
+
+#: bitgnome/encryption.py
+msgid "Protege tus copias con una contraseña"
+msgstr "Yedeklerinizi bir parolayla koruyun"
+
+#: bitgnome/encryption.py
+msgid "Guardar en un servidor por SSH"
+msgstr "SSH üzerinden bir sunucuda sakla"
+
+#: bitgnome/encryption.py
+msgid "Guardar en un servidor"
+msgstr "Bir sunucuda sakla"
+
+#: bitgnome/encryption.py
+msgid ""
+"Las copias viajan cifradas y se guardan cifradas en el servidor; se "
+"descifran solo en este equipo."
+msgstr ""
+"Yedekler şifreli aktarılır ve sunucuda şifreli saklanır; şifreleri yalnızca "
+"bu bilgisayarda çözülür."
+
+#: bitgnome/encryption.py
+msgid "Elegir destino…"
+msgstr "Hedef Seç…"
+
+#: bitgnome/encryption.py
+msgid "Destino cifrado actual"
+msgstr "Geçerli şifreli hedef"
+
+#: bitgnome/encryption.py
+msgid "Usa una carpeta nueva o vacía"
+msgstr "Yeni veya boş bir klasör kullanın"
+
+#: bitgnome/encryption.py bitgnome/prefs.py bitgnome/settings_sheet.py
+msgid "Servidor"
+msgstr "Sunucu"
+
+#: bitgnome/encryption.py
+msgid "ejemplo.com o 192.168.1.10"
+msgstr "ornek.com veya 192.168.1.10"
+
+#: bitgnome/encryption.py bitgnome/prefs.py bitgnome/settings_sheet.py
+msgid "Usuario"
+msgstr "Kullanıcı"
+
+#: bitgnome/encryption.py
+msgid "usuario del servidor"
+msgstr "sunucu kullanıcı adı"
+
+#: bitgnome/encryption.py
+msgid "Carpeta remota"
+msgstr "Uzak klasör"
+
+#: bitgnome/encryption.py
+msgid "Clave privada (opcional)"
+msgstr "Özel anahtar (isteğe bağlı)"
+
+#: bitgnome/encryption.py
+msgid "~/.ssh/id_ed25519"
+msgstr "~/.ssh/id_ed25519"
+
+#: bitgnome/encryption.py bitgnome/prefs.py bitgnome/settings_sheet.py
+msgid "Puerto"
+msgstr "Bağlantı noktası"
+
+#: bitgnome/encryption.py
+msgid "Contraseña (vacía para conservar la actual)"
+msgstr "Parola (geçerli olanı korumak için boş bırakın)"
+
+#: bitgnome/encryption.py bitgnome/wizard.py
+msgid "Contraseña del cifrado"
+msgstr "Şifreleme parolası"
+
+#: bitgnome/encryption.py bitgnome/wizard.py
+msgid "Confirmar contraseña"
+msgstr "Parolayı doğrula"
+
+#: bitgnome/encryption.py bitgnome/wizard.py
+msgid "Confirmar contraseña del cifrado"
+msgstr "Şifreleme parolasını doğrula"
+
+#: bitgnome/encryption.py bitgnome/wizard.py
+msgid ""
+"Guarda la contraseña en un lugar seguro: sin ella no podrás restaurar tus "
+"copias."
+msgstr ""
+"Parolayı güvenli bir yerde saklayın: o olmadan yedeklerinizi geri "
+"yükleyemezsiniz."
+
+#: bitgnome/encryption.py bitgnome/wizard.py
+msgid "Recordar la contraseña en este equipo"
+msgstr "Parolayı bu bilgisayarda anımsa"
+
+#: bitgnome/encryption.py bitgnome/wizard.py
+msgid ""
+"Se guarda en el llavero y en el proceso de contraseñas de Back In Time. Si "
+"lo desactivas tendrás que escribirla en cada copia, y las copias programadas "
+"no podrán ejecutarse solas."
+msgstr ""
+"Anahtarlıkta ve Back In Time'ın parola sürecinde saklanır. Bunu kapatırsanız "
+"parolayı her yedeklemede girmeniz gerekir ve zamanlanmış yedeklemeler "
+"kendiliğinden çalışamaz."
+
+#: bitgnome/encryption.py
+msgid ""
+"No se pudo leer el puerto guardado de este perfil: comprueba el que se "
+"muestra antes de continuar"
+msgstr ""
+"Bu profilin kayıtlı bağlantı noktası okunamadı: devam etmeden önce burada "
+"gösterileni denetleyin"
+
+#: bitgnome/encryption.py
+msgid "Activar cifrado"
+msgstr "Şifrelemeyi Etkinleştir"
+
+#: bitgnome/encryption.py
+msgid "El cifrado ya se está preparando"
+msgstr "Şifreleme zaten hazırlanıyor"
+
+#: bitgnome/encryption.py
+msgid ""
+"Cerrar ahora no lo deshace: el almacén cifrado se está creando y el perfil "
+"se va a quedar cifrado igualmente. Si cierras, lo hará sin que veas el "
+"resultado."
+msgstr ""
+"Şimdi kapatmak bunu geri almaz: şifreli depo oluşturuluyor ve profil her "
+"durumda şifreli olacak. Kapatırsanız bu, siz sonucu görmeden gerçekleşir."
+
+#: bitgnome/encryption.py
+msgid "Seguir esperando"
+msgstr "Beklemeyi Sürdür"
+
+#: bitgnome/encryption.py
+msgid "Cerrar igualmente"
+msgstr "Yine de Kapat"
+
+#: bitgnome/encryption.py
+msgid "Elegir destino cifrado"
+msgstr "Şifreli Hedef Seç"
+
+#: bitgnome/encryption.py bitgnome/wizard.py
+msgid "Las contraseñas no coinciden"
+msgstr "Parolalar eşleşmiyor"
+
+#: bitgnome/encryption.py
+msgid "Comprobando el servidor…"
+msgstr "Sunucu denetleniyor…"
+
+#: bitgnome/encryption.py
+msgid "No se pudo comprobar el servidor"
+msgstr "Sunucu denetlenemedi"
+
+#: bitgnome/encryption.py bitgnome/prefs.py
+msgid "Servidor desconocido"
+msgstr "Bilinmeyen sunucu"
+
+#: bitgnome/encryption.py
+msgid "La carpeta ya tiene un almacén cifrado"
+msgstr "Klasörde zaten şifreli bir depo var"
+
+#: bitgnome/encryption.py
+#, python-brace-format
+msgid ""
+"«{path}» ya contiene un almacén Gocryptfs. Se usará el que ya está, así que "
+"la contraseña tiene que ser la de ese almacén, no una nueva."
+msgstr ""
+"“{path}” zaten bir Gocryptfs deposu içeriyor. Var olan depo kullanılacak, bu "
+"yüzden parola yeni bir parola değil, o deponun parolası olmalı."
+
+#: bitgnome/encryption.py
+msgid "Usar ese almacén"
+msgstr "O Depoyu Kullan"
+
+#: bitgnome/encryption.py bitgnome/wizard.py
+msgid "Preparando el cifrado…"
+msgstr "Şifreleme hazırlanıyor…"
+
+#: bitgnome/encryption.py
+msgid "No se pudo preparar el cifrado"
+msgstr "Şifreleme hazırlanamadı"
+
+#: bitgnome/prefs.py bitgnome/window.py
+msgid "Gestionar perfiles"
+msgstr "Profilleri Yönet"
+
+#: bitgnome/prefs.py bitgnome/settings_sheet.py bitgnome/window.py
+msgid "Núcleo de Back In Time no disponible"
+msgstr "Back In Time motoru kullanılamıyor"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "No se pudo leer la configuración: {error}"
+msgstr "Yapılandırma okunamadı: {error}"
+
+#: bitgnome/prefs.py
+msgid "Comprobando…"
+msgstr "Denetleniyor…"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "La comprobación falló: {error}"
+msgstr "Denetim başarısız oldu: {error}"
+
+#: bitgnome/prefs.py bitgnome/wizard.py
+msgid "Todo listo"
+msgstr "Her şey hazır"
+
+#: bitgnome/prefs.py
+msgid "Hay un problema"
+msgstr "Bir sorun var"
+
+#: bitgnome/prefs.py
+msgid ""
+"El motor no pudo escribir la configuración. El cambio se ve en pantalla pero "
+"no se ha guardado."
+msgstr ""
+"Motor yapılandırmayı yazamadı. Değişiklik ekranda görünüyor ama kaydedilmedi."
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "El cambio se ve en pantalla pero no se ha guardado: {error}"
+msgstr "Değişiklik ekranda görünüyor ama kaydedilmedi: {error}"
+
+#: bitgnome/prefs.py bitgnome/settings_sheet.py bitgnome/wizard.py
+msgid "No se pudo guardar la configuración"
+msgstr "Yapılandırma kaydedilemedi"
+
+#: bitgnome/prefs.py bitgnome/window.py bitgnome/wizard.py
+msgid "Cerrar"
+msgstr "Kapat"
+
+#: bitgnome/prefs.py bitgnome/settings_sheet.py
+msgid ""
+"No se pudo leer esta opción: lo que se muestra aquí no es tu configuración"
+msgstr "Bu seçenek okunamadı: burada gösterilen sizin yapılandırmanız değil"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "No se pudo cambiar esta opción: {error}"
+msgstr "Bu seçenek değiştirilemedi: {error}"
+
+#: bitgnome/prefs.py bitgnome/settings_sheet.py
+msgid "Perfiles"
+msgstr "Profiller"
+
+#: bitgnome/prefs.py
+msgid "Cada perfil guarda su propio destino, sus carpetas y su horario."
+msgstr "Her profil kendi hedefini, klasörlerini ve zamanlamasını saklar."
+
+#: bitgnome/prefs.py
+msgid "Añadir un perfil"
+msgstr "Profil ekle"
+
+#: bitgnome/prefs.py
+msgid "Usar"
+msgstr "Kullan"
+
+#: bitgnome/prefs.py
+msgid "Renombrar"
+msgstr "Yeniden Adlandır"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "Renombrar {name}"
+msgstr "Yeniden adlandır: {name}"
+
+#: bitgnome/prefs.py
+msgid "Borrar"
+msgstr "Sil"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "Borrar {name}"
+msgstr "Sil: {name}"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "No se pudo crear el perfil: {error}"
+msgstr "Profil oluşturulamadı: {error}"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "Perfil «{name}» creado. Pulsa «Usar» para configurarlo."
+msgstr ""
+"“{name}” profili oluşturuldu. Yapılandırmak için “Kullan” düğmesine basın."
+
+#: bitgnome/prefs.py
+msgid ""
+"El perfil nuevo empieza sin destino ni carpetas: actívalo con «Usar» y "
+"configúralo."
+msgstr ""
+"Yeni profil hedefsiz ve klasörsüz başlar: “Kullan” ile etkinleştirin ve "
+"yapılandırın."
+
+#: bitgnome/prefs.py
+msgid "Crear"
+msgstr "Oluştur"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "No se pudo renombrar: {error}"
+msgstr "Yeniden adlandırılamadı: {error}"
+
+#: bitgnome/prefs.py
+msgid "Renombrar el perfil"
+msgstr "Profili Yeniden Adlandır"
+
+#: bitgnome/prefs.py
+msgid "Solo cambia el nombre: el destino y las copias se quedan como están."
+msgstr "Yalnızca ad değişir: hedef ve yedekler olduğu gibi kalır."
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "No se pudo cambiar de perfil: {error}"
+msgstr "Profil değiştirilemedi: {error}"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "No se pudo borrar el perfil: {error}"
+msgstr "Profil silinemedi: {error}"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "Perfil «{name}» borrado. Sus copias siguen en el disco."
+msgstr "“{name}” profili silindi. Yedekleri hâlâ diskte."
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "¿Borrar el perfil «{name}»?"
+msgstr "“{name}” profili silinsin mi?"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid ""
+"Se borra la configuración del perfil: destino, carpetas y horario. Las "
+"instantáneas que ya tomó NO se borran, se quedan en «{path}»; bórralas tú si "
+"no las quieres.\n"
+"\n"
+"El núcleo reutiliza los números de perfil, así que un perfil nuevo con el "
+"mismo destino puede acabar viendo estas copias como suyas."
+msgstr ""
+"Profilin yapılandırması silinir: hedef, klasörler ve zamanlama. Önceden "
+"aldığı anlık görüntüler SİLİNMEZ, “{path}” konumunda kalır; istemiyorsanız "
+"bunları kendiniz silin.\n"
+"\n"
+"Motor profil numaralarını yeniden kullanır, bu yüzden aynı hedefe sahip yeni "
+"bir profil bu yedekleri kendisininmiş gibi görebilir."
+
+#: bitgnome/prefs.py
+msgid "Borrar el perfil"
+msgstr "Profili Sil"
+
+#: bitgnome/prefs.py
+msgid "Modo"
+msgstr "Kip"
+
+#: bitgnome/prefs.py
+msgid "Modo de instantáneas"
+msgstr "Anlık görüntü kipi"
+
+#: bitgnome/prefs.py
+msgid "Dónde se guardan las copias"
+msgstr "Yedeklerin saklandığı yer"
+
+#: bitgnome/prefs.py
+msgid "Guardar instantáneas en"
+msgstr "Anlık görüntülerin saklanacağı yer"
+
+#: bitgnome/prefs.py bitgnome/settings_sheet.py
+msgid "Cambiar…"
+msgstr "Değiştir…"
+
+#: bitgnome/prefs.py
+msgid "Escribe una ruta o usa «Cambiar…»"
+msgstr "Bir yol girin veya “Değiştir…” düğmesini kullanın"
+
+#: bitgnome/prefs.py bitgnome/settings_sheet.py
+msgid "Ruta remota"
+msgstr "Uzak yol"
+
+#: bitgnome/prefs.py
+msgid "Clave privada"
+msgstr "Özel anahtar"
+
+#: bitgnome/prefs.py
+msgid "Probar la conexión"
+msgstr "Bağlantıyı sına"
+
+#: bitgnome/prefs.py
+msgid "Comprueba ssh, la ruta remota y que allí haya rsync"
+msgstr "ssh'yi, uzak yolu ve orada rsync bulunduğunu denetler"
+
+#: bitgnome/prefs.py
+msgid "Probar"
+msgstr "Sına"
+
+#: bitgnome/prefs.py
+msgid "Confiar en el servidor…"
+msgstr "Sunucuya Güven…"
+
+#: bitgnome/prefs.py
+msgid "Programación"
+msgstr "Zamanlama"
+
+#: bitgnome/prefs.py
+msgid "Entrada de cron gestionada por Back In Time"
+msgstr "Back In Time tarafından yönetilen cron girdisi"
+
+#: bitgnome/prefs.py
+msgid "Programar instantáneas"
+msgstr "Anlık görüntüleri zamanla"
+
+#: bitgnome/prefs.py
+msgid "(no se pudo leer)"
+msgstr "(okunamadı)"
+
+#: bitgnome/prefs.py
+msgid "Hora"
+msgstr "Saat"
+
+#: bitgnome/prefs.py
+msgid "Minuto"
+msgstr "Dakika"
+
+#: bitgnome/prefs.py
+msgid "Día de la semana"
+msgstr "Haftanın günü"
+
+#: bitgnome/prefs.py bitgnome/ui.py
+msgid "lunes"
+msgstr "Pazartesi"
+
+#: bitgnome/prefs.py bitgnome/ui.py
+msgid "martes"
+msgstr "Salı"
+
+#: bitgnome/prefs.py bitgnome/ui.py
+msgid "miércoles"
+msgstr "Çarşamba"
+
+#: bitgnome/prefs.py bitgnome/ui.py
+msgid "jueves"
+msgstr "Perşembe"
+
+#: bitgnome/prefs.py bitgnome/ui.py
+msgid "viernes"
+msgstr "Cuma"
+
+#: bitgnome/prefs.py bitgnome/ui.py
+msgid "sábado"
+msgstr "Cumartesi"
+
+#: bitgnome/prefs.py bitgnome/ui.py
+msgid "domingo"
+msgstr "Pazar"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid ""
+"Este perfil tiene guardado el día de la semana {weekday}, que cron no "
+"admite: no se programará ninguna copia, de ningún perfil, hasta que elijas "
+"un día de la lista."
+msgstr ""
+"Bu profilde haftanın günü olarak cron'un kabul etmediği {weekday} kayıtlı: "
+"listeden bir gün seçene kadar hiçbir profil için hiçbir yedekleme "
+"zamanlanmayacak."
+
+#: bitgnome/prefs.py
+msgid "Día del mes"
+msgstr "Ayın günü"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid ""
+"Este perfil tiene guardado el día {day} del mes, que cron no admite: no se "
+"programará ninguna copia, de ningún perfil, hasta que elijas un día del 1 al "
+"28."
+msgstr ""
+"Bu profilde ayın günü olarak cron'un kabul etmediği {day} kayıtlı: 1 ile 28 "
+"arasında bir gün seçene kadar hiçbir profil için hiçbir yedekleme "
+"zamanlanmayacak."
+
+#: bitgnome/prefs.py
+msgid "Horas (ej. 8,12,18)"
+msgstr "Saatler (örn. 8,12,18)"
+
+#: bitgnome/prefs.py
+msgid ""
+"Estas horas no las admite cron: no se programará ninguna copia, de ningún "
+"perfil, hasta que las corrijas."
+msgstr ""
+"cron bu saatleri kabul etmiyor: siz düzeltene kadar hiçbir profil için "
+"hiçbir yedekleme zamanlanmayacak."
+
+#: bitgnome/prefs.py
+msgid "Repetir cada"
+msgstr "Yineleme aralığı"
+
+#: bitgnome/prefs.py
+msgid "Periodo de repetición"
+msgstr "Yineleme dönemi"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid ""
+"Este perfil usa {unit} como unidad de repetición y el motor no sabe "
+"programar copias con ella: no se hará ninguna copia hasta que elijas horas, "
+"días, semanas o meses."
+msgstr ""
+"Bu profil yineleme birimi olarak {unit} kullanıyor ve motor bu birimle "
+"yedekleme zamanlayamıyor: saat, gün, hafta veya ay seçene kadar hiçbir yedek "
+"alınmayacak."
+
+#: bitgnome/prefs.py
+msgid "Unidad de repetición"
+msgstr "Yineleme birimi"
+
+#: bitgnome/prefs.py
+msgid "Escribe horas de 0 a 23 separadas por comas, o */N"
+msgstr "0 ile 23 arasındaki saatleri virgülle ayırarak ya da */N girin"
+
+#: bitgnome/prefs.py
+msgid "Cambiar el cifrado de sitio"
+msgstr "Şifrelemenin Yerini Değiştirme"
+
+#: bitgnome/prefs.py
+msgid "Cifrado EncFS"
+msgstr "EncFS Şifrelemesi"
+
+#: bitgnome/prefs.py
+msgid ""
+"Este modo necesita un flujo guiado que todavía no está disponible. Usa "
+"Gestionar perfiles con un perfil existente o crea uno nuevo antes de cambiar "
+"el modo."
+msgstr ""
+"Bu kip, henüz kullanılamayan yönlendirmeli bir kurulum gerektiriyor. Kipi "
+"değiştirmeden önce Profilleri Yönet'i var olan bir profille kullanın veya "
+"yeni bir profil oluşturun."
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "El cifrado quedó listo, pero el destino sigue montado: {reason}"
+msgstr "Şifreleme hazır, ancak hedef hâlâ bağlı: {reason}"
+
+#: bitgnome/prefs.py
+msgid ""
+"El destino de un perfil cifrado no se cambia desde aquí: crea un perfil "
+"nuevo para conservar las copias anteriores."
+msgstr ""
+"Şifreli bir profilin hedefi buradan değiştirilmez: önceki yedekleri korumak "
+"için yeni bir profil oluşturun."
+
+#: bitgnome/prefs.py
+msgid "No se pudo cambiar el destino"
+msgstr "Hedef değiştirilemedi"
+
+#: bitgnome/prefs.py
+msgid ""
+"Este perfil está cifrado. Crea un perfil nuevo para no ocultar las copias "
+"que ya tiene."
+msgstr ""
+"Bu profil şifreli. İçindeki yedeklerin gizlenmemesi için yeni bir profil "
+"oluşturun."
+
+#: bitgnome/prefs.py bitgnome/settings_sheet.py bitgnome/wizard.py
+msgid "El destino está dentro de la copia"
+msgstr "Hedef, yedeğin içinde"
+
+#: bitgnome/prefs.py bitgnome/settings_sheet.py bitgnome/wizard.py
+msgid "Usarla igualmente"
+msgstr "Yine de Kullan"
+
+#: bitgnome/prefs.py bitgnome/settings_sheet.py
+msgid "Elegir carpeta de destino"
+msgstr "Hedef Klasör Seç"
+
+#: bitgnome/prefs.py
+msgid "Incluir"
+msgstr "Dahil Et"
+
+#: bitgnome/prefs.py
+msgid "Carpetas y archivos a respaldar"
+msgstr "Yedeklenecek klasörler ve dosyalar"
+
+#: bitgnome/prefs.py
+msgid "rsync enlaza los archivos sin cambios: no ocupan espacio extra."
+msgstr "rsync değişmeyen dosyaları bağlar: fazladan yer kaplamazlar."
+
+#: bitgnome/prefs.py
+msgid "Añadir…"
+msgstr "Ekle…"
+
+#: bitgnome/prefs.py
+msgid "Carpeta…"
+msgstr "Klasör…"
+
+#: bitgnome/prefs.py
+msgid "Archivo…"
+msgstr "Dosya…"
+
+#: bitgnome/prefs.py bitgnome/window.py
+msgid "No se pudo leer la lista de carpetas"
+msgstr "Klasör listesi okunamadı"
+
+#: bitgnome/prefs.py
+msgid ""
+"Lo que se muestra aquí no es tu configuración: este perfil puede estar "
+"copiando carpetas que no aparecen. Revisa el archivo de configuración antes "
+"de cambiar nada."
+msgstr ""
+"Burada gösterilen sizin yapılandırmanız değil: bu profil burada görünmeyen "
+"klasörleri kopyalıyor olabilir. Herhangi bir şeyi değiştirmeden önce "
+"yapılandırma dosyasını inceleyin."
+
+#: bitgnome/prefs.py bitgnome/window.py
+msgid "carpeta"
+msgstr "klasör"
+
+#: bitgnome/prefs.py
+msgid "archivo"
+msgstr "dosya"
+
+#: bitgnome/prefs.py
+msgid "Ya no está en el disco: la copia no incluye esta ruta"
+msgstr "Artık diskte değil: yedek bu yolu içermiyor"
+
+#: bitgnome/prefs.py
+msgid "Es un enlace: la copia no guarda nada de esta carpeta"
+msgstr "Bu bir bağ: yedek bu klasörden hiçbir şey saklamıyor"
+
+#: bitgnome/prefs.py
+msgid "Es un enlace: la copia guarda el enlace, no el archivo al que apunta"
+msgstr "Bu bir bağ: yedek, işaret ettiği dosyayı değil bağı saklıyor"
+
+#: bitgnome/prefs.py
+msgid "Quitar de la copia"
+msgstr "Yedekten çıkar"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "Quitar «{path}» de la copia"
+msgstr "“{path}” yolunu yedekten çıkar"
+
+#: bitgnome/prefs.py bitgnome/settings_sheet.py
+msgid ""
+"No se pudo leer la lista de carpetas: añadir ahora borraría las que no se "
+"han podido leer"
+msgstr "Klasör listesi okunamadı: şimdi eklemek, okunamayan klasörleri silerdi"
+
+#: bitgnome/prefs.py bitgnome/settings_sheet.py bitgnome/wizard.py
+msgid "Añadir a la copia"
+msgstr "Yedeğe Ekle"
+
+#: bitgnome/prefs.py
+msgid "Excluir"
+msgstr "Hariç Tut"
+
+#: bitgnome/prefs.py
+msgid "Patrones de exclusión"
+msgstr "Hariç tutma desenleri"
+
+#: bitgnome/prefs.py
+msgid "Comodines de rsync: * dentro de un nivel, ** a cualquier profundidad."
+msgstr "rsync joker karakterleri: * tek düzey içinde, ** her derinlikte."
+
+#: bitgnome/prefs.py
+msgid "Nuevo patrón o ruta…"
+msgstr "Yeni desen veya yol…"
+
+#: bitgnome/prefs.py
+msgid "Por tamaño"
+msgstr "Boyuta göre"
+
+#: bitgnome/prefs.py
+msgid "Excluir archivos mayores de"
+msgstr "Şundan büyük dosyaları hariç tut"
+
+#: bitgnome/prefs.py
+msgid ""
+"Este motor no sabe aplicar un límite de tamaño: si lo activas, la copia falla"
+msgstr ""
+"Bu motor boyut sınırı uygulayamıyor: etkinleştirirseniz yedekleme başarısız "
+"olur"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid ""
+"Este perfil tiene guardado el valor {stored}, que este control no puede "
+"mostrar: se mantendrá {stored} mientras no cambies este número."
+msgstr ""
+"Bu profilde, bu denetimin gösteremediği {stored} değeri kayıtlı: bu sayıyı "
+"değiştirmediğiniz sürece {stored} korunacak."
+
+#: bitgnome/prefs.py
+msgid "Con este valor solo se copiarán los archivos vacíos."
+msgstr "Bu değerle yalnızca boş dosyalar kopyalanacak."
+
+#: bitgnome/prefs.py
+msgid "Quitar esta exclusión"
+msgstr "Bu hariç tutmayı kaldır"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid "Quitar la exclusión «{pattern}»"
+msgstr "“{pattern}” hariç tutmasını kaldır"
+
+#: bitgnome/prefs.py
+msgid "Autoeliminar"
+msgstr "Otomatik Silme"
+
+#: bitgnome/prefs.py
+msgid "Antigüedad"
+msgstr "Yaş"
+
+#: bitgnome/prefs.py
+msgid "Eliminar instantáneas más antiguas de"
+msgstr "Şundan eski anlık görüntüleri sil"
+
+#: bitgnome/prefs.py
+msgid ""
+"No se pudo leer la política guardada de este perfil: lo que se muestra aquí "
+"no es tu configuración. Elige una para escribirla."
+msgstr ""
+"Bu profilin kayıtlı ilkesi okunamadı: burada gösterilen sizin "
+"yapılandırmanız değil. Yazmak için bir ilke seçin."
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid ""
+"Este perfil usa {unit} y el motor no borra con esa unidad: no se eliminará "
+"nada hasta que elijas días, semanas o años."
+msgstr ""
+"Bu profil {unit} birimini kullanıyor ve motor bu birimle silme yapmıyor: "
+"gün, hafta veya yıl seçene kadar hiçbir şey silinmeyecek."
+
+#: bitgnome/prefs.py
+msgid "Con este valor se eliminarán todas las copias salvo la más reciente."
+msgstr "Bu değerle en yenisi dışındaki tüm yedekler silinecek."
+
+#: bitgnome/prefs.py
+msgid "Eliminación inteligente"
+msgstr "Akıllı silme"
+
+#: bitgnome/prefs.py
+msgid "Tras cada instantánea se aplica este patrón de conservación."
+msgstr "Her anlık görüntüden sonra bu saklama deseni uygulanır."
+
+#: bitgnome/prefs.py
+msgid "Conservar solo lo que indica el patrón"
+msgstr "Yalnızca desenin belirttiklerini sakla"
+
+#: bitgnome/prefs.py
+#, python-brace-format
+msgid ""
+"Este perfil tiene guardado {stored} y este control solo llega a {shown}: se "
+"conservará {stored} mientras no cambies este número."
+msgstr ""
+"Bu profilde {stored} kayıtlı, bu denetim ise en fazla {shown} olabiliyor: bu "
+"sayıyı değiştirmediğiniz sürece {stored} korunacak."
+
+#: bitgnome/prefs.py
+msgid "Conservar todas durante (días)"
+msgstr "Tümünü şu süreyle sakla (gün)"
+
+#: bitgnome/prefs.py
+msgid "Conservar una al día durante (días)"
+msgstr "Günde bir taneyi şu süreyle sakla (gün)"
+
+#: bitgnome/prefs.py
+msgid "Conservar una a la semana durante (semanas)"
+msgstr "Haftada bir taneyi şu süreyle sakla (hafta)"
+
+#: bitgnome/prefs.py
+msgid "Conservar una al mes durante (meses)"
+msgstr "Ayda bir taneyi şu süreyle sakla (ay)"
+
+#: bitgnome/prefs.py
+msgid "Notificaciones"
+msgstr "Bildirimler"
+
+#: bitgnome/prefs.py
+msgid "Notificar errores y avisos"
+msgstr "Hataları ve uyarıları bildir"
+
+#: bitgnome/prefs.py
+msgid "Rendimiento"
+msgstr "Başarım"
+
+#: bitgnome/prefs.py
+msgid " Este motor aplica las dos juntas: al cambiar una cambia la otra."
+msgstr ""
+" Bu motor ikisini birlikte uygular: birini değiştirmek diğerini de "
+"değiştirir."
+
+#: bitgnome/prefs.py
+msgid "Ejecutar cron con nice -n19"
+msgstr "cron'u nice -n19 ile çalıştır"
+
+#: bitgnome/prefs.py
+msgid "Menor prioridad de CPU"
+msgstr "Daha düşük CPU önceliği"
+
+#: bitgnome/prefs.py
+msgid "Ejecutar cron con ionice -c2 -n7"
+msgstr "cron'u ionice -c2 -n7 ile çalıştır"
+
+#: bitgnome/prefs.py
+msgid "Menor prioridad de E/S"
+msgstr "Daha düşük G/Ç önceliği"
+
+#: bitgnome/prefs.py
+msgid "Restauración y archivos"
+msgstr "Geri Yükleme ve Dosyalar"
+
+#: bitgnome/prefs.py
+msgid "Copia de seguridad antes de restaurar"
+msgstr "Geri yüklemeden önce yedekle"
+
+#: bitgnome/prefs.py
+msgid "Continuar aunque haya errores"
+msgstr "Hata olsa da sürdür"
+
+#: bitgnome/prefs.py
+msgid "Conserva instantáneas incompletas"
+msgstr "Tamamlanmamış anlık görüntüleri saklar"
+
+#: bitgnome/prefs.py
+msgid "Usar sumas de comprobación"
+msgstr "Sağlama toplamlarını kullan"
+
+#: bitgnome/prefs.py
+msgid "Más lento, pero más fiable que fecha+tamaño"
+msgstr "Daha yavaş ama tarih+boyuttan daha güvenilir"
+
+#: bitgnome/prefs.py
+msgid "Copiar enlaces simbólicos como archivos"
+msgstr "Sembolik bağları dosya olarak kopyala"
+
+#: bitgnome/prefs.py bitgnome/settings_sheet.py
+msgid "Preservar ACL"
+msgstr "ACL'yi koru"
+
+#: bitgnome/prefs.py
+msgid "Preservar atributos extendidos (xattr)"
+msgstr "Genişletilmiş öznitelikleri koru (xattr)"
+
+#: bitgnome/prefs.py bitgnome/settings_sheet.py
+msgid "Avanzado"
+msgstr "Gelişmiş"
+
+#: bitgnome/prefs.py
+msgid "Modo rsync completo"
+msgstr "Tam rsync kipi"
+
+#: bitgnome/prefs.py
+msgid "Una sola pasada; más fiel pero más lento"
+msgstr "Tek geçiş; aslına daha sadık ama daha yavaş"
+
+#: bitgnome/prefs.py
+msgid "Sumas de comprobación en rsync completo"
+msgstr "Tam rsync kipinde sağlama toplamları"
+
+#: bitgnome/prefs.py
+msgid "Comprobar comandos en el remoto"
+msgstr "Uzak bilgisayardaki komutları denetle"
+
+#: bitgnome/prefs.py
+msgid "Comprobar que el remoto está en línea (ping)"
+msgstr "Uzak bilgisayarın çevrim içi olduğunu denetle (ping)"
+
+#: bitgnome/prefs.py
+msgid "Guardar contraseña en el llavero"
+msgstr "Parolayı anahtarlığa kaydet"
+
+#: bitgnome/prefs.py
+msgid "Usar caché de contraseña"
+msgstr "Parola önbelleğini kullan"
+
+#: bitgnome/prefs.py
+msgid "Registro y cron"
+msgstr "Günlük ve cron"
+
+#: bitgnome/prefs.py
+msgid "Redirigir stdout a /dev/null en cron"
+msgstr "cron'da stdout'u /dev/null'a yönlendir"
+
+#: bitgnome/prefs.py
+msgid "Redirigir stderr a /dev/null en cron"
+msgstr "cron'da stderr'i /dev/null'a yönlendir"
+
+#: bitgnome/prefs.py
+msgid "No copiar con batería"
+msgstr "Pil gücündeyken yedeklemeyi engelle"
+
+#: bitgnome/retention.py
+#, python-brace-format
+msgid "{n} semana"
+msgid_plural "{n} semanas"
+msgstr[0] "{n} hafta"
+msgstr[1] "{n} hafta"
+
+#: bitgnome/retention.py
+#, python-brace-format
+msgid "{n} año"
+msgid_plural "{n} años"
+msgstr[0] "{n} yıl"
+msgstr[1] "{n} yıl"
+
+#: bitgnome/retention.py
+#, python-brace-format
+msgid "{n} mes"
+msgid_plural "{n} meses"
+msgstr[0] "{n} ay"
+msgstr[1] "{n} ay"
+
+#: bitgnome/retention.py
+#, python-brace-format
+msgid "{n} hora"
+msgid_plural "{n} horas"
+msgstr[0] "{n} saat"
+msgstr[1] "{n} saat"
+
+#: bitgnome/retention.py
+#, python-brace-format
+msgid "{n} día"
+msgid_plural "{n} días"
+msgstr[0] "{n} gün"
+msgstr[1] "{n} gün"
+
+#: bitgnome/retention.py
+msgid ""
+"No se pudo leer si este perfil borra instantáneas al quedarse sin espacio"
+msgstr ""
+"Bu profilin yer kalmadığında anlık görüntüleri silip silmediği okunamadı"
+
+#: bitgnome/retention.py
+msgid ""
+"Borra las instantáneas más antiguas cuando el destino se queda sin espacio, "
+"pero no se pudo leer a partir de cuánto"
+msgstr ""
+"Hedefte yer kalmadığında en eski anlık görüntüleri siler, ancak bunun hangi "
+"sınırda başladığı okunamadı"
+
+#: bitgnome/retention.py
+#, python-brace-format
+msgid ""
+"Borra las instantáneas más antiguas cuando el destino baja de {value} {unit} "
+"libres"
+msgstr ""
+"Hedefteki boş alan {value} {unit} altına düştüğünde en eski anlık "
+"görüntüleri siler"
+
+#: bitgnome/retention.py
+msgid ""
+"No se pudo leer si este perfil borra instantáneas al quedarse sin inodos"
+msgstr ""
+"Bu profilin inode kalmadığında anlık görüntüleri silip silmediği okunamadı"
+
+#: bitgnome/retention.py
+msgid ""
+"Borra las instantáneas más antiguas cuando quedan pocos inodos libres, pero "
+"no se pudo leer a partir de cuántos"
+msgstr ""
+"Az sayıda boş inode kaldığında en eski anlık görüntüleri siler, ancak bunun "
+"hangi sınırda başladığı okunamadı"
+
+#: bitgnome/retention.py
+#, python-brace-format
+msgid ""
+"Borra las instantáneas más antiguas cuando quedan menos del {value} % de "
+"inodos libres"
+msgstr ""
+"Boş inode oranı %{value} altına düştüğünde en eski anlık görüntüleri siler"
+
+#: bitgnome/retention.py
+msgid "No se pudo leer la política de borrado inteligente de este perfil"
+msgstr "Bu profilin akıllı silme ilkesi okunamadı"
+
+#: bitgnome/retention.py
+#, python-brace-format
+msgid ""
+"Borrado inteligente: conserva todas {keep_all} días, una al día {per_day} "
+"días, una por semana {per_week} semanas, una al mes {per_month} meses y una "
+"al año, siempre"
+msgstr ""
+"Akıllı silme: {keep_all} gün boyunca tümünü, {per_day} gün boyunca günde "
+"bir, {per_week} hafta boyunca haftada bir, {per_month} ay boyunca ayda bir "
+"ve süresiz olarak yılda bir tane saklar"
+
+#: bitgnome/settings_sheet.py
+msgid "Manual"
+msgstr "Elle"
+
+#: bitgnome/settings_sheet.py
+msgid "Al arrancar"
+msgstr "Açılışta"
+
+#: bitgnome/settings_sheet.py
+msgid "Cada 5 minutos"
+msgstr "5 dakikada bir"
+
+#: bitgnome/settings_sheet.py
+msgid "Cada 10 minutos"
+msgstr "10 dakikada bir"
+
+#: bitgnome/settings_sheet.py
+msgid "Cada 30 minutos"
+msgstr "30 dakikada bir"
+
+#: bitgnome/settings_sheet.py bitgnome/wizard.py
+msgid "Cada hora"
+msgstr "Saatte bir"
+
+#: bitgnome/settings_sheet.py
+msgid "Cada 2 horas"
+msgstr "2 saatte bir"
+
+#: bitgnome/settings_sheet.py
+msgid "Cada 4 horas"
+msgstr "4 saatte bir"
+
+#: bitgnome/settings_sheet.py
+msgid "Cada 6 horas"
+msgstr "6 saatte bir"
+
+#: bitgnome/settings_sheet.py
+msgid "Cada 12 horas"
+msgstr "12 saatte bir"
+
+#: bitgnome/settings_sheet.py
+msgid "Horas personalizadas"
+msgstr "Özel saatler"
+
+#: bitgnome/settings_sheet.py bitgnome/wizard.py
+msgid "Cada día"
+msgstr "Her gün"
+
+#: bitgnome/settings_sheet.py
+msgid "Repetidamente (anacron)"
+msgstr "Yinelemeli (anacron)"
+
+#: bitgnome/settings_sheet.py
+msgid "Al conectar la unidad"
+msgstr "Sürücü takıldığında"
+
+#: bitgnome/settings_sheet.py bitgnome/wizard.py
+msgid "Cada semana"
+msgstr "Her hafta"
+
+#: bitgnome/settings_sheet.py
+msgid "Cada mes"
+msgstr "Her ay"
+
+#: bitgnome/settings_sheet.py
+msgid "Cada año"
+msgstr "Her yıl"
+
+#: bitgnome/settings_sheet.py
+msgid "No se pudo comprobar el estado de cron"
+msgstr "cron durumu denetlenemedi"
+
+#: bitgnome/settings_sheet.py
+msgid "Al conectar la unidad no está disponible"
+msgstr "“Sürücü takıldığında” kullanılamıyor"
+
+#: bitgnome/settings_sheet.py
+msgid "No se pudo leer la programación"
+msgstr "Zamanlama okunamadı"
+
+#: bitgnome/settings_sheet.py
+msgid "No depende de cron"
+msgstr "cron'a bağlı değil"
+
+#: bitgnome/settings_sheet.py
+msgid "No hay cron instalado: no se ejecutará"
+msgstr "cron kurulu değil: çalıştırılmayacak"
+
+#: bitgnome/settings_sheet.py
+msgid "Cron instalado pero su servicio está parado"
+msgstr "cron kurulu ama hizmeti durmuş"
+
+#: bitgnome/settings_sheet.py
+msgid "Listo: cron está activo"
+msgstr "Hazır: cron etkin"
+
+#: bitgnome/settings_sheet.py
+msgid "Cerrar ajustes"
+msgstr "Ayarları Kapat"
+
+#: bitgnome/settings_sheet.py
+#, python-brace-format
+msgid "{reason}: no se ha cambiado nada"
+msgstr "{reason}: hiçbir şey değiştirilmedi"
+
+#: bitgnome/settings_sheet.py
+msgid "Qué se copia"
+msgstr "Neler yedekleniyor"
+
+#: bitgnome/settings_sheet.py
+msgid ""
+"No se pudo leer la lista de carpetas de este perfil: lo que se muestra aquí "
+"no es tu configuración"
+msgstr ""
+"Bu profilin klasör listesi okunamadı: burada gösterilen sizin "
+"yapılandırmanız değil"
+
+#: bitgnome/settings_sheet.py
+msgid "+ Añadir carpeta"
+msgstr "+ Klasör ekle"
+
+#: bitgnome/settings_sheet.py
+msgid "Esa carpeta ya está en la lista"
+msgstr "Bu klasör zaten listede"
+
+#: bitgnome/settings_sheet.py
+msgid "Cada cuánto"
+msgstr "Ne sıklıkla"
+
+#: bitgnome/settings_sheet.py
+msgid "Cuándo crear puntos de restauración"
+msgstr "Geri yükleme noktalarının ne zaman oluşturulacağı"
+
+#: bitgnome/settings_sheet.py
+#, python-brace-format
+msgid "Ahora: {mode}"
+msgstr "Şimdi: {mode}"
+
+#: bitgnome/settings_sheet.py bitgnome/wizard.py
+msgid "Frecuencia"
+msgstr "Sıklık"
+
+#: bitgnome/settings_sheet.py
+msgid "Estado"
+msgstr "Durum"
+
+#: bitgnome/settings_sheet.py
+msgid "Comprobando el servicio de cron…"
+msgstr "cron hizmeti denetleniyor…"
+
+#: bitgnome/settings_sheet.py
+msgid "Notificaciones del escritorio"
+msgstr "Masaüstü bildirimleri"
+
+#: bitgnome/settings_sheet.py
+msgid "Avisar si una copia falla"
+msgstr "Bir yedekleme başarısız olursa uyar"
+
+#: bitgnome/settings_sheet.py
+msgid "Dónde"
+msgstr "Nerede"
+
+#: bitgnome/settings_sheet.py
+#, python-brace-format
+msgid "Perfil en modo {mode}: la ruta se edita en Gestionar perfiles"
+msgstr "Profil {mode} kipinde: yol, Profilleri Yönet bölümünden düzenlenir"
+
+#: bitgnome/settings_sheet.py
+#, python-brace-format
+msgid "Destino ({mode})"
+msgstr "Hedef ({mode})"
+
+#: bitgnome/settings_sheet.py
+#, python-brace-format
+msgid "Cifrado activo ({backend})"
+msgstr "Şifreleme etkin ({backend})"
+
+#: bitgnome/settings_sheet.py
+msgid "Configurar cifrado…"
+msgstr "Şifrelemeyi Yapılandır…"
+
+#: bitgnome/settings_sheet.py
+msgid "Protege el contenido de las copias"
+msgstr "Yedeklerin içeriğini korur"
+
+#: bitgnome/settings_sheet.py
+msgid "Cifrar copia…"
+msgstr "Yedeği Şifrele…"
+
+#: bitgnome/settings_sheet.py
+msgid "Cifrado Gocryptfs en un servidor por SSH"
+msgstr "SSH üzerinden bir sunucuda Gocryptfs şifrelemesi"
+
+#: bitgnome/settings_sheet.py
+msgid "Cifrado EncFS legado; usa Gestionar perfiles"
+msgstr "Eski EncFS şifrelemesi; Profilleri Yönet'i kullanın"
+
+#: bitgnome/settings_sheet.py bitgnome/wizard.py
+msgid "Cifrado"
+msgstr "Şifreleme"
+
+#: bitgnome/settings_sheet.py
+#, python-brace-format
+msgid "No se pudo cambiar el destino: {error}"
+msgstr "Hedef değiştirilemedi: {error}"
+
+#: bitgnome/settings_sheet.py bitgnome/wizard.py
+msgid "Conservación"
+msgstr "Saklama"
+
+#: bitgnome/settings_sheet.py
+msgid "2 semanas"
+msgstr "2 hafta"
+
+#: bitgnome/settings_sheet.py
+msgid "1 año"
+msgstr "1 yıl"
+
+#: bitgnome/settings_sheet.py
+msgid "2 años"
+msgstr "2 yıl"
+
+#: bitgnome/settings_sheet.py
+msgid "Siempre"
+msgstr "Süresiz"
+
+#: bitgnome/settings_sheet.py
+msgid "Las más antiguas se eliminan solas para hacer hueco"
+msgstr "Yer açmak için en eskiler kendiliğinden silinir"
+
+#: bitgnome/settings_sheet.py
+msgid ""
+"No se pudo leer la política guardada de este perfil. Elige una para "
+"escribirla"
+msgstr "Bu profilin kayıtlı ilkesi okunamadı. Yazmak için bir ilke seçin"
+
+#: bitgnome/settings_sheet.py
+#, python-brace-format
+msgid "Ahora: {count} {unit}"
+msgstr "Şimdi: {count} {unit}"
+
+#: bitgnome/settings_sheet.py
+msgid "(el motor no borra con esta unidad)"
+msgstr "(motor bu birimle silme yapmıyor)"
+
+#: bitgnome/settings_sheet.py
+msgid "Conservar copias durante"
+msgstr "Yedekleri saklama süresi"
+
+#: bitgnome/settings_sheet.py
+msgid "No se pudo cambiar la conservación"
+msgstr "Saklama değiştirilemedi"
+
+#: bitgnome/settings_sheet.py
+msgid "Excluir archivos o patrones"
+msgstr "Dosya veya desenleri hariç tut"
+
+#: bitgnome/settings_sheet.py
+msgid "*/node_modules"
+msgstr "*/node_modules"
+
+#: bitgnome/settings_sheet.py
+msgid "Añadir"
+msgstr "Ekle"
+
+#: bitgnome/settings_sheet.py
+msgid "Ese patrón ya está en la lista"
+msgstr "Bu desen zaten listede"
+
+#: bitgnome/settings_sheet.py
+msgid "Sin exclusiones"
+msgstr "Hariç tutma yok"
+
+#: bitgnome/settings_sheet.py
+msgid "Equipo remoto (SSH)"
+msgstr "Uzak bilgisayar (SSH)"
+
+#: bitgnome/settings_sheet.py
+msgid "Puerto SSH no válido"
+msgstr "Geçersiz SSH bağlantı noktası"
+
+#: bitgnome/settings_sheet.py
+msgid "Conservación inteligente"
+msgstr "Akıllı saklama"
+
+#: bitgnome/settings_sheet.py
+msgid "Una copia al día, otra a la semana…"
+msgstr "Günde bir yedek, haftada bir yedek…"
+
+#: bitgnome/settings_sheet.py
+msgid "Activa"
+msgstr "Etkin"
+
+#: bitgnome/settings_sheet.py
+msgid "Conservar todas durante"
+msgstr "Tümünü saklama süresi"
+
+#: bitgnome/settings_sheet.py
+msgid "Una al día durante"
+msgstr "Günde bir tane saklama süresi"
+
+#: bitgnome/settings_sheet.py
+msgid "Una a la semana durante"
+msgstr "Haftada bir tane saklama süresi"
+
+#: bitgnome/settings_sheet.py
+msgid "Una al mes durante"
+msgstr "Ayda bir tane saklama süresi"
+
+#: bitgnome/settings_sheet.py
+msgid "rsync y registro"
+msgstr "rsync ve günlük"
+
+#: bitgnome/settings_sheet.py
+msgid "Sumas de comprobación"
+msgstr "Sağlama toplamları"
+
+#: bitgnome/settings_sheet.py
+msgid "Detecta cambios por contenido, no por fecha"
+msgstr "Değişiklikleri tarihe göre değil içeriğe göre algılar"
+
+#: bitgnome/settings_sheet.py
+msgid "Atributos de control de acceso"
+msgstr "Erişim denetimi öznitelikleri"
+
+#: bitgnome/settings_sheet.py
+msgid "Preservar atributos extendidos"
+msgstr "Genişletilmiş öznitelikleri koru"
+
+#: bitgnome/settings_sheet.py
+msgid "xattrs del sistema de archivos"
+msgstr "dosya sisteminin xattr öznitelikleri"
+
+#: bitgnome/settings_sheet.py
+msgid "Solo errores"
+msgstr "Yalnızca hatalar"
+
+#: bitgnome/settings_sheet.py
+msgid "Cambios"
+msgstr "Değişiklikler"
+
+#: bitgnome/settings_sheet.py
+msgid "Detalle del takesnapshot.log"
+msgstr "takesnapshot.log ayrıntısı"
+
+#: bitgnome/settings_sheet.py
+msgid "Nivel de registro"
+msgstr "Günlük düzeyi"
+
+#: bitgnome/settings_sheet.py
+msgid "Gestionar perfiles…"
+msgstr "Profilleri Yönet…"
+
+#: bitgnome/settings_sheet.py
+msgid "No se pudo cambiar de perfil"
+msgstr "Profil değiştirilemedi"
+
+#: bitgnome/ui.py
+msgid "enero"
+msgstr "Ocak"
+
+#: bitgnome/ui.py
+msgid "febrero"
+msgstr "Şubat"
+
+#: bitgnome/ui.py
+msgid "marzo"
+msgstr "Mart"
+
+#: bitgnome/ui.py
+msgid "abril"
+msgstr "Nisan"
+
+#: bitgnome/ui.py
+msgid "mayo"
+msgstr "Mayıs"
+
+#: bitgnome/ui.py
+msgid "junio"
+msgstr "Haziran"
+
+#: bitgnome/ui.py
+msgid "julio"
+msgstr "Temmuz"
+
+#: bitgnome/ui.py
+msgid "agosto"
+msgstr "Ağustos"
+
+#: bitgnome/ui.py
+msgid "septiembre"
+msgstr "Eylül"
+
+#: bitgnome/ui.py
+msgid "octubre"
+msgstr "Ekim"
+
+#: bitgnome/ui.py
+msgid "noviembre"
+msgstr "Kasım"
+
+#: bitgnome/ui.py
+msgid "diciembre"
+msgstr "Aralık"
+
+#: bitgnome/ui.py
+msgid "ene"
+msgstr "Oca"
+
+#: bitgnome/ui.py
+msgid "feb"
+msgstr "Şub"
+
+#: bitgnome/ui.py
+msgid "mar"
+msgstr "Mar"
+
+#: bitgnome/ui.py
+msgid "abr"
+msgstr "Nis"
+
+#: bitgnome/ui.py
+msgid "may"
+msgstr "May"
+
+#: bitgnome/ui.py
+msgid "jun"
+msgstr "Haz"
+
+#: bitgnome/ui.py
+msgid "jul"
+msgstr "Tem"
+
+#: bitgnome/ui.py
+msgid "ago"
+msgstr "Ağu"
+
+#: bitgnome/ui.py
+msgid "sep"
+msgstr "Eyl"
+
+#: bitgnome/ui.py
+msgid "oct"
+msgstr "Eki"
+
+#: bitgnome/ui.py
+msgid "nov"
+msgstr "Kas"
+
+#: bitgnome/ui.py
+msgid "dic"
+msgstr "Ara"
+
+#: bitgnome/ui.py
+#, python-brace-format
+msgid "{day} {number} de {month}"
+msgstr "{number} {month} {day}"
+
+#: bitgnome/ui.py
+#, python-brace-format
+msgid "{number} {month}, {time}"
+msgstr "{number} {month}, {time}"
+
+#: bitgnome/ui.py
+msgid "hoy"
+msgstr "bugün"
+
+#: bitgnome/ui.py
+msgid "ayer"
+msgstr "dün"
+
+#: bitgnome/ui.py
+#, python-brace-format
+msgid "hace {n} día"
+msgid_plural "hace {n} días"
+msgstr[0] "{n} gün önce"
+msgstr[1] "{n} gün önce"
+
+#: bitgnome/ui.py
+#, python-brace-format
+msgid "hace {n} semana"
+msgid_plural "hace {n} semanas"
+msgstr[0] "{n} hafta önce"
+msgstr[1] "{n} hafta önce"
+
+#: bitgnome/ui.py
+#, python-brace-format
+msgid "hace {n} mes"
+msgid_plural "hace {n} meses"
+msgstr[0] "{n} ay önce"
+msgstr[1] "{n} ay önce"
+
+#: bitgnome/ui.py
+#, python-brace-format
+msgid "hace {n} año"
+msgid_plural "hace {n} años"
+msgstr[0] "{n} yıl önce"
+msgstr[1] "{n} yıl önce"
+
+#: bitgnome/ui.py
+msgid "Quitar"
+msgstr "Kaldır"
+
+#: bitgnome/ui.py
+#, python-brace-format
+msgid "Quitar {label}"
+msgstr "Kaldır: {label}"
+
+#: bitgnome/ui.py
+#, python-brace-format
+msgid "No se puede comprobar la identidad de {host}"
+msgstr "{host} kimliği doğrulanamıyor"
+
+#: bitgnome/ui.py
+msgid ""
+"No se ha podido obtener ninguna huella del servidor, así que no hay nada que "
+"comparar. Comprueba que ssh-keygen está instalado y que el servidor "
+"responde, y vuelve a intentarlo."
+msgstr ""
+"Sunucudan hiçbir parmak izi alınamadı, bu yüzden karşılaştırılacak bir şey "
+"yok. ssh-keygen'in kurulu olduğunu ve sunucunun yanıt verdiğini denetleyip "
+"yeniden deneyin."
+
+#: bitgnome/ui.py
+#, python-brace-format
+msgid "¿Confiar en {host}?"
+msgstr "{host} sunucusuna güvenilsin mi?"
+
+#: bitgnome/ui.py
+#, python-brace-format
+msgid ""
+"Compara esta huella con la del servidor antes de aceptarla. Si no coincide, "
+"alguien puede estar suplantándolo.\n"
+"\n"
+"{prints}"
+msgstr ""
+"Kabul etmeden önce bu parmak izini sunucununkiyle karşılaştırın. "
+"Eşleşmiyorsa biri sunucuyu taklit ediyor olabilir.\n"
+"\n"
+"{prints}"
+
+#: bitgnome/ui.py
+msgid "Confiar"
+msgstr "Güven"
+
+#: bitgnome/ui.py
+#, python-brace-format
+msgid ""
+"Vas a guardar las copias dentro de «{folder}», una de las carpetas que "
+"respaldas. Las copias y los originales acabarán en el mismo disco, y una "
+"restauración las devolverá dentro de sí mismas. Mejor elige una carpeta "
+"fuera, o en otro disco."
+msgstr ""
+"Yedekleri, yedeklediğiniz klasörlerden biri olan “{folder}” içine kaydetmek "
+"üzeresiniz. Kopyalar ve asılları aynı diskte olacak ve bir geri yükleme, "
+"yedekleri kendi içlerine geri koyacak. Bunun dışında veya başka bir diskte "
+"bir klasör seçmeniz daha iyi olur."
+
+#: bitgnome/window.py
+msgid "No hay cron instalado"
+msgstr "cron kurulu değil"
+
+#: bitgnome/window.py
+msgid "El servicio de cron no está corriendo"
+msgstr "cron hizmeti çalışmıyor"
+
+#: bitgnome/window.py
+msgid "El crontab no se pudo actualizar"
+msgstr "crontab güncellenemedi"
+
+#: bitgnome/window.py
+msgid "sin copias automáticas"
+msgstr "otomatik yedekleme yok"
+
+#: bitgnome/window.py
+msgid "cuando arranques el equipo"
+msgstr "bilgisayar açıldığında"
+
+#: bitgnome/window.py
+msgid "en menos de 5 minutos"
+msgstr "5 dakikadan kısa süre içinde"
+
+#: bitgnome/window.py
+msgid "en menos de 10 minutos"
+msgstr "10 dakikadan kısa süre içinde"
+
+#: bitgnome/window.py
+msgid "en menos de 30 minutos"
+msgstr "30 dakikadan kısa süre içinde"
+
+#: bitgnome/window.py
+msgid "en menos de una hora"
+msgstr "bir saatten kısa süre içinde"
+
+#: bitgnome/window.py
+msgid "en menos de 2 horas"
+msgstr "2 saatten kısa süre içinde"
+
+#: bitgnome/window.py
+msgid "en menos de 4 horas"
+msgstr "4 saatten kısa süre içinde"
+
+#: bitgnome/window.py
+msgid "en menos de 6 horas"
+msgstr "6 saatten kısa süre içinde"
+
+#: bitgnome/window.py
+msgid "en menos de 12 horas"
+msgstr "12 saatten kısa süre içinde"
+
+#: bitgnome/window.py
+msgid "a la hora configurada"
+msgstr "ayarlanan saatte"
+
+#: bitgnome/window.py
+msgid "cuando el equipo lleve un rato encendido"
+msgstr "bilgisayar bir süre açık kaldığında"
+
+#: bitgnome/window.py
+msgid "la semana que viene"
+msgstr "gelecek hafta"
+
+#: bitgnome/window.py
+msgid "el mes que viene"
+msgstr "gelecek ay"
+
+#: bitgnome/window.py
+msgid "el año que viene"
+msgstr "gelecek yıl"
+
+#: bitgnome/window.py
+msgid "cuando conectes la unidad"
+msgstr "sürücüyü taktığınızda"
+
+#: bitgnome/window.py
+msgid "la próxima, no se pudo leer la programación"
+msgstr "sonraki: zamanlama okunamadı"
+
+#: bitgnome/window.py
+msgid "la próxima, ninguna: la programación no está instalada"
+msgstr "sonraki: yok, zamanlama kurulu değil"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "la próxima, mañana a las {hour:02d}:{minute:02d}"
+msgstr "sonraki: yarın {hour:02d}:{minute:02d}"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "la próxima, {text}"
+msgstr "sonraki: {text}"
+
+#: bitgnome/window.py
+msgid "sin programación"
+msgstr "zamanlama yok"
+
+#: bitgnome/window.py
+msgid "No hay cron instalado: las copias automáticas no se ejecutarán"
+msgstr "cron kurulu değil: otomatik yedeklemeler çalışmayacak"
+
+#: bitgnome/window.py
+msgid ""
+"El modo «al conectar la unidad» no está disponible en esta instalación: no "
+"hay servicio udev del núcleo."
+msgstr ""
+"“Sürücü takıldığında” kipi bu kurulumda kullanılamıyor: motorun udev hizmeti "
+"yok."
+
+#: bitgnome/window.py
+msgid ""
+"No se pudo leer la programación de este perfil: elige una en Preferencias "
+"para dejarla escrita."
+msgstr ""
+"Bu profilin zamanlaması okunamadı: yazılması için Tercihler'de bir zamanlama "
+"seçin."
+
+#: bitgnome/window.py
+msgid ""
+"El sistema no ha aceptado la entrada de cron: la programación no está "
+"instalada y las copias automáticas no se ejecutarán"
+msgstr ""
+"Sistem cron girdisini kabul etmedi: zamanlama kurulu değil ve otomatik "
+"yedeklemeler çalışmayacak"
+
+#: bitgnome/window.py
+msgid ""
+"El servicio de cron está parado: las copias automáticas no se ejecutarán"
+msgstr "cron hizmeti durmuş: otomatik yedeklemeler çalışmayacak"
+
+#: bitgnome/window.py
+msgid ""
+"Instala un gestor de cron y actívalo:\n"
+"\n"
+"    sudo pacman -S --needed cronie\n"
+"    sudo systemctl enable --now cronie.service\n"
+"\n"
+"Vuelve a abrir la ventana para que se escriba la entrada de las copias "
+"automáticas."
+msgstr ""
+"Bir cron yöneticisi kurun ve etkinleştirin:\n"
+"\n"
+"    sudo pacman -S --needed cronie\n"
+"    sudo systemctl enable --now cronie.service\n"
+"\n"
+"Otomatik yedekleme girdisinin yazılması için pencereyi yeniden açın."
+
+#: bitgnome/window.py
+msgid ""
+"El paquete de cron está instalado pero su servicio no se está ejecutando:\n"
+"\n"
+"    sudo systemctl enable --now cronie.service\n"
+"\n"
+"En Debian y Ubuntu el paquete es cron y la unidad cron.service. Con fcron, "
+"fcron.service.\n"
+"\n"
+"Comprueba el estado con:\n"
+"\n"
+"    systemctl is-active cronie.service"
+msgstr ""
+"cron paketi kurulu ama hizmeti çalışmıyor:\n"
+"\n"
+"    sudo systemctl enable --now cronie.service\n"
+"\n"
+"Debian ve Ubuntu'da paket cron, birim cron.service'tir. fcron ile "
+"fcron.service'tir.\n"
+"\n"
+"Durumu şununla denetleyin:\n"
+"\n"
+"    systemctl is-active cronie.service"
+
+#: bitgnome/window.py
+msgid ""
+"El gestor de cron está instalado y en marcha, pero ha rechazado escribir la "
+"entrada. Comprueba si tu usuario puede usarlo:\n"
+"\n"
+"    crontab -l\n"
+"\n"
+"Si responde que no tienes permiso, tu usuario está en /etc/cron.deny o falta "
+"en /etc/cron.allow: pide que lo corrijan quien administre el equipo.\n"
+"\n"
+"Si responde con normalidad, revisa la hora de la programación en "
+"Preferencias: una hora fuera de rango genera una línea que el crontab no "
+"acepta."
+msgstr ""
+"cron yöneticisi kurulu ve çalışıyor, ancak girdiyi yazmayı reddetti. "
+"Kullanıcınızın onu kullanıp kullanamadığını denetleyin:\n"
+"\n"
+"    crontab -l\n"
+"\n"
+"İzniniz olmadığını söylerse kullanıcınız /etc/cron.deny içindedir veya /etc/"
+"cron.allow içinde eksiktir: bilgisayarı yöneten kişiden bunu düzeltmesini "
+"isteyin.\n"
+"\n"
+"Normal yanıt verirse Tercihler'de zamanlama saatini denetleyin: aralık "
+"dışındaki bir saat, crontab'ın kabul etmediği bir satır üretir."
+
+#: bitgnome/window.py
+msgid ""
+"Las copias al conectar la unidad las programa el paquete Qt de Back In Time "
+"mediante un servicio udev por D-Bus, que no está instalado.\n"
+"\n"
+"Opciones:\n"
+"\n"
+"  - Cambia la programación a una basada en cron (cada hora, cada día o cada "
+"semana).\n"
+"  - Instala el paquete Qt del núcleo si quieres ese modo."
+msgstr ""
+"Sürücü takıldığında yapılan yedeklemeleri, Back In Time'ın Qt paketi D-Bus "
+"üzerinden bir udev hizmetiyle zamanlar; bu hizmet kurulu değil.\n"
+"\n"
+"Seçenekler:\n"
+"\n"
+"  - Zamanlamayı cron tabanlı bir zamanlamayla değiştirin (her saat, her gün "
+"veya her hafta).\n"
+"  - Bu kipi istiyorsanız motorun Qt paketini kurun."
+
+#: bitgnome/window.py
+msgid ""
+"El valor guardado para la programación de este perfil no es ninguno de los "
+"modos que el núcleo conoce, así que no se puede saber cada cuánto debería "
+"copiarse.\n"
+"\n"
+"La entrada de cron, si la hay, sigue donde estaba: esto no la borra ni la "
+"cambia.\n"
+"\n"
+"Elige una frecuencia en Preferencias › General y se guardará encima del "
+"valor ilegible."
+msgstr ""
+"Bu profilin zamanlaması için kayıtlı değer, motorun bildiği kiplerden biri "
+"değil, bu yüzden ne sıklıkla yedekleme yapılması gerektiği bilinemiyor.\n"
+"\n"
+"cron girdisi, varsa, hâlâ olduğu yerde: bu onu ne siler ne de değiştirir.\n"
+"\n"
+"Tercihler › Genel bölümünde bir sıklık seçin; okunamayan değerin üzerine "
+"kaydedilecek."
+
+#: bitgnome/window.py
+msgid "Copias de seguridad"
+msgstr "Yedekler"
+
+#: bitgnome/window.py
+msgid "Buscar en el tiempo…"
+msgstr "Zamanda ara…"
+
+#: bitgnome/window.py
+msgid "Buscar en el tiempo"
+msgstr "Zamanda ara"
+
+#: bitgnome/window.py
+msgid "Crear copia ahora"
+msgstr "Şimdi Yedekle"
+
+#: bitgnome/window.py
+msgid "Tomar una instantánea ahora (Ctrl+S)"
+msgstr "Şimdi anlık görüntü al (Ctrl+S)"
+
+#: bitgnome/window.py
+msgid "Ajustes (Ctrl+,)"
+msgstr "Ayarlar (Ctrl+,)"
+
+#: bitgnome/window.py
+msgid "Restaurar…"
+msgstr "Geri Yükle…"
+
+#: bitgnome/window.py
+msgid "Restaurar en otra ubicación…"
+msgstr "Başka Konuma Geri Yükle…"
+
+#: bitgnome/window.py
+msgid "Registro de la instantánea"
+msgstr "Anlık Görüntünün Günlüğü"
+
+#: bitgnome/window.py
+msgid "Comparar con la anterior"
+msgstr "Öncekiyle Karşılaştır"
+
+#: bitgnome/window.py
+msgid "Nombrar esta instantánea…"
+msgstr "Bu Anlık Görüntüyü Adlandır…"
+
+#: bitgnome/window.py
+msgid "Eliminar esta instantánea"
+msgstr "Bu Anlık Görüntüyü Sil"
+
+#: bitgnome/window.py
+msgid "Revisar retención"
+msgstr "Saklamayı Gözden Geçir"
+
+#: bitgnome/window.py
+msgid "Asistente de configuración"
+msgstr "Kurulum Yardımcısı"
+
+#: bitgnome/window.py
+msgid "Atajos de teclado"
+msgstr "Klavye Kısayolları"
+
+#: bitgnome/window.py
+msgid "Acerca de Back In Time"
+msgstr "Back In Time Hakkında"
+
+#: bitgnome/window.py
+msgid "Menú principal"
+msgstr "Ana Menü"
+
+#: bitgnome/window.py
+msgid "Cómo arreglarlo"
+msgstr "Nasıl Düzeltilir"
+
+#: bitgnome/window.py
+msgid "Cómo arreglar las copias automáticas"
+msgstr "Otomatik Yedeklemeler Nasıl Düzeltilir"
+
+#: bitgnome/window.py
+msgid "Copias automáticas"
+msgstr "Otomatik yedeklemeler"
+
+#: bitgnome/window.py
+msgid "Tus carpetas protegidas"
+msgstr "Korunan klasörleriniz"
+
+#: bitgnome/window.py
+msgid "Doble clic para entrar"
+msgstr "Girmek için çift tıklayın"
+
+#: bitgnome/window.py
+msgid "Cuadrícula"
+msgstr "Izgara"
+
+#: bitgnome/window.py
+msgid "Vista de cuadrícula"
+msgstr "Izgara görünümü"
+
+#: bitgnome/window.py
+msgid "Lista"
+msgstr "Liste"
+
+#: bitgnome/window.py
+msgid "Vista de lista"
+msgstr "Liste görünümü"
+
+#: bitgnome/window.py
+msgid "Nada por aquí"
+msgstr "Burada bir şey yok"
+
+#: bitgnome/window.py
+msgid "Carpeta vacía en este momento"
+msgstr "Klasör bu anda boş"
+
+#: bitgnome/window.py
+msgid "Reproducir el paso del tiempo"
+msgstr "Zamanın akışını oynat"
+
+#: bitgnome/window.py
+msgid "Ahora"
+msgstr "Şimdi"
+
+#: bitgnome/window.py
+msgid "Estado actual de tus archivos"
+msgstr "Dosyalarınızın geçerli durumu"
+
+#: bitgnome/window.py
+msgid "Ver cambios"
+msgstr "Değişiklikleri Gör"
+
+#: bitgnome/window.py
+msgid "Dejar de copiar"
+msgstr "Yedeklemeyi Bırak"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "No se pudo montar el destino: {message}"
+msgstr "Hedef bağlanamadı: {message}"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "El destino anterior sigue montado: {reason}"
+msgstr "Önceki hedef hâlâ bağlı: {reason}"
+
+#: bitgnome/window.py
+msgid ""
+"No se pudo leer la configuración de contraseñas de este perfil, así que no "
+"se puede desbloquear. Revísala en Preferencias."
+msgstr ""
+"Bu profilin parola yapılandırması okunamadı, bu yüzden kilidi açılamıyor. "
+"Tercihler'de denetleyin."
+
+#: bitgnome/window.py
+msgid "Preferencias"
+msgstr "Tercihler"
+
+#: bitgnome/window.py
+msgid ""
+"El perfil cifrado sigue bloqueado. Vuelve a intentarlo cuando quieras ver "
+"las copias"
+msgstr ""
+"Şifreli profil hâlâ kilitli. Yedekleri görmek istediğinizde yeniden deneyin"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "No se pudo guardar la contraseña: {error}"
+msgstr "Parola kaydedilemedi: {error}"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "No se pudo programar la copia: {reason}"
+msgstr "Yedekleme zamanlanamadı: {reason}"
+
+#: bitgnome/window.py
+msgid "No se pudo programar la copia automática"
+msgstr "Otomatik yedekleme zamanlanamadı"
+
+#: bitgnome/window.py
+msgid "Espera a que termine la operación para abrir el asistente"
+msgstr "Yardımcıyı açmak için işlemin bitmesini bekleyin"
+
+#: bitgnome/window.py
+msgid ""
+"Tu último cambio no se ha guardado, para no borrar lo que ese programa ha "
+"escrito. Recarga la configuración y vuelve a hacerlo."
+msgstr ""
+"Diğer programın yazdıklarını silmemek için son değişikliğiniz kaydedilmedi. "
+"Yapılandırmayı yeniden yükleyin ve değişikliği tekrar yapın."
+
+#: bitgnome/window.py bitgnome/wizard.py
+msgid "Ahora no"
+msgstr "Şimdi Değil"
+
+#: bitgnome/window.py
+msgid "Recargar"
+msgstr "Yeniden Yükle"
+
+#: bitgnome/window.py
+msgid "No se pudo leer la configuración"
+msgstr "Yapılandırma okunamadı"
+
+#: bitgnome/window.py
+msgid "Configuración recargada"
+msgstr "Yapılandırma yeniden yüklendi"
+
+#: bitgnome/window.py
+msgid "Espera a que termine la operación en curso"
+msgstr "Süren işlemin bitmesini bekleyin"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "{reason} para {what}"
+msgstr "{reason} ({what} için)"
+
+#: bitgnome/window.py
+msgid "Espera a que termine la operación para cambiar de perfil o destino"
+msgstr "Profili veya hedefi değiştirmek için işlemin bitmesini bekleyin"
+
+#: bitgnome/window.py
+msgid ""
+"No se ha podido leer la lista de carpetas copiadas, así que no se ha buscado "
+"en ninguna."
+msgstr ""
+"Kopyalanan klasörlerin listesi okunamadı, bu yüzden hiçbirinde arama "
+"yapılmadı."
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid ""
+"Nada llamado «{text}» en los primeros {depth} niveles de carpetas. Más abajo "
+"no se ha mirado."
+msgstr ""
+"İlk {depth} klasör düzeyinde “{text}” adlı bir şey yok. Daha aşağısına "
+"bakılmadı."
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Búsqueda hasta {depth} niveles de carpetas"
+msgstr "{depth} klasör düzeyine kadar arama"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid ""
+"Nada llamado «{text}» en lo que se ha podido leer: {count} carpetas no se "
+"han podido abrir."
+msgstr ""
+"Okunabilenler içinde “{text}” adlı bir şey yok: {count} klasör açılamadı."
+
+#: bitgnome/window.py
+msgid "Búsqueda incompleta"
+msgstr "Eksik arama"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Nada llamado «{text}» en este punto."
+msgstr "Bu noktada “{text}” adlı bir şey yok."
+
+#: bitgnome/window.py
+msgid "Búsqueda en todo el perfil"
+msgstr "Tüm profilde arama"
+
+#: bitgnome/window.py
+msgid "Sin resultados"
+msgstr "Sonuç yok"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Primeros {count} resultados; hay más"
+msgstr "İlk {count} sonuç; daha fazlası var"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Resultados hasta {depth} niveles de carpetas ({count})"
+msgstr "{depth} klasör düzeyine kadar sonuçlar ({count})"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Resultados ({count}); {missing} carpeta sin leer"
+msgid_plural "Resultados ({count}); {missing} carpetas sin leer"
+msgstr[0] "Sonuçlar ({count}); {missing} klasör okunamadı"
+msgstr[1] "Sonuçlar ({count}); {missing} klasör okunamadı"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Resultados en todo el perfil ({count})"
+msgstr "Tüm profildeki sonuçlar ({count})"
+
+#: bitgnome/window.py
+msgid "Lo que cambió después lleva etiqueta"
+msgstr "Sonradan değişenler etiketlidir"
+
+#: bitgnome/window.py
+msgid "Viajando en el tiempo"
+msgstr "Zamanda yolculuk"
+
+#: bitgnome/window.py
+msgid "Así se veían tus carpetas"
+msgstr "Klasörleriniz böyle görünüyordu"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Así estaba todo <b>{ago}</b> a las {time}"
+msgstr "<b>{ago}</b> saat {time} itibarıyla her şey böyleydi"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "{day} · {time}"
+msgstr "{day} · {time}"
+
+#: bitgnome/window.py
+msgid "Fecha desconocida"
+msgstr "Bilinmeyen tarih"
+
+#: bitgnome/window.py
+msgid "No se pudo leer la fecha de este punto"
+msgstr "Bu noktanın tarihi okunamadı"
+
+#: bitgnome/window.py
+msgid "Punto sin fecha"
+msgstr "Tarihsiz nokta"
+
+#: bitgnome/window.py
+msgid "Creando copia…"
+msgstr "Yedek oluşturuluyor…"
+
+#: bitgnome/window.py
+msgid "No se puede leer el destino"
+msgstr "Hedef okunamıyor"
+
+#: bitgnome/window.py
+msgid "No hay nada que copiar"
+msgstr "Yedeklenecek bir şey yok"
+
+#: bitgnome/window.py
+msgid "Sin copias todavía"
+msgstr "Henüz yedek yok"
+
+#: bitgnome/window.py
+msgid "Crea la primera copia para empezar a viajar en el tiempo."
+msgstr "Zamanda yolculuğa başlamak için ilk yedeği oluşturun."
+
+#: bitgnome/window.py
+msgid "Última copia con errores"
+msgstr "Son yedeklemede hatalar var"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "{count} punto en el tiempo · revisa el registro"
+msgid_plural "{count} puntos en el tiempo · revisa el registro"
+msgstr[0] "{count} zaman noktası · günlüğü inceleyin"
+msgstr[1] "{count} zaman noktası · günlüğü inceleyin"
+
+#: bitgnome/window.py
+msgid "La copia programada no se ejecuta"
+msgstr "Zamanlanmış yedekleme çalışmıyor"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid ""
+"Última copia {last} · la programación debería haberla hecho ya · revisa la "
+"configuración"
+msgstr ""
+"Son yedek: {last} · zamanlamaya göre yenisi şimdiye kadar alınmış "
+"olmalıydı · yapılandırmayı denetleyin"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Falta una carpeta de la copia"
+msgid_plural "Faltan {count} carpetas de la copia"
+msgstr[0] "Yedekte bir klasör eksik"
+msgstr[1] "Yedekte {count} klasör eksik"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "{names} y {count} más"
+msgstr "{names} ve {count} tane daha"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid ""
+"{names}\n"
+"ya no está en el disco, así que la copia no la incluye"
+msgid_plural ""
+"{names}\n"
+"ya no están en el disco, así que la copia no las incluye"
+msgstr[0] ""
+"{names}\n"
+"artık diskte değil, bu yüzden yedek onu içermiyor"
+msgstr[1] ""
+"{names}\n"
+"artık diskte değil, bu yüzden yedek onları içermiyor"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "El contenido de un enlace no se copia"
+msgid_plural "El contenido de {count} enlaces no se copia"
+msgstr[0] "Bir bağın içeriği kopyalanmıyor"
+msgstr[1] "{count} bağın içeriği kopyalanmıyor"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid ""
+"{names}\n"
+"activa «Copiar enlaces simbólicos como archivos» en Preferencias para "
+"incluir lo que hay dentro"
+msgstr ""
+"{names}\n"
+"içindekileri dahil etmek için Tercihler'de “Sembolik bağları dosya olarak "
+"kopyala” seçeneğini etkinleştirin"
+
+#: bitgnome/window.py
+msgid "Todo protegido"
+msgstr "Her şey korunuyor"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid " · {count} con errores"
+msgstr " · {count} hatalı"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "{count} punto en el tiempo"
+msgid_plural "{count} puntos en el tiempo"
+msgstr[0] "{count} zaman noktası"
+msgstr[1] "{count} zaman noktası"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid ""
+"Última copia {last} · {next}\n"
+"{folders} · {points}{extra}"
+msgstr ""
+"Son yedek: {last} · {next}\n"
+"{folders} · {points}{extra}"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Destino · <b>{free} libres</b> ({pct}%)"
+msgstr "Hedef · <b>{free} boş</b> (%{pct})"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Destino · <b>{name}</b>"
+msgstr "Hedef · <b>{name}</b>"
+
+#: bitgnome/window.py
+msgid "Destino · sin configurar"
+msgstr "Hedef · ayarlanmadı"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "punto {index} de {total}"
+msgstr "nokta {index} / {total}"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "{text} · protegido: «{name}»"
+msgstr "{text} · korunuyor: “{name}”"
+
+#: bitgnome/window.py
+msgid "sin fecha"
+msgstr "tarihsiz"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "{ago} a las {time}"
+msgstr "{ago}, saat {time}"
+
+#: bitgnome/window.py
+msgid "Retención · <b>no se pudo leer</b>"
+msgstr "Saklama · <b>okunamadı</b>"
+
+#: bitgnome/window.py
+msgid "Retención · <b>solo por espacio libre</b>"
+msgstr "Saklama · <b>yalnızca boş alana göre</b>"
+
+#: bitgnome/window.py
+msgid "Retención · <b>sin límite</b>"
+msgstr "Saklama · <b>sınırsız</b>"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Retención · <b>{label}</b>"
+msgstr "Saklama · <b>{label}</b>"
+
+#: bitgnome/window.py
+msgid "Tus carpetas"
+msgstr "Klasörleriniz"
+
+#: bitgnome/window.py
+msgid "Prueba con otro nombre."
+msgstr "Başka bir ad deneyin."
+
+#: bitgnome/window.py
+msgid "Carpeta vacía en este momento."
+msgstr "Klasör bu anda boş."
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Primeros {count} de {total}"
+msgstr "{total} ögeden ilk {count}"
+
+#: bitgnome/window.py
+msgid "Carpeta no disponible"
+msgstr "Klasör kullanılamıyor"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "No existe o no hay permisos: {path}"
+msgstr "Yok veya izin yok: {path}"
+
+#: bitgnome/window.py
+msgid "No se pudo leer"
+msgstr "Okunamadı"
+
+#: bitgnome/window.py
+msgid "Se borró después"
+msgstr "Sonradan silindi"
+
+#: bitgnome/window.py
+msgid "Cambió después"
+msgstr "Sonradan değişti"
+
+#: bitgnome/window.py
+msgid "Restaurar esta versión"
+msgstr "Bu Sürümü Geri Yükle"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "La retención ({label}) no se aplica: por antigüedad no se borra nada"
+msgstr "Saklama ({label}) uygulanmıyor: yaş nedeniyle hiçbir şey silinmiyor"
+
+#: bitgnome/window.py
+msgid "Ver detalle"
+msgstr "Ayrıntıları Gör"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid ""
+"{count} instantánea fuera de retención; no se pudo analizar todo el contenido"
+msgid_plural ""
+"{count} instantáneas fuera de retención; no se pudo analizar todo el "
+"contenido"
+msgstr[0] ""
+"Saklama dışında {count} anlık görüntü; içeriğin tamamı çözümlenemedi"
+msgstr[1] ""
+"Saklama dışında {count} anlık görüntü; içeriğin tamamı çözümlenemedi"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "{count} instantánea fuera de retención: {lost}"
+msgid_plural "{count} instantáneas fuera de retención: {lost}"
+msgstr[0] "Saklama dışında {count} anlık görüntü: {lost}"
+msgstr[1] "Saklama dışında {count} anlık görüntü: {lost}"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "{n} archivo solo existe ahí"
+msgid_plural "{n} archivos solo existen ahí"
+msgstr[0] "{n} dosya yalnızca orada var"
+msgstr[1] "{n} dosya yalnızca orada var"
+
+#: bitgnome/window.py
+msgid "Todavía no hay instantáneas"
+msgstr "Henüz anlık görüntü yok"
+
+#: bitgnome/window.py
+msgid "No se pudo comprobar qué borraría el motor"
+msgstr "Motorun neleri sileceği denetlenemedi"
+
+#: bitgnome/window.py
+msgid "El motor no borrará ninguna instantánea"
+msgstr "Motor hiçbir anlık görüntüyü silmeyecek"
+
+#: bitgnome/window.py
+msgid "No hay instantáneas fuera de retención"
+msgstr "Saklama dışında anlık görüntü yok"
+
+#: bitgnome/window.py
+msgid "Ya hay una instantánea en curso"
+msgstr "Zaten bir anlık görüntü alınıyor"
+
+#: bitgnome/window.py
+msgid "crear una copia"
+msgstr "yedek oluşturmak"
+
+#: bitgnome/window.py
+msgid "Copiando…"
+msgstr "Kopyalanıyor…"
+
+#: bitgnome/window.py
+msgid "Tomando instantánea"
+msgstr "Anlık görüntü alınıyor"
+
+#: bitgnome/window.py
+msgid "Iniciando rsync…"
+msgstr "rsync başlatılıyor…"
+
+#: bitgnome/window.py bitgnome/wizard.py
+msgid "Parar la copia"
+msgstr "Yedeklemeyi Durdur"
+
+#: bitgnome/window.py bitgnome/wizard.py
+msgid "Deteniendo la copia…"
+msgstr "Yedekleme durduruluyor…"
+
+#: bitgnome/window.py
+msgid "La copia sigue en segundo plano. Te aviso al terminar"
+msgstr "Yedekleme arka planda sürüyor. Bittiğinde haber verilecek"
+
+#: bitgnome/window.py bitgnome/wizard.py
+#, python-brace-format
+msgid "No se pudo descartar la copia parcial: {error}"
+msgstr "Kısmi yedek atılamadı: {error}"
+
+#: bitgnome/window.py
+msgid "Copia detenida. No se guardó nada"
+msgstr "Yedekleme durduruldu. Hiçbir şey kaydedilmedi"
+
+#: bitgnome/window.py
+msgid "La copia terminó antes de poder detenerla"
+msgstr "Yedekleme, durdurmaya fırsat kalmadan bitti"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Error en la instantánea: {error}"
+msgstr "Anlık görüntü hatası: {error}"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "La copia terminó, pero no se pudo comprobar el resultado. {error}"
+msgstr "Yedekleme bitti, ancak sonucu denetlenemedi. {error}"
+
+#: bitgnome/window.py
+msgid "Nada que copiar: no ha cambiado nada desde la última copia"
+msgstr "Yedeklenecek bir şey yok: son yedekten bu yana hiçbir şey değişmedi"
+
+#: bitgnome/window.py
+msgid "Punto en el tiempo creado"
+msgstr "Zaman noktası oluşturuldu"
+
+#: bitgnome/window.py
+msgid "Ver ahora"
+msgstr "Şimdi Gör"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "{folders} carpeta vigilada"
+msgid_plural "{folders} carpetas vigiladas"
+msgstr[0] "{folders} klasör izleniyor"
+msgstr[1] "{folders} klasör izleniyor"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "{files} archivo vigilado"
+msgid_plural "{files} archivos vigilados"
+msgstr[0] "{files} dosya izleniyor"
+msgstr[1] "{files} dosya izleniyor"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "{folders} y {files} vigilados"
+msgstr "{folders} ve {files} izleniyor"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "{count} carpeta"
+msgid_plural "{count} carpetas"
+msgstr[0] "{count} klasör"
+msgstr[1] "{count} klasör"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "{count} archivo"
+msgid_plural "{count} archivos"
+msgstr[0] "{count} dosya"
+msgstr[1] "{count} dosya"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Sin copia nueva. No se encontró en el disco: {names}"
+msgstr "Yeni yedek yok. Diskte bulunamadı: {names}"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Sin copia nueva. El contenido de los enlaces no se copia: {names}"
+msgstr "Yeni yedek yok. Bağların içeriği kopyalanmaz: {names}"
+
+#: bitgnome/window.py
+msgid "Hay una copia en curso"
+msgstr "Süren bir yedekleme var"
+
+#: bitgnome/window.py
+msgid "Si sales ahora, la copia se quedará a medias."
+msgstr "Şimdi çıkarsanız yedekleme yarım kalacak."
+
+#: bitgnome/window.py
+msgid "Esperar"
+msgstr "Bekle"
+
+#: bitgnome/window.py bitgnome/wizard.py
+msgid "Detener y salir"
+msgstr "Durdur ve Çık"
+
+#: bitgnome/window.py
+msgid "La está ejecutando el asistente. Si sales ahora se quedará a medias."
+msgstr "Yedeklemeyi yardımcı yürütüyor. Şimdi çıkarsanız yarım kalacak."
+
+#: bitgnome/window.py
+msgid "Deteniendo la copia y saliendo…"
+msgstr "Yedekleme durduruluyor ve çıkılıyor…"
+
+#: bitgnome/window.py
+msgid "Hay una operación en curso"
+msgstr "Süren bir işlem var"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Se está ejecutando una {operation}. Si sales ahora se quedará a medias."
+msgstr "Bir {operation} işlemi sürüyor. Şimdi çıkarsanız yarım kalacak."
+
+#: bitgnome/window.py
+msgid "Se cerrará al terminar la copia"
+msgstr "Yedekleme bittiğinde kapanacak"
+
+#: bitgnome/window.py
+msgid "restaurar"
+msgstr "geri yüklemek"
+
+#: bitgnome/window.py
+msgid "Viaja a un punto en el tiempo para restaurar"
+msgstr "Geri yüklemek için bir zaman noktasına gidin"
+
+#: bitgnome/window.py
+msgid "Selecciona un archivo o carpeta"
+msgstr "Bir dosya veya klasör seçin"
+
+#: bitgnome/window.py
+msgid "restauración"
+msgstr "geri yükleme"
+
+#: bitgnome/window.py
+msgid "Restaurando"
+msgstr "Geri yükleniyor"
+
+#: bitgnome/window.py
+msgid "Parar la restauración"
+msgstr "Geri Yüklemeyi Durdur"
+
+#: bitgnome/window.py
+msgid "Si la paras, los archivos que ya se hayan escrito se quedan como están."
+msgstr "Durdurursanız önceden yazılmış dosyalar olduğu gibi kalır."
+
+#: bitgnome/window.py
+msgid "Deteniendo la restauración…"
+msgstr "Geri yükleme durduruluyor…"
+
+#: bitgnome/window.py
+msgid "La restauración sigue en segundo plano. Te aviso al terminar"
+msgstr "Geri yükleme arka planda sürüyor. Bittiğinde haber verilecek"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Error al restaurar: {error}"
+msgstr "Geri yüklenirken hata: {error}"
+
+#: bitgnome/window.py
+msgid "Restauración detenida. Los archivos ya restaurados se quedan como están"
+msgstr ""
+"Geri yükleme durduruldu. Önceden geri yüklenen dosyalar olduğu gibi kalır"
+
+#: bitgnome/window.py
+msgid "Ver registro"
+msgstr "Günlüğü Gör"
+
+#: bitgnome/window.py
+msgid "No se ha restaurado nada: los archivos no están en su sitio"
+msgstr "Hiçbir şey geri yüklenmedi: dosyalar yerinde değil"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Restaurado a medias: {count} de {total} no han vuelto"
+msgstr "Kısmen geri yüklendi: {total} ögeden {count} tanesi geri gelmedi"
+
+#: bitgnome/window.py
+msgid "Restaurado"
+msgstr "Geri yüklendi"
+
+#: bitgnome/window.py
+msgid "dejar de copiar una carpeta"
+msgstr "bir klasörü yedeklemeyi bırakmak"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid ""
+"No se pudo leer la lista de carpetas copiadas: no se puede saber si «{name}» "
+"es una de ellas"
+msgstr ""
+"Kopyalanan klasörlerin listesi okunamadı: “{name}” bunlardan biri mi "
+"bilinemiyor"
+
+#: bitgnome/window.py
+msgid "No se pudo guardar el cambio"
+msgstr "Değişiklik kaydedilemedi"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "No se pudo quitar la carpeta: {error}"
+msgstr "Klasör çıkarılamadı: {error}"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "«{name}» ya no se copiará"
+msgstr "“{name}” artık yedeklenmeyecek"
+
+#: bitgnome/window.py
+msgid "Deshacer"
+msgstr "Geri Al"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "«{name}» ya estaba excluido"
+msgstr "“{name}” zaten hariç tutulmuştu"
+
+#: bitgnome/window.py
+msgid "No se pudo guardar la exclusión"
+msgstr "Hariç tutma kaydedilemedi"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "No se pudo excluir: {error}"
+msgstr "Hariç tutulamadı: {error}"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "«{name}» dejará de copiarse"
+msgstr "“{name}” bundan sonra yedeklenmeyecek"
+
+#: bitgnome/window.py
+msgid "volver a copiar una carpeta"
+msgstr "bir klasörü yeniden yedeklemek"
+
+#: bitgnome/window.py
+msgid "Vuelve a estar protegida"
+msgstr "Klasör yeniden korunuyor"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "No se pudo deshacer: {error}"
+msgstr "Geri alınamadı: {error}"
+
+#: bitgnome/window.py
+msgid "volver a copiar un archivo"
+msgstr "bir dosyayı yeniden yedeklemek"
+
+#: bitgnome/window.py
+msgid "Sigue protegido"
+msgstr "Korunmaya devam ediyor"
+
+#: bitgnome/window.py
+msgid "nombrar una instantánea"
+msgstr "bir anlık görüntüyü adlandırmak"
+
+#: bitgnome/window.py
+msgid "Elige un punto en el tiempo primero"
+msgstr "Önce bir zaman noktası seçin"
+
+#: bitgnome/window.py
+msgid "Nombrar este punto en el tiempo"
+msgstr "Bu Zaman Noktasını Adlandır"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid ""
+"Un punto con nombre no se elimina automáticamente por antigüedad. Deja el "
+"nombre vacío para quitarle la protección.\n"
+"\n"
+"Instantánea del {label}."
+msgstr ""
+"Adlandırılmış bir nokta yaş nedeniyle otomatik olarak silinmez. Korumayı "
+"kaldırmak için adı boş bırakın.\n"
+"\n"
+"Anlık görüntü: {label}."
+
+#: bitgnome/window.py
+msgid "Nombre de la instantánea"
+msgstr "Anlık görüntünün adı"
+
+#: bitgnome/window.py
+msgid "Guardar"
+msgstr "Kaydet"
+
+#: bitgnome/window.py
+msgid "nombrado"
+msgstr "adlandırma"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Error al nombrar: {error}"
+msgstr "Adlandırılırken hata: {error}"
+
+#: bitgnome/window.py
+msgid "Punto protegido de la eliminación automática"
+msgstr "Nokta otomatik silmeye karşı korunuyor"
+
+#: bitgnome/window.py
+msgid "Nombre quitado"
+msgstr "Ad kaldırıldı"
+
+#: bitgnome/window.py
+msgid "borrar una instantánea"
+msgstr "bir anlık görüntüyü silmek"
+
+#: bitgnome/window.py
+msgid "¿Eliminar este punto en el tiempo?"
+msgstr "Bu zaman noktası silinsin mi?"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid ""
+"Se eliminará permanentemente la instantánea del {label}. Esta acción no se "
+"puede deshacer."
+msgstr ""
+"Anlık görüntü kalıcı olarak silinecek: {label}. Bu eylem geri alınamaz."
+
+#: bitgnome/window.py
+msgid "Eliminar"
+msgstr "Sil"
+
+#: bitgnome/window.py
+msgid "eliminación"
+msgstr "silme"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "Error al eliminar: {error}"
+msgstr "Silinirken hata: {error}"
+
+#: bitgnome/window.py
+msgid "Punto en el tiempo eliminado"
+msgstr "Zaman noktası silindi"
+
+#: bitgnome/window.py
+msgid "Registro de la restauración"
+msgstr "Geri Yükleme Günlüğü"
+
+#: bitgnome/window.py
+msgid "«Ahora» no tiene con qué comparar: elige un punto"
+msgstr "“Şimdi” için karşılaştırılacak bir şey yok: bir nokta seçin"
+
+#: bitgnome/window.py
+msgid "Selecciona un archivo para comparar"
+msgstr "Karşılaştırmak için bir dosya seçin"
+
+#: bitgnome/window.py
+msgid "La comparación funciona con archivos, no carpetas"
+msgstr "Karşılaştırma klasörlerle değil dosyalarla çalışır"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid "No se pudo reproducir el historial: {error}"
+msgstr "Geçmiş oynatılamadı: {error}"
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid ""
+"{error}\n"
+"\n"
+"Instala el paquete backintime (o backintime-common) o define "
+"BACKINTIME_COMMON apuntando a la carpeta common/ del código fuente."
+msgstr ""
+"{error}\n"
+"\n"
+"backintime (veya backintime-common) paketini kurun ya da BACKINTIME_COMMON "
+"değişkenini kaynak kodunun common/ klasörünü gösterecek şekilde tanımlayın."
+
+#: bitgnome/window.py
+#, python-brace-format
+msgid ""
+"{error}\n"
+"\n"
+"El núcleo de Back In Time está instalado: lo que no se ha podido leer es el "
+"archivo de configuración «{path}». Revisa sus permisos o restáuralo desde "
+"una copia."
+msgstr ""
+"{error}\n"
+"\n"
+"Back In Time motoru kurulu: okunamayan şey “{path}” yapılandırma dosyası. "
+"İzinlerini denetleyin veya dosyayı bir yedekten geri yükleyin."
+
+#: bitgnome/window.py
+msgid "(ruta desconocida)"
+msgstr "(bilinmeyen yol)"
+
+#: bitgnome/wizard.py
+msgid "Para trabajo intenso"
+msgstr "Yoğun çalışma için"
+
+#: bitgnome/wizard.py
+msgid "El equilibrio perfecto"
+msgstr "Kusursuz denge"
+
+#: bitgnome/wizard.py
+msgid "Si cambian poco"
+msgstr "Az değişiyorlarsa"
+
+#: bitgnome/wizard.py
+msgid "Solo cuando yo diga"
+msgstr "Yalnızca ben istediğimde"
+
+#: bitgnome/wizard.py
+msgid "Control total"
+msgstr "Tam denetim"
+
+#: bitgnome/wizard.py
+msgid "Primera copia"
+msgstr "İlk yedek"
+
+#: bitgnome/wizard.py
+msgid "Bienvenida a Rewind"
+msgstr "Rewind'e Hoş Geldiniz"
+
+#: bitgnome/wizard.py
+msgid "Tu pasado, siempre a mano"
+msgstr "Geçmişiniz her zaman elinizin altında"
+
+#: bitgnome/wizard.py
+msgid ""
+"Copias automáticas de tus carpetas importantes. Recupera cualquier archivo "
+"tal como estaba ayer, la semana pasada o el año pasado. Sin nubes raras: tus "
+"discos, tus reglas."
+msgstr ""
+"Önemli klasörlerinizin otomatik yedekleri. Herhangi bir dosyayı dün, geçen "
+"hafta veya geçen yıl olduğu haliyle geri alın. Tuhaf bulutlar yok: sizin "
+"diskleriniz, sizin kurallarınız."
+
+#: bitgnome/wizard.py
+msgid "Paso 1 de 3"
+msgstr "Adım 1 / 3"
+
+#: bitgnome/wizard.py
+msgid "¿Qué quieres proteger?"
+msgstr "Neyi korumak istiyorsunuz?"
+
+#: bitgnome/wizard.py
+msgid ""
+"Elige las carpetas que no querrías perder jamás. Puedes cambiarlo cuando "
+"quieras."
+msgstr ""
+"Asla kaybetmek istemeyeceğiniz klasörleri seçin. Bunu istediğiniz zaman "
+"değiştirebilirsiniz."
+
+#: bitgnome/wizard.py
+msgid "No se han encontrado carpetas estándar. Usa «Elegir otra carpeta…»."
+msgstr "Standart klasör bulunamadı. “Başka Klasör Seç…” düğmesini kullanın."
+
+#: bitgnome/wizard.py
+msgid "Elegir otra carpeta…"
+msgstr "Başka Klasör Seç…"
+
+#: bitgnome/wizard.py
+msgid " y más"
+msgstr " ve daha fazlası"
+
+#: bitgnome/wizard.py
+#, python-brace-format
+msgid "Se mantienen además: {names}{more}"
+msgstr "Ayrıca korunanlar: {names}{more}"
+
+#: bitgnome/wizard.py
+msgid "Paso 2 de 3"
+msgstr "Adım 2 / 3"
+
+#: bitgnome/wizard.py
+msgid "¿Cada cuánto hacemos copia?"
+msgstr "Ne sıklıkla yedekleyelim?"
+
+#: bitgnome/wizard.py
+msgid ""
+"Rewind trabaja solo en segundo plano. Cada punto en el tiempo ocupa poco: lo "
+"que no cambió no se duplica."
+msgstr ""
+"Rewind arka planda kendi başına çalışır. Her zaman noktası az yer kaplar: "
+"değişmeyenler çoğaltılmaz."
+
+#: bitgnome/wizard.py
+msgid "Paso 3 de 3"
+msgstr "Adım 3 / 3"
+
+#: bitgnome/wizard.py
+msgid "¿Dónde lo guardamos?"
+msgstr "Nerede saklayalım?"
+
+#: bitgnome/wizard.py
+msgid ""
+"Un disco externo es la opción más segura. También vale otro equipo de tu red "
+"(se configura en Ajustes)."
+msgstr ""
+"Harici disk en güvenli seçenektir. Ağınızdaki başka bir bilgisayar da olur "
+"(Ayarlar'da yapılandırılır)."
+
+#: bitgnome/wizard.py
+msgid "Elegir carpeta o disco…"
+msgstr "Klasör veya Disk Seç…"
+
+#: bitgnome/wizard.py
+#, python-brace-format
+msgid "Este perfil usa el modo {mode}: el destino se cambia en Ajustes."
+msgstr "Bu profil {mode} kipini kullanıyor: hedef, Ayarlar'da değiştirilir."
+
+#: bitgnome/wizard.py
+msgid "Cifrar la copia"
+msgstr "Yedeği şifrele"
+
+#: bitgnome/wizard.py
+#, python-brace-format
+msgid "Cifrado con {engine}"
+msgstr "{engine} ile şifreli"
+
+#: bitgnome/wizard.py
+#, python-brace-format
+msgid "Destino actual: {folder}"
+msgstr "Geçerli hedef: {folder}"
+
+#: bitgnome/wizard.py
+#, python-brace-format
+msgid "{destination} · {free} libres de {total}"
+msgstr "{destination} · {free} boş, toplam {total}"
+
+#: bitgnome/wizard.py
+msgid "Carpeta de destino"
+msgstr "Hedef klasör"
+
+#: bitgnome/wizard.py
+msgid "Esto es lo que haré"
+msgstr "Yapılacaklar"
+
+#: bitgnome/wizard.py
+msgid "Carpetas"
+msgstr "Klasörler"
+
+#: bitgnome/wizard.py
+msgid "ninguna"
+msgstr "yok"
+
+#: bitgnome/wizard.py
+msgid "2 años (limpieza automática)"
+msgstr "2 yıl (otomatik temizlik)"
+
+#: bitgnome/wizard.py
+msgid "Salir sin configurar nada"
+msgstr "Hiçbir Şey Yapılandırmadan Çık"
+
+#: bitgnome/wizard.py
+msgid "Atrás"
+msgstr "Geri"
+
+#: bitgnome/wizard.py
+msgid "Empezar"
+msgstr "Başla"
+
+#: bitgnome/wizard.py
+msgid "Continuar"
+msgstr "Devam"
+
+#: bitgnome/wizard.py
+msgid "Crear mi primera copia"
+msgstr "İlk Yedeğimi Oluştur"
+
+#: bitgnome/wizard.py
+msgid "Elige al menos una carpeta"
+msgstr "En az bir klasör seçin"
+
+#: bitgnome/wizard.py
+msgid "Elige un destino para las copias"
+msgstr "Yedekler için bir hedef seçin"
+
+#: bitgnome/wizard.py
+#, python-brace-format
+msgid ""
+"El destino está dentro de «{folder}», que vas a respaldar. Elige una carpeta "
+"fuera, o vuelve a elegirla para confirmar."
+msgstr ""
+"Hedef, yedekleyeceğiniz “{folder}” klasörünün içinde. Bunun dışında bir "
+"klasör seçin veya onaylamak için aynısını yeniden seçin."
+
+#: bitgnome/wizard.py
+msgid "Elige una carpeta nueva o vacía para cifrar"
+msgstr "Şifrelemek için yeni veya boş bir klasör seçin"
+
+#: bitgnome/wizard.py
+msgid ""
+"No se pudo leer la lista de carpetas de este perfil: no se ha cambiado para "
+"no borrar las que no se han podido leer"
+msgstr ""
+"Bu profilin klasör listesi okunamadı: okunamayan klasörleri silmemek için "
+"liste değiştirilmedi"
+
+#: bitgnome/wizard.py
+#, python-brace-format
+msgid "No se pudo guardar: {error}"
+msgstr "Kaydedilemedi: {error}"
+
+#: bitgnome/wizard.py
+#, python-brace-format
+msgid "No se pudo preparar el cifrado: {error}"
+msgstr "Şifreleme hazırlanamadı: {error}"
+
+#: bitgnome/wizard.py
+msgid "sin detalle"
+msgstr "ayrıntı yok"
+
+#: bitgnome/wizard.py
+msgid "Trabajando"
+msgstr "Çalışıyor"
+
+#: bitgnome/wizard.py
+msgid "Primera copia en marcha"
+msgstr "İlk yedekleme sürüyor"
+
+#: bitgnome/wizard.py
+msgid "Los archivos que no cambian no se duplican: solo se enlazan."
+msgstr "Değişmeyen dosyalar çoğaltılmaz: yalnızca bağlanır."
+
+#: bitgnome/wizard.py
+msgid "Preparando…"
+msgstr "Hazırlanıyor…"
+
+#: bitgnome/wizard.py
+msgid "Ya hay otra copia en curso. Espera a que termine."
+msgstr "Zaten süren başka bir yedekleme var. Bitmesini bekleyin."
+
+#: bitgnome/wizard.py
+msgid "Copia detenida. No se guardó nada."
+msgstr "Yedekleme durduruldu. Hiçbir şey kaydedilmedi."
+
+#: bitgnome/wizard.py
+#, python-brace-format
+msgid "Copia detenida, pero la copia incompleta sigue en el destino. {error}"
+msgstr "Yedekleme durduruldu, ancak tamamlanmamış yedek hâlâ hedefte. {error}"
+
+#: bitgnome/wizard.py
+#, python-brace-format
+msgid "La primera copia falló: {detail}"
+msgstr "İlk yedekleme başarısız oldu: {detail}"
+
+#: bitgnome/wizard.py
+msgid "Primera copia terminada"
+msgstr "İlk yedekleme tamamlandı"
+
+#: bitgnome/wizard.py
+msgid "Reintentar"
+msgstr "Yeniden Dene"
+
+#: bitgnome/wizard.py
+msgid "La primera copia sigue en marcha"
+msgstr "İlk yedekleme hâlâ sürüyor"
+
+#: bitgnome/wizard.py
+msgid "Si cierras ahora, la copia se quedará a medias."
+msgstr "Şimdi kapatırsanız yedekleme yarım kalacak."

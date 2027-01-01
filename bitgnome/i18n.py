@@ -77,3 +77,10 @@ def load(lang=None):
 _TRANSLATION = load()
 _ = _TRANSLATION.gettext
 ngettext = _TRANSLATION.ngettext
+
+
+def upper(text):
+    """Capitals for a title. Turkish writes the capital of i with its dot."""
+    if _TRANSLATION.info().get('language') == 'tr':
+        text = text.replace('i', 'İ')
+    return text.upper()

@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.3.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 18:04+0100\n"
+"POT-Creation-Date: 2027-01-01 08:18+0100\n"
 "PO-Revision-Date: 2026-11-14 09:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: English\n"
@@ -800,7 +800,9 @@ msgstr "No snapshot falls outside the age retention ({label})."
 msgid ""
 "La retención está configurada en {label}, una unidad que el motor no "
 "soporta: solo aplica días, semanas y años. Por antigüedad no se borrará nada."
-msgstr "Retention is set to {label}, a unit the engine does not support: it only applies days, weeks and years. Nothing will be deleted because of its age."
+msgstr ""
+"Retention is set to {label}, a unit the engine does not support: it only "
+"applies days, weeks and years. Nothing will be deleted because of its age."
 
 #: bitgnome/dialogs.py
 msgid ""
@@ -815,13 +817,18 @@ msgid ""
 "La retención está configurada en {label}, pero este núcleo de Back In Time "
 "no la aplica: removeOldSnapshotsDate() devuelve 1/1/1, así que por "
 "antigüedad no se borrará nada."
-msgstr "Retention is set to {label}, but this Back In Time core does not apply it: removeOldSnapshotsDate() returns 1/1/1, so nothing will be deleted because of its age."
+msgstr ""
+"Retention is set to {label}, but this Back In Time core does not apply it: "
+"removeOldSnapshotsDate() returns 1/1/1, so nothing will be deleted because "
+"of its age."
 
 #: bitgnome/dialogs.py
 msgid ""
 "No es un problema de esta aplicación: el motor instalado no aplica la regla "
 "de antigüedad."
-msgstr "This is not a problem of this application: the installed engine does not apply the age rule."
+msgstr ""
+"This is not a problem of this application: the installed engine does not "
+"apply the age rule."
 
 #: bitgnome/dialogs.py
 #, python-brace-format
@@ -2403,6 +2410,54 @@ msgid "diciembre"
 msgstr "December"
 
 #: bitgnome/ui.py
+msgid "ene"
+msgstr "Jan"
+
+#: bitgnome/ui.py
+msgid "feb"
+msgstr "Feb"
+
+#: bitgnome/ui.py
+msgid "mar"
+msgstr "Mar"
+
+#: bitgnome/ui.py
+msgid "abr"
+msgstr "Apr"
+
+#: bitgnome/ui.py
+msgid "may"
+msgstr "May"
+
+#: bitgnome/ui.py
+msgid "jun"
+msgstr "Jun"
+
+#: bitgnome/ui.py
+msgid "jul"
+msgstr "Jul"
+
+#: bitgnome/ui.py
+msgid "ago"
+msgstr "Aug"
+
+#: bitgnome/ui.py
+msgid "sep"
+msgstr "Sep"
+
+#: bitgnome/ui.py
+msgid "oct"
+msgstr "Oct"
+
+#: bitgnome/ui.py
+msgid "nov"
+msgstr "Nov"
+
+#: bitgnome/ui.py
+msgid "dic"
+msgstr "Dec"
+
+#: bitgnome/ui.py
 #, python-brace-format
 msgid "{day} {number} de {month}"
 msgstr "{day} {number} {month}"
@@ -3275,7 +3330,8 @@ msgstr "Restore this version"
 #: bitgnome/window.py
 #, python-brace-format
 msgid "La retención ({label}) no se aplica: por antigüedad no se borra nada"
-msgstr "Retention ({label}) does not apply: nothing is deleted because of its age"
+msgstr ""
+"Retention ({label}) does not apply: nothing is deleted because of its age"
 
 #: bitgnome/window.py
 msgid "Ver detalle"
