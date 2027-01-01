@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 17:11+0100\n"
+"POT-Creation-Date: 2027-01-01 17:52+0100\n"
 "PO-Revision-Date: 2027-01-01 12:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: Ukrainian\n"
@@ -2578,7 +2578,7 @@ msgstr[2] "{n} років тому"
 msgid "Quitar"
 msgstr "Прибрати"
 
-#: bitgnome/ui.py
+#: bitgnome/ui.py bitgnome/wizard.py
 #, python-brace-format
 msgid "Quitar {label}"
 msgstr "Прибрати {label}"
@@ -3925,12 +3925,12 @@ msgstr ""
 "коли."
 
 #: bitgnome/wizard.py
-msgid "No se han encontrado carpetas estándar. Usa «Elegir otra carpeta…»."
-msgstr "Стандартних тек не знайдено. Скористайтеся «Вибрати іншу теку…»."
-
-#: bitgnome/wizard.py
 msgid "Elegir otra carpeta…"
 msgstr "Вибрати іншу теку…"
+
+#: bitgnome/wizard.py
+msgid "Elegir carpeta…"
+msgstr "Вибрати теку…"
 
 #: bitgnome/wizard.py
 msgid " y más"
@@ -4132,6 +4132,9 @@ msgstr "Перша копія досі створюється"
 #: bitgnome/wizard.py
 msgid "Si cierras ahora, la copia se quedará a medias."
 msgstr "Якщо закрити зараз, копія залишиться незавершеною."
+
+#~ msgid "No se han encontrado carpetas estándar. Usa «Elegir otra carpeta…»."
+#~ msgstr "Стандартних тек не знайдено. Скористайтеся «Вибрати іншу теку…»."
 
 #~ msgid "Copias de seguridad"
 #~ msgstr "Резервні копії"

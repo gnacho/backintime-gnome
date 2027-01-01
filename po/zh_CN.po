@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 17:11+0100\n"
+"POT-Creation-Date: 2027-01-01 17:52+0100\n"
 "PO-Revision-Date: 2027-01-01 12:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: Simplified Chinese\n"
@@ -2367,7 +2367,7 @@ msgstr[0] "{n} 年前"
 msgid "Quitar"
 msgstr "移除"
 
-#: bitgnome/ui.py
+#: bitgnome/ui.py bitgnome/wizard.py
 #, python-brace-format
 msgid "Quitar {label}"
 msgstr "移除 {label}"
@@ -3638,12 +3638,12 @@ msgid ""
 msgstr "选择您绝不想丢失的文件夹。您可以随时更改。"
 
 #: bitgnome/wizard.py
-msgid "No se han encontrado carpetas estándar. Usa «Elegir otra carpeta…»."
-msgstr "未找到标准文件夹。请使用“选择其他文件夹…”。"
-
-#: bitgnome/wizard.py
 msgid "Elegir otra carpeta…"
 msgstr "选择其他文件夹…"
+
+#: bitgnome/wizard.py
+msgid "Elegir carpeta…"
+msgstr "选择文件夹…"
 
 #: bitgnome/wizard.py
 msgid " y más"
@@ -3834,6 +3834,9 @@ msgstr "第一次备份仍在进行"
 #: bitgnome/wizard.py
 msgid "Si cierras ahora, la copia se quedará a medias."
 msgstr "如果现在关闭，备份将半途中断。"
+
+#~ msgid "No se han encontrado carpetas estándar. Usa «Elegir otra carpeta…»."
+#~ msgstr "未找到标准文件夹。请使用“选择其他文件夹…”。"
 
 #~ msgid "Copias de seguridad"
 #~ msgstr "备份"

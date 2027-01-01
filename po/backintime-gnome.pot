@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.8.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 17:20+0100\n"
+"POT-Creation-Date: 2027-01-01 17:52+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2371,7 +2371,7 @@ msgstr[1] ""
 msgid "Quitar"
 msgstr ""
 
-#: bitgnome/ui.py
+#: bitgnome/ui.py bitgnome/wizard.py
 #, python-brace-format
 msgid "Quitar {label}"
 msgstr ""
@@ -3617,11 +3617,11 @@ msgid ""
 msgstr ""
 
 #: bitgnome/wizard.py
-msgid "No se han encontrado carpetas estándar. Usa «Elegir otra carpeta…»."
+msgid "Elegir otra carpeta…"
 msgstr ""
 
 #: bitgnome/wizard.py
-msgid "Elegir otra carpeta…"
+msgid "Elegir carpeta…"
 msgstr ""
 
 #: bitgnome/wizard.py
