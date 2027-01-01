@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.8.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 17:52+0100\n"
+"POT-Creation-Date: 2027-01-01 18:20+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2815,7 +2815,7 @@ msgid ""
 "escrito. Recarga la configuración y vuelve a hacerlo."
 msgstr ""
 
-#: bitgnome/window.py bitgnome/wizard.py
+#: bitgnome/window.py
 msgid "Ahora no"
 msgstr ""
 
@@ -3617,14 +3617,6 @@ msgid ""
 msgstr ""
 
 #: bitgnome/wizard.py
-msgid "Elegir otra carpeta…"
-msgstr ""
-
-#: bitgnome/wizard.py
-msgid "Elegir carpeta…"
-msgstr ""
-
-#: bitgnome/wizard.py
 msgid " y más"
 msgstr ""
 
@@ -3710,7 +3702,11 @@ msgid "2 años (limpieza automática)"
 msgstr ""
 
 #: bitgnome/wizard.py
-msgid "Salir sin configurar nada"
+msgid "Elegir otra carpeta…"
+msgstr ""
+
+#: bitgnome/wizard.py
+msgid "Elegir carpeta…"
 msgstr ""
 
 #: bitgnome/wizard.py

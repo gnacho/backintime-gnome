@@ -172,13 +172,6 @@ class FirstRunWizard(Adw.Window):
                 propagate_natural_height=True, max_content_height=260)
             scroll.set_child(rows)
             self.card.append(scroll)
-        add = Gtk.Button(label=_('Elegir otra carpeta…') if self.folders
-                         else _('Elegir carpeta…'))
-        add.add_css_class('rw-soft')
-        add.set_halign(Gtk.Align.START)
-        add.connect('clicked', self._choose_folder)
-        self.card.append(add)
-
         if self.preserved:
             names = ', '.join(os.path.basename(p.rstrip('/')) or p
                               for p, _t in self.preserved[:4])
@@ -425,21 +418,17 @@ class FirstRunWizard(Adw.Window):
         nav = Gtk.Box(spacing=10)
         nav.set_margin_top(6)
 
-        # Leaving is always possible: the window manager close button already
-        # works on every page, and this makes it visible and consistent.
-        # Nothing is written until _apply(), so dismissing saves nothing.
-        skip = Gtk.Button(label=_('Ahora no'))
-        skip.add_css_class('rw-soft')
-        skip.set_tooltip_text(_('Salir sin configurar nada'))
-        ui.a11y(skip, _('Salir sin configurar nada'))
-        skip.connect('clicked', lambda *_: self.close())
-        nav.append(skip)
-
-        back = Gtk.Button(label=_('Atrás'))
-        back.add_css_class('rw-soft')
-        back.set_visible(self.step > 1)
-        back.connect('clicked', lambda *_: self._go(self.step - 1))
-        nav.append(back)
+        # Leaving is the close button of the window. Nothing is written until
+        # _apply(), so it saves nothing.
+        if self.step == 1:
+            first = Gtk.Button(label=_('Elegir otra carpeta…') if self.folders
+                               else _('Elegir carpeta…'))
+            first.connect('clicked', self._choose_folder)
+        else:
+            first = Gtk.Button(label=_('Atrás'))
+            first.connect('clicked', lambda *_: self._go(self.step - 1))
+        first.add_css_class('rw-soft')
+        nav.append(first)
 
         dots = Gtk.Box(spacing=6, hexpand=True, halign=Gtk.Align.CENTER)
         dots.add_css_class('rw-wiz-dots')
