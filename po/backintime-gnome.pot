@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.8.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 18:20+0100\n"
+"POT-Creation-Date: 2027-01-01 19:16+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -512,6 +512,14 @@ msgstr ""
 
 #: bitgnome/backend.py
 msgid "el motor no dice dónde está"
+msgstr ""
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid ""
+"Este disco está formateado en {filesystem} y no sirve para las copias: Back "
+"In Time necesita un formato de Linux, como ext4. Elige otro disco. Formatear "
+"este borra todo lo que contiene."
 msgstr ""
 
 #: bitgnome/backend.py bitgnome/dialogs.py
@@ -1823,6 +1831,22 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: bitgnome/retention.py
+msgid "2 semanas"
+msgstr ""
+
+#: bitgnome/retention.py
+msgid "1 año"
+msgstr ""
+
+#: bitgnome/retention.py
+msgid "2 años"
+msgstr ""
+
+#: bitgnome/retention.py
+msgid "Siempre"
+msgstr ""
+
+#: bitgnome/retention.py
 msgid ""
 "No se pudo leer si este perfil borra instantáneas al quedarse sin espacio"
 msgstr ""
@@ -2078,23 +2102,7 @@ msgstr ""
 msgid "Conservación"
 msgstr ""
 
-#: bitgnome/settings_sheet.py
-msgid "2 semanas"
-msgstr ""
-
-#: bitgnome/settings_sheet.py
-msgid "1 año"
-msgstr ""
-
-#: bitgnome/settings_sheet.py
-msgid "2 años"
-msgstr ""
-
-#: bitgnome/settings_sheet.py
-msgid "Siempre"
-msgstr ""
-
-#: bitgnome/settings_sheet.py
+#: bitgnome/settings_sheet.py bitgnome/wizard.py
 msgid "Las más antiguas se eliminan solas para hacer hueco"
 msgstr ""
 
@@ -2104,7 +2112,7 @@ msgid ""
 "escribirla"
 msgstr ""
 
-#: bitgnome/settings_sheet.py
+#: bitgnome/settings_sheet.py bitgnome/wizard.py
 #, python-brace-format
 msgid "Ahora: {label}"
 msgstr ""
@@ -2113,7 +2121,7 @@ msgstr ""
 msgid "(el motor no borra con esta unidad)"
 msgstr ""
 
-#: bitgnome/settings_sheet.py
+#: bitgnome/settings_sheet.py bitgnome/wizard.py
 msgid "Conservar copias durante"
 msgstr ""
 
@@ -3640,6 +3648,10 @@ msgid ""
 msgstr ""
 
 #: bitgnome/wizard.py
+msgid "No se pudo leer. Se queda como está"
+msgstr ""
+
+#: bitgnome/wizard.py
 msgid "Paso 3 de 3"
 msgstr ""
 
@@ -3660,6 +3672,12 @@ msgstr ""
 #: bitgnome/wizard.py
 #, python-brace-format
 msgid "Este perfil usa el modo {mode}: el destino se cambia en Ajustes."
+msgstr ""
+
+#: bitgnome/wizard.py
+msgid ""
+"La carpeta elegida ya tiene archivos, así que crearé esta otra dentro para "
+"la copia cifrada. No tocaré lo demás."
 msgstr ""
 
 #: bitgnome/wizard.py
@@ -3698,10 +3716,6 @@ msgid "ninguna"
 msgstr ""
 
 #: bitgnome/wizard.py
-msgid "2 años (limpieza automática)"
-msgstr ""
-
-#: bitgnome/wizard.py
 msgid "Elegir otra carpeta…"
 msgstr ""
 
@@ -3722,10 +3736,6 @@ msgid "Continuar"
 msgstr ""
 
 #: bitgnome/wizard.py
-msgid "Elige al menos una carpeta"
-msgstr ""
-
-#: bitgnome/wizard.py
 msgid "Elige un destino para las copias"
 msgstr ""
 
@@ -3738,6 +3748,10 @@ msgstr ""
 
 #: bitgnome/wizard.py
 msgid "Elige una carpeta nueva o vacía para cifrar"
+msgstr ""
+
+#: bitgnome/wizard.py
+msgid "Elige al menos una carpeta"
 msgstr ""
 
 #: bitgnome/wizard.py

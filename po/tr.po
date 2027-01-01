@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 18:20+0100\n"
+"POT-Creation-Date: 2027-01-01 19:16+0100\n"
 "PO-Revision-Date: 2027-01-01 12:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: Turkish\n"
@@ -286,8 +286,8 @@ msgid ""
 "El perfil actual ya tiene copias. Crea un perfil nuevo para no ocultar las "
 "instantáneas sin cifrar."
 msgstr ""
-"Geçerli profilde zaten yedekler var. Şifresiz anlık görüntülerin "
-"gizlenmemesi için yeni bir profil oluşturun."
+"Geçerli profilde zaten yedekler var. Şifresiz anlık görüntülerin gizlenmemesi"
+" için yeni bir profil oluşturun."
 
 #: bitgnome/backend.py
 #, python-brace-format
@@ -315,8 +315,8 @@ msgstr "Geçersiz hedef"
 #: bitgnome/backend.py
 #, python-brace-format
 msgid ""
-"{error} El almacén cifrado quedó creado en «{path}» del servidor: este "
-"equipo se ha dejado como estaba, pero la carpeta remota ya no está vacía."
+"{error} El almacén cifrado quedó creado en «{path}» del servidor: este equipo"
+" se ha dejado como estaba, pero la carpeta remota ya no está vacía."
 msgstr ""
 "{error} Şifreli depo sunucuda “{path}” konumunda oluşturulmuş durumda: bu "
 "bilgisayar olduğu gibi bırakıldı, ancak uzak klasör artık boş değil."
@@ -330,8 +330,8 @@ msgid ""
 "No cambies el destino de un perfil cifrado desde aquí. Crea un perfil nuevo "
 "para conservar las copias anteriores."
 msgstr ""
-"Şifreli bir profilin hedefini buradan değiştirmeyin. Önceki yedekleri "
-"korumak için yeni bir profil oluşturun."
+"Şifreli bir profilin hedefini buradan değiştirmeyin. Önceki yedekleri korumak"
+" için yeni bir profil oluşturun."
 
 #: bitgnome/backend.py
 #, python-brace-format
@@ -434,8 +434,8 @@ msgid ""
 "{host} no está en known_hosts todavía. Comprueba que esta huella es la del "
 "servidor y confía en él para seguir: {prints}"
 msgstr ""
-"{host} henüz known_hosts içinde değil. Bu parmak izinin sunucuya ait "
-"olduğunu denetleyin ve devam etmek için sunucuya güvenin: {prints}"
+"{host} henüz known_hosts içinde değil. Bu parmak izinin sunucuya ait olduğunu"
+" denetleyin ve devam etmek için sunucuya güvenin: {prints}"
 
 #: bitgnome/backend.py
 #, python-brace-format
@@ -526,8 +526,8 @@ msgstr ""
 
 #: bitgnome/backend.py
 msgid ""
-"El motor no pudo eliminar la instantánea. Revisa el registro: suele ser "
-"falta de permisos en el destino o un destino de solo lectura."
+"El motor no pudo eliminar la instantánea. Revisa el registro: suele ser falta"
+" de permisos en el destino o un destino de solo lectura."
 msgstr ""
 "Motor anlık görüntüyü silemedi. Günlüğü inceleyin: nedeni genellikle hedefte "
 "izin eksikliği ya da salt okunur bir hedeftir."
@@ -537,8 +537,8 @@ msgid ""
 "No se pudo leer la opción «Copiar enlaces simbólicos como archivos»: "
 "corrígela en Preferencias antes de copiar"
 msgstr ""
-"“Sembolik bağları dosya olarak kopyala” seçeneği okunamadı: yedeklemeden "
-"önce Tercihler'de düzeltin"
+"“Sembolik bağları dosya olarak kopyala” seçeneği okunamadı: yedeklemeden önce"
+" Tercihler'de düzeltin"
 
 #: bitgnome/backend.py
 #, python-brace-format
@@ -547,8 +547,8 @@ msgstr "Yedek oluşturuldu, ancak motor bitirirken hata verdi{detail}"
 
 #: bitgnome/backend.py bitgnome/window.py
 msgid ""
-"Añade al menos una carpeta o un archivo en Preferencias: hasta entonces no "
-"se harán copias nuevas."
+"Añade al menos una carpeta o un archivo en Preferencias: hasta entonces no se"
+" harán copias nuevas."
 msgstr ""
 "Tercihler'de en az bir klasör veya dosya ekleyin: o zamana kadar yeni yedek "
 "alınmayacak."
@@ -561,6 +561,17 @@ msgstr "Yedekleme başarısız oldu{detail}"
 #: bitgnome/backend.py
 msgid "el motor no dice dónde está"
 msgstr "motor nerede olduğunu bildirmiyor"
+
+#: bitgnome/backend.py
+#, python-brace-format
+msgid ""
+"Este disco está formateado en {filesystem} y no sirve para las copias: Back "
+"In Time necesita un formato de Linux, como ext4. Elige otro disco. Formatear "
+"este borra todo lo que contiene."
+msgstr ""
+"Bu disk {filesystem} olarak biçimlendirilmiş ve yedekler için uygun değil: "
+"Back In Time, ext4 gibi bir Linux biçimi gerektirir. Başka bir disk seçin. Bu"
+" diski biçimlendirmek içindeki her şeyi siler."
 
 #: bitgnome/backend.py bitgnome/dialogs.py
 msgid "Elige una carpeta de destino"
@@ -581,8 +592,8 @@ msgstr "Hedef klasöre yazılamıyor"
 
 #: bitgnome/backend.py
 msgid ""
-"No tiene efecto: esta ruta, o algo que hay dentro, está en la lista de lo "
-"que se copia"
+"No tiene efecto: esta ruta, o algo que hay dentro, está en la lista de lo que"
+" se copia"
 msgstr "Etkisi yok: bu yol veya içindeki bir şey, kopyalananlar listesinde"
 
 #: bitgnome/connect.py bitgnome/window.py
@@ -698,8 +709,8 @@ msgid ""
 "Además has desactivado la copia de seguridad de los archivos existentes, así "
 "que no quedará ningún archivo .backup."
 msgstr ""
-"Ayrıca var olan dosyaların yedeklenmesini kapattınız, bu yüzden geriye "
-"hiçbir .backup dosyası kalmayacak."
+"Ayrıca var olan dosyaların yedeklenmesini kapattınız, bu yüzden geriye hiçbir"
+" .backup dosyası kalmayacak."
 
 #: bitgnome/dialogs.py
 msgid "¿Borrar los archivos que no están en la instantánea?"
@@ -829,8 +840,8 @@ msgstr "Yaşa göre saklamanın ({label}) dışında kalan anlık görüntü yok
 #: bitgnome/dialogs.py
 #, python-brace-format
 msgid ""
-"La retención está configurada en {label}, una unidad que el motor no "
-"soporta: solo aplica días, semanas y años. Por antigüedad no se borrará nada."
+"La retención está configurada en {label}, una unidad que el motor no soporta:"
+" solo aplica días, semanas y años. Por antigüedad no se borrará nada."
 msgstr ""
 "Saklama {label} olarak ayarlı, bu motorun desteklemediği bir birim: yalnızca "
 "gün, hafta ve yıl uygulanır. Yaş nedeniyle hiçbir şey silinmeyecek."
@@ -846,13 +857,13 @@ msgstr ""
 #: bitgnome/dialogs.py
 #, python-brace-format
 msgid ""
-"La retención está configurada en {label}, pero este núcleo de Back In Time "
-"no la aplica: removeOldSnapshotsDate() devuelve 1/1/1, así que por "
-"antigüedad no se borrará nada."
+"La retención está configurada en {label}, pero este núcleo de Back In Time no"
+" la aplica: removeOldSnapshotsDate() devuelve 1/1/1, así que por antigüedad "
+"no se borrará nada."
 msgstr ""
-"Saklama {label} olarak ayarlı, ancak bu Back In Time motoru bunu "
-"uygulamıyor: removeOldSnapshotsDate() 1/1/1 döndürüyor, bu yüzden yaş "
-"nedeniyle hiçbir şey silinmeyecek."
+"Saklama {label} olarak ayarlı, ancak bu Back In Time motoru bunu uygulamıyor:"
+" removeOldSnapshotsDate() 1/1/1 döndürüyor, bu yüzden yaş nedeniyle hiçbir "
+"şey silinmeyecek."
 
 #: bitgnome/dialogs.py
 msgid ""
@@ -919,8 +930,8 @@ msgstr ""
 
 #: bitgnome/dialogs.py
 msgid ""
-"Si se borran esas instantáneas, estos archivos se pierden. No hay versión "
-"más reciente de ellos."
+"Si se borran esas instantáneas, estos archivos se pierden. No hay versión más"
+" reciente de ellos."
 msgstr ""
 "Bu anlık görüntüler silinirse bu dosyalar kaybolur. Bunların daha yeni bir "
 "sürümü yok."
@@ -954,8 +965,8 @@ msgstr[1] "Bugünkü anlık görüntülerle akıllı silme {count} tane daha sil
 #: bitgnome/dialogs.py
 msgid ""
 "Los archivos que solo estén en las que elimine el borrado inteligente no se "
-"analizan. El motor también puede borrar más instantáneas para liberar "
-"espacio o inodos."
+"analizan. El motor también puede borrar más instantáneas para liberar espacio"
+" o inodos."
 msgstr ""
 "Yalnızca akıllı silmenin sildiği anlık görüntülerde bulunan dosyalar "
 "çözümlenmez. Motor ayrıca alan veya inode boşaltmak için daha fazla anlık "
@@ -963,9 +974,9 @@ msgstr ""
 
 #: bitgnome/dialogs.py
 msgid ""
-"Este informe solo analiza la regla de antigüedad: en la misma pasada el "
-"motor puede borrar más instantáneas por el borrado inteligente o para "
-"liberar espacio o inodos."
+"Este informe solo analiza la regla de antigüedad: en la misma pasada el motor"
+" puede borrar más instantáneas por el borrado inteligente o para liberar "
+"espacio o inodos."
 msgstr ""
 "Bu rapor yalnızca yaş kuralını çözümler: motor aynı geçişte akıllı silme "
 "nedeniyle ya da alan veya inode boşaltmak için daha fazla anlık görüntü "
@@ -973,8 +984,8 @@ msgstr ""
 
 #: bitgnome/dialogs.py
 msgid ""
-"Este informe solo analiza la regla de antigüedad: en la misma pasada el "
-"motor puede borrar más instantáneas para liberar espacio o inodos."
+"Este informe solo analiza la regla de antigüedad: en la misma pasada el motor"
+" puede borrar más instantáneas para liberar espacio o inodos."
 msgstr ""
 "Bu rapor yalnızca yaş kuralını çözümler: motor aynı geçişte alan veya inode "
 "boşaltmak için daha fazla anlık görüntü silebilir."
@@ -1038,9 +1049,9 @@ msgid ""
 "partición) antes de reintentar."
 msgstr ""
 "İşlem sırasında hedef diskin bağlantısı kesildi veya disk salt okunur duruma "
-"geçti. Yeniden denemeden önce kabloyu ve bağlantı noktasını denetleyin, "
-"diski yeniden takın ve durumunu inceleyin (örneğin `sudo smartctl -a` ve "
-"bölüm üzerinde bir `fsck` ile)."
+"geçti. Yeniden denemeden önce kabloyu ve bağlantı noktasını denetleyin, diski"
+" yeniden takın ve durumunu inceleyin (örneğin `sudo smartctl -a` ve bölüm "
+"üzerinde bir `fsck` ile)."
 
 #: bitgnome/encryption.py
 msgid "Error desconocido del motor"
@@ -1064,8 +1075,8 @@ msgstr "Bir sunucuda sakla"
 
 #: bitgnome/encryption.py
 msgid ""
-"Las copias viajan cifradas y se guardan cifradas en el servidor; se "
-"descifran solo en este equipo."
+"Las copias viajan cifradas y se guardan cifradas en el servidor; se descifran"
+" solo en este equipo."
 msgstr ""
 "Yedekler şifreli aktarılır ve sunucuda şifreli saklanır; şifreleri yalnızca "
 "bu bilgisayarda çözülür."
@@ -1144,9 +1155,9 @@ msgstr "Parolayı bu bilgisayarda anımsa"
 
 #: bitgnome/encryption.py bitgnome/wizard.py
 msgid ""
-"Se guarda en el llavero y en el proceso de contraseñas de Back In Time. Si "
-"lo desactivas tendrás que escribirla en cada copia, y las copias programadas "
-"no podrán ejecutarse solas."
+"Se guarda en el llavero y en el proceso de contraseñas de Back In Time. Si lo"
+" desactivas tendrás que escribirla en cada copia, y las copias programadas no"
+" podrán ejecutarse solas."
 msgstr ""
 "Anahtarlıkta ve Back In Time'ın parola sürecinde saklanır. Bunu kapatırsanız "
 "parolayı her yedeklemede girmeniz gerekir ve zamanlanmış yedeklemeler "
@@ -1170,8 +1181,8 @@ msgstr "Şifreleme zaten hazırlanıyor"
 
 #: bitgnome/encryption.py
 msgid ""
-"Cerrar ahora no lo deshace: el almacén cifrado se está creando y el perfil "
-"se va a quedar cifrado igualmente. Si cierras, lo hará sin que veas el "
+"Cerrar ahora no lo deshace: el almacén cifrado se está creando y el perfil se"
+" va a quedar cifrado igualmente. Si cierras, lo hará sin que veas el "
 "resultado."
 msgstr ""
 "Şimdi kapatmak bunu geri almaz: şifreli depo oluşturuluyor ve profil her "
@@ -1384,19 +1395,13 @@ msgstr "“{name}” profili silinsin mi?"
 #: bitgnome/prefs.py
 #, python-brace-format
 msgid ""
-"Se borra la configuración del perfil: destino, carpetas y horario. Las "
-"instantáneas que ya tomó NO se borran, se quedan en «{path}»; bórralas tú si "
-"no las quieres.\n"
+"Se borra la configuración del perfil: destino, carpetas y horario. Las instantáneas que ya tomó NO se borran, se quedan en «{path}»; bórralas tú si no las quieres.\n"
 "\n"
-"El núcleo reutiliza los números de perfil, así que un perfil nuevo con el "
-"mismo destino puede acabar viendo estas copias como suyas."
+"El núcleo reutiliza los números de perfil, así que un perfil nuevo con el mismo destino puede acabar viendo estas copias como suyas."
 msgstr ""
-"Profilin yapılandırması silinir: hedef, klasörler ve zamanlama. Önceden "
-"aldığı anlık görüntüler SİLİNMEZ, “{path}” konumunda kalır; istemiyorsanız "
-"bunları kendiniz silin.\n"
+"Profilin yapılandırması silinir: hedef, klasörler ve zamanlama. Önceden aldığı anlık görüntüler SİLİNMEZ, “{path}” konumunda kalır; istemiyorsanız bunları kendiniz silin.\n"
 "\n"
-"Motor profil numaralarını yeniden kullanır, bu yüzden aynı hedefe sahip yeni "
-"bir profil bu yedekleri kendisininmiş gibi görebilir."
+"Motor profil numaralarını yeniden kullanır, bu yüzden aynı hedefe sahip yeni bir profil bu yedekleri kendisininmiş gibi görebilir."
 
 #: bitgnome/prefs.py
 msgid "Borrar el perfil"
@@ -1509,9 +1514,9 @@ msgstr "Pazar"
 #: bitgnome/prefs.py
 #, python-brace-format
 msgid ""
-"Este perfil tiene guardado el día de la semana {weekday}, que cron no "
-"admite: no se programará ninguna copia, de ningún perfil, hasta que elijas "
-"un día de la lista."
+"Este perfil tiene guardado el día de la semana {weekday}, que cron no admite:"
+" no se programará ninguna copia, de ningún perfil, hasta que elijas un día de"
+" la lista."
 msgstr ""
 "Bu profilde haftanın günü olarak cron'un kabul etmediği {weekday} kayıtlı: "
 "listeden bir gün seçene kadar hiçbir profil için hiçbir yedekleme "
@@ -1541,8 +1546,8 @@ msgid ""
 "Estas horas no las admite cron: no se programará ninguna copia, de ningún "
 "perfil, hasta que las corrijas."
 msgstr ""
-"cron bu saatleri kabul etmiyor: siz düzeltene kadar hiçbir profil için "
-"hiçbir yedekleme zamanlanmayacak."
+"cron bu saatleri kabul etmiyor: siz düzeltene kadar hiçbir profil için hiçbir"
+" yedekleme zamanlanmayacak."
 
 #: bitgnome/prefs.py
 msgid "Repetir cada"
@@ -1555,9 +1560,9 @@ msgstr "Yineleme dönemi"
 #: bitgnome/prefs.py
 #, python-brace-format
 msgid ""
-"Este perfil usa {unit} como unidad de repetición y el motor no sabe "
-"programar copias con ella: no se hará ninguna copia hasta que elijas horas, "
-"días, semanas o meses."
+"Este perfil usa {unit} como unidad de repetición y el motor no sabe programar"
+" copias con ella: no se hará ninguna copia hasta que elijas horas, días, "
+"semanas o meses."
 msgstr ""
 "Bu profil yineleme birimi olarak {unit} kullanıyor ve motor bu birimle "
 "yedekleme zamanlayamıyor: saat, gün, hafta veya ay seçene kadar hiçbir yedek "
@@ -1596,8 +1601,8 @@ msgstr "Şifreleme hazır, ancak hedef hâlâ bağlı: {reason}"
 
 #: bitgnome/prefs.py
 msgid ""
-"El destino de un perfil cifrado no se cambia desde aquí: crea un perfil "
-"nuevo para conservar las copias anteriores."
+"El destino de un perfil cifrado no se cambia desde aquí: crea un perfil nuevo"
+" para conservar las copias anteriores."
 msgstr ""
 "Şifreli bir profilin hedefi buradan değiştirilmez: önceki yedekleri korumak "
 "için yeni bir profil oluşturun."
@@ -1608,8 +1613,8 @@ msgstr "Hedef değiştirilemedi"
 
 #: bitgnome/prefs.py
 msgid ""
-"Este perfil está cifrado. Crea un perfil nuevo para no ocultar las copias "
-"que ya tiene."
+"Este perfil está cifrado. Crea un perfil nuevo para no ocultar las copias que"
+" ya tiene."
 msgstr ""
 "Bu profil şifreli. İçindeki yedeklerin gizlenmemesi için yeni bir profil "
 "oluşturun."
@@ -1695,8 +1700,8 @@ msgstr "“{path}” yolunu yedekten çıkar"
 
 #: bitgnome/prefs.py bitgnome/settings_sheet.py
 msgid ""
-"No se pudo leer la lista de carpetas: añadir ahora borraría las que no se "
-"han podido leer"
+"No se pudo leer la lista de carpetas: añadir ahora borraría las que no se han"
+" podido leer"
 msgstr "Klasör listesi okunamadı: şimdi eklemek, okunamayan klasörleri silerdi"
 
 #: bitgnome/prefs.py bitgnome/settings_sheet.py bitgnome/wizard.py
@@ -1773,8 +1778,8 @@ msgid ""
 "No se pudo leer la política guardada de este perfil: lo que se muestra aquí "
 "no es tu configuración. Elige una para escribirla."
 msgstr ""
-"Bu profilin kayıtlı ilkesi okunamadı: burada gösterilen sizin "
-"yapılandırmanız değil. Yazmak için bir ilke seçin."
+"Bu profilin kayıtlı ilkesi okunamadı: burada gösterilen sizin yapılandırmanız"
+" değil. Yazmak için bir ilke seçin."
 
 #: bitgnome/prefs.py
 #, python-brace-format
@@ -1782,8 +1787,8 @@ msgid ""
 "Este perfil usa {unit} y el motor no borra con esa unidad: no se eliminará "
 "nada hasta que elijas días, semanas o años."
 msgstr ""
-"Bu profil {unit} birimini kullanıyor ve motor bu birimle silme yapmıyor: "
-"gün, hafta veya yıl seçene kadar hiçbir şey silinmeyecek."
+"Bu profil {unit} birimini kullanıyor ve motor bu birimle silme yapmıyor: gün,"
+" hafta veya yıl seçene kadar hiçbir şey silinmeyecek."
 
 #: bitgnome/prefs.py
 msgid "Con este valor se eliminarán todas las copias salvo la más reciente."
@@ -1980,6 +1985,22 @@ msgstr[0] "{n} gün"
 msgstr[1] "{n} gün"
 
 #: bitgnome/retention.py
+msgid "2 semanas"
+msgstr "2 hafta"
+
+#: bitgnome/retention.py
+msgid "1 año"
+msgstr "1 yıl"
+
+#: bitgnome/retention.py
+msgid "2 años"
+msgstr "2 yıl"
+
+#: bitgnome/retention.py
+msgid "Siempre"
+msgstr "Süresiz"
+
+#: bitgnome/retention.py
 msgid ""
 "No se pudo leer si este perfil borra instantáneas al quedarse sin espacio"
 msgstr ""
@@ -1999,8 +2020,8 @@ msgid ""
 "Borra las instantáneas más antiguas cuando el destino baja de {value} {unit} "
 "libres"
 msgstr ""
-"Hedefteki boş alan {value} {unit} altına düştüğünde en eski anlık "
-"görüntüleri siler"
+"Hedefteki boş alan {value} {unit} altına düştüğünde en eski anlık görüntüleri"
+" siler"
 
 #: bitgnome/retention.py
 msgid ""
@@ -2035,9 +2056,9 @@ msgid ""
 "días, una por semana {per_week} semanas, una al mes {per_month} meses y una "
 "al año, siempre"
 msgstr ""
-"Akıllı silme: {keep_all} gün boyunca tümünü, {per_day} gün boyunca günde "
-"bir, {per_week} hafta boyunca haftada bir, {per_month} ay boyunca ayda bir "
-"ve süresiz olarak yılda bir tane saklar"
+"Akıllı silme: {keep_all} gün boyunca tümünü, {per_day} gün boyunca günde bir,"
+" {per_week} hafta boyunca haftada bir, {per_month} ay boyunca ayda bir ve "
+"süresiz olarak yılda bir tane saklar"
 
 #: bitgnome/settings_sheet.py
 msgid "Manual"
@@ -2153,8 +2174,8 @@ msgid ""
 "No se pudo leer la lista de carpetas de este perfil: lo que se muestra aquí "
 "no es tu configuración"
 msgstr ""
-"Bu profilin klasör listesi okunamadı: burada gösterilen sizin "
-"yapılandırmanız değil"
+"Bu profilin klasör listesi okunamadı: burada gösterilen sizin yapılandırmanız"
+" değil"
 
 #: bitgnome/settings_sheet.py
 msgid "+ Añadir carpeta"
@@ -2249,23 +2270,7 @@ msgstr "Hedef değiştirilemedi: {error}"
 msgid "Conservación"
 msgstr "Saklama"
 
-#: bitgnome/settings_sheet.py
-msgid "2 semanas"
-msgstr "2 hafta"
-
-#: bitgnome/settings_sheet.py
-msgid "1 año"
-msgstr "1 yıl"
-
-#: bitgnome/settings_sheet.py
-msgid "2 años"
-msgstr "2 yıl"
-
-#: bitgnome/settings_sheet.py
-msgid "Siempre"
-msgstr "Süresiz"
-
-#: bitgnome/settings_sheet.py
+#: bitgnome/settings_sheet.py bitgnome/wizard.py
 msgid "Las más antiguas se eliminan solas para hacer hueco"
 msgstr "Yer açmak için en eskiler kendiliğinden silinir"
 
@@ -2275,7 +2280,7 @@ msgid ""
 "escribirla"
 msgstr "Bu profilin kayıtlı ilkesi okunamadı. Yazmak için bir ilke seçin"
 
-#: bitgnome/settings_sheet.py
+#: bitgnome/settings_sheet.py bitgnome/wizard.py
 #, python-brace-format
 msgid "Ahora: {label}"
 msgstr "Şimdi: {label}"
@@ -2284,7 +2289,7 @@ msgstr "Şimdi: {label}"
 msgid "(el motor no borra con esta unidad)"
 msgstr "(motor bu birimle silme yapmıyor)"
 
-#: bitgnome/settings_sheet.py
+#: bitgnome/settings_sheet.py bitgnome/wizard.py
 msgid "Conservar copias durante"
 msgstr "Yedekleri saklama süresi"
 
@@ -2555,8 +2560,8 @@ msgstr "{host} kimliği doğrulanamıyor"
 #: bitgnome/ui.py
 msgid ""
 "No se ha podido obtener ninguna huella del servidor, así que no hay nada que "
-"comparar. Comprueba que ssh-keygen está instalado y que el servidor "
-"responde, y vuelve a intentarlo."
+"comparar. Comprueba que ssh-keygen está instalado y que el servidor responde,"
+" y vuelve a intentarlo."
 msgstr ""
 "Sunucudan hiçbir parmak izi alınamadı, bu yüzden karşılaştırılacak bir şey "
 "yok. ssh-keygen'in kurulu olduğunu ve sunucunun yanıt verdiğini denetleyip "
@@ -2570,13 +2575,11 @@ msgstr "{host} sunucusuna güvenilsin mi?"
 #: bitgnome/ui.py
 #, python-brace-format
 msgid ""
-"Compara esta huella con la del servidor antes de aceptarla. Si no coincide, "
-"alguien puede estar suplantándolo.\n"
+"Compara esta huella con la del servidor antes de aceptarla. Si no coincide, alguien puede estar suplantándolo.\n"
 "\n"
 "{prints}"
 msgstr ""
-"Kabul etmeden önce bu parmak izini sunucununkiyle karşılaştırın. "
-"Eşleşmiyorsa biri sunucuyu taklit ediyor olabilir.\n"
+"Kabul etmeden önce bu parmak izini sunucununkiyle karşılaştırın. Eşleşmiyorsa biri sunucuyu taklit ediyor olabilir.\n"
 "\n"
 "{prints}"
 
@@ -2735,8 +2738,7 @@ msgid ""
 "    sudo pacman -S --needed cronie\n"
 "    sudo systemctl enable --now cronie.service\n"
 "\n"
-"Vuelve a abrir la ventana para que se escriba la entrada de las copias "
-"automáticas."
+"Vuelve a abrir la ventana para que se escriba la entrada de las copias automáticas."
 msgstr ""
 "Bir cron yöneticisi kurun ve etkinleştirin:\n"
 "\n"
@@ -2751,8 +2753,7 @@ msgid ""
 "\n"
 "    sudo systemctl enable --now cronie.service\n"
 "\n"
-"En Debian y Ubuntu el paquete es cron y la unidad cron.service. Con fcron, "
-"fcron.service.\n"
+"En Debian y Ubuntu el paquete es cron y la unidad cron.service. Con fcron, fcron.service.\n"
 "\n"
 "Comprueba el estado con:\n"
 "\n"
@@ -2762,8 +2763,7 @@ msgstr ""
 "\n"
 "    sudo systemctl enable --now cronie.service\n"
 "\n"
-"Debian ve Ubuntu'da paket cron, birim cron.service'tir. fcron ile "
-"fcron.service'tir.\n"
+"Debian ve Ubuntu'da paket cron, birim cron.service'tir. fcron ile fcron.service'tir.\n"
 "\n"
 "Durumu şununla denetleyin:\n"
 "\n"
@@ -2771,69 +2771,51 @@ msgstr ""
 
 #: bitgnome/window.py
 msgid ""
-"El gestor de cron está instalado y en marcha, pero ha rechazado escribir la "
-"entrada. Comprueba si tu usuario puede usarlo:\n"
+"El gestor de cron está instalado y en marcha, pero ha rechazado escribir la entrada. Comprueba si tu usuario puede usarlo:\n"
 "\n"
 "    crontab -l\n"
 "\n"
-"Si responde que no tienes permiso, tu usuario está en /etc/cron.deny o falta "
-"en /etc/cron.allow: pide que lo corrijan quien administre el equipo.\n"
+"Si responde que no tienes permiso, tu usuario está en /etc/cron.deny o falta en /etc/cron.allow: pide que lo corrijan quien administre el equipo.\n"
 "\n"
-"Si responde con normalidad, revisa la hora de la programación en "
-"Preferencias: una hora fuera de rango genera una línea que el crontab no "
-"acepta."
+"Si responde con normalidad, revisa la hora de la programación en Preferencias: una hora fuera de rango genera una línea que el crontab no acepta."
 msgstr ""
-"cron yöneticisi kurulu ve çalışıyor, ancak girdiyi yazmayı reddetti. "
-"Kullanıcınızın onu kullanıp kullanamadığını denetleyin:\n"
+"cron yöneticisi kurulu ve çalışıyor, ancak girdiyi yazmayı reddetti. Kullanıcınızın onu kullanıp kullanamadığını denetleyin:\n"
 "\n"
 "    crontab -l\n"
 "\n"
-"İzniniz olmadığını söylerse kullanıcınız /etc/cron.deny içindedir veya /etc/"
-"cron.allow içinde eksiktir: bilgisayarı yöneten kişiden bunu düzeltmesini "
-"isteyin.\n"
+"İzniniz olmadığını söylerse kullanıcınız /etc/cron.deny içindedir veya /etc/cron.allow içinde eksiktir: bilgisayarı yöneten kişiden bunu düzeltmesini isteyin.\n"
 "\n"
-"Normal yanıt verirse Tercihler'de zamanlama saatini denetleyin: aralık "
-"dışındaki bir saat, crontab'ın kabul etmediği bir satır üretir."
+"Normal yanıt verirse Tercihler'de zamanlama saatini denetleyin: aralık dışındaki bir saat, crontab'ın kabul etmediği bir satır üretir."
 
 #: bitgnome/window.py
 msgid ""
-"Las copias al conectar la unidad las programa el paquete Qt de Back In Time "
-"mediante un servicio udev por D-Bus, que no está instalado.\n"
+"Las copias al conectar la unidad las programa el paquete Qt de Back In Time mediante un servicio udev por D-Bus, que no está instalado.\n"
 "\n"
 "Opciones:\n"
 "\n"
-"  - Cambia la programación a una basada en cron (cada hora, cada día o cada "
-"semana).\n"
+"  - Cambia la programación a una basada en cron (cada hora, cada día o cada semana).\n"
 "  - Instala el paquete Qt del núcleo si quieres ese modo."
 msgstr ""
-"Sürücü takıldığında yapılan yedeklemeleri, Back In Time'ın Qt paketi D-Bus "
-"üzerinden bir udev hizmetiyle zamanlar; bu hizmet kurulu değil.\n"
+"Sürücü takıldığında yapılan yedeklemeleri, Back In Time'ın Qt paketi D-Bus üzerinden bir udev hizmetiyle zamanlar; bu hizmet kurulu değil.\n"
 "\n"
 "Seçenekler:\n"
 "\n"
-"  - Zamanlamayı cron tabanlı bir zamanlamayla değiştirin (her saat, her gün "
-"veya her hafta).\n"
+"  - Zamanlamayı cron tabanlı bir zamanlamayla değiştirin (her saat, her gün veya her hafta).\n"
 "  - Bu kipi istiyorsanız motorun Qt paketini kurun."
 
 #: bitgnome/window.py
 msgid ""
-"El valor guardado para la programación de este perfil no es ninguno de los "
-"modos que el núcleo conoce, así que no se puede saber cada cuánto debería "
-"copiarse.\n"
+"El valor guardado para la programación de este perfil no es ninguno de los modos que el núcleo conoce, así que no se puede saber cada cuánto debería copiarse.\n"
 "\n"
-"La entrada de cron, si la hay, sigue donde estaba: esto no la borra ni la "
-"cambia.\n"
+"La entrada de cron, si la hay, sigue donde estaba: esto no la borra ni la cambia.\n"
 "\n"
-"Elige una frecuencia en Preferencias › General y se guardará encima del "
-"valor ilegible."
+"Elige una frecuencia en Preferencias › General y se guardará encima del valor ilegible."
 msgstr ""
-"Bu profilin zamanlaması için kayıtlı değer, motorun bildiği kiplerden biri "
-"değil, bu yüzden ne sıklıkla yedekleme yapılması gerektiği bilinemiyor.\n"
+"Bu profilin zamanlaması için kayıtlı değer, motorun bildiği kiplerden biri değil, bu yüzden ne sıklıkla yedekleme yapılması gerektiği bilinemiyor.\n"
 "\n"
 "cron girdisi, varsa, hâlâ olduğu yerde: bu onu ne siler ne de değiştirir.\n"
 "\n"
-"Tercihler › Genel bölümünde bir sıklık seçin; okunamayan değerin üzerine "
-"kaydedilecek."
+"Tercihler › Genel bölümünde bir sıklık seçin; okunamayan değerin üzerine kaydedilecek."
 
 #: bitgnome/window.py
 msgid "Restaurar…"
@@ -2979,8 +2961,8 @@ msgstr "Önceki hedef hâlâ bağlı: {reason}"
 
 #: bitgnome/window.py
 msgid ""
-"No se pudo leer la configuración de contraseñas de este perfil, así que no "
-"se puede desbloquear. Revísala en Preferencias."
+"No se pudo leer la configuración de contraseñas de este perfil, así que no se"
+" puede desbloquear. Revísala en Preferencias."
 msgstr ""
 "Bu profilin parola yapılandırması okunamadı, bu yüzden kilidi açılamıyor. "
 "Tercihler'de denetleyin."
@@ -2991,8 +2973,8 @@ msgstr "Tercihler"
 
 #: bitgnome/window.py
 msgid ""
-"El perfil cifrado sigue bloqueado. Vuelve a intentarlo cuando quieras ver "
-"las copias"
+"El perfil cifrado sigue bloqueado. Vuelve a intentarlo cuando quieras ver las"
+" copias"
 msgstr ""
 "Şifreli profil hâlâ kilitli. Yedekleri görmek istediğinizde yeniden deneyin"
 
@@ -3020,8 +3002,8 @@ msgstr "Bu yedek şifrelenmiş"
 
 #: bitgnome/window.py
 msgid ""
-"Para usarlo, abre «Gestionar perfiles» en el menú y elige el modo cifrado "
-"con esta carpeta y su contraseña."
+"Para usarlo, abre «Gestionar perfiles» en el menú y elige el modo cifrado con"
+" esta carpeta y su contraseña."
 msgstr ""
 "Kullanmak için menüden “Profilleri Yönet”i açın ve bu klasör ile parolasını "
 "kullanarak şifreli kipi seçin."
@@ -3039,8 +3021,8 @@ msgid ""
 "Elige la carpeta o el disco donde se guardaban. Dentro tiene que haber una "
 "carpeta llamada «backintime»."
 msgstr ""
-"Yedeklerin saklandığı klasörü ya da diski seçin. İçinde “backintime” adlı "
-"bir klasör bulunmalıdır."
+"Yedeklerin saklandığı klasörü ya da diski seçin. İçinde “backintime” adlı bir"
+" klasör bulunmalıdır."
 
 #: bitgnome/window.py
 msgid "Elige dónde están las copias"
@@ -3108,8 +3090,8 @@ msgstr "{depth} klasör düzeyine kadar arama"
 #: bitgnome/window.py
 #, python-brace-format
 msgid ""
-"Nada llamado «{text}» en lo que se ha podido leer: {count} carpetas no se "
-"han podido abrir."
+"Nada llamado «{text}» en lo que se ha podido leer: {count} carpetas no se han"
+" podido abrir."
 msgstr ""
 "Okunabilenler içinde “{text}” adlı bir şey yok: {count} klasör açılamadı."
 
@@ -3219,8 +3201,8 @@ msgid ""
 "Última copia {last} · la programación debería haberla hecho ya · revisa la "
 "configuración"
 msgstr ""
-"Son yedek: {last} · zamanlamaya göre yenisi şimdiye kadar alınmış "
-"olmalıydı · yapılandırmayı denetleyin"
+"Son yedek: {last} · zamanlamaya göre yenisi şimdiye kadar alınmış olmalıydı ·"
+" yapılandırmayı denetleyin"
 
 #: bitgnome/window.py
 #, python-brace-format
@@ -3260,12 +3242,10 @@ msgstr[1] "{count} bağın içeriği kopyalanmıyor"
 #, python-brace-format
 msgid ""
 "{names}\n"
-"activa «Copiar enlaces simbólicos como archivos» en Preferencias para "
-"incluir lo que hay dentro"
+"activa «Copiar enlaces simbólicos como archivos» en Preferencias para incluir lo que hay dentro"
 msgstr ""
 "{names}\n"
-"içindekileri dahil etmek için Tercihler'de “Sembolik bağları dosya olarak "
-"kopyala” seçeneğini etkinleştirin"
+"içindekileri dahil etmek için Tercihler'de “Sembolik bağları dosya olarak kopyala” seçeneğini etkinleştirin"
 
 #: bitgnome/window.py
 msgid "Todo protegido"
@@ -3731,13 +3711,11 @@ msgstr "Bu Zaman Noktasını Adlandır"
 #: bitgnome/window.py
 #, python-brace-format
 msgid ""
-"Un punto con nombre no se elimina automáticamente por antigüedad. Deja el "
-"nombre vacío para quitarle la protección.\n"
+"Un punto con nombre no se elimina automáticamente por antigüedad. Deja el nombre vacío para quitarle la protección.\n"
 "\n"
 "Instantánea del {label}."
 msgstr ""
-"Adlandırılmış bir nokta yaş nedeniyle otomatik olarak silinmez. Korumayı "
-"kaldırmak için adı boş bırakın.\n"
+"Adlandırılmış bir nokta yaş nedeniyle otomatik olarak silinmez. Korumayı kaldırmak için adı boş bırakın.\n"
 "\n"
 "Anlık görüntü: {label}."
 
@@ -3825,27 +3803,22 @@ msgstr "Geçmiş oynatılamadı: {error}"
 msgid ""
 "{error}\n"
 "\n"
-"Instala el paquete backintime (o backintime-common) o define "
-"BACKINTIME_COMMON apuntando a la carpeta common/ del código fuente."
+"Instala el paquete backintime (o backintime-common) o define BACKINTIME_COMMON apuntando a la carpeta common/ del código fuente."
 msgstr ""
 "{error}\n"
 "\n"
-"backintime (veya backintime-common) paketini kurun ya da BACKINTIME_COMMON "
-"değişkenini kaynak kodunun common/ klasörünü gösterecek şekilde tanımlayın."
+"backintime (veya backintime-common) paketini kurun ya da BACKINTIME_COMMON değişkenini kaynak kodunun common/ klasörünü gösterecek şekilde tanımlayın."
 
 #: bitgnome/window.py
 #, python-brace-format
 msgid ""
 "{error}\n"
 "\n"
-"El núcleo de Back In Time está instalado: lo que no se ha podido leer es el "
-"archivo de configuración «{path}». Revisa sus permisos o restáuralo desde "
-"una copia."
+"El núcleo de Back In Time está instalado: lo que no se ha podido leer es el archivo de configuración «{path}». Revisa sus permisos o restáuralo desde una copia."
 msgstr ""
 "{error}\n"
 "\n"
-"Back In Time motoru kurulu: okunamayan şey “{path}” yapılandırma dosyası. "
-"İzinlerini denetleyin veya dosyayı bir yedekten geri yükleyin."
+"Back In Time motoru kurulu: okunamayan şey “{path}” yapılandırma dosyası. İzinlerini denetleyin veya dosyayı bir yedekten geri yükleyin."
 
 #: bitgnome/window.py
 msgid "(ruta desconocida)"
@@ -3917,6 +3890,10 @@ msgstr ""
 "kaplar: değişmeyenler çoğaltılmaz."
 
 #: bitgnome/wizard.py
+msgid "No se pudo leer. Se queda como está"
+msgstr "Okunamadı. Olduğu gibi kalıyor"
+
+#: bitgnome/wizard.py
 msgid "Paso 3 de 3"
 msgstr "Adım 3 / 3"
 
@@ -3940,6 +3917,14 @@ msgstr "Klasör veya Disk Seç…"
 #, python-brace-format
 msgid "Este perfil usa el modo {mode}: el destino se cambia en Ajustes."
 msgstr "Bu profil {mode} kipini kullanıyor: hedef, Ayarlar'da değiştirilir."
+
+#: bitgnome/wizard.py
+msgid ""
+"La carpeta elegida ya tiene archivos, así que crearé esta otra dentro para la"
+" copia cifrada. No tocaré lo demás."
+msgstr ""
+"Seçtiğiniz klasörde zaten dosyalar var, bu yüzden şifreli yedek için içinde "
+"bu klasör oluşturulacak. Geri kalanına dokunulmayacak."
 
 #: bitgnome/wizard.py
 msgid "Cifrar la copia"
@@ -3977,10 +3962,6 @@ msgid "ninguna"
 msgstr "yok"
 
 #: bitgnome/wizard.py
-msgid "2 años (limpieza automática)"
-msgstr "2 yıl (otomatik temizlik)"
-
-#: bitgnome/wizard.py
 msgid "Elegir otra carpeta…"
 msgstr "Başka Klasör Seç…"
 
@@ -4001,10 +3982,6 @@ msgid "Continuar"
 msgstr "Devam"
 
 #: bitgnome/wizard.py
-msgid "Elige al menos una carpeta"
-msgstr "En az bir klasör seçin"
-
-#: bitgnome/wizard.py
 msgid "Elige un destino para las copias"
 msgstr "Yedekler için bir hedef seçin"
 
@@ -4020,6 +3997,10 @@ msgstr ""
 #: bitgnome/wizard.py
 msgid "Elige una carpeta nueva o vacía para cifrar"
 msgstr "Şifrelemek için yeni veya boş bir klasör seçin"
+
+#: bitgnome/wizard.py
+msgid "Elige al menos una carpeta"
+msgstr "En az bir klasör seçin"
 
 #: bitgnome/wizard.py
 msgid ""
@@ -4093,6 +4074,9 @@ msgstr "İlk yedekleme hâlâ sürüyor"
 msgid "Si cierras ahora, la copia se quedará a medias."
 msgstr "Şimdi kapatırsanız yedekleme yarım kalacak."
 
+#~ msgid "2 años (limpieza automática)"
+#~ msgstr "2 yıl (otomatik temizlik)"
+
 #~ msgid "Salir sin configurar nada"
 #~ msgstr "Hiçbir Şey Yapılandırmadan Çık"
 
@@ -4115,13 +4099,13 @@ msgstr "Şimdi kapatırsanız yedekleme yarım kalacak."
 #~ msgstr "Geçmişiniz her zaman elinizin altında"
 
 #~ msgid ""
-#~ "Copias automáticas de tus carpetas importantes. Recupera cualquier "
-#~ "archivo tal como estaba ayer, la semana pasada o el año pasado. Sin nubes "
-#~ "raras: tus discos, tus reglas."
+#~ "Copias automáticas de tus carpetas importantes. Recupera cualquier archivo "
+#~ "tal como estaba ayer, la semana pasada o el año pasado. Sin nubes raras: tus "
+#~ "discos, tus reglas."
 #~ msgstr ""
-#~ "Önemli klasörlerinizin otomatik yedekleri. Herhangi bir dosyayı dün, "
-#~ "geçen hafta veya geçen yıl olduğu haliyle geri alın. Tuhaf bulutlar yok: "
-#~ "sizin diskleriniz, sizin kurallarınız."
+#~ "Önemli klasörlerinizin otomatik yedekleri. Herhangi bir dosyayı dün, geçen "
+#~ "hafta veya geçen yıl olduğu haliyle geri alın. Tuhaf bulutlar yok: sizin "
+#~ "diskleriniz, sizin kurallarınız."
 
 #~ msgid "Empezar"
 #~ msgstr "Başla"

@@ -47,6 +47,45 @@ def unit_label(unit_name, value):
     return ngettext('{n} día', '{n} días', value).format(n=value)
 
 
+# The ages offered on screen, in the settings and in the first run.
+CHOICES = [('2w', _('2 semanas')), ('1y', _('1 año')),
+           ('2y', _('2 años')), ('forever', _('Siempre'))]
+
+
+def choice_for(policy):
+    """Which of ``CHOICES`` a stored policy is.
+
+    'custom' for any other age and None for one that could not be read.
+    """
+    if policy is UNREADABLE:
+        return None
+    enabled, value, unit = policy
+    if not enabled:
+        return 'forever'
+    # Named rather than read off the unit: 1.5.5 answers a bare int (#307).
+    return {('WEEK', 2): '2w', ('YEAR', 1): '1y', ('YEAR', 2): '2y'}.get(
+        (backend.retention_unit_name(unit), value), 'custom')
+
+
+def store_choice(cfg, key):
+    """Write one of ``CHOICES`` into the profile. It does not save."""
+    # The number, not a TimeUnit member. 2.0 calls TimeUnit(unit) and
+    # takes either, while 1.5.5 hands the same argument to an int setter
+    # that stores str(value): the config file ended up with
+    # unit=TimeUnit.WEEK, which reads back as the default of a year, so
+    # copies asked to go after two weeks were kept for two (#307).
+    week = backend.retention_unit_for('WEEK')
+    year = backend.retention_unit_for('YEAR')
+    if key == 'forever':
+        cfg.setRemoveOldSnapshots(False, 0, year)
+    elif key == '2w':
+        cfg.setRemoveOldSnapshots(True, 2, week)
+    elif key == '1y':
+        cfg.setRemoveOldSnapshots(True, 1, year)
+    else:
+        cfg.setRemoveOldSnapshots(True, 2, year)
+
+
 def _sid_date(sid):
     value = getattr(sid, 'date', None)
     if isinstance(value, datetime.datetime):
