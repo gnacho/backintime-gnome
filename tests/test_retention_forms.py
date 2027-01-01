@@ -122,6 +122,31 @@ class FormsTestCase(unittest.TestCase):
             self.app.backend.cfg = self.real
 
 
+class TheCustomRetentionTests(FormsTestCase):
+    """A number and a separate plural noun read "1 semanas" (#561)."""
+
+    def _texts(self, value, unit):
+        class Stored(Wrapped):
+            def removeOldSnapshots(self):
+                return (True, value, unit)
+        return labels(self._sheet(Stored))
+
+    def test_one_is_singular(self):
+        for unit, text in ((20, 'Ahora: 1 día'), (30, 'Ahora: 1 semana')):
+            with self.subTest(text):
+                self.assertIn(text, self._texts(1, unit))
+
+    def test_several_are_plural(self):
+        self.assertIn('Ahora: 5 semanas', self._texts(5, 30))
+
+    def test_a_unit_the_core_does_not_remove_by_is_named_too(self):
+        text = ' '.join(self._texts(1, 40))
+        self.assertIn('Ahora: 1 mes (', text)
+
+    def test_an_unknown_unit_shows_the_number(self):
+        self.assertIn('Ahora: 3', self._texts(3, 77))
+
+
 class TheSettingsSheetTests(FormsTestCase):
     def _selected(self, sheet):
         control = sheet._retention_control

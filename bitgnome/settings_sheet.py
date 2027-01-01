@@ -28,10 +28,8 @@ MODE_LABELS = {
     'WEEK': _('Cada semana'), 'MONTH': _('Cada mes'), 'YEAR': _('Cada año'),
 }
 # The core only removes snapshots for days, weeks and years; months and
-# hours resolve to "never", so they are not offered. Both of these come
-# from backend.RETENTION_UNITS so this file and prefs.py cannot drift.
-UNIT_NAMES = {name: label for name, _value, label
-              in _backend.RETENTION_UNITS}
+# hours resolve to "never", so they are not offered. This comes from
+# backend.RETENTION_UNITS so this file and prefs.py cannot drift.
 RETENTION_UNSUPPORTED = tuple(
     name for name, _value, _label in _backend.RETENTION_UNITS
     if name not in _backend.RETENTION_SUPPORTED)
@@ -469,8 +467,11 @@ class SettingsSheet(Adw.Window):
             subtitle = _('No se pudo leer la política guardada de este '
                          'perfil. Elige una para escribirla')
         elif current == 'custom':
-            subtitle = _('Ahora: {count} {unit}').format(
-                count=value, unit=UNIT_NAMES.get(unit_name, '')).strip()
+            # A whole text per unit: number and unit joined here read
+            # "1 semanas" (#561).
+            subtitle = _('Ahora: {label}').format(
+                label=retention.unit_label(unit_name, value)
+                if unit_name else value)
             if unit_name in RETENTION_UNSUPPORTED:
                 subtitle += ' ' + _('(el motor no borra con esta unidad)')
         self.body.append(ui.row(_('Conservar copias durante'), subtitle, control))

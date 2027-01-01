@@ -2269,8 +2269,8 @@ msgstr ""
 
 #: bitgnome/settings_sheet.py
 #, python-brace-format
-msgid "Ahora: {count} {unit}"
-msgstr "Nu: {count} {unit}"
+msgid "Ahora: {label}"
+msgstr "Nu: {label}"
 
 #: bitgnome/settings_sheet.py
 msgid "(el motor no borra con esta unidad)"
