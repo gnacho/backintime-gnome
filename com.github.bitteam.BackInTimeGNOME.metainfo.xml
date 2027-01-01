@@ -106,6 +106,13 @@
            Manage profiles.</p>
         <p>The assistant starts by asking for the folders to back up, and
            no longer chooses any for you.</p>
+        <p>The assistant also lets you choose how long backups are kept, and
+           respects the age a profile already had instead of replacing it
+           with two years.</p>
+        <p>For an encrypted backup, the assistant creates a new folder when
+           the one you choose already has files.</p>
+        <p>Disks formatted as FAT or exFAT are refused when you choose
+           them, because Back In Time cannot keep backups on them.</p>
         <p>Search, settings and "Create backup now" moved from the header
            bar to a row above the files.</p>
         <p>The application has a new icon.</p>
