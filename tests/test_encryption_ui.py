@@ -125,7 +125,8 @@ class EncryptionUiTests(unittest.TestCase):
         self.assertIn('perfil nuevo',
                       ' '.join(widget_texts(self.wizard.card)).lower())
 
-    def test_nonempty_destination_is_rejected_for_guided_encryption(self):
+    def test_a_destination_filled_meanwhile_is_rejected(self):
+        """The folder inside was free when shown and is not any more."""
         toggle = find_widget_by_label(self.wizard.card, 'Cifrar la copia')
         toggle.set_active(True)
         destination = self.home.name + '/existing'
@@ -139,8 +140,13 @@ class EncryptionUiTests(unittest.TestCase):
         self.wizard.password_entry.set_text('same-secret')
         self.wizard.password_confirm.set_text('same-secret')
         self.app.backend.apply_automation = lambda: True
+        inside = Path(self.wizard._target())
+        self.assertEqual(Path(destination), inside.parent)
+        inside.mkdir()
+        (inside / 'other').write_text('keep me too')
         self.assertFalse(self.wizard._apply())
         self.assertTrue(Path(destination, 'snapshot').exists())
+        self.assertEqual(['other'], os.listdir(inside))
         texts = ' '.join(widget_texts(self.wizard.card)).lower()
         self.assertIn('vacía', texts)
 

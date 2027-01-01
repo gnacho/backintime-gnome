@@ -436,29 +436,13 @@ class SettingsSheet(Adw.Window):
         self.body.append(ui.group_title(_('Conservación')))
         policy = self._retention()
         unreadable = policy is retention.UNREADABLE
-        enabled, value, unit = (False, 0, None) if unreadable else policy
-        # Named rather than read off the unit: 1.5.5 answers a bare int, so
-        # this was '' for every unit alike and a retention that had been set
-        # was shown as "custom" with no unit in the subtitle (#307).
+        _on, value, unit = (False, 0, None) if unreadable else policy
         unit_name = _backend.retention_unit_name(unit)
-        if unreadable:
-            # No option selected: ui.segmented leaves every button off for
-            # a value none of them carries, which is the only honest state
-            # for a policy that could not be read.
-            current = None
-        elif not enabled:
-            current = 'forever'
-        elif unit_name == 'WEEK' and value == 2:
-            current = '2w'
-        elif unit_name == 'YEAR' and value == 1:
-            current = '1y'
-        elif unit_name == 'YEAR' and value == 2:
-            current = '2y'
-        else:
-            current = 'custom'
-        options = [('2w', _('2 semanas')), ('1y', _('1 año')),
-                   ('2y', _('2 años')), ('forever', _('Siempre'))]
-        control = ui.segmented(options, current, self._on_retention_changed)
+        # None for a policy that could not be read: ui.segmented leaves every
+        # button off for a value none of them carries, which is the only
+        # honest state for it.
+        current = retention.choice_for(policy)
+        control = ui.segmented(retention.CHOICES, current, self._on_retention_changed)
         # Kept so a change that could not be written can be undone on screen.
         self._retention_control = control
         self._retention_key = current
@@ -509,22 +493,9 @@ class SettingsSheet(Adw.Window):
         self._show_error(message)
 
     def _on_retention_changed(self, key):
-        # The number, not a TimeUnit member. 2.0 calls TimeUnit(unit) and
-        # takes either, while 1.5.5 hands the same argument to an int setter
-        # that stores str(value): the config file ended up with
-        # unit=TimeUnit.WEEK, which reads back as the default of a year, so
-        # copies asked to go after two weeks were kept for two (#307).
-        week = _backend.retention_unit_for('WEEK')
-        year = _backend.retention_unit_for('YEAR')
+        from . import retention
         try:
-            if key == 'forever':
-                self.cfg.setRemoveOldSnapshots(False, 0, year)
-            elif key == '2w':
-                self.cfg.setRemoveOldSnapshots(True, 2, week)
-            elif key == '1y':
-                self.cfg.setRemoveOldSnapshots(True, 1, year)
-            else:
-                self.cfg.setRemoveOldSnapshots(True, 2, year)
+            retention.store_choice(self.cfg, key)
             self._save(notify=False)
         except Exception:  # noqa: BLE001
             self._revert_retention(_('No se pudo cambiar la conservación'))

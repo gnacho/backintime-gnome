@@ -15,10 +15,11 @@ gi.require_version('Adw', '1')
 from gi.repository import Adw, GLib, Gtk  # noqa: E402
 
 from . import backend as _backend  # noqa: E402
+from . import retention  # noqa: E402
 from . import ui  # noqa: E402
 from .backend import Worker  # noqa: E402
 from .encryption import (destination_is_empty_or_initialized,  # noqa: E402
-                         destination_unreadable)
+                         destination_unreadable, encrypted_folder_for)
 from bitgnome.i18n import _, upper  # noqa: E402
 
 SCHEDULE_CHOICES = [
@@ -61,6 +62,15 @@ class FirstRunWizard(Adw.Window):
         # whenever the folder list changes, because the warning was about
         # that list.
         self.destination_confirmed = ''
+        # (chosen folder, folder for the encrypted store), see _target().
+        self._encrypted_target = None
+        # How long copies are kept: a key of retention.CHOICES, 'custom', or
+        # None when it could not be read. Only written if it was chosen here,
+        # so a profile that already had one keeps it (#582).
+        self.retention = '2y'
+        self.retention_policy = None
+        self.retention_chosen = True
+        self._notice = None
         self.encrypt = False
         self.password = ''
         self.password_confirm_value = ''
@@ -111,8 +121,20 @@ class FirstRunWizard(Adw.Window):
         self.preserved = [(path, ftype) for path, ftype in entries if ftype]
         try:
             self.destination = self.backend.destination_path() or ''
+            is_new = not self.destination
         except Exception:  # noqa: BLE001
             self.destination = ''
+            is_new = False
+        if is_new:
+            # Nowhere to copy to, so no copy depends on the age yet, and what
+            # the engine answers is its own default of ten years.
+            return
+        try:
+            self.retention_policy = self.cfg.removeOldSnapshots()
+        except Exception:  # noqa: BLE001
+            self.retention_policy = retention.UNREADABLE
+        self.retention = retention.choice_for(self.retention_policy)
+        self.retention_chosen = False
 
     def _preselect_frequency(self):
         if self._frequency_ready:
@@ -134,6 +156,9 @@ class FirstRunWizard(Adw.Window):
             self.remember_password = self.remember_check.get_active()
         while child := self.card.get_first_child():
             self.card.remove(child)
+        self._notice = None
+        if self.step in (3, 4):
+            self._refresh_target()
 
         steps = [self._step_folders, self._step_frequency,
                  self._step_destination, self._step_summary]
@@ -242,12 +267,68 @@ class FirstRunWizard(Adw.Window):
             flow.insert(btn, -1)
         self.card.append(flow)
 
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        box.set_margin_top(6)
+        head = Gtk.Label(label=_('Conservar copias durante'), xalign=0)
+        head.add_css_class('rw-choice-title')
+        box.append(head)
+        control = ui.segmented(retention.CHOICES, self.retention,
+                               self._on_retention)
+        control.set_halign(Gtk.Align.START)
+        self.retention_control = control
+        box.append(control)
+        if self.retention == 'custom':
+            text = _('Ahora: {label}').format(label=self._retention_text())
+        elif self.retention is None:
+            text = self._retention_text()
+        else:
+            text = _('Las más antiguas se eliminan solas para hacer hueco')
+        note = Gtk.Label(label=text, xalign=0, wrap=True)
+        note.add_css_class('rw-wiz-sub')
+        box.append(note)
+        self.card.append(box)
+
     def _on_frequency(self, _btn, key):
         self.frequency = key
+
+    def _on_retention(self, key):
+        self.retention = key
+        self.retention_chosen = True
+
+    def _retention_text(self):
+        """How long copies are kept, for the summary."""
+        if self.retention is None:
+            return _('No se pudo leer. Se queda como está')
+        if self.retention == 'custom':
+            _on, value, unit = self.retention_policy
+            name = _backend.retention_unit_name(unit)
+            return retention.unit_label(name, value) if name else str(value)
+        return dict(retention.CHOICES)[self.retention]
 
     def _on_encrypt_toggled(self, btn):
         self.encrypt = btn.get_active()
         self._render()
+
+    def _target(self):
+        """The folder the copies really go to.
+
+        The chosen one, except when encrypting into a folder that already has
+        files: then it is a new one inside (#583). Worked out once and kept,
+        so what gets created is what the pages showed.
+        """
+        if not self.encrypt:
+            return self.destination
+        known = self._encrypted_target
+        if known is None or known[0] != self.destination:
+            known = (self.destination, encrypted_folder_for(self.destination))
+            self._encrypted_target = known
+        return known[1]
+
+    def _refresh_target(self):
+        """Look again, unless the folder already shown still does."""
+        if self.encrypt and not destination_is_empty_or_initialized(
+                self._target()):
+            self._encrypted_target = None
 
     def _destination_editable(self):
         return 'local' in self.backend.profile_mode()
@@ -274,6 +355,13 @@ class FirstRunWizard(Adw.Window):
                   'Ajustes.').format(mode=self.backend.profile_mode()))
         self.destination_note = note
         box.append(note)
+        if self.encrypt and self._target() != self.destination:
+            inside = Gtk.Label(
+                label=_('La carpeta elegida ya tiene archivos, así que crearé '
+                        'esta otra dentro para la copia cifrada. No tocaré '
+                        'lo demás.'), xalign=0, wrap=True)
+            inside.add_css_class('rw-wiz-sub')
+            box.append(inside)
         local = self.backend.profile_mode() in ('local', 'local_gocryptfs')
         if local and _backend.can_set_up_gocryptfs():
             encrypt = Gtk.CheckButton(label=_('Cifrar la copia'))
@@ -319,6 +407,8 @@ class FirstRunWizard(Adw.Window):
             ui.a11y(self.password_confirm,
                     _('Confirmar contraseña del cifrado'))
             box.append(self.password_confirm)
+            for entry in (self.password_entry, self.password_confirm):
+                entry.connect('changed', lambda *_: self._clear_notice())
             warning = Gtk.Label(
                 label=_('Guarda la contraseña en un lugar seguro: sin ella no '
                         'podrás restaurar tus copias.'), xalign=0, wrap=True)
@@ -349,7 +439,7 @@ class FirstRunWizard(Adw.Window):
         """
         path = self.destination
         text = _('Destino actual: {folder}').format(
-            folder=path or _('sin configurar'))
+            folder=self._target() or _('sin configurar'))
         note.set_text(text)
         if not path:
             return
@@ -374,6 +464,11 @@ class FirstRunWizard(Adw.Window):
             self.destination = path
             if confirmed:
                 self.destination_confirmed = path
+            self._clear_notice()
+            if self.encrypt:
+                # The folder inside it, and the line about it, may change.
+                self._render()
+                return
             btn.set_label(path)
             self._say_destination(self.destination_note)
 
@@ -403,13 +498,13 @@ class FirstRunWizard(Adw.Window):
                              for p in sorted(self.folders))
         rows = [(_('Carpetas'), folders or _('ninguna')),
                 (_('Frecuencia'), freq.get(self.frequency, '')),
-                (_('Destino'), self.destination or _('sin configurar'))]
+                (_('Destino'), self._target() or _('sin configurar'))]
         if self.encrypt:
             # Always Gocryptfs: it is the only setup the app has, and
             # saying EncFS on a 1.x core named an engine it was never
             # going to use.
             rows.append((_('Cifrado'), 'Gocryptfs'))
-        rows.append((_('Conservación'), _('2 años (limpieza automática)')))
+        rows.append((_('Conservación'), self._retention_text()))
         for title, value in rows:
             box.append(ui.row(title, value))
         self.card.append(box)
@@ -459,6 +554,9 @@ class FirstRunWizard(Adw.Window):
             if self.encrypt:
                 # The encrypted setup runs in a worker and advances by itself
                 return
+        if self.step == 3 and step == 4 and not self._destination_ready():
+            # Said on the page where it can be put right (#583).
+            return
         self.step = step
         self._render()
 
@@ -533,16 +631,8 @@ class FirstRunWizard(Adw.Window):
                 # the destination, not an exception anybody saw.
                 continue
 
-    def _apply(self):
-        if self._applying or self._applied:
-            # The encrypted branch leaves the summary up while its worker
-            # runs, so a second click used to pass every validation again
-            # and start a second setSnapshotsMode/save()/MountManager.mount()
-            # on the same destination.
-            return False
-        if not self.folders:
-            self._toast(_('Elige al menos una carpeta'))
-            return False
+    def _destination_ready(self):
+        """Whether the destination will do. Says what is wrong when not."""
         if self._destination_editable() and not self.destination:
             self._toast(_('Elige un destino para las copias'))
             return False
@@ -583,7 +673,8 @@ class FirstRunWizard(Adw.Window):
                 self._toast(problem)
                 return False
         if self.encrypt:
-            unreadable = destination_unreadable(self.destination)
+            target = self._target()
+            unreadable = destination_unreadable(target)
             if unreadable is not None:
                 # Same distinction as the settings dialog: this is the
                 # last step of the first run, and the button used to do
@@ -592,7 +683,11 @@ class FirstRunWizard(Adw.Window):
                     _('No se puede abrir la carpeta de destino: {error}')
                     .format(error=unreadable.strerror or unreadable))
                 return False
-            if not destination_is_empty_or_initialized(self.destination):
+            problem = _backend.destination_filesystem_problem(target)
+            if problem:
+                self._toast(problem)
+                return False
+            if not destination_is_empty_or_initialized(target):
                 self._toast(
                     _('Elige una carpeta nueva o vacía para cifrar'))
                 return False
@@ -603,6 +698,20 @@ class FirstRunWizard(Adw.Window):
             if password != self.password_confirm.get_text():
                 self._toast(_('Las contraseñas no coinciden'))
                 return False
+        return True
+
+    def _apply(self):
+        if self._applying or self._applied:
+            # The encrypted branch leaves the summary up while its worker
+            # runs, so a second click used to pass every validation again
+            # and start a second setSnapshotsMode/save()/MountManager.mount()
+            # on the same destination.
+            return False
+        if not self.folders:
+            self._toast(_('Elige al menos una carpeta'))
+            return False
+        if not self._destination_ready():
+            return False
         if self.encrypt:
             # gocryptfs -init plus a FUSE mount measured at 1.7 s: on the main
             # loop it froze the wizard with a modal dialog open.
@@ -626,11 +735,8 @@ class FirstRunWizard(Adw.Window):
             const = SCHEDULE_CONST.get(self.frequency, 'DISABLED')
             mode = getattr(self.cfg, const, self.cfg.NONE)
             self.cfg.setScheduleMode(mode)
-            # The number: a TimeUnit member reaches an int setter on
-            # 1.5.5 and lands in the config file as a string (#307).
-            year = _backend.retention_unit_for('YEAR')
-            if year is not None:
-                self.cfg.setRemoveOldSnapshots(True, 2, year)
+            if self.retention_chosen:
+                retention.store_choice(self.cfg, self.retention)
             if self._destination_editable() and self.destination:
                 self.backend.set_destination_path(self.destination)
             if not ui.save(self.cfg):
@@ -674,7 +780,7 @@ class FirstRunWizard(Adw.Window):
     def _apply_encrypted_writes(self):
         """The writes themselves, so the rollback above wraps all of them."""
         self.backend.setup_local_gocryptfs(
-            self.destination, self._apply_password,
+            self._target(), self._apply_password,
             save_in_keyring=self.remember_password and bool(getattr(
                 _backend.tools, 'KEYRING_SUPPORTED', False)),
             use_ram_cache=self.remember_password)
@@ -684,9 +790,8 @@ class FirstRunWizard(Adw.Window):
         const = SCHEDULE_CONST.get(self.frequency, 'DISABLED')
         mode = getattr(self.cfg, const, self.cfg.NONE)
         self.cfg.setScheduleMode(mode)
-        year = _backend.retention_unit_for('YEAR')
-        if year is not None:
-            self.cfg.setRemoveOldSnapshots(True, 2, year)
+        if self.retention_chosen:
+            retention.store_choice(self.cfg, self.retention)
         # The unencrypted branch saves; this one used to rely on the save
         # inside setup_local_gocryptfs, which runs before these writes.
         if not ui.save(self.cfg):
@@ -966,6 +1071,14 @@ class FirstRunWizard(Adw.Window):
         return entries
 
     def _toast(self, message):
-        label = Gtk.Label(label=message, xalign=0, wrap=True)
-        label.add_css_class('rw-wiz-sub')
-        self.card.append(label)
+        """Say it under the buttons. One message at a time (#585)."""
+        if self._notice is None:
+            self._notice = Gtk.Label(xalign=0, wrap=True)
+            self._notice.add_css_class('rw-wiz-sub')
+            self.card.append(self._notice)
+        self._notice.set_text(message)
+
+    def _clear_notice(self):
+        if self._notice is not None:
+            self.card.remove(self._notice)
+            self._notice = None

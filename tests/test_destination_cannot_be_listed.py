@@ -233,10 +233,11 @@ class TheWizardTests(DestinationTestCase):
                          'the encrypted setup was started on a destination '
                          'nobody could list')
 
-    def test_a_destination_with_data_still_gets_the_old_message(self):
-        said = self.go_with(self.full)
-        self.assertIn('elige una carpeta nueva o vacía para cifrar', said,
-                      said)
+    def test_a_destination_with_data_is_not_called_unreadable(self):
+        """It gets a new folder inside instead of a refusal (#583)."""
+        with mock.patch.object(Backend, 'setup_local_gocryptfs'), \
+                mock.patch('bitgnome.wizard.Worker'):
+            said = self.go_with(self.full)
         self.assertNotIn(NOTE, said, said)
 
 
