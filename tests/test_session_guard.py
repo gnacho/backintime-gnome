@@ -87,7 +87,7 @@ class ProcessTableTests(unittest.TestCase):
 
     def _fake_proc(self, argv_by_pid):
         import tempfile
-        root = tempfile.mkdtemp(prefix='rewind-proc-')
+        root = tempfile.mkdtemp(prefix='bitgnome-proc-')
         for pid, argv in argv_by_pid.items():
             os.mkdir(os.path.join(root, pid))
             with open(os.path.join(root, pid, 'cmdline'), 'wb') as handle:
@@ -265,7 +265,7 @@ class MeasurementTests(unittest.TestCase):
         """
         import socket
         import tempfile
-        directory = tempfile.mkdtemp(prefix='rewind-deaf-bus-')
+        directory = tempfile.mkdtemp(prefix='bitgnome-deaf-bus-')
         path = os.path.join(directory, 'bus')
         listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
         # Bound and listening, never accepted: the client connects into
@@ -467,14 +467,14 @@ class AdviceTests(unittest.TestCase):
         # suites, and a file appearing there mid-run is their business.
         import tempfile
         handle = tempfile.NamedTemporaryFile(
-            'w', suffix='.py', prefix='rewind-probe-', delete=False)
+            'w', suffix='.py', prefix='bitgnome-probe-', delete=False)
         handle.write('import json\n'
                      'import sys\n'
                      'sys.path.insert(0, %r)\n'
                      'import session_guard\n'
                      'kind, name = session_guard.probe_display()\n'
                      'servers = session_guard.xvfb_displays()\n'
-                     'print("REWIND_VERDICT " + json.dumps({\n'
+                     'print("BITGNOME_VERDICT " + json.dumps({\n'
                      '    "kind": kind, "name": name,\n'
                      '    "servers": sorted(servers),\n'
                      '    "verdict": session_guard.verdict(kind, name,\n'
@@ -495,7 +495,7 @@ class AdviceTests(unittest.TestCase):
                                 text=True, env=env)
         self.assertEqual(result.returncode, 0, result.stderr[-400:])
         reported = [line for line in result.stdout.splitlines()
-                    if line.startswith('REWIND_VERDICT ')]
+                    if line.startswith('BITGNOME_VERDICT ')]
         self.assertTrue(
             reported,
             'the probe printed no verdict at all: %r' % result.stdout[-400:])

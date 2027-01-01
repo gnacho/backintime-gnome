@@ -15,8 +15,12 @@ from .backend import Worker
 from bitgnome.i18n import _
 
 
-PROBE_NAME = '.rewind-write-probe'
-PROBE_NAMES = (PROBE_NAME, PROBE_NAME + '.probe')
+PROBE_NAME = '.backintime-gnome-write-probe'
+# Up to 0.7.1 the probe had another name. One of those may still be sitting on
+# a disk that dropped off mid-write, and must not make it look occupied.
+OLD_PROBE_NAME = '.rewind-write-probe'
+PROBE_NAMES = (PROBE_NAME, PROBE_NAME + '.probe',
+               OLD_PROBE_NAME, OLD_PROBE_NAME + '.probe')
 
 
 def destination_unreadable(path):
@@ -120,9 +124,9 @@ def write_probe(path):
         # The probe exists for the disk dropping off the bus mid-fsync, which
         # is precisely when the file is left behind, so the cleanup cannot
         # live on the happy path.
-        for leftover in (probe, renamed):
+        for leftover in PROBE_NAMES:
             try:
-                leftover.unlink(missing_ok=True)
+                (destination / leftover).unlink(missing_ok=True)
             except OSError:
                 pass
 

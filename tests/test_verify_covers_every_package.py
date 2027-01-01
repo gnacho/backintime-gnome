@@ -17,7 +17,7 @@ Measured once the Arch branch existed, against the package exactly as
 it was published in v0.5.2::
 
     still running after 14s: True
-    X windows: ['0x200005 "Rewind" ...']
+    X windows: ['0x200005 "Back In Time for GNOME" ...']
     TypeError: Couldn't find foreign struct converter for 'cairo.Context'
     the Cairo bridge is missing, so nothing custom-drawn is painted
 

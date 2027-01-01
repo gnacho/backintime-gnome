@@ -34,7 +34,7 @@ DIALOG_SIZE = (560, 700)
 # Shown in the settings capture instead of the temporary folder, which would
 # leak a throwaway path. Only the label is affected: no snapshot is taken
 # after this point.
-DEMO_DESTINATION = '/media/backup/Rewind'
+DEMO_DESTINATION = '/media/backup/Back In Time'
 # Typed into the encryption dialog so the shot shows a destination somebody
 # could have, and painted before anything is applied: no host is contacted
 # and no password is a real one.
@@ -216,10 +216,15 @@ def main():
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     sys.path.insert(0, root)
 
-    home = tempfile.mkdtemp(prefix='rewind-shots-')
+    home = tempfile.mkdtemp(prefix='bitgnome-shots-')
     os.environ['HOME'] = home
     os.environ['XDG_CONFIG_HOME'] = os.path.join(home, '.config')
     os.environ['XDG_DATA_HOME'] = os.path.join(home, '.local', 'share')
+    # The window shows the application icon, which a checkout has not installed.
+    from bitgnome import APP_ID
+    theme = os.path.join(home, '.local/share/icons/hicolor/scalable/apps')
+    os.makedirs(theme)
+    shutil.copy(os.path.join(root, 'icons', APP_ID + '.svg'), theme)
     os.environ['BACKINTIME_GNOME_LANG'] = args.lang
     os.environ['LANGUAGE'] = args.lang
 

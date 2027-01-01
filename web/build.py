@@ -128,7 +128,7 @@ def page(template, language, table, version, script):
     jsonld = {
         '@context': 'https://schema.org',
         '@type': 'SoftwareApplication',
-        'name': 'Back In Time GNOME',
+        'name': 'Back In Time for GNOME',
         'description': table[DESCRIPTION],
         'url': url,
         'inLanguage': code,

@@ -89,7 +89,7 @@ class EntryStatTestCase(unittest.TestCase):
         # the filesystem - the same arrangement test_unreadable_folder.py
         # uses for #355, one less layer between the test and os.scandir.
         self.win._current_sid = lambda: None
-        self.base = Path(tempfile.mkdtemp(prefix='rewind-entry-stat-'))
+        self.base = Path(tempfile.mkdtemp(prefix='bitgnome-entry-stat-'))
         self.addCleanup(self._cleanup)
         # Through _include_roots_state(), which is now the single
         # read: _include_roots() delegates to it, so one stub covers

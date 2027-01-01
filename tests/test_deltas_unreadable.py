@@ -73,7 +73,7 @@ class DeltaTestCase(unittest.TestCase):
             self.skipTest('root can read what this test makes unreadable')
         self.home = isolated_home(self)
         self.app = Adw.Application(
-            application_id=f'net.local.RewindDeltaRead{next(self._ids)}',
+            application_id=f'net.local.BitgnomeDeltaRead{next(self._ids)}',
             flags=Gio.ApplicationFlags.NON_UNIQUE)
         self.app.backend = Backend()
         if self.app.backend.cfg is None:
@@ -83,7 +83,7 @@ class DeltaTestCase(unittest.TestCase):
         self.win = MainWindow(self.app)
         self.addCleanup(self.win.destroy)
 
-        self.tmp = Path(tempfile.mkdtemp(prefix='rewind-delta-read-'))
+        self.tmp = Path(tempfile.mkdtemp(prefix='bitgnome-delta-read-'))
         self.addCleanup(self._cleanup)
         self.old_root = self.tmp / 'copia-vieja'
         self.new_root = self.tmp / 'copia-nueva'

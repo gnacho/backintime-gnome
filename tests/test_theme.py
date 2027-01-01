@@ -30,7 +30,7 @@ class ThemeTestApplication(Adw.Application):
     _ids = itertools.count()
 
     def __init__(self):
-        super().__init__(application_id=f'net.local.RewindThemeTest{next(self._ids)}',
+        super().__init__(application_id=f'net.local.BitgnomeThemeTest{next(self._ids)}',
                          flags=Gio.ApplicationFlags.NON_UNIQUE)
         self.backend = Backend()
         self.force_wizard = False

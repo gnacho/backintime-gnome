@@ -144,9 +144,9 @@ class CaptureToolingTests(unittest.TestCase):
 
     def setUp(self):
         self.home = isolated_home(self)
-        self.out = Path(tempfile.mkdtemp(prefix='rewind-shot-test-'))
+        self.out = Path(tempfile.mkdtemp(prefix='bitgnome-shot-test-'))
         self.app = Adw.Application(
-            application_id=f'net.local.RewindShots{next(self._ids)}',
+            application_id=f'net.local.BitgnomeShots{next(self._ids)}',
             flags=Gio.ApplicationFlags.NON_UNIQUE)
         self.app.backend = Backend()
         self.app.force_wizard = False

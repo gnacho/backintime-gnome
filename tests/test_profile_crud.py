@@ -299,7 +299,7 @@ class PreferencesProfileTests(unittest.TestCase):
     def setUp(self):
         self.home = isolated_home(self)
         self.app = Adw.Application(
-            application_id=f'net.local.RewindProfiles{next(self._ids)}',
+            application_id=f'net.local.BitgnomeProfiles{next(self._ids)}',
             flags=Gio.ApplicationFlags.NON_UNIQUE)
         self.app.backend = Backend()
         self.app.force_wizard = False

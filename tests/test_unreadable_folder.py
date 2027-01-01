@@ -64,7 +64,7 @@ class UnreadableFolderTests(unittest.TestCase):
         # the filesystem: the same code path with one less layer of
         # mocking between the test and os.scandir.
         self.win._current_sid = lambda: None
-        self.base = Path(tempfile.mkdtemp(prefix='rewind-unreadable-'))
+        self.base = Path(tempfile.mkdtemp(prefix='bitgnome-unreadable-'))
         self.addCleanup(self._cleanup)
         # Through _include_roots_state(), which is now the single
         # read: _include_roots() delegates to it, so one stub covers
