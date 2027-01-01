@@ -2,8 +2,8 @@
 
 Writes the profile through ``config.Config`` and then runs the real
 ``Snapshots.backup()`` while polling the message file. It never replaces the
-existing include list: entries that are not offered as candidates (files,
-folders outside the XDG dirs) are preserved, and the destination is written
+existing include list: the folders are shown and can be removed, the single
+files are preserved, and the destination is written
 through the setter of the profile's current mode.
 """
 import os
@@ -12,7 +12,7 @@ import gi
 
 gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
-from gi.repository import Adw, GLib, Gtk, Pango  # noqa: E402
+from gi.repository import Adw, GLib, Gtk  # noqa: E402
 
 from . import backend as _backend  # noqa: E402
 from . import ui  # noqa: E402
@@ -37,78 +37,6 @@ SCHEDULE_CONST = {'hour': 'HOUR', 'day': 'DAY', 'week': 'WEEK',
 _UNREAD = object()
 
 
-def _is_home(path):
-    """Whether this path is the home directory itself, however it is written.
-
-    realpath on both sides because the trailing slash is the common case
-    ("$HOME/" is what user-dirs.dirs holds here) and a symlinked home is
-    not unheard of. Comparing the strings would miss both.
-    """
-    try:
-        return (os.path.realpath(path)
-                == os.path.realpath(os.path.expanduser('~')))
-    except OSError:
-        return False
-
-
-def candidate_dirs():
-    """(label, path) for the user's standard folders, without duplicates.
-
-    The home itself is not one of them, even when XDG says it is. Measured
-    on a machine whose ~/.config/user-dirs.dirs holds
-    XDG_DESKTOP_DIR="$HOME/", which is legal and is what tends to happen
-    where there is no desktop-icons folder:
-
-        casilla 'Documentos'   -> '/home/nacho/Documentos'
-        casilla 'nacho'        -> '/home/nacho'      <-- el home entero
-        casilla 'Descargas'    -> '/home/nacho/Descargas'
-
-    The label comes from basename(), so the row read «nacho» and looked
-    like one more folder while selecting 2.453.978 files and 1.122 GiB -
-    caches, Steam, Flatpak data, VM images and build trees included -
-    against the 390 GiB of Documentos. It also made the other five boxes
-    redundant, since every one of them lives inside it (#495).
-
-    Dropping it rather than relabelling it: "everything" is not one of the
-    standard folders this list is for, and «Añadir…» still allows it
-    deliberately, so nothing is lost but the trap.
-    """
-    wanted = [
-        GLib.UserDirectory.DIRECTORY_DOCUMENTS,
-        GLib.UserDirectory.DIRECTORY_PICTURES,
-        GLib.UserDirectory.DIRECTORY_MUSIC,
-        GLib.UserDirectory.DIRECTORY_VIDEOS,
-        GLib.UserDirectory.DIRECTORY_DESKTOP,
-        GLib.UserDirectory.DIRECTORY_DOWNLOAD,
-    ]
-    seen, out = set(), []
-    for kind in wanted:
-        path = GLib.get_user_special_dir(kind)
-        if not path or not os.path.isdir(path) or path in seen:
-            continue
-        if _is_home(path):
-            # Still recorded as seen, so a second XDG entry pointing at
-            # the home (XDG_PUBLICSHARE_DIR="$HOME/" here) does not get a
-            # second chance at being offered.
-            seen.add(path)
-            continue
-        seen.add(path)
-        out.append((os.path.basename(path.rstrip('/')) or path, path))
-    if out:
-        return out
-    # XDG dirs are not configured (common in minimal setups): fall back to
-    # the conventional names in both Spanish and English.
-    home = os.path.expanduser('~')
-    for name in ('Documentos', 'Documents', 'Imágenes', 'Pictures',
-                 'Música', 'Music', 'Vídeos', 'Videos', 'Escritorio',
-                 'Desktop', 'Descargas', 'Downloads'):
-        path = os.path.join(home, name)
-        if os.path.isdir(path) and path not in seen:
-            seen.add(path)
-            out.append((name, path))
-    return out
-
-
 class FirstRunWizard(Adw.Window):
     def __init__(self, app, on_done=None, on_problem=None):
         super().__init__(transient_for=app.get_active_window(), modal=True,
@@ -127,7 +55,6 @@ class FirstRunWizard(Adw.Window):
         self.step = 1
         self.folders = set()
         self.preserved = []
-        self.extra_dirs = []
         self.frequency = 'day'
         self.destination = ''
         # The destination the user was warned about and kept anyway. Cleared
@@ -179,13 +106,9 @@ class FirstRunWizard(Adw.Window):
             # wrote the chosen folders over everything else (#415).
             entries = []
             self.include_unreadable = True
-        candidates = {path for _label, path in candidate_dirs()}
-        self.folders = {path for path, _t in entries if path in candidates}
-        self.preserved = [(path, ftype) for path, ftype in entries
-                          if path not in candidates]
-        if not self.folders:
-            for _label, path in candidate_dirs()[:2]:
-                self.folders.add(path)
+        self.folders = {path for path, ftype in entries if not ftype}
+        # Single files, which this assistant does not manage.
+        self.preserved = [(path, ftype) for path, ftype in entries if ftype]
         try:
             self.destination = self.backend.destination_path() or ''
         except Exception:  # noqa: BLE001
@@ -238,30 +161,19 @@ class FirstRunWizard(Adw.Window):
         self._title(_('Paso 1 de 3'), _('¿Qué quieres proteger?'),
                     _('Elige las carpetas que no querrías perder jamás. '
                       'Puedes cambiarlo cuando quieras.'))
-        flow = Gtk.FlowBox()
-        flow.set_selection_mode(Gtk.SelectionMode.NONE)
-        flow.set_max_children_per_line(3)
-        flow.set_column_spacing(8)
-        flow.set_row_spacing(8)
-
-        options = list(candidate_dirs())
-        known = {path for _label, path in options}
-        for path in self.extra_dirs:
-            if path not in known:
-                options.append((os.path.basename(path.rstrip('/')) or path,
-                                path))
-                known.add(path)
-        for label, path in options:
-            flow.insert(self._folder_toggle(label, path), -1)
-
-        self.card.append(flow)
-        if not options:
-            hint = Gtk.Label(label=_('No se han encontrado carpetas '
-                                     'estándar. Usa «Elegir otra carpeta…».'),
-                             xalign=0, wrap=True)
-            hint.add_css_class('rw-wiz-sub')
-            self.card.append(hint)
-        add = Gtk.Button(label=_('Elegir otra carpeta…'))
+        if self.folders:
+            rows = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
+            rows.add_css_class('boxed-list')
+            for path in sorted(self.folders):
+                rows.append(self._folder_row(path))
+            # Many folders must not push the buttons off the window.
+            scroll = Gtk.ScrolledWindow(
+                hscrollbar_policy=Gtk.PolicyType.NEVER,
+                propagate_natural_height=True, max_content_height=260)
+            scroll.set_child(rows)
+            self.card.append(scroll)
+        add = Gtk.Button(label=_('Elegir otra carpeta…') if self.folders
+                         else _('Elegir carpeta…'))
         add.add_css_class('rw-soft')
         add.set_halign(Gtk.Align.START)
         add.connect('clicked', self._choose_folder)
@@ -277,35 +189,28 @@ class FirstRunWizard(Adw.Window):
             note.add_css_class('rw-wiz-sub')
             self.card.append(note)
 
-    def _folder_toggle(self, label, path):
-        btn = Gtk.ToggleButton()
-        btn.add_css_class('rw-choice')
-        btn.set_active(path in self.folders)
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
-        title = Gtk.Label(label=label, xalign=0)
-        title.add_css_class('rw-choice-title')
+    def _folder_row(self, path):
         home = os.path.expanduser('~')
-        shown = path.replace(home, '~', 1) if path.startswith(home) else path
-        sub = Gtk.Label(label=shown, xalign=0,
-                        ellipsize=Pango.EllipsizeMode.MIDDLE)
-        sub.add_css_class('rw-choice-sub')
-        box.append(title)
-        box.append(sub)
-        btn.set_child(box)
-        btn.connect('toggled', self._on_folder_toggled, path)
-        return btn
+        shown = '~' + path[len(home):] if path.startswith(home + '/') else path
+        row = Adw.ActionRow(title=os.path.basename(path.rstrip('/')) or path,
+                            subtitle=shown, use_markup=False)
+        remove = Gtk.Button(icon_name='window-close-symbolic',
+                            valign=Gtk.Align.CENTER)
+        remove.add_css_class('flat')
+        name = _('Quitar {label}').format(label=row.get_title())
+        remove.set_tooltip_text(name)
+        ui.a11y(remove, name)
+        remove.connect('clicked', self._remove_folder, path)
+        row.add_suffix(remove)
+        return row
 
-    def _on_folder_toggled(self, btn, path):
-        if btn.get_active():
-            self.folders.add(path)
-        else:
-            self.folders.discard(path)
+    def _remove_folder(self, _btn, path):
+        self.folders.discard(path)
         self.destination_confirmed = ''
+        self._render()
 
     def _choose_folder(self, _btn):
         def on_path(path):
-            if path not in self.extra_dirs and path not in self.folders:
-                self.extra_dirs.append(path)
             self.folders.add(path)
             self.destination_confirmed = ''
             self._render()
@@ -551,7 +456,8 @@ class FirstRunWizard(Adw.Window):
         next_btn.connect('clicked', lambda *_: self._go(self.step + 1))
         # The encrypted setup runs in a worker and leaves this screen up, so
         # the button has to say no while it works.
-        next_btn.set_sensitive(not self._applying)
+        next_btn.set_sensitive(
+            not self._applying and bool(self.step != 1 or self.folders))
         self.next_button = next_btn
         nav.append(next_btn)
 

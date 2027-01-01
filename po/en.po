@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome 0.3.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 17:11+0100\n"
+"POT-Creation-Date: 2027-01-01 17:52+0100\n"
 "PO-Revision-Date: 2026-11-14 09:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: English\n"
@@ -2542,7 +2542,7 @@ msgstr[1] "{n} years ago"
 msgid "Quitar"
 msgstr "Remove"
 
-#: bitgnome/ui.py
+#: bitgnome/ui.py bitgnome/wizard.py
 #, python-brace-format
 msgid "Quitar {label}"
 msgstr "Remove {label}"
@@ -3868,12 +3868,12 @@ msgid ""
 msgstr "Pick the folders you would hate to lose. You can change this later."
 
 #: bitgnome/wizard.py
-msgid "No se han encontrado carpetas estándar. Usa «Elegir otra carpeta…»."
-msgstr "No standard folders found. Use \"Choose another folder…\"."
-
-#: bitgnome/wizard.py
 msgid "Elegir otra carpeta…"
 msgstr "Choose another folder…"
+
+#: bitgnome/wizard.py
+msgid "Elegir carpeta…"
+msgstr "Choose a folder…"
 
 #: bitgnome/wizard.py
 msgid " y más"
@@ -4075,6 +4075,9 @@ msgstr "The first backup is still running"
 #: bitgnome/wizard.py
 msgid "Si cierras ahora, la copia se quedará a medias."
 msgstr "If you close now, the backup will be left half done."
+
+#~ msgid "No se han encontrado carpetas estándar. Usa «Elegir otra carpeta…»."
+#~ msgstr "No standard folders found. Use \"Choose another folder…\"."
 
 #~ msgid "Copias de seguridad"
 #~ msgstr "Backups"

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 17:11+0100\n"
+"POT-Creation-Date: 2027-01-01 17:52+0100\n"
 "PO-Revision-Date: 2027-01-01 12:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: German\n"
@@ -2613,7 +2613,7 @@ msgstr[1] "vor {n} Jahren"
 msgid "Quitar"
 msgstr "Entfernen"
 
-#: bitgnome/ui.py
+#: bitgnome/ui.py bitgnome/wizard.py
 #, python-brace-format
 msgid "Quitar {label}"
 msgstr "{label} entfernen"
@@ -3969,14 +3969,12 @@ msgstr ""
 "jederzeit ändern."
 
 #: bitgnome/wizard.py
-msgid "No se han encontrado carpetas estándar. Usa «Elegir otra carpeta…»."
-msgstr ""
-"Es wurden keine Standardordner gefunden. Verwenden Sie „Anderen Ordner "
-"wählen…“."
-
-#: bitgnome/wizard.py
 msgid "Elegir otra carpeta…"
 msgstr "Anderen Ordner wählen…"
+
+#: bitgnome/wizard.py
+msgid "Elegir carpeta…"
+msgstr "Ordner wählen…"
 
 #: bitgnome/wizard.py
 msgid " y más"
@@ -4183,6 +4181,11 @@ msgstr "Die erste Sicherung läuft noch"
 #: bitgnome/wizard.py
 msgid "Si cierras ahora, la copia se quedará a medias."
 msgstr "Wenn Sie jetzt schließen, bleibt die Sicherung unvollständig."
+
+#~ msgid "No se han encontrado carpetas estándar. Usa «Elegir otra carpeta…»."
+#~ msgstr ""
+#~ "Es wurden keine Standardordner gefunden. Verwenden Sie „Anderen Ordner "
+#~ "wählen…“."
 
 #~ msgid "Copias de seguridad"
 #~ msgstr "Sicherungen"

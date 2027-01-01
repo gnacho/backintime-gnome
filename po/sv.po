@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 17:11+0100\n"
+"POT-Creation-Date: 2027-01-01 17:52+0100\n"
 "PO-Revision-Date: 2027-01-01 12:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: Swedish\n"
@@ -2569,7 +2569,7 @@ msgstr[1] "för {n} år sedan"
 msgid "Quitar"
 msgstr "Ta bort"
 
-#: bitgnome/ui.py
+#: bitgnome/ui.py bitgnome/wizard.py
 #, python-brace-format
 msgid "Quitar {label}"
 msgstr "Ta bort {label}"
@@ -3907,12 +3907,12 @@ msgstr ""
 "vill."
 
 #: bitgnome/wizard.py
-msgid "No se han encontrado carpetas estándar. Usa «Elegir otra carpeta…»."
-msgstr "Inga standardmappar hittades. Använd ”Välj en annan mapp…”."
-
-#: bitgnome/wizard.py
 msgid "Elegir otra carpeta…"
 msgstr "Välj en annan mapp…"
+
+#: bitgnome/wizard.py
+msgid "Elegir carpeta…"
+msgstr "Välj mapp…"
 
 #: bitgnome/wizard.py
 msgid " y más"
@@ -4113,6 +4113,9 @@ msgstr "Den första säkerhetskopieringen pågår fortfarande"
 #: bitgnome/wizard.py
 msgid "Si cierras ahora, la copia se quedará a medias."
 msgstr "Om du stänger nu blir säkerhetskopian halvfärdig."
+
+#~ msgid "No se han encontrado carpetas estándar. Usa «Elegir otra carpeta…»."
+#~ msgstr "Inga standardmappar hittades. Använd ”Välj en annan mapp…”."
 
 #~ msgid "Copias de seguridad"
 #~ msgstr "Säkerhetskopior"
