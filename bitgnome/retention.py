@@ -34,7 +34,7 @@ NEVER = datetime.date(1, 1, 1)
 UNREADABLE = object()
 
 
-def _unit_label(unit_name, value):
+def unit_label(unit_name, value):
     """'2 años' for the unit the profile uses, singular or plural."""
     if unit_name == 'WEEK':
         return ngettext('{n} semana', '{n} semanas', value).format(n=value)
@@ -105,7 +105,7 @@ def state(cfg):
         cutoff = NEVER
     supported = unit_name in ('DAY', 'WEEK', 'YEAR')
     return {'value': value, 'unit': unit_name,
-            'label': _unit_label(unit_name, value),
+            'label': unit_label(unit_name, value),
             'cutoff': cutoff, 'engine_inert': cutoff <= NEVER,
             'unsupported_unit': not supported,
             'supported_units': sorted((_('días'), _('semanas'), _('años')))}

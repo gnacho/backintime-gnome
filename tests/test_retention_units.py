@@ -190,12 +190,7 @@ class SharedTableTests(unittest.TestCase):
     """The dedup must not have changed what the settings sheet believes."""
 
     def test_the_settings_sheet_still_knows_the_same_units(self):
-        from bitgnome.settings_sheet import (RETENTION_UNSUPPORTED,
-                                             UNIT_NAMES)
-        self.assertEqual(
-            UNIT_NAMES,
-            {'HOUR': 'horas', 'DAY': 'días', 'WEEK': 'semanas',
-             'MONTH': 'meses', 'YEAR': 'años'})
+        from bitgnome.settings_sheet import RETENTION_UNSUPPORTED
         self.assertEqual(set(RETENTION_UNSUPPORTED), {'MONTH', 'HOUR'})
 
 

@@ -2244,8 +2244,8 @@ msgstr "Bu profilin kayıtlı ilkesi okunamadı. Yazmak için bir ilke seçin"
 
 #: bitgnome/settings_sheet.py
 #, python-brace-format
-msgid "Ahora: {count} {unit}"
-msgstr "Şimdi: {count} {unit}"
+msgid "Ahora: {label}"
+msgstr "Şimdi: {label}"
 
 #: bitgnome/settings_sheet.py
 msgid "(el motor no borra con esta unidad)"

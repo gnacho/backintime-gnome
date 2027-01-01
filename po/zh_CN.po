@@ -2135,8 +2135,8 @@ msgstr "无法读取此配置方案保存的策略。请选择一项以写入"
 
 #: bitgnome/settings_sheet.py
 #, python-brace-format
-msgid "Ahora: {count} {unit}"
-msgstr "当前：{count} {unit}"
+msgid "Ahora: {label}"
+msgstr "当前：{label}"
 
 #: bitgnome/settings_sheet.py
 msgid "(el motor no borra con esta unidad)"
