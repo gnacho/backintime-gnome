@@ -80,6 +80,20 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="0.8.0" date="2027-01-01">
+      <description>
+        <p>The interface is now available in 14 languages. German, French,
+           Italian, Brazilian Portuguese, Dutch, Polish, Russian, Ukrainian,
+           Swedish, Turkish, Japanese and Simplified Chinese join Spanish
+           and English. The new ones are machine translations that no
+           native speaker has reviewed yet, so corrections are
+           welcome.</p>
+        <p>A system in a language that has no translation now shows the
+           application in English. It used to show it in Spanish.</p>
+        <p>The settings no longer say "1 weeks" when backups are kept for
+           a single week.</p>
+      </description>
+    </release>
     <release version="0.7.1" date="2026-12-26">
       <description>
         <p>Most of this version is about not losing backups. The retention
