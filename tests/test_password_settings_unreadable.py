@@ -250,7 +250,7 @@ class TheWindowTests(EncryptedProfileTestCase):
     def setUp(self):
         super().setUp()
         self.app = Adw.Application(
-            application_id='net.local.RewindPasswordSettings%d'
+            application_id='net.local.BitgnomePasswordSettings%d'
                            % next(self._ids),
             flags=Gio.ApplicationFlags.NON_UNIQUE)
         self.app.backend = self.backend

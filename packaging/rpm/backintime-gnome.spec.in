@@ -69,10 +69,10 @@ install -Dm644 com.github.bitteam.BackInTimeGNOME.desktop \
     %{buildroot}%{_datadir}/applications/com.github.bitteam.BackInTimeGNOME.desktop
 install -Dm644 com.github.bitteam.BackInTimeGNOME.metainfo.xml \
     %{buildroot}%{_metainfodir}/com.github.bitteam.BackInTimeGNOME.metainfo.xml
-install -Dm644 icons/rewind.svg \
-    %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/rewind.svg
-install -Dm644 icons/rewind-128.png \
-    %{buildroot}%{_datadir}/icons/hicolor/128x128/apps/rewind.png
+install -Dm644 icons/com.github.bitteam.BackInTimeGNOME.svg \
+    %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/com.github.bitteam.BackInTimeGNOME.svg
+install -Dm644 icons/com.github.bitteam.BackInTimeGNOME-128.png \
+    %{buildroot}%{_datadir}/icons/hicolor/128x128/apps/com.github.bitteam.BackInTimeGNOME.png
 
 for catalogue in locale/*/LC_MESSAGES/%{name}.mo; do
     lang=$(echo "$catalogue" | cut -d/ -f2)
@@ -93,8 +93,8 @@ appstream-util validate-relax --nonet \
 %{_datadir}/%{name}/
 %{_datadir}/applications/com.github.bitteam.BackInTimeGNOME.desktop
 %{_metainfodir}/com.github.bitteam.BackInTimeGNOME.metainfo.xml
-%{_datadir}/icons/hicolor/scalable/apps/rewind.svg
-%{_datadir}/icons/hicolor/128x128/apps/rewind.png
+%{_datadir}/icons/hicolor/scalable/apps/com.github.bitteam.BackInTimeGNOME.svg
+%{_datadir}/icons/hicolor/128x128/apps/com.github.bitteam.BackInTimeGNOME.png
 %{_datadir}/locale/*/LC_MESSAGES/%{name}.mo
 
 %changelog

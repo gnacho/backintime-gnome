@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 08:18+0100\n"
+"POT-Creation-Date: 2027-01-01 13:16+0100\n"
 "PO-Revision-Date: 2027-01-01 12:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: Turkish\n"
@@ -26,6 +26,10 @@ msgstr "Back In Time motoru: kurulu, sürümü bilinmiyor"
 #, python-brace-format
 msgid "Núcleo de Back In Time: {version}"
 msgstr "Back In Time motoru: {version}"
+
+#: bitgnome/app.py bitgnome/window.py
+msgid "Back In Time para GNOME"
+msgstr "GNOME için Back In Time"
 
 #: bitgnome/app.py
 msgid "Equipo de Back In Time · front GNOME"
@@ -3819,8 +3823,8 @@ msgid "Primera copia"
 msgstr "İlk yedek"
 
 #: bitgnome/wizard.py
-msgid "Bienvenida a Rewind"
-msgstr "Rewind'e Hoş Geldiniz"
+msgid "Bienvenida a Back In Time"
+msgstr "Back In Time'a Hoş Geldiniz"
 
 #: bitgnome/wizard.py
 msgid "Tu pasado, siempre a mano"
@@ -3879,11 +3883,11 @@ msgstr "Ne sıklıkla yedekleyelim?"
 
 #: bitgnome/wizard.py
 msgid ""
-"Rewind trabaja solo en segundo plano. Cada punto en el tiempo ocupa poco: lo "
-"que no cambió no se duplica."
+"Back In Time trabaja solo en segundo plano. Cada punto en el tiempo ocupa "
+"poco: lo que no cambió no se duplica."
 msgstr ""
-"Rewind arka planda kendi başına çalışır. Her zaman noktası az yer kaplar: "
-"değişmeyenler çoğaltılmaz."
+"Back In Time arka planda kendi başına çalışır. Her zaman noktası az yer "
+"kaplar: değişmeyenler çoğaltılmaz."
 
 #: bitgnome/wizard.py
 msgid "Paso 3 de 3"

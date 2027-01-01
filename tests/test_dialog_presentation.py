@@ -99,12 +99,12 @@ class WhichClassIsUsedTests(unittest.TestCase):
         Otherwise the fallback is a class that exists and then fails on
         the next line, which is worse than not having one.
         """
-        dialog = ui_module.about_class()(application_name='Rewind',
+        dialog = ui_module.about_class()(application_name='Back In Time',
                                          version='0',
                                          license_type=Gtk.License.GPL_2_0)
         dialog.set_debug_info('a path and a version')
         self.assertEqual(dialog.get_debug_info(), 'a path and a version')
-        self.assertEqual(dialog.get_application_name(), 'Rewind')
+        self.assertEqual(dialog.get_application_name(), 'Back In Time')
 
 
 class HowTheParentIsHandedOverTests(unittest.TestCase):

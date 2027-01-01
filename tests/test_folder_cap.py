@@ -97,7 +97,7 @@ class FolderCapTests(unittest.TestCase):
         # the default, and `test_the_grid_is_capped_too` is the one that
         # covers the view the application actually starts in.
         self.win.view = 'list'
-        self.base = Path(tempfile.mkdtemp(prefix='rewind-folder-cap-'))
+        self.base = Path(tempfile.mkdtemp(prefix='bitgnome-folder-cap-'))
         self.addCleanup(self._cleanup)
         # Through _include_roots_state(), which is now the single
         # read: _include_roots() delegates to it, so one stub covers
