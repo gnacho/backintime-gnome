@@ -1,4 +1,4 @@
-/* Rewind UI - GTK4 / libadwaita 1.2 baseline.
+/* Back In Time for GNOME - GTK4 / libadwaita 1.2 baseline.
  *
  * The palette follows the "present" (light, calm violet) and "time"
  * (dark, twilight) modes of the design prototype. GTK CSS has no custom
@@ -729,6 +729,10 @@ window.time .rw-crumb {
   color: rgba(242, 238, 252, 0.60);
 }
 
+window.time .rw-crumb-sep {
+  color: rgba(242, 238, 252, 0.45);
+}
+
 window.time .rw-crumb:hover {
   background-color: rgba(244, 114, 182, 0.14);
   color: #f472b6;
@@ -756,6 +760,12 @@ window.time flowbox.rw-grid flowboxchild:selected .rw-tile {
 
 window.time .rw-date-rel b {
   color: #f472b6;
+}
+
+/* The theme colours the list itself, so its icons do not inherit from
+   .rw-root. */
+window.time list.rw-list {
+  color: #f2eefc;
 }
 
 window.time list.rw-list row {

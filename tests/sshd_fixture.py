@@ -68,7 +68,7 @@ class ThrowawaySSH:
         # picky. ignore_cleanup_errors because a stray sshfs mount must
         # not turn teardown into a failure.
         self._dir = tempfile.TemporaryDirectory(
-            prefix='rewind-sshd-', ignore_cleanup_errors=True)
+            prefix='bitgnome-sshd-', ignore_cleanup_errors=True)
         self.base = Path(self._dir.name)
         self.remote = self.base / 'remote'
         self.remote.mkdir()

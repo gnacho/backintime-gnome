@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Launcher for the Back In Time GNOME frontend."""
+"""Launcher for Back In Time for GNOME."""
 import os
 import sys
 

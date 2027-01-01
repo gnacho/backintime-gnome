@@ -147,7 +147,7 @@ class MenuTests(unittest.TestCase):
         # on the session bus, so each test gets its own.
         self.app = BackInTimeApp()
         self.app.set_application_id(
-            f'net.local.RewindName{next(self._ids)}')
+            f'net.local.BitgnomeName{next(self._ids)}')
         self.app.set_flags(self.app.get_flags()
                            | Gio.ApplicationFlags.NON_UNIQUE)
         self.app.register(None)

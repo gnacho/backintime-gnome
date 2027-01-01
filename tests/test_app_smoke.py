@@ -175,7 +175,7 @@ class AppSmokeTests(AppHarness, unittest.TestCase):
                         'the main window was built but never presented')
 
     def test_a_second_activation_does_not_build_a_second_window(self):
-        # What `rewind` launched twice does, and the reason main_window()
+        # What `backintime-gnome` launched twice does, and the reason main_window()
         # exists rather than get_active_window().
         self.app.activate()
         pump()

@@ -1,2 +1,3 @@
 # Everything related to the Arch package is not part of the release tarball.
 packaging/ export-ignore
+web/ export-ignore

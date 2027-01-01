@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 08:18+0100\n"
+"POT-Creation-Date: 2027-01-01 13:16+0100\n"
 "PO-Revision-Date: 2027-01-01 12:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: Swedish\n"
@@ -26,6 +26,10 @@ msgstr "Back In Time-kärna: installerad, okänd version"
 #, python-brace-format
 msgid "Núcleo de Back In Time: {version}"
 msgstr "Back In Time-kärna: {version}"
+
+#: bitgnome/app.py bitgnome/window.py
+msgid "Back In Time para GNOME"
+msgstr "Back In Time för GNOME"
 
 #: bitgnome/app.py
 msgid "Equipo de Back In Time · front GNOME"
@@ -3863,8 +3867,8 @@ msgid "Primera copia"
 msgstr "Första säkerhetskopian"
 
 #: bitgnome/wizard.py
-msgid "Bienvenida a Rewind"
-msgstr "Välkommen till Rewind"
+msgid "Bienvenida a Back In Time"
+msgstr "Välkommen till Back In Time"
 
 #: bitgnome/wizard.py
 msgid "Tu pasado, siempre a mano"
@@ -3923,11 +3927,11 @@ msgstr "Hur ofta ska vi säkerhetskopiera?"
 
 #: bitgnome/wizard.py
 msgid ""
-"Rewind trabaja solo en segundo plano. Cada punto en el tiempo ocupa poco: lo "
-"que no cambió no se duplica."
+"Back In Time trabaja solo en segundo plano. Cada punto en el tiempo ocupa "
+"poco: lo que no cambió no se duplica."
 msgstr ""
-"Rewind arbetar på egen hand i bakgrunden. Varje tidpunkt tar lite plats: det "
-"som inte har ändrats dupliceras inte."
+"Back In Time arbetar på egen hand i bakgrunden. Varje tidpunkt tar lite "
+"plats: det som inte har ändrats dupliceras inte."
 
 #: bitgnome/wizard.py
 msgid "Paso 3 de 3"

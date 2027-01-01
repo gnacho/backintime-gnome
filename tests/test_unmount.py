@@ -32,7 +32,7 @@ from helpers import isolated_home  # noqa: E402
 class FakeManager:
     """A core mount manager, with the failure mode under test."""
 
-    def __init__(self, behaviour='ok', path='/tmp/rewind-fake-mountpoint'):
+    def __init__(self, behaviour='ok', path='/tmp/bitgnome-fake-mountpoint'):
         self.behaviour = behaviour
         self.path = path
         self.calls = 0

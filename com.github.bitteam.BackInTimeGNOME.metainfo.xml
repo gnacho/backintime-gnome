@@ -6,7 +6,18 @@
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-2.0-or-later</project_license>
 
-  <name>Back In Time (GNOME)</name>
+  <name>Back In Time for GNOME</name>
+  <name xml:lang="de">Back In Time für GNOME</name>
+  <name xml:lang="es">Back In Time para GNOME</name>
+  <name xml:lang="fr">Back In Time pour GNOME</name>
+  <name xml:lang="it">Back In Time per GNOME</name>
+  <name xml:lang="nl">Back In Time voor GNOME</name>
+  <name xml:lang="pl">Back In Time dla GNOME</name>
+  <name xml:lang="pt_BR">Back In Time para GNOME</name>
+  <name xml:lang="ru">Back In Time для GNOME</name>
+  <name xml:lang="sv">Back In Time för GNOME</name>
+  <name xml:lang="tr">GNOME için Back In Time</name>
+  <name xml:lang="uk">Back In Time для GNOME</name>
   <summary>Browse and restore rsync backups from a GNOME interface</summary>
 
   <developer id="io.github.gnacho">
@@ -38,7 +49,7 @@
 
   <launchable type="desktop-id">com.github.bitteam.BackInTimeGNOME.desktop</launchable>
 
-  <url type="homepage">https://github.com/gnacho/backintime-gnome</url>
+  <url type="homepage">https://backintime.cloudless.club/</url>
   <url type="bugtracker">https://github.com/gnacho/backintime-gnome/issues</url>
   <url type="vcs-browser">https://github.com/gnacho/backintime-gnome</url>
 
@@ -90,6 +101,11 @@
            welcome.</p>
         <p>A system in a language that has no translation now shows the
            application in English. It used to show it in Spanish.</p>
+        <p>The application has one name everywhere: Back In Time for GNOME.
+           The window, the About dialog and the icon used to say
+           Rewind.</p>
+        <p>The icons of the file list can be seen again when looking at the
+           past on a desktop with the light theme.</p>
         <p>The settings no longer say "1 weeks" when backups are kept for
            a single week.</p>
       </description>

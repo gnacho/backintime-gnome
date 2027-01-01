@@ -56,6 +56,7 @@ CHECKS = [
     [sys.executable, 'tests/test_ssh_user_shape.py'],
     [sys.executable, 'tests/test_unmount_notice.py'],
     [sys.executable, 'tests/test_wizard_text_contrast.py'],
+    [sys.executable, 'tests/test_past_icons_contrast.py'],
     [sys.executable, 'tests/test_dialogs_follow_the_theme.py'],
     [sys.executable, 'tests/test_theme_handler_leak.py'],
     [sys.executable, 'tests/test_cancel_during_setup.py'],
@@ -222,6 +223,8 @@ CHECKS = [
      'tests/test_stopping_from_the_close_button_still_answers.py'],
     [sys.executable, 'tests/test_timeline_geometry.py'],
     [sys.executable, 'tests/test_cairo_bridge.py'],
+    [sys.executable, 'tests/test_website.py'],
+    [sys.executable, 'tests/test_one_name.py'],
     [sys.executable, '-m', 'compileall', '-q', 'bitgnome'],
 ]
 

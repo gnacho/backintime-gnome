@@ -232,7 +232,7 @@ class FirstRunWizard(Adw.Window):
             self.card.append(sub)
 
     def _step_welcome(self):
-        self._title(_('Bienvenida a Rewind'), _('Tu pasado, siempre a mano'),
+        self._title(_('Bienvenida a Back In Time'), _('Tu pasado, siempre a mano'),
                     _('Copias automáticas de tus carpetas importantes. '
                       'Recupera cualquier archivo tal como estaba ayer, la '
                       'semana pasada o el año pasado. Sin nubes raras: tus '
@@ -319,8 +319,8 @@ class FirstRunWizard(Adw.Window):
     def _step_frequency(self):
         self._preselect_frequency()
         self._title(_('Paso 2 de 3'), _('¿Cada cuánto hacemos copia?'),
-                    _('Rewind trabaja solo en segundo plano. Cada punto en el '
-                      'tiempo ocupa poco: lo que no cambió no se duplica.'))
+                    _('Back In Time trabaja solo en segundo plano. Cada punto '
+                      'en el tiempo ocupa poco: lo que no cambió no se duplica.'))
         flow = Gtk.FlowBox()
         flow.set_selection_mode(Gtk.SelectionMode.NONE)
         flow.set_max_children_per_line(2)

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 08:18+0100\n"
+"POT-Creation-Date: 2027-01-01 13:16+0100\n"
 "PO-Revision-Date: 2027-01-01 12:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: Brazilian Portuguese\n"
@@ -26,6 +26,10 @@ msgstr "Núcleo do Back In Time: instalado, versão desconhecida"
 #, python-brace-format
 msgid "Núcleo de Back In Time: {version}"
 msgstr "Núcleo do Back In Time: {version}"
+
+#: bitgnome/app.py bitgnome/window.py
+msgid "Back In Time para GNOME"
+msgstr "Back In Time para GNOME"
 
 #: bitgnome/app.py
 msgid "Equipo de Back In Time · front GNOME"
@@ -3852,8 +3856,8 @@ msgid "Primera copia"
 msgstr "Primeiro backup"
 
 #: bitgnome/wizard.py
-msgid "Bienvenida a Rewind"
-msgstr "Boas-vindas ao Rewind"
+msgid "Bienvenida a Back In Time"
+msgstr "Boas-vindas ao Back In Time"
 
 #: bitgnome/wizard.py
 msgid "Tu pasado, siempre a mano"
@@ -3912,11 +3916,11 @@ msgstr "Com que frequência fazemos backup?"
 
 #: bitgnome/wizard.py
 msgid ""
-"Rewind trabaja solo en segundo plano. Cada punto en el tiempo ocupa poco: lo "
-"que no cambió no se duplica."
+"Back In Time trabaja solo en segundo plano. Cada punto en el tiempo ocupa "
+"poco: lo que no cambió no se duplica."
 msgstr ""
-"O Rewind trabalha sozinho em segundo plano. Cada ponto no tempo ocupa pouco: "
-"o que não mudou não é duplicado."
+"O Back In Time trabalha sozinho em segundo plano. Cada ponto no tempo ocupa "
+"pouco: o que não mudou não é duplicado."
 
 #: bitgnome/wizard.py
 msgid "Paso 3 de 3"

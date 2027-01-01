@@ -63,7 +63,7 @@ class SearchLimitTests(unittest.TestCase):
 
     def _tree(self, depth=0, flat=0, unreadable=False):
         """A directory to search, torn down afterwards."""
-        base = tempfile.mkdtemp(prefix='rewind-search-limits-')
+        base = tempfile.mkdtemp(prefix='bitgnome-search-limits-')
         self.addCleanup(self._cleanup, base)
         deep = Path(base)
         for level in range(depth):

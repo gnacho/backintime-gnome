@@ -64,7 +64,7 @@ class StopTimerTests(unittest.TestCase):
     def setUp(self):
         self.home = isolated_home(self)
         self.app = Adw.Application(
-            application_id=f'net.local.RewindStop{next(self._ids)}',
+            application_id=f'net.local.BitgnomeStop{next(self._ids)}',
             flags=Gio.ApplicationFlags.NON_UNIQUE)
         self.app.backend = Backend()
         self.app.force_wizard = False

@@ -1,4 +1,11 @@
-# Back In Time - GNOME frontend (GTK4 + libadwaita)
+# Back In Time for GNOME (GTK4 + libadwaita)
+
+[![Some things only happen once: Back In Time for GNOME](web/src/assets/og-en.jpg)](https://backintime.cloudless.club/)
+
+**New here? Start at [backintime.cloudless.club](https://backintime.cloudless.club/).**
+It explains what the application is for, without jargon, and lets you move
+through a folder's history in the browser before installing anything. It is in
+the same 14 languages as the application.
 
 Native GNOME frontend for [Back In Time](https://github.com/bit-team/backintime).
 It does not reimplement the engine: it imports `common/` from Back In Time and
@@ -122,7 +129,7 @@ Without installing anything, point the frontend at a checkout of the core:
 BACKINTIME_COMMON=/path/to/backintime-2.0.0-rc2/common backintime-gnome
 ```
 
-It installs `/usr/bin/backintime-gnome` and the *Back In Time (GNOME)* menu entry.
+It installs `/usr/bin/backintime-gnome` and the *Back In Time for GNOME* menu entry.
 
 Optional packages enable the automatic scheduling modes:
 
@@ -184,9 +191,7 @@ cp po/en.po po/cs.po          # translate the msgstr entries
 ## Features
 
 The interface is built around two questions: *is everything protected right
-now?* and *what did my files look like three days ago?*. The design name for
-that layout is **Rewind**; the package and the repository keep the
-`backintime-gnome` name.
+now?* and *what did my files look like three days ago?*.
 
 - **Present mode**: status card with the last and next snapshot, number of
   watched folders, points in time, free space on the destination and the
@@ -239,7 +244,7 @@ that layout is **Rewind**; the package and the repository keep the
   machine or on a remote host. The app validates the password, initializes the
   destination through Back In Time's mount manager, checks the decrypted
   snapshot path and only then persists the profile. Passwords never go to the
-  Rewind configuration or logs. Existing Gocryptfs destinations are accepted; a
+  application's configuration or logs. Existing Gocryptfs destinations are accepted; a
   non-empty directory without `gocryptfs.conf` is rejected. For a remote
   destination the folder is inspected over SSH *before* anything is written, so
   an occupied one is refused in words instead of half writing the profile and

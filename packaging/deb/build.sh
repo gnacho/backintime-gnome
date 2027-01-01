@@ -62,10 +62,10 @@ install -Dm644 /src/com.github.bitteam.BackInTimeGNOME.desktop \
     "$stage/usr/share/applications/com.github.bitteam.BackInTimeGNOME.desktop"
 install -Dm644 /src/com.github.bitteam.BackInTimeGNOME.metainfo.xml \
     "$stage/usr/share/metainfo/com.github.bitteam.BackInTimeGNOME.metainfo.xml"
-install -Dm644 /src/icons/rewind.svg \
-    "$stage/usr/share/icons/hicolor/scalable/apps/rewind.svg"
-install -Dm644 /src/icons/rewind-128.png \
-    "$stage/usr/share/icons/hicolor/128x128/apps/rewind.png"
+install -Dm644 /src/icons/com.github.bitteam.BackInTimeGNOME.svg \
+    "$stage/usr/share/icons/hicolor/scalable/apps/com.github.bitteam.BackInTimeGNOME.svg"
+install -Dm644 /src/icons/com.github.bitteam.BackInTimeGNOME-128.png \
+    "$stage/usr/share/icons/hicolor/128x128/apps/com.github.bitteam.BackInTimeGNOME.png"
 install -Dm644 /src/LICENSE "$stage/usr/share/doc/$pkg/copyright"
 
 for catalogue in /src/po/*.po; do
