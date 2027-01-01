@@ -104,6 +104,8 @@
         <p>The application has one name everywhere: Back In Time for GNOME.
            The window, the About dialog and the icon used to say
            Rewind.</p>
+        <p>The icons of the file list can be seen again when looking at the
+           past on a desktop with the light theme.</p>
         <p>The settings no longer say "1 weeks" when backups are kept for
            a single week.</p>
       </description>
