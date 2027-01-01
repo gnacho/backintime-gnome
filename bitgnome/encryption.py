@@ -74,6 +74,36 @@ def destination_is_empty_or_initialized(path):
         return False
 
 
+ENCRYPTED_FOLDER = 'backintime-encrypted'
+
+
+def encrypted_folder_for(path):
+    """Where an encrypted copy goes when the user picks ``path`` (#583).
+
+    ``path`` itself when it can hold the store. The store takes a whole
+    folder, so for one with files in it, like the top of a disk, the answer
+    is a new folder inside. One with that name and something in it is left
+    alone and the next number is used. Nothing is created here.
+    """
+    if (not path or destination_unreadable(path) is not None
+            or destination_is_empty_or_initialized(path)
+            or not os.path.isdir(path)):
+        return path
+    number = 1
+    while True:
+        name = ENCRYPTED_FOLDER + ('' if number == 1 else f'-{number}')
+        candidate = os.path.join(path, name)
+        try:
+            if not os.listdir(candidate):
+                return candidate
+        except FileNotFoundError:
+            if not os.path.islink(candidate):
+                return candidate
+        except OSError:
+            pass
+        number += 1
+
+
 DEVICE_GONE_MARKERS = (
     'no such device', 'input/output error', 'read-only file system',
     'transport endpoint is not connected', 'device not configured',

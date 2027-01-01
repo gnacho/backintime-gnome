@@ -1759,6 +1759,12 @@ class Backend:
             raise RuntimeError(
                 _('Elige una carpeta nueva o vacía, o un destino Gocryptfs '
                   'ya inicializado'))
+        if not os.path.exists(os.path.join(destination, 'gocryptfs.conf')):
+            # Only for a new store: one that is already there may hold
+            # copies, and refusing it would leave them out of reach.
+            problem = destination_filesystem_problem(destination)
+            if problem:
+                raise RuntimeError(problem)
         if tools.which('gocryptfs') is None:
             raise RuntimeError(_('Gocryptfs no está instalado'))
 
@@ -4264,6 +4270,56 @@ def restore_overlaps_destination(restore_to, destination):
     return None
 
 
+# What the kernel calls them, and what the label on the disk says.
+FAT_FILESYSTEMS = {'vfat': 'FAT', 'msdos': 'FAT', 'exfat': 'exFAT',
+                   'fuse.exfat': 'exFAT'}
+
+
+def filesystem_type(path, mounts='/proc/self/mounts'):
+    """The filesystem holding ``path``, or '' when it cannot be told.
+
+    A folder that is not there yet is answered for the nearest one above it
+    that is, because that is where it would be created.
+    """
+    where = os.path.realpath(str(path))
+    while not os.path.exists(where) and os.path.dirname(where) != where:
+        where = os.path.dirname(where)
+    best, found = '', ''
+    try:
+        with open(mounts, encoding='utf-8', errors='surrogateescape') as table:
+            for line in table:
+                fields = line.split(' ')
+                if len(fields) < 3:
+                    continue
+                # Blanks in a mount point are written as octal escapes.
+                point = re.sub(r'\\([0-7]{3})',
+                               lambda m: chr(int(m.group(1), 8)), fields[1])
+                inside = where == point or where.startswith(
+                    point.rstrip('/') + '/')
+                # ">=": of two mounts on one point, the last is on top.
+                if inside and len(point) >= len(best):
+                    best, found = point, fields[2]
+    except OSError as exc:
+        logger.debug(f'Could not read the mount table: {exc}')
+    return found
+
+
+def destination_filesystem_problem(path):
+    """``''``, or why the disk holding ``path`` cannot keep copies (#584).
+
+    The engine refuses FAT because it has no hard links, but only when it
+    looks at the destination itself. For an encrypted profile it looks at
+    the gocryptfs mount, so the copy starts and every symbolic link fails.
+    """
+    name = FAT_FILESYSTEMS.get(filesystem_type(path))
+    if not name:
+        return ''
+    return _('Este disco está formateado en {filesystem} y no sirve para '
+             'las copias: Back In Time necesita un formato de Linux, como '
+             'ext4. Elige otro disco. Formatear este borra todo lo que '
+             'contiene.').format(filesystem=name)
+
+
 def destination_write_problem(path):
     """``''`` when the destination can be written to, the reason when not.
 
@@ -4297,6 +4353,9 @@ def destination_write_problem(path):
     if not os.path.isdir(path):
         return _('La carpeta de destino no existe: {folder}').format(
             folder=path)
+    problem = destination_filesystem_problem(path)
+    if problem:
+        return problem
     from .encryption import write_probe
     ok, message = write_probe(path)
     if ok:
