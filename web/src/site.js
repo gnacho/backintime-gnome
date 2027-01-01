@@ -17,6 +17,8 @@ $('deck').innerHTML=[['Viernes, 18:40',5,9],['Jueves, 12:05',3,8],['Martes, 20:1
 const wave=`<svg viewBox="0 0 190 60" aria-hidden="true">${Array.from({length:24},(_,i)=>{const h=8+Math.abs(Math.sin(i*1.7)*Math.cos(i*.45))*46;return`<rect x="${i*8}" y="${30-h/2}" width="4" height="${h}" rx="2" fill="#e0558f"/>`}).join('')}</svg>`,
 belt=[ph('gato','Nube, en su ventana'),['sheet',tr('Croquetas: la bechamel, sin prisa. Y nuez moscada, pero poca.')+`<b>${tr('receta-abuela.txt')}</b>`],ph('dibujo','Su primer dibujo'),['sheet',wave+`<b>${tr('nota-de-voz.ogg')}</b>`],ph('cumple','Cumplir 30'),['sheet',tr('Querida Marta: te escribo desde el tren, que va con retraso.')+`<b>${tr('carta-marta.odt')}</b>`],ph('monte','La acampada'),ph('playa','El último día de playa')].map(([c,h],i)=>`<div class="${c}" style="--r:${[-2,1.5,2,-1.5][i%4]}deg">${h}</div>`).join('');
 $('belt').innerHTML=belt+belt.replaceAll('<div ','<div aria-hidden="true" ');
+// Without motion the belt scrolls by hand, so the keyboard has to reach it
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)$('belt').parentElement.tabIndex=0;
 $('pause').addEventListener('click',()=>{const s=document.documentElement.classList.toggle('still');$('pause').textContent=tr(s?'Reanudar animaciones':'Pausar animaciones')});
 
 // Dates and "5 days ago" are worded by the browser in the language of the page
