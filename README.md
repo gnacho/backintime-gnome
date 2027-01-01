@@ -1,5 +1,12 @@
 # Back In Time - GNOME frontend (GTK4 + libadwaita)
 
+[![Some things only happen once: Back In Time for GNOME](web/src/assets/og-en.jpg)](https://backintime.cloudless.club/)
+
+**New here? Start at [backintime.cloudless.club](https://backintime.cloudless.club/).**
+It explains what the application is for, without jargon, and lets you move
+through a folder's history in the browser before installing anything. It is in
+the same 14 languages as the application.
+
 Native GNOME frontend for [Back In Time](https://github.com/bit-team/backintime).
 It does not reimplement the engine: it imports `common/` from Back In Time and
 drives `config.Config`, `snapshots.Snapshots` and `snapshotlog.SnapshotLog`

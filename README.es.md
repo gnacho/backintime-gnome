@@ -1,5 +1,12 @@
 # Back In Time - interfaz GNOME (GTK4 + libadwaita)
 
+[![Hay cosas que solo pasan una vez: Back In Time para GNOME](web/src/assets/og-es.jpg)](https://backintime.cloudless.club/es/)
+
+**¿Acabas de llegar? Empieza por [backintime.cloudless.club](https://backintime.cloudless.club/es/).**
+Cuenta para qué sirve la aplicación, sin tecnicismos, y te deja recorrer la
+historia de una carpeta en el navegador antes de instalar nada. Está en los
+mismos 14 idiomas que la aplicación.
+
 Interfaz nativa de GNOME para [Back In Time](https://github.com/bit-team/backintime).
 No reimplementa el motor: importa `common/` de Back In Time y maneja
 `config.Config`, `snapshots.Snapshots` y `snapshotlog.SnapshotLog` igual que el
