@@ -19,9 +19,9 @@ a{color:inherit}button{font:inherit;color:inherit;cursor:pointer}:focus-visible{
 @media (max-width:800px){.two{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 .hero{--vx:72%;--vy:54%;--k:1;position:relative;min-height:min(820px,100vh);min-height:max(640px,min(820px,100svh));overflow:clip;isolation:isolate;color:#fff6fb;background:linear-gradient(#1b0d36,#4a2474 52%,#b44a8c 84%,#ff9d8a);display:flex;flex-direction:column}
-nav{display:flex;flex-wrap:wrap;gap:4px 26px;align-items:center;padding:14px max(5vw,16px);z-index:3}nav a{text-decoration:none;min-height:44px;display:flex;align-items:center;gap:10px;font-weight:500;font-size:16px}nav a:first-child{font-weight:700;font-size:18px;margin-right:auto;line-height:1.15}nav svg{width:38px}nav small{display:block;font-weight:400;font-size:13px}
+nav{display:flex;flex-wrap:wrap;gap:4px 26px;align-items:center;padding:14px max(5vw,16px,50% - 620px);z-index:3}nav a{text-decoration:none;min-height:44px;display:flex;align-items:center;gap:10px;font-weight:500;font-size:16px}nav a:first-child{font-weight:700;font-size:18px;margin-right:auto;line-height:1.15}nav svg{width:38px}nav small{display:block;font-weight:400;font-size:13px}
 .say{z-index:3;margin:auto 0;padding:20px max(5vw,16px) 70px;width:min(100%,690px);max-width:none}.say p{font-size:19px;margin:22px 0 28px;max-width:44ch}.say .btn{background:#fff6fb;color:#4a1a66}
-@media(min-width:1380px){.say{padding-left:calc(50vw - 620px);width:calc(50vw + 10px)}}
+@media(min-width:1380px){.say{padding-left:calc(50% - 620px);width:calc(50% + 10px)}}
 .scene{position:absolute;inset:0;z-index:0;perspective:900px;perspective-origin:var(--vx) var(--vy);transform-style:flat}
 .veil{position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(90deg,#2b1450 0%,#2b1450e6 22%,#2b1450a0 40%,#2b145040 56%,#2b145000 74%)}
 .clock{position:absolute;left:var(--vx);top:var(--vy);width:300px;height:300px;margin:-150px;z-index:0;color:#ffe3ef}.clock svg{width:100%;overflow:visible;fill:none;stroke:currentColor;stroke-linecap:round}
