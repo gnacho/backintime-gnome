@@ -189,7 +189,9 @@ def build(out):
     pages = {c.lower(): p for _, c, p, _, _ in LANGUAGES}
     pages.update({'pt': '/pt-br/', 'zh': '/zh-cn/'})
     boot = boot.replace('/*pages*/{}', json.dumps(pages))
-    version = hashlib.sha256((script + boot + css).encode()).hexdigest()[:8]
+    icon = (SRC / 'favicon.svg').read_text(encoding='utf-8')
+    version = hashlib.sha256(
+        (script + boot + css + icon).encode()).hexdigest()[:8]
 
     shutil.rmtree(out, ignore_errors=True)
     shutil.copytree(SRC / 'assets', out / 'assets')
