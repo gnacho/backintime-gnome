@@ -18,10 +18,8 @@ from bitgnome import APP_ID  # noqa: E402
 NAME = 'Back In Time para GNOME'
 LANG = '{http://www.w3.org/XML/1998/namespace}lang'
 # The probe older versions may have left on a disk, its test, and the notes
-# that tell about the change. The AUR recipe builds an earlier commit, so it
-# follows when it is moved to one that has the new icon.
-ALLOWED = {'packaging/aur/PKGBUILD',
-           'bitgnome/encryption.py', 'tests/test_encryption_ui.py',
+# that tell about the change.
+ALLOWED = {'bitgnome/encryption.py', 'tests/test_encryption_ui.py',
            'tests/test_one_name.py', APP_ID + '.metainfo.xml'}
 
 
@@ -53,7 +51,8 @@ class OneNameTest(unittest.TestCase):
         text = (ROOT / (APP_ID + '.desktop')).read_text(encoding='utf-8')
         self.assertIn(f'\nIcon={APP_ID}\n', text)
         self.assertTrue((ROOT / 'icons' / (APP_ID + '.svg')).is_file())
-        for recipe in ('deb/build.sh', 'rpm/backintime-gnome.spec.in'):
+        for recipe in ('aur/PKGBUILD', 'deb/build.sh',
+                       'rpm/backintime-gnome.spec.in'):
             self.assertIn(f'scalable/apps/{APP_ID}.svg',
                           (ROOT / 'packaging' / recipe).read_text())
 
