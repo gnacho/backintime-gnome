@@ -143,11 +143,14 @@ class BackInTimeApp(Adw.Application):
             version=__version__,
             developer_name=_('Equipo de Back In Time · front GNOME'),
             license_type=Gtk.License.GPL_2_0,
-            website='https://github.com/bit-team/backintime',
-            issue_url='https://github.com/bit-team/backintime/issues',
+            website='https://backintime.cloudless.club/',
+            issue_url='https://github.com/gnacho/backintime-gnome/issues',
             comments=_('Interfaz GTK4 + libadwaita sobre el núcleo de Back In '
                        'Time.') + '\n\n' + self._engine_line(),
         )
+        # The engine is theirs; problems with this window are not (#591).
+        dialog.add_link('Back In Time',
+                        'https://github.com/bit-team/backintime')
         # Where the copy button in Troubleshooting points: the path is what
         # makes a bug report answerable when the wrong core is loaded.
         dialog.set_debug_info('\n'.join((

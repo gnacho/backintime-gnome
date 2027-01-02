@@ -23,6 +23,7 @@ a fallback nobody will reach.
 import sys
 import unittest
 from pathlib import Path
+from xml.etree import ElementTree
 
 import gi
 
@@ -53,10 +54,14 @@ class FakeAboutWindow:
     def __init__(self, **kwargs):
         self.kwargs = dict(kwargs)
         self.debug_info = ''
+        self.links = {}
         FakeAboutWindow.built.append(self)
 
     def set_debug_info(self, text):
         self.debug_info = text
+
+    def add_link(self, title, url):
+        self.links[title] = url
 
     def present(self, parent=None):
         # The parent is optional because Adw.AboutDialog takes it here
@@ -154,6 +159,18 @@ class AboutEngineTests(unittest.TestCase):
                 english(spanish), spanish,
                 f'{spanish!r} is not translated, so the English About '
                 f'window reads Spanish')
+
+    def test_the_links_are_the_ones_of_this_project(self):
+        """Reports went to upstream, who do not maintain this (#591)."""
+        self.line()
+        about = FakeAboutWindow.built[0]
+        urls = {url.get('type'): url.text for url in ElementTree.parse(
+            ROOT / 'com.github.bitteam.BackInTimeGNOME.metainfo.xml'
+        ).getroot().findall('url')}
+        self.assertEqual(urls['homepage'], about.kwargs['website'])
+        self.assertEqual(urls['bugtracker'], about.kwargs['issue_url'])
+        self.assertIn('https://github.com/bit-team/backintime',
+                      about.links.values(), 'upstream lost its credit')
 
     def test_bit_version_is_no_longer_dead_code(self):
         """What the issue was about: a function called from nowhere.
