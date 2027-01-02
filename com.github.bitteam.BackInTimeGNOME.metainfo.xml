@@ -91,6 +91,38 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="0.8.1" date="2027-01-02">
+      <description>
+        <p>The application follows the accent color of GNOME. Looking at
+           the past is still dark, tinted with that color.</p>
+        <p>Without a configured backup, the window offers two ways to
+           start: set up the first backup, or connect to an existing one.
+           The assistant no longer opens by itself.</p>
+        <p>You can connect to backups that Back In Time already made in a
+           local folder or disk, also from another computer or user. The
+           folders, exclusions and retention saved with them come back.
+           Automatic backups stay off until you turn them on. Servers and
+           encrypted backups are not covered: those are still set up in
+           Manage profiles.</p>
+        <p>The assistant starts by asking for the folders to back up, and
+           no longer chooses any for you.</p>
+        <p>The assistant also lets you choose how long backups are kept, and
+           respects the age a profile already had instead of replacing it
+           with two years.</p>
+        <p>For an encrypted backup, the assistant creates a new folder when
+           the one you choose already has files.</p>
+        <p>Disks formatted as FAT or exFAT are refused when you choose
+           them, because Back In Time cannot keep backups on them.</p>
+        <p>When the destination disk is disconnected during a backup, the
+           application says so, and you can try again once it is back
+           without restarting.</p>
+        <p>A symbolic link restored to another folder is no longer
+           reported as missing.</p>
+        <p>Search, settings and "Create backup now" moved from the header
+           bar to a row above the files.</p>
+        <p>The application has a new icon.</p>
+      </description>
+    </release>
     <release version="0.8.0" date="2027-01-01">
       <description>
         <p>The interface is now available in 14 languages. German, French,
