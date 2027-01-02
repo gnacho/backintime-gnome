@@ -79,6 +79,7 @@ CHECKS = [
     [sys.executable, 'tests/test_the_free_space_follows_the_destination.py'],
     [sys.executable, 'tests/test_the_wizard_says_how_much_room_there_is.py'],
     [sys.executable, 'tests/test_the_wizard_after_a_real_first_run.py'],
+    [sys.executable, 'tests/test_the_disk_goes_away_mid_backup.py'],
     [sys.executable, 'tests/test_encryption_password.py'],
     [sys.executable, 'tests/test_cron_status.py'],
     [sys.executable, 'tests/test_cron_profile.py'],

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 19:16+0100\n"
+"POT-Creation-Date: 2027-01-02 08:19+0100\n"
 "PO-Revision-Date: 2027-01-01 12:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: Japanese\n"
@@ -82,8 +82,8 @@ msgstr "Back In Time エンジンのインポート中にエラーが発生し�
 
 #: bitgnome/backend.py
 msgid ""
-"El núcleo de Back In Time que tienes instalado no incluye cifrado gocryptfs. "
-"Las copias sin cifrar funcionan con normalidad."
+"El núcleo de Back In Time que tienes instalado no incluye cifrado gocryptfs."
+" Las copias sin cifrar funcionan con normalidad."
 msgstr ""
 "インストールされている Back In Time エンジンには gocryptfs "
 "による暗号化機能が含まれていません。暗号化しないバックアップは通常どおり動作します。"
@@ -183,8 +183,8 @@ msgstr "別のプログラムが設定を変更しました"
 
 #: bitgnome/backend.py
 msgid ""
-"El motor no pudo escribir la configuración. Revisa los permisos y el espacio "
-"libre en tu carpeta personal."
+"El motor no pudo escribir la configuración. Revisa los permisos y el espacio"
+" libre en tu carpeta personal."
 msgstr "エンジンが設定を書き込めませんでした。ホームフォルダーのアクセス権と空き容量を確認してください。"
 
 #: bitgnome/backend.py
@@ -207,14 +207,16 @@ msgstr "残っている唯一のプロファイルです"
 
 #: bitgnome/backend.py
 msgid ""
-"Este perfil ya usa otro cifrado. Crea un perfil nuevo para el destino remoto."
+"Este perfil ya usa otro cifrado. Crea un perfil nuevo para el destino "
+"remoto."
 msgstr "このプロファイルはすでに別の暗号化方式を使っています。リモートの保存先用に新しいプロファイルを作成してください。"
 
 #: bitgnome/backend.py
 msgid ""
 "Este perfil guarda las copias cifradas en un servidor. Crea un perfil nuevo "
 "para cifrarlas en este equipo."
-msgstr "このプロファイルはバックアップを暗号化してサーバーに保存しています。このコンピューターで暗号化するには新しいプロファイルを作成してください。"
+msgstr ""
+"このプロファイルはバックアップを暗号化してサーバーに保存しています。このコンピューターで暗号化するには新しいプロファイルを作成してください。"
 
 #: bitgnome/backend.py
 msgid "Escribe un servidor válido: sin espacios y sin empezar por «-»"
@@ -263,8 +265,8 @@ msgstr "このコンピューターに {tool} がありません"
 #: bitgnome/backend.py
 #, python-brace-format
 msgid ""
-"No se puede leer el destino actual del perfil: {error}. Comprueba el destino "
-"antes de activar el cifrado."
+"No se puede leer el destino actual del perfil: {error}. Comprueba el destino"
+" antes de activar el cifrado."
 msgstr "プロファイルの現在の保存先を読み取れません: {error}。暗号化を有効にする前に保存先を確認してください。"
 
 #: bitgnome/backend.py
@@ -299,8 +301,8 @@ msgstr "保存先が無効です"
 #: bitgnome/backend.py
 #, python-brace-format
 msgid ""
-"{error} El almacén cifrado quedó creado en «{path}» del servidor: este equipo"
-" se ha dejado como estaba, pero la carpeta remota ya no está vacía."
+"{error} El almacén cifrado quedó creado en «{path}» del servidor: este "
+"equipo se ha dejado como estaba, pero la carpeta remota ya no está vacía."
 msgstr ""
 "{error} "
 "暗号化ストアはサーバーの「{path}」に作成されたままです。このコンピューターは元の状態に戻しましたが、リモートフォルダーはもう空ではありません。"
@@ -323,7 +325,8 @@ msgid ""
 msgstr "プロファイルの現在の保存先を読み取れません: {error}。暗号化を有効にする前に、保存先のディスクを接続してマウントしてください。"
 
 #: bitgnome/backend.py bitgnome/encryption.py
-msgid "Elige una carpeta nueva o vacía, o un destino Gocryptfs ya inicializado"
+msgid ""
+"Elige una carpeta nueva o vacía, o un destino Gocryptfs ya inicializado"
 msgstr "新しいフォルダーか空のフォルダー、または初期化済みの Gocryptfs の保存先を選択してください"
 
 #: bitgnome/backend.py
@@ -495,8 +498,8 @@ msgstr "エンジンが名前を保存しませんでした。多くの場合、
 
 #: bitgnome/backend.py
 msgid ""
-"El motor no pudo eliminar la instantánea. Revisa el registro: suele ser falta"
-" de permisos en el destino o un destino de solo lectura."
+"El motor no pudo eliminar la instantánea. Revisa el registro: suele ser "
+"falta de permisos en el destino o un destino de solo lectura."
 msgstr ""
 "エンジンがスナップショットを削除できませんでした。ログを確認してください。多くの場合、保存先のアクセス権が不足しているか、保存先が読み取り専用です。"
 
@@ -507,14 +510,20 @@ msgid ""
 msgstr "「シンボリックリンクをファイルとしてコピー」の設定を読み取れませんでした。バックアップの前に環境設定で修正してください"
 
 #: bitgnome/backend.py
+msgid ""
+"El disco de destino se desconectó a mitad de la copia. Revisa el cable y el "
+"puerto, conéctalo e inténtalo otra vez."
+msgstr "バックアップの途中で保存先のディスクが切断されました。ケーブルとポートを確認し、接続し直してからもう一度お試しください。"
+
+#: bitgnome/backend.py
 #, python-brace-format
 msgid "La copia se creó, pero el motor falló al terminar{detail}"
 msgstr "バックアップは作成されましたが、エンジンが終了時に失敗しました{detail}"
 
 #: bitgnome/backend.py bitgnome/window.py
 msgid ""
-"Añade al menos una carpeta o un archivo en Preferencias: hasta entonces no se"
-" harán copias nuevas."
+"Añade al menos una carpeta o un archivo en Preferencias: hasta entonces no "
+"se harán copias nuevas."
 msgstr "環境設定でフォルダーかファイルを 1 つ以上追加してください。それまで新しいバックアップは作成されません。"
 
 #: bitgnome/backend.py
@@ -530,8 +539,8 @@ msgstr "エンジンが場所を示していません"
 #, python-brace-format
 msgid ""
 "Este disco está formateado en {filesystem} y no sirve para las copias: Back "
-"In Time necesita un formato de Linux, como ext4. Elige otro disco. Formatear "
-"este borra todo lo que contiene."
+"In Time necesita un formato de Linux, como ext4. Elige otro disco. Formatear"
+" este borra todo lo que contiene."
 msgstr ""
 "このディスクは {filesystem} でフォーマットされているため、バックアップには使えません。Back In Time には ext4 などの "
 "Linux 用フォーマットが必要です。別のディスクを選んでください。このディスクをフォーマットすると、中身はすべて消えます。"
@@ -555,8 +564,8 @@ msgstr "保存先フォルダーに書き込めません"
 
 #: bitgnome/backend.py
 msgid ""
-"No tiene efecto: esta ruta, o algo que hay dentro, está en la lista de lo que"
-" se copia"
+"No tiene efecto: esta ruta, o algo que hay dentro, está en la lista de lo "
+"que se copia"
 msgstr "効果はありません。このパス、またはその中にあるものが、バックアップ対象の一覧に入っています"
 
 #: bitgnome/connect.py bitgnome/window.py
@@ -642,8 +651,8 @@ msgstr "スナップショットにないファイルを削除"
 msgid "Peligroso: borra archivos posteriores a la copia"
 msgstr "危険: バックアップより後のファイルを削除します"
 
-#: bitgnome/dialogs.py bitgnome/encryption.py bitgnome/ui.py bitgnome/window.py
-#: bitgnome/wizard.py
+#: bitgnome/dialogs.py bitgnome/encryption.py bitgnome/ui.py
+#: bitgnome/window.py bitgnome/wizard.py
 msgid "Cancelar"
 msgstr "キャンセル"
 
@@ -658,15 +667,15 @@ msgstr "そのフォルダーはバックアップの保存先の中にありま
 #: bitgnome/dialogs.py
 #, python-brace-format
 msgid ""
-"Se borrará de {where} todo lo que no esté en la instantánea, incluido lo que "
-"hayas creado después de la copia. Esto no se puede deshacer."
+"Se borrará de {where} todo lo que no esté en la instantánea, incluido lo que"
+" hayas creado después de la copia. Esto no se puede deshacer."
 msgstr ""
 "{where} にあるもののうち、スナップショットにないものはすべて削除されます。バックアップ後に作成したものも含まれます。この操作は元に戻せません。"
 
 #: bitgnome/dialogs.py
 msgid ""
-"Además has desactivado la copia de seguridad de los archivos existentes, así "
-"que no quedará ningún archivo .backup."
+"Además has desactivado la copia de seguridad de los archivos existentes, así"
+" que no quedará ningún archivo .backup."
 msgstr "さらに、既存のファイルのバックアップを無効にしているため、.backup ファイルは一切残りません。"
 
 #: bitgnome/dialogs.py
@@ -793,8 +802,9 @@ msgstr "古さによる保持 ({label}) の対象外になるスナップショ�
 #: bitgnome/dialogs.py
 #, python-brace-format
 msgid ""
-"La retención está configurada en {label}, una unidad que el motor no soporta:"
-" solo aplica días, semanas y años. Por antigüedad no se borrará nada."
+"La retención está configurada en {label}, una unidad que el motor no "
+"soporta: solo aplica días, semanas y años. Por antigüedad no se borrará "
+"nada."
 msgstr ""
 "保持は {label} "
 "に設定されていますが、これはエンジンが対応していない単位です。適用されるのは日、週、年のみです。古さを理由に削除されるものはありません。"
@@ -808,9 +818,9 @@ msgstr "自動削除が機能するように、保持を 2 週間、1 年、2 �
 #: bitgnome/dialogs.py
 #, python-brace-format
 msgid ""
-"La retención está configurada en {label}, pero este núcleo de Back In Time no"
-" la aplica: removeOldSnapshotsDate() devuelve 1/1/1, así que por antigüedad "
-"no se borrará nada."
+"La retención está configurada en {label}, pero este núcleo de Back In Time "
+"no la aplica: removeOldSnapshotsDate() devuelve 1/1/1, así que por "
+"antigüedad no se borrará nada."
 msgstr ""
 "保持は {label} に設定されていますが、この Back In Time "
 "エンジンはそれを適用しません。removeOldSnapshotsDate() が 1/1/1 を返すため、古さを理由に削除されるものはありません。"
@@ -840,8 +850,8 @@ msgid ""
 "{count} instantánea anterior al {cutoff:%d/%m/%Y} (retención: {label}) se "
 "eliminará en la próxima copia."
 msgid_plural ""
-"{count} instantáneas anteriores al {cutoff:%d/%m/%Y} (retención: {label}) se "
-"eliminarán en la próxima copia."
+"{count} instantáneas anteriores al {cutoff:%d/%m/%Y} (retención: {label}) se"
+" eliminarán en la próxima copia."
 msgstr[0] ""
 "{cutoff:%d/%m/%Y} より前のスナップショット {count} 個 (保持: {label}) は、次回のバックアップ時に削除されます。"
 
@@ -865,14 +875,14 @@ msgstr "一度に分析できる数を超えるファイルがあります。何
 
 #: bitgnome/dialogs.py
 msgid ""
-"Si se borran esas instantáneas, estos archivos se pierden. No hay versión más"
-" reciente de ellos."
+"Si se borran esas instantáneas, estos archivos se pierden. No hay versión "
+"más reciente de ellos."
 msgstr "これらのスナップショットが削除されると、以下のファイルは失われます。これらのファイルのより新しいバージョンはありません。"
 
 #: bitgnome/dialogs.py
 msgid ""
-"Todos los archivos de esas instantáneas existen en alguna instantánea que se "
-"conserva."
+"Todos los archivos de esas instantáneas existen en alguna instantánea que se"
+" conserva."
 msgstr "これらのスナップショットのファイルはすべて、保持されるいずれかのスナップショットに存在します。"
 
 #: bitgnome/dialogs.py
@@ -895,25 +905,25 @@ msgstr[0] "現在のスナップショットの場合、スマート削除によ
 #: bitgnome/dialogs.py
 msgid ""
 "Los archivos que solo estén en las que elimine el borrado inteligente no se "
-"analizan. El motor también puede borrar más instantáneas para liberar espacio"
-" o inodos."
+"analizan. El motor también puede borrar más instantáneas para liberar "
+"espacio o inodos."
 msgstr ""
 "スマート削除で削除されるスナップショットにしかないファイルは分析されません。また、エンジンは空き容量や inode "
 "を確保するために、さらに多くのスナップショットを削除することがあります。"
 
 #: bitgnome/dialogs.py
 msgid ""
-"Este informe solo analiza la regla de antigüedad: en la misma pasada el motor"
-" puede borrar más instantáneas por el borrado inteligente o para liberar "
-"espacio o inodos."
+"Este informe solo analiza la regla de antigüedad: en la misma pasada el "
+"motor puede borrar más instantáneas por el borrado inteligente o para "
+"liberar espacio o inodos."
 msgstr ""
 "このレポートが分析するのは古さのルールだけです。同じ処理の中で、エンジンはスマート削除によって、または空き容量や inode "
 "を確保するために、さらに多くのスナップショットを削除することがあります。"
 
 #: bitgnome/dialogs.py
 msgid ""
-"Este informe solo analiza la regla de antigüedad: en la misma pasada el motor"
-" puede borrar más instantáneas para liberar espacio o inodos."
+"Este informe solo analiza la regla de antigüedad: en la misma pasada el "
+"motor puede borrar más instantáneas para liberar espacio o inodos."
 msgstr ""
 "このレポートが分析するのは古さのルールだけです。同じ処理の中で、エンジンは空き容量や inode "
 "を確保するために、さらに多くのスナップショットを削除することがあります。"
@@ -960,14 +970,14 @@ msgstr "ロックを解除"
 
 #: bitgnome/encryption.py
 msgid ""
-"La carpeta de destino no admite escritura con tu usuario. Elige otra carpeta "
-"o revisa los permisos."
+"La carpeta de destino no admite escritura con tu usuario. Elige otra carpeta"
+" o revisa los permisos."
 msgstr "保存先フォルダーに現在のユーザーでは書き込めません。別のフォルダーを選択するか、アクセス権を確認してください。"
 
 #: bitgnome/encryption.py
 msgid ""
-"El disco de destino se ha desconectado o ha pasado a solo lectura durante la "
-"operación. Comprueba el cable y el puerto, vuelve a conectarlo y revisa el "
+"El disco de destino se ha desconectado o ha pasado a solo lectura durante la"
+" operación. Comprueba el cable y el puerto, vuelve a conectarlo y revisa el "
 "estado del disco (por ejemplo con `sudo smartctl -a` y un `fsck` de la "
 "partición) antes de reintentar."
 msgstr ""
@@ -996,8 +1006,8 @@ msgstr "サーバーに保存"
 
 #: bitgnome/encryption.py
 msgid ""
-"Las copias viajan cifradas y se guardan cifradas en el servidor; se descifran"
-" solo en este equipo."
+"Las copias viajan cifradas y se guardan cifradas en el servidor; se "
+"descifran solo en este equipo."
 msgstr "バックアップは暗号化された状態で転送され、サーバーにも暗号化された状態で保存されます。復号されるのはこのコンピューター上だけです。"
 
 #: bitgnome/encryption.py
@@ -1072,9 +1082,9 @@ msgstr "このコンピューターにパスワードを記憶する"
 
 #: bitgnome/encryption.py bitgnome/wizard.py
 msgid ""
-"Se guarda en el llavero y en el proceso de contraseñas de Back In Time. Si lo"
-" desactivas tendrás que escribirla en cada copia, y las copias programadas no"
-" podrán ejecutarse solas."
+"Se guarda en el llavero y en el proceso de contraseñas de Back In Time. Si "
+"lo desactivas tendrás que escribirla en cada copia, y las copias programadas"
+" no podrán ejecutarse solas."
 msgstr ""
 "キーリングと Back In Time "
 "のパスワードプロセスに保存されます。無効にすると、バックアップのたびにパスワードの入力が必要になり、スケジュールされたバックアップは自動では実行できなくなります。"
@@ -1095,8 +1105,8 @@ msgstr "暗号化はすでに準備中です"
 
 #: bitgnome/encryption.py
 msgid ""
-"Cerrar ahora no lo deshace: el almacén cifrado se está creando y el perfil se"
-" va a quedar cifrado igualmente. Si cierras, lo hará sin que veas el "
+"Cerrar ahora no lo deshace: el almacén cifrado se está creando y el perfil "
+"se va a quedar cifrado igualmente. Si cierras, lo hará sin que veas el "
 "resultado."
 msgstr ""
 "今閉じても取り消されません。暗号化ストアは作成中で、いずれにしてもプロファイルは暗号化されます。閉じた場合は、結果が表示されないまま処理が完了します。"
@@ -1186,8 +1196,8 @@ msgstr "問題があります"
 
 #: bitgnome/prefs.py
 msgid ""
-"El motor no pudo escribir la configuración. El cambio se ve en pantalla pero "
-"no se ha guardado."
+"El motor no pudo escribir la configuración. El cambio se ve en pantalla pero"
+" no se ha guardado."
 msgstr "エンジンが設定を書き込めませんでした。変更は画面に表示されていますが、保存されていません。"
 
 #: bitgnome/prefs.py
@@ -1423,9 +1433,9 @@ msgstr "日曜日"
 #: bitgnome/prefs.py
 #, python-brace-format
 msgid ""
-"Este perfil tiene guardado el día de la semana {weekday}, que cron no admite:"
-" no se programará ninguna copia, de ningún perfil, hasta que elijas un día de"
-" la lista."
+"Este perfil tiene guardado el día de la semana {weekday}, que cron no "
+"admite: no se programará ninguna copia, de ningún perfil, hasta que elijas "
+"un día de la lista."
 msgstr ""
 "このプロファイルには cron が受け付けない曜日 {weekday} "
 "が保存されています。一覧から曜日を選ぶまで、どのプロファイルのバックアップもスケジュールされません。"
@@ -1438,8 +1448,8 @@ msgstr "日付"
 #, python-brace-format
 msgid ""
 "Este perfil tiene guardado el día {day} del mes, que cron no admite: no se "
-"programará ninguna copia, de ningún perfil, hasta que elijas un día del 1 al "
-"28."
+"programará ninguna copia, de ningún perfil, hasta que elijas un día del 1 al"
+" 28."
 msgstr ""
 "このプロファイルには cron が受け付けない日付 {day} が保存されています。1 から 28 "
 "までの日を選ぶまで、どのプロファイルのバックアップもスケジュールされません。"
@@ -1465,9 +1475,9 @@ msgstr "繰り返しの周期"
 #: bitgnome/prefs.py
 #, python-brace-format
 msgid ""
-"Este perfil usa {unit} como unidad de repetición y el motor no sabe programar"
-" copias con ella: no se hará ninguna copia hasta que elijas horas, días, "
-"semanas o meses."
+"Este perfil usa {unit} como unidad de repetición y el motor no sabe "
+"programar copias con ella: no se hará ninguna copia hasta que elijas horas, "
+"días, semanas o meses."
 msgstr ""
 "このプロファイルは繰り返しの単位に「{unit}」を使っていますが、エンジンはこの単位でバックアップをスケジュールできません。時間、日、週、月のいずれかを選ぶまで、バックアップは行われません。"
 
@@ -1490,8 +1500,8 @@ msgstr "EncFS 暗号化"
 #: bitgnome/prefs.py
 msgid ""
 "Este modo necesita un flujo guiado que todavía no está disponible. Usa "
-"Gestionar perfiles con un perfil existente o crea uno nuevo antes de cambiar "
-"el modo."
+"Gestionar perfiles con un perfil existente o crea uno nuevo antes de cambiar"
+" el modo."
 msgstr ""
 "このモードにはガイド付きの手順が必要ですが、まだ利用できません。「プロファイルの管理」で既存のプロファイルを使うか、モードを変更する前に新しいプロファイルを作成してください。"
 
@@ -1502,8 +1512,8 @@ msgstr "暗号化の準備はできましたが、保存先がマウントされ
 
 #: bitgnome/prefs.py
 msgid ""
-"El destino de un perfil cifrado no se cambia desde aquí: crea un perfil nuevo"
-" para conservar las copias anteriores."
+"El destino de un perfil cifrado no se cambia desde aquí: crea un perfil "
+"nuevo para conservar las copias anteriores."
 msgstr "暗号化されたプロファイルの保存先はここからは変更できません。以前のバックアップを残すには新しいプロファイルを作成してください。"
 
 #: bitgnome/prefs.py
@@ -1512,8 +1522,8 @@ msgstr "保存先を変更できませんでした"
 
 #: bitgnome/prefs.py
 msgid ""
-"Este perfil está cifrado. Crea un perfil nuevo para no ocultar las copias que"
-" ya tiene."
+"Este perfil está cifrado. Crea un perfil nuevo para no ocultar las copias "
+"que ya tiene."
 msgstr "このプロファイルは暗号化されています。既存のバックアップが見えなくならないよう、新しいプロファイルを作成してください。"
 
 #: bitgnome/prefs.py bitgnome/settings_sheet.py bitgnome/wizard.py
@@ -1595,8 +1605,8 @@ msgstr "「{path}」をバックアップ対象から外す"
 
 #: bitgnome/prefs.py bitgnome/settings_sheet.py
 msgid ""
-"No se pudo leer la lista de carpetas: añadir ahora borraría las que no se han"
-" podido leer"
+"No se pudo leer la lista de carpetas: añadir ahora borraría las que no se "
+"han podido leer"
 msgstr "フォルダーの一覧を読み取れませんでした。今追加すると、読み取れなかったフォルダーが一覧から削除されます"
 
 #: bitgnome/prefs.py bitgnome/settings_sheet.py bitgnome/wizard.py
@@ -1629,7 +1639,8 @@ msgstr "次のサイズより大きいファイルを除外"
 
 #: bitgnome/prefs.py
 msgid ""
-"Este motor no sabe aplicar un límite de tamaño: si lo activas, la copia falla"
+"Este motor no sabe aplicar un límite de tamaño: si lo activas, la copia "
+"falla"
 msgstr "このエンジンはサイズ制限を適用できません。有効にするとバックアップが失敗します"
 
 #: bitgnome/prefs.py
@@ -1677,7 +1688,8 @@ msgstr ""
 msgid ""
 "Este perfil usa {unit} y el motor no borra con esa unidad: no se eliminará "
 "nada hasta que elijas días, semanas o años."
-msgstr "このプロファイルは「{unit}」を使っていますが、エンジンはこの単位では削除しません。日、週、年のいずれかを選ぶまで、何も削除されません。"
+msgstr ""
+"このプロファイルは「{unit}」を使っていますが、エンジンはこの単位では削除しません。日、週、年のいずれかを選ぶまで、何も削除されません。"
 
 #: bitgnome/prefs.py
 msgid "Con este valor se eliminarán todas las copias salvo la más reciente."
@@ -1896,8 +1908,8 @@ msgstr "保存先の容量が不足すると最も古いスナップショット
 #: bitgnome/retention.py
 #, python-brace-format
 msgid ""
-"Borra las instantáneas más antiguas cuando el destino baja de {value} {unit} "
-"libres"
+"Borra las instantáneas más antiguas cuando el destino baja de {value} {unit}"
+" libres"
 msgstr "保存先の空きが {value} {unit} を下回ると、最も古いスナップショットから削除します"
 
 #: bitgnome/retention.py
@@ -2425,9 +2437,9 @@ msgstr "{host} の身元を確認できません"
 
 #: bitgnome/ui.py
 msgid ""
-"No se ha podido obtener ninguna huella del servidor, así que no hay nada que "
-"comparar. Comprueba que ssh-keygen está instalado y que el servidor responde,"
-" y vuelve a intentarlo."
+"No se ha podido obtener ninguna huella del servidor, así que no hay nada que"
+" comparar. Comprueba que ssh-keygen está instalado y que el servidor "
+"responde, y vuelve a intentarlo."
 msgstr ""
 "サーバーのフィンガープリントを取得できなかったため、比較するものがありません。ssh-keygen "
 "がインストールされていることと、サーバーが応答することを確認してから、もう一度試してください。"
@@ -2818,8 +2830,8 @@ msgstr "以前の保存先がマウントされたままです: {reason}"
 
 #: bitgnome/window.py
 msgid ""
-"No se pudo leer la configuración de contraseñas de este perfil, así que no se"
-" puede desbloquear. Revísala en Preferencias."
+"No se pudo leer la configuración de contraseñas de este perfil, así que no "
+"se puede desbloquear. Revísala en Preferencias."
 msgstr "このプロファイルのパスワード設定を読み取れなかったため、ロックを解除できません。環境設定で確認してください。"
 
 #: bitgnome/window.py
@@ -2828,8 +2840,8 @@ msgstr "環境設定"
 
 #: bitgnome/window.py
 msgid ""
-"El perfil cifrado sigue bloqueado. Vuelve a intentarlo cuando quieras ver las"
-" copias"
+"El perfil cifrado sigue bloqueado. Vuelve a intentarlo cuando quieras ver "
+"las copias"
 msgstr "暗号化されたプロファイルはロックされたままです。バックアップを見たいときにもう一度試してください"
 
 #: bitgnome/window.py
@@ -2856,8 +2868,8 @@ msgstr "このバックアップは暗号化されています"
 
 #: bitgnome/window.py
 msgid ""
-"Para usarlo, abre «Gestionar perfiles» en el menú y elige el modo cifrado con"
-" esta carpeta y su contraseña."
+"Para usarlo, abre «Gestionar perfiles» en el menú y elige el modo cifrado "
+"con esta carpeta y su contraseña."
 msgstr "使用するには、メニューの「プロファイルの管理」を開き、このフォルダーとパスワードを指定して暗号化モードを選択してください。"
 
 #: bitgnome/window.py
@@ -2915,15 +2927,15 @@ msgstr "プロファイルや保存先を変更するには、操作が終わる
 
 #: bitgnome/window.py
 msgid ""
-"No se ha podido leer la lista de carpetas copiadas, así que no se ha buscado "
-"en ninguna."
+"No se ha podido leer la lista de carpetas copiadas, así que no se ha buscado"
+" en ninguna."
 msgstr "バックアップ対象のフォルダーの一覧を読み取れなかったため、どのフォルダーも検索していません。"
 
 #: bitgnome/window.py
 #, python-brace-format
 msgid ""
-"Nada llamado «{text}» en los primeros {depth} niveles de carpetas. Más abajo "
-"no se ha mirado."
+"Nada llamado «{text}» en los primeros {depth} niveles de carpetas. Más abajo"
+" no se ha mirado."
 msgstr "最初の {depth} 階層のフォルダーに「{text}」という名前のものはありません。それより下の階層は調べていません。"
 
 #: bitgnome/window.py
@@ -2934,8 +2946,8 @@ msgstr "フォルダーの {depth} 階層目まで検索"
 #: bitgnome/window.py
 #, python-brace-format
 msgid ""
-"Nada llamado «{text}» en lo que se ha podido leer: {count} carpetas no se han"
-" podido abrir."
+"Nada llamado «{text}» en lo que se ha podido leer: {count} carpetas no se "
+"han podido abrir."
 msgstr "読み取れた範囲に「{text}」という名前のものはありません。{count} 個のフォルダーを開けませんでした。"
 
 #: bitgnome/window.py
@@ -3209,7 +3221,8 @@ msgstr "詳細を表示"
 #: bitgnome/window.py
 #, python-brace-format
 msgid ""
-"{count} instantánea fuera de retención; no se pudo analizar todo el contenido"
+"{count} instantánea fuera de retención; no se pudo analizar todo el "
+"contenido"
 msgid_plural ""
 "{count} instantáneas fuera de retención; no se pudo analizar todo el "
 "contenido"
@@ -3379,7 +3392,8 @@ msgstr "操作を実行中です"
 
 #: bitgnome/window.py
 #, python-brace-format
-msgid "Se está ejecutando una {operation}. Si sales ahora se quedará a medias."
+msgid ""
+"Se está ejecutando una {operation}. Si sales ahora se quedará a medias."
 msgstr "{operation}を実行中です。今終了すると未完了のままになります。"
 
 #: bitgnome/window.py
@@ -3411,7 +3425,8 @@ msgid "Parar la restauración"
 msgstr "復元を停止"
 
 #: bitgnome/window.py
-msgid "Si la paras, los archivos que ya se hayan escrito se quedan como están."
+msgid ""
+"Si la paras, los archivos que ya se hayan escrito se quedan como están."
 msgstr "停止しても、すでに書き込まれたファイルはそのまま残ります。"
 
 #: bitgnome/window.py
@@ -3428,7 +3443,8 @@ msgid "Error al restaurar: {error}"
 msgstr "復元中にエラーが発生しました: {error}"
 
 #: bitgnome/window.py
-msgid "Restauración detenida. Los archivos ya restaurados se quedan como están"
+msgid ""
+"Restauración detenida. Los archivos ya restaurados se quedan como están"
 msgstr "復元を停止しました。すでに復元されたファイルはそのまま残ります"
 
 #: bitgnome/window.py
@@ -3455,8 +3471,8 @@ msgstr "フォルダーのバックアップをやめる"
 #: bitgnome/window.py
 #, python-brace-format
 msgid ""
-"No se pudo leer la lista de carpetas copiadas: no se puede saber si «{name}» "
-"es una de ellas"
+"No se pudo leer la lista de carpetas copiadas: no se puede saber si «{name}»"
+" es una de ellas"
 msgstr "バックアップ対象のフォルダーの一覧を読み取れませんでした。「{name}」がその 1 つかどうかわかりません"
 
 #: bitgnome/window.py
@@ -3719,8 +3735,8 @@ msgstr "どこに保存しますか?"
 
 #: bitgnome/wizard.py
 msgid ""
-"Un disco externo es la opción más segura. También vale otro equipo de tu red "
-"(se configura en Ajustes)."
+"Un disco externo es la opción más segura. También vale otro equipo de tu red"
+" (se configura en Ajustes)."
 msgstr "外付けディスクが最も安全な選択肢です。ネットワーク上の別のコンピューターも使えます (「設定」で構成します)。"
 
 #: bitgnome/wizard.py
@@ -3734,8 +3750,8 @@ msgstr "このプロファイルは {mode} モードを使っています。保�
 
 #: bitgnome/wizard.py
 msgid ""
-"La carpeta elegida ya tiene archivos, así que crearé esta otra dentro para la"
-" copia cifrada. No tocaré lo demás."
+"La carpeta elegida ya tiene archivos, así que crearé esta otra dentro para "
+"la copia cifrada. No tocaré lo demás."
 msgstr "選択したフォルダーにはすでにファイルがあるため、その中に暗号化バックアップ用のこのフォルダーを作成します。ほかのファイルには触れません。"
 
 #: bitgnome/wizard.py
@@ -3800,8 +3816,8 @@ msgstr "バックアップの保存先を選択してください"
 #: bitgnome/wizard.py
 #, python-brace-format
 msgid ""
-"El destino está dentro de «{folder}», que vas a respaldar. Elige una carpeta "
-"fuera, o vuelve a elegirla para confirmar."
+"El destino está dentro de «{folder}», que vas a respaldar. Elige una carpeta"
+" fuera, o vuelve a elegirla para confirmar."
 msgstr ""
 "保存先は、これからバックアップする「{folder}」の中にあります。その外側のフォルダーを選ぶか、もう一度同じフォルダーを選んで確定してください。"
 
@@ -3909,8 +3925,8 @@ msgstr "今閉じると、バックアップは未完了のままになります
 
 #~ msgid ""
 #~ "Copias automáticas de tus carpetas importantes. Recupera cualquier archivo "
-#~ "tal como estaba ayer, la semana pasada o el año pasado. Sin nubes raras: tus "
-#~ "discos, tus reglas."
+#~ "tal como estaba ayer, la semana pasada o el año pasado. Sin nubes raras: tus"
+#~ " discos, tus reglas."
 #~ msgstr ""
 #~ "大切なフォルダーを自動でバックアップします。どのファイルも、昨日、先週、去年の状態のまま取り戻せます。怪しいクラウドは使いません。あなたのディスクを、あなたのルールで。"
 
