@@ -113,6 +113,11 @@
            the one you choose already has files.</p>
         <p>Disks formatted as FAT or exFAT are refused when you choose
            them, because Back In Time cannot keep backups on them.</p>
+        <p>When the destination disk is disconnected during a backup, the
+           application says so, and you can try again once it is back
+           without restarting.</p>
+        <p>A symbolic link restored to another folder is no longer
+           reported as missing.</p>
         <p>Search, settings and "Create backup now" moved from the header
            bar to a row above the files.</p>
         <p>The application has a new icon.</p>
