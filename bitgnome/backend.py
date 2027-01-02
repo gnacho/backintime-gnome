@@ -3682,6 +3682,66 @@ class Backend:
     def take_snapshot(self):
         """Run a backup. Returns error string or None.
 
+        What the engine cannot do after its disk goes away is done here
+        (#587): name the disk instead of a raw error, let go of the mount
+        over it, and drop the engine's lock.
+        """
+        before = self._destination_device()
+        try:
+            problem = self._take_snapshot()
+        finally:
+            self._drop_own_backup_lock()
+        if problem and before is not None \
+                and self._destination_device() != before:
+            if 'local' != self.profile_mode():
+                self.release_engine_mount()
+            self._snapshots = None
+            return _('El disco de destino se desconectó a mitad de la copia. '
+                     'Revisa el cable y el puerto, conéctalo e inténtalo '
+                     'otra vez.')
+        return problem
+
+    def _destination_device(self):
+        """Which disk a local destination is on. None when it is not there.
+
+        The device and not only whether the folder exists: with a fixed
+        mount point the empty folder stays behind when the disk goes.
+        """
+        mode = self.profile_mode()
+        if mode not in ('local', 'local_gocryptfs'):
+            return None
+        try:
+            path = (self.destination_path() if mode == 'local'
+                    else self.gocryptfs_path())
+            if not path:
+                return None
+            # A disk that dropped off can still answer stat() from the cache.
+            os.listdir(path)
+            return os.stat(path).st_dev
+        except OSError:
+            return None
+
+    def _drop_own_backup_lock(self):
+        """Remove the engine's backup lock when this process left it.
+
+        The engine only removes it on its way out. When it raises, the lock
+        stays with our PID in it, and since we are alive every later backup
+        was refused as already running until the app was restarted. Another
+        process's lock is never touched.
+        """
+        try:
+            lock = self.cfg.takeSnapshotInstanceFile()
+            with open(lock, encoding='utf-8') as content:
+                if content.readline().strip() == str(os.getpid()):
+                    os.remove(lock)
+        except FileNotFoundError:
+            pass
+        except Exception as exc:              # noqa: BLE001
+            logger.debug(f'Could not drop the backup lock: {exc}')
+
+    def _take_snapshot(self):
+        """The backup itself. Returns error string or None.
+
         ``Snapshots.backup()`` owns its mount lifecycle. Keeping an outer
         persistent mount double-mounts encrypted destinations. The core also
         calls the legacy ``fusermount`` binary, absent on FUSE3-only systems.
@@ -3971,7 +4031,12 @@ class Backend:
         for path in wanted:
             text = str(path)
             inside = os.path.join(backup_root, text.lstrip('/'))
-            if os.path.isdir(inside):
+            if os.path.islink(inside):
+                # A link comes back as a link, and what it points to may
+                # well not be there: restored alone to another folder, its
+                # target was not restored with it (#588).
+                arrived = os.path.islink
+            elif os.path.isdir(inside):
                 arrived = os.path.isdir
             elif os.path.exists(inside):
                 arrived = os.path.isfile

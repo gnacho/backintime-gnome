@@ -964,14 +964,17 @@ class FirstRunWizard(Adw.Window):
         if error or error_message:
             detail = str(error or error_message)
             self._fail(_('La primera copia falló: {detail}').format(
-                detail=detail[:160]))
+                detail=detail[:300]))
             return
 
+        self.stop_btn.set_visible(False)
         self.bar.set_fraction(1.0)
         self.file_label.set_text(_('Primera copia terminada'))
         GLib.timeout_add(900, self._close_after)
 
     def _fail(self, message):
+        # Nothing left to stop.
+        self.stop_btn.set_visible(False)
         self.bar.set_fraction(0.0)
         self.file_label.set_text(message)
         row = Gtk.Box(spacing=8, halign=Gtk.Align.END)
