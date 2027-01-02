@@ -141,7 +141,7 @@ class BackInTimeApp(Adw.Application):
             application_name=_('Back In Time para GNOME'),
             application_icon=icon,
             version=__version__,
-            developer_name=_('Equipo de Back In Time · front GNOME'),
+            developer_name='gnacho',
             license_type=Gtk.License.GPL_2_0,
             website='https://backintime.cloudless.club/',
             issue_url='https://github.com/gnacho/backintime-gnome/issues',
