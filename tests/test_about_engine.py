@@ -164,9 +164,11 @@ class AboutEngineTests(unittest.TestCase):
         """Reports went to upstream, who do not maintain this (#591)."""
         self.line()
         about = FakeAboutWindow.built[0]
-        urls = {url.get('type'): url.text for url in ElementTree.parse(
-            ROOT / 'com.github.bitteam.BackInTimeGNOME.metainfo.xml'
-        ).getroot().findall('url')}
+        metadata = ElementTree.parse(
+            ROOT / 'com.github.bitteam.BackInTimeGNOME.metainfo.xml')
+        urls = {url.get('type'): url.text for url in metadata.findall('url')}
+        self.assertEqual(metadata.findtext('developer/name'),
+                         about.kwargs['developer_name'])
         self.assertEqual(urls['homepage'], about.kwargs['website'])
         self.assertEqual(urls['bugtracker'], about.kwargs['issue_url'])
         self.assertIn('https://github.com/bit-team/backintime',

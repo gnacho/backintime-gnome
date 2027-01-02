@@ -6,9 +6,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: backintime-gnome 0.8.0\n"
+"Project-Id-Version: backintime-gnome 0.8.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-02 08:19+0100\n"
+"POT-Creation-Date: 2027-01-02 09:52+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -33,10 +33,6 @@ msgstr ""
 
 #: bitgnome/app.py bitgnome/window.py
 msgid "Back In Time para GNOME"
-msgstr ""
-
-#: bitgnome/app.py
-msgid "Equipo de Back In Time · front GNOME"
 msgstr ""
 
 #: bitgnome/app.py
