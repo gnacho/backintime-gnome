@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: backintime-gnome\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 19:16+0100\n"
+"POT-Creation-Date: 2027-01-02 08:19+0100\n"
 "PO-Revision-Date: 2027-01-01 12:00+0100\n"
 "Last-Translator: gnacho <vnacho@proton.me>\n"
 "Language-Team: Swedish\n"
@@ -82,8 +82,8 @@ msgstr "Fel vid import av Back In Time-kärnan: {error}"
 
 #: bitgnome/backend.py
 msgid ""
-"El núcleo de Back In Time que tienes instalado no incluye cifrado gocryptfs. "
-"Las copias sin cifrar funcionan con normalidad."
+"El núcleo de Back In Time que tienes instalado no incluye cifrado gocryptfs."
+" Las copias sin cifrar funcionan con normalidad."
 msgstr ""
 "Back In Time-kärnan som du har installerad innehåller inte gocryptfs-"
 "kryptering. Okrypterade säkerhetskopior fungerar som vanligt."
@@ -155,7 +155,8 @@ msgstr "Ange fjärrsökvägen för säkerhetskopiorna"
 
 #: bitgnome/backend.py
 msgid "Falta sshfs en este equipo: instálalo para usar destinos SSH"
-msgstr "sshfs saknas på den här datorn: installera det för att använda SSH-mål"
+msgstr ""
+"sshfs saknas på den här datorn: installera det för att använda SSH-mål"
 
 #: bitgnome/backend.py
 #, python-brace-format
@@ -186,8 +187,8 @@ msgstr "Ett annat program har ändrat konfigurationen"
 
 #: bitgnome/backend.py
 msgid ""
-"El motor no pudo escribir la configuración. Revisa los permisos y el espacio "
-"libre en tu carpeta personal."
+"El motor no pudo escribir la configuración. Revisa los permisos y el espacio"
+" libre en tu carpeta personal."
 msgstr ""
 "Motorn kunde inte skriva konfigurationen. Kontrollera rättigheterna och det "
 "lediga utrymmet i din hemmapp."
@@ -214,7 +215,8 @@ msgstr "Det är den enda profilen som finns kvar"
 
 #: bitgnome/backend.py
 msgid ""
-"Este perfil ya usa otro cifrado. Crea un perfil nuevo para el destino remoto."
+"Este perfil ya usa otro cifrado. Crea un perfil nuevo para el destino "
+"remoto."
 msgstr ""
 "Den här profilen använder redan en annan kryptering. Skapa en ny profil för "
 "fjärrmålet."
@@ -276,8 +278,8 @@ msgstr "{tool} saknas på den här datorn"
 #: bitgnome/backend.py
 #, python-brace-format
 msgid ""
-"No se puede leer el destino actual del perfil: {error}. Comprueba el destino "
-"antes de activar el cifrado."
+"No se puede leer el destino actual del perfil: {error}. Comprueba el destino"
+" antes de activar el cifrado."
 msgstr ""
 "Profilens nuvarande mål kan inte läsas: {error}. Kontrollera målet innan du "
 "aktiverar krypteringen."
@@ -298,8 +300,8 @@ msgid ""
 "que ya exista."
 msgstr ""
 "Fjärrmappen ”{path}” innehåller filer och är inte ett Gocryptfs-mål: den "
-"saknar ”gocryptfs.conf”. Välj en tom mapp eller mappen för ett krypterat mål "
-"som redan finns."
+"saknar ”gocryptfs.conf”. Välj en tom mapp eller mappen för ett krypterat mål"
+" som redan finns."
 
 #: bitgnome/backend.py bitgnome/encryption.py bitgnome/wizard.py
 msgid "Escribe una contraseña para el cifrado"
@@ -316,8 +318,8 @@ msgstr "Ogiltigt mål"
 #: bitgnome/backend.py
 #, python-brace-format
 msgid ""
-"{error} El almacén cifrado quedó creado en «{path}» del servidor: este equipo"
-" se ha dejado como estaba, pero la carpeta remota ya no está vacía."
+"{error} El almacén cifrado quedó creado en «{path}» del servidor: este "
+"equipo se ha dejado como estaba, pero la carpeta remota ya no está vacía."
 msgstr ""
 "{error} Det krypterade lagret hann skapas i ”{path}” på servern: den här "
 "datorn har lämnats som den var, men fjärrmappen är inte längre tom."
@@ -331,8 +333,8 @@ msgid ""
 "No cambies el destino de un perfil cifrado desde aquí. Crea un perfil nuevo "
 "para conservar las copias anteriores."
 msgstr ""
-"Ändra inte målet för en krypterad profil härifrån. Skapa en ny profil för att"
-" behålla de tidigare säkerhetskopiorna."
+"Ändra inte målet för en krypterad profil härifrån. Skapa en ny profil för "
+"att behålla de tidigare säkerhetskopiorna."
 
 #: bitgnome/backend.py
 #, python-brace-format
@@ -340,11 +342,12 @@ msgid ""
 "No se puede leer el destino actual del perfil: {error}. Conecta y monta el "
 "disco de destino antes de activar el cifrado."
 msgstr ""
-"Profilens nuvarande mål kan inte läsas: {error}. Anslut och montera måldisken"
-" innan du aktiverar krypteringen."
+"Profilens nuvarande mål kan inte läsas: {error}. Anslut och montera "
+"måldisken innan du aktiverar krypteringen."
 
 #: bitgnome/backend.py bitgnome/encryption.py
-msgid "Elige una carpeta nueva o vacía, o un destino Gocryptfs ya inicializado"
+msgid ""
+"Elige una carpeta nueva o vacía, o un destino Gocryptfs ya inicializado"
 msgstr "Välj en ny eller tom mapp, eller ett redan initierat Gocryptfs-mål"
 
 #: bitgnome/backend.py
@@ -378,8 +381,8 @@ msgid ""
 "antes de seguir: así se ve un servidor suplantado."
 msgstr ""
 "Nyckeln för {host} stämmer inte med den som är sparad i known_hosts. "
-"Kontrollera detta innan du fortsätter: så här ser det ut när någon utger sig "
-"för att vara servern."
+"Kontrollera detta innan du fortsätter: så här ser det ut när någon utger sig"
+" för att vara servern."
 
 #: bitgnome/backend.py
 #, python-brace-format
@@ -434,8 +437,8 @@ msgid ""
 "{host} no está en known_hosts todavía. Comprueba que esta huella es la del "
 "servidor y confía en él para seguir: {prints}"
 msgstr ""
-"{host} finns inte i known_hosts ännu. Kontrollera att det här fingeravtrycket"
-" är serverns och lita på den för att fortsätta: {prints}"
+"{host} finns inte i known_hosts ännu. Kontrollera att det här "
+"fingeravtrycket är serverns och lita på den för att fortsätta: {prints}"
 
 #: bitgnome/backend.py
 #, python-brace-format
@@ -462,8 +465,8 @@ msgid ""
 "El servidor no tiene rsync instalado y Back In Time lo necesita allí para "
 "copiar por SSH"
 msgstr ""
-"Servern har inte rsync installerat, och Back In Time behöver det där för att "
-"kopiera över SSH"
+"Servern har inte rsync installerat, och Back In Time behöver det där för att"
+" kopiera över SSH"
 
 #: bitgnome/backend.py
 #, python-brace-format
@@ -486,16 +489,16 @@ msgid ""
 "«Guardar contraseña en el llavero» y «Usar caché de contraseña» en "
 "Preferencias."
 msgstr ""
-"Kunde inte läsa den här profilens lösenordsinställningar. Kontrollera ”Spara "
-"lösenordet i nyckelringen” och ”Använd lösenordscache” i Inställningar."
+"Kunde inte läsa den här profilens lösenordsinställningar. Kontrollera ”Spara"
+" lösenordet i nyckelringen” och ”Använd lösenordscache” i Inställningar."
 
 #: bitgnome/backend.py
 msgid ""
 "El perfil cifrado necesita su contraseña: desbloquéalo para poder leer las "
 "copias."
 msgstr ""
-"Den krypterade profilen behöver sitt lösenord: lås upp den för att kunna läsa"
-" säkerhetskopiorna."
+"Den krypterade profilen behöver sitt lösenord: lås upp den för att kunna "
+"läsa säkerhetskopiorna."
 
 #: bitgnome/backend.py
 #, python-brace-format
@@ -526,8 +529,8 @@ msgstr ""
 
 #: bitgnome/backend.py
 msgid ""
-"El motor no pudo eliminar la instantánea. Revisa el registro: suele ser falta"
-" de permisos en el destino o un destino de solo lectura."
+"El motor no pudo eliminar la instantánea. Revisa el registro: suele ser "
+"falta de permisos en el destino o un destino de solo lectura."
 msgstr ""
 "Motorn kunde inte radera ögonblicksbilden. Kontrollera loggen: det beror "
 "oftast på att rättigheter saknas på målet eller att målet är skrivskyddat."
@@ -537,8 +540,16 @@ msgid ""
 "No se pudo leer la opción «Copiar enlaces simbólicos como archivos»: "
 "corrígela en Preferencias antes de copiar"
 msgstr ""
-"Kunde inte läsa alternativet ”Kopiera symboliska länkar som filer”: rätta det"
-" i Inställningar innan du säkerhetskopierar"
+"Kunde inte läsa alternativet ”Kopiera symboliska länkar som filer”: rätta "
+"det i Inställningar innan du säkerhetskopierar"
+
+#: bitgnome/backend.py
+msgid ""
+"El disco de destino se desconectó a mitad de la copia. Revisa el cable y el "
+"puerto, conéctalo e inténtalo otra vez."
+msgstr ""
+"Måldisken kopplades från under säkerhetskopieringen. Kontrollera kabeln och "
+"porten, anslut den och försök igen."
 
 #: bitgnome/backend.py
 #, python-brace-format
@@ -547,8 +558,8 @@ msgstr "Säkerhetskopian skapades, men motorn misslyckades i slutet{detail}"
 
 #: bitgnome/backend.py bitgnome/window.py
 msgid ""
-"Añade al menos una carpeta o un archivo en Preferencias: hasta entonces no se"
-" harán copias nuevas."
+"Añade al menos una carpeta o un archivo en Preferencias: hasta entonces no "
+"se harán copias nuevas."
 msgstr ""
 "Lägg till minst en mapp eller en fil i Inställningar: tills dess görs inga "
 "nya säkerhetskopior."
@@ -566,8 +577,8 @@ msgstr "motorn säger inte var det finns"
 #, python-brace-format
 msgid ""
 "Este disco está formateado en {filesystem} y no sirve para las copias: Back "
-"In Time necesita un formato de Linux, como ext4. Elige otro disco. Formatear "
-"este borra todo lo que contiene."
+"In Time necesita un formato de Linux, como ext4. Elige otro disco. Formatear"
+" este borra todo lo que contiene."
 msgstr ""
 "Den här disken är formaterad som {filesystem} och kan inte användas för "
 "säkerhetskopior: Back In Time behöver ett Linux-format, till exempel ext4. "
@@ -592,8 +603,8 @@ msgstr "Det går inte att skriva till målmappen"
 
 #: bitgnome/backend.py
 msgid ""
-"No tiene efecto: esta ruta, o algo que hay dentro, está en la lista de lo que"
-" se copia"
+"No tiene efecto: esta ruta, o algo que hay dentro, está en la lista de lo "
+"que se copia"
 msgstr ""
 "Har ingen effekt: den här sökvägen, eller något i den, finns i listan över "
 "det som kopieras"
@@ -684,8 +695,8 @@ msgstr "Radera filer som inte finns i ögonblicksbilden"
 msgid "Peligroso: borra archivos posteriores a la copia"
 msgstr "Farligt: raderar filer som är senare än säkerhetskopian"
 
-#: bitgnome/dialogs.py bitgnome/encryption.py bitgnome/ui.py bitgnome/window.py
-#: bitgnome/wizard.py
+#: bitgnome/dialogs.py bitgnome/encryption.py bitgnome/ui.py
+#: bitgnome/window.py bitgnome/wizard.py
 msgid "Cancelar"
 msgstr "Avbryt"
 
@@ -702,19 +713,19 @@ msgstr "Den mappen ligger i säkerhetskopiornas mål"
 #: bitgnome/dialogs.py
 #, python-brace-format
 msgid ""
-"Se borrará de {where} todo lo que no esté en la instantánea, incluido lo que "
-"hayas creado después de la copia. Esto no se puede deshacer."
+"Se borrará de {where} todo lo que no esté en la instantánea, incluido lo que"
+" hayas creado después de la copia. Esto no se puede deshacer."
 msgstr ""
-"Allt i {where} som inte finns i ögonblicksbilden kommer att raderas, även det"
-" du har skapat efter säkerhetskopieringen. Detta går inte att ångra."
+"Allt i {where} som inte finns i ögonblicksbilden kommer att raderas, även "
+"det du har skapat efter säkerhetskopieringen. Detta går inte att ångra."
 
 #: bitgnome/dialogs.py
 msgid ""
-"Además has desactivado la copia de seguridad de los archivos existentes, así "
-"que no quedará ningún archivo .backup."
+"Además has desactivado la copia de seguridad de los archivos existentes, así"
+" que no quedará ningún archivo .backup."
 msgstr ""
-"Du har dessutom stängt av säkerhetskopieringen av befintliga filer, så ingen "
-".backup-fil kommer att finnas kvar."
+"Du har dessutom stängt av säkerhetskopieringen av befintliga filer, så ingen"
+" .backup-fil kommer att finnas kvar."
 
 #: bitgnome/dialogs.py
 msgid "¿Borrar los archivos que no están en la instantánea?"
@@ -796,8 +807,8 @@ msgid ""
 "El archivo está en la instantánea anterior, pero no se puede abrir, así que "
 "no se sabe qué ha cambiado."
 msgstr ""
-"Filen finns i den föregående ögonblicksbilden men kan inte öppnas, så det går"
-" inte att veta vad som har ändrats."
+"Filen finns i den föregående ögonblicksbilden men kan inte öppnas, så det "
+"går inte att veta vad som har ändrats."
 
 #: bitgnome/dialogs.py
 msgid "Anterior"
@@ -847,8 +858,9 @@ msgstr ""
 #: bitgnome/dialogs.py
 #, python-brace-format
 msgid ""
-"La retención está configurada en {label}, una unidad que el motor no soporta:"
-" solo aplica días, semanas y años. Por antigüedad no se borrará nada."
+"La retención está configurada en {label}, una unidad que el motor no "
+"soporta: solo aplica días, semanas y años. Por antigüedad no se borrará "
+"nada."
 msgstr ""
 "Bevarandetiden är inställd på {label}, en enhet som motorn inte stöder: den "
 "tillämpar endast dagar, veckor och år. Inget kommer att raderas på grund av "
@@ -865,9 +877,9 @@ msgstr ""
 #: bitgnome/dialogs.py
 #, python-brace-format
 msgid ""
-"La retención está configurada en {label}, pero este núcleo de Back In Time no"
-" la aplica: removeOldSnapshotsDate() devuelve 1/1/1, así que por antigüedad "
-"no se borrará nada."
+"La retención está configurada en {label}, pero este núcleo de Back In Time "
+"no la aplica: removeOldSnapshotsDate() devuelve 1/1/1, así que por "
+"antigüedad no se borrará nada."
 msgstr ""
 "Bevarandetiden är inställd på {label}, men den här Back In Time-kärnan "
 "tillämpar den inte: removeOldSnapshotsDate() returnerar 1/1/1, så inget "
@@ -889,8 +901,8 @@ msgid ""
 "perderían."
 msgstr ""
 "Bevarandetiden är {label}, men just nu går det inte att läsa målet, så det "
-"går inte att veta vilka ögonblicksbilder som skulle raderas eller vilka filer"
-" som skulle gå förlorade."
+"går inte att veta vilka ögonblicksbilder som skulle raderas eller vilka "
+"filer som skulle gå förlorade."
 
 #: bitgnome/dialogs.py
 msgid ""
@@ -905,8 +917,8 @@ msgid ""
 "{count} instantánea anterior al {cutoff:%d/%m/%Y} (retención: {label}) se "
 "eliminará en la próxima copia."
 msgid_plural ""
-"{count} instantáneas anteriores al {cutoff:%d/%m/%Y} (retención: {label}) se "
-"eliminarán en la próxima copia."
+"{count} instantáneas anteriores al {cutoff:%d/%m/%Y} (retención: {label}) se"
+" eliminarán en la próxima copia."
 msgstr[0] ""
 "{count} ögonblicksbild äldre än {cutoff:%d/%m/%Y} (bevarandetid: {label}) "
 "kommer att raderas vid nästa säkerhetskopiering."
@@ -939,16 +951,16 @@ msgstr ""
 
 #: bitgnome/dialogs.py
 msgid ""
-"Si se borran esas instantáneas, estos archivos se pierden. No hay versión más"
-" reciente de ellos."
+"Si se borran esas instantáneas, estos archivos se pierden. No hay versión "
+"más reciente de ellos."
 msgstr ""
 "Om de ögonblicksbilderna raderas går de här filerna förlorade. Det finns "
 "ingen nyare version av dem."
 
 #: bitgnome/dialogs.py
 msgid ""
-"Todos los archivos de esas instantáneas existen en alguna instantánea que se "
-"conserva."
+"Todos los archivos de esas instantáneas existen en alguna instantánea que se"
+" conserva."
 msgstr ""
 "Alla filer i de ögonblicksbilderna finns i någon ögonblicksbild som behålls."
 
@@ -977,30 +989,30 @@ msgstr[1] ""
 #: bitgnome/dialogs.py
 msgid ""
 "Los archivos que solo estén en las que elimine el borrado inteligente no se "
-"analizan. El motor también puede borrar más instantáneas para liberar espacio"
-" o inodos."
+"analizan. El motor también puede borrar más instantáneas para liberar "
+"espacio o inodos."
 msgstr ""
 "Filer som endast finns i de ögonblicksbilder som den smarta raderingen "
-"raderar analyseras inte. Motorn kan även radera fler ögonblicksbilder för att"
-" frigöra utrymme eller inoder."
+"raderar analyseras inte. Motorn kan även radera fler ögonblicksbilder för "
+"att frigöra utrymme eller inoder."
 
 #: bitgnome/dialogs.py
 msgid ""
-"Este informe solo analiza la regla de antigüedad: en la misma pasada el motor"
-" puede borrar más instantáneas por el borrado inteligente o para liberar "
-"espacio o inodos."
+"Este informe solo analiza la regla de antigüedad: en la misma pasada el "
+"motor puede borrar más instantáneas por el borrado inteligente o para "
+"liberar espacio o inodos."
 msgstr ""
-"Den här rapporten analyserar endast åldersregeln: i samma körning kan motorn "
-"radera fler ögonblicksbilder genom den smarta raderingen eller för att "
+"Den här rapporten analyserar endast åldersregeln: i samma körning kan motorn"
+" radera fler ögonblicksbilder genom den smarta raderingen eller för att "
 "frigöra utrymme eller inoder."
 
 #: bitgnome/dialogs.py
 msgid ""
-"Este informe solo analiza la regla de antigüedad: en la misma pasada el motor"
-" puede borrar más instantáneas para liberar espacio o inodos."
+"Este informe solo analiza la regla de antigüedad: en la misma pasada el "
+"motor puede borrar más instantáneas para liberar espacio o inodos."
 msgstr ""
-"Den här rapporten analyserar endast åldersregeln: i samma körning kan motorn "
-"radera fler ögonblicksbilder för att frigöra utrymme eller inoder."
+"Den här rapporten analyserar endast åldersregeln: i samma körning kan motorn"
+" radera fler ögonblicksbilder för att frigöra utrymme eller inoder."
 
 #: bitgnome/dialogs.py
 msgid "Abrir ajustes"
@@ -1047,21 +1059,21 @@ msgstr "Lås upp"
 
 #: bitgnome/encryption.py
 msgid ""
-"La carpeta de destino no admite escritura con tu usuario. Elige otra carpeta "
-"o revisa los permisos."
+"La carpeta de destino no admite escritura con tu usuario. Elige otra carpeta"
+" o revisa los permisos."
 msgstr ""
 "Din användare kan inte skriva till målmappen. Välj en annan mapp eller "
 "kontrollera rättigheterna."
 
 #: bitgnome/encryption.py
 msgid ""
-"El disco de destino se ha desconectado o ha pasado a solo lectura durante la "
-"operación. Comprueba el cable y el puerto, vuelve a conectarlo y revisa el "
+"El disco de destino se ha desconectado o ha pasado a solo lectura durante la"
+" operación. Comprueba el cable y el puerto, vuelve a conectarlo y revisa el "
 "estado del disco (por ejemplo con `sudo smartctl -a` y un `fsck` de la "
 "partición) antes de reintentar."
 msgstr ""
-"Måldisken kopplades från eller blev skrivskyddad under åtgärden. Kontrollera "
-"kabeln och porten, anslut den igen och kontrollera diskens tillstånd (till "
+"Måldisken kopplades från eller blev skrivskyddad under åtgärden. Kontrollera"
+" kabeln och porten, anslut den igen och kontrollera diskens tillstånd (till "
 "exempel med `sudo smartctl -a` och en `fsck` av partitionen) innan du "
 "försöker igen."
 
@@ -1087,8 +1099,8 @@ msgstr "Lagra på en server"
 
 #: bitgnome/encryption.py
 msgid ""
-"Las copias viajan cifradas y se guardan cifradas en el servidor; se descifran"
-" solo en este equipo."
+"Las copias viajan cifradas y se guardan cifradas en el servidor; se "
+"descifran solo en este equipo."
 msgstr ""
 "Säkerhetskopiorna överförs krypterade och lagras krypterade på servern; de "
 "dekrypteras endast på den här datorn."
@@ -1158,8 +1170,8 @@ msgid ""
 "Guarda la contraseña en un lugar seguro: sin ella no podrás restaurar tus "
 "copias."
 msgstr ""
-"Förvara lösenordet på ett säkert ställe: utan det kan du inte återställa dina"
-" säkerhetskopior."
+"Förvara lösenordet på ett säkert ställe: utan det kan du inte återställa "
+"dina säkerhetskopior."
 
 #: bitgnome/encryption.py bitgnome/wizard.py
 msgid "Recordar la contraseña en este equipo"
@@ -1167,21 +1179,21 @@ msgstr "Kom ihåg lösenordet på den här datorn"
 
 #: bitgnome/encryption.py bitgnome/wizard.py
 msgid ""
-"Se guarda en el llavero y en el proceso de contraseñas de Back In Time. Si lo"
-" desactivas tendrás que escribirla en cada copia, y las copias programadas no"
-" podrán ejecutarse solas."
+"Se guarda en el llavero y en el proceso de contraseñas de Back In Time. Si "
+"lo desactivas tendrás que escribirla en cada copia, y las copias programadas"
+" no podrán ejecutarse solas."
 msgstr ""
-"Det sparas i nyckelringen och i Back In Times lösenordsprocess. Om du stänger"
-" av detta måste du ange det vid varje säkerhetskopiering, och schemalagda "
-"säkerhetskopieringar kan inte köras på egen hand."
+"Det sparas i nyckelringen och i Back In Times lösenordsprocess. Om du "
+"stänger av detta måste du ange det vid varje säkerhetskopiering, och "
+"schemalagda säkerhetskopieringar kan inte köras på egen hand."
 
 #: bitgnome/encryption.py
 msgid ""
 "No se pudo leer el puerto guardado de este perfil: comprueba el que se "
 "muestra antes de continuar"
 msgstr ""
-"Kunde inte läsa den sparade porten för den här profilen: kontrollera den som "
-"visas innan du fortsätter"
+"Kunde inte läsa den sparade porten för den här profilen: kontrollera den som"
+" visas innan du fortsätter"
 
 #: bitgnome/encryption.py
 msgid "Activar cifrado"
@@ -1193,13 +1205,13 @@ msgstr "Krypteringen förbereds redan"
 
 #: bitgnome/encryption.py
 msgid ""
-"Cerrar ahora no lo deshace: el almacén cifrado se está creando y el perfil se"
-" va a quedar cifrado igualmente. Si cierras, lo hará sin que veas el "
+"Cerrar ahora no lo deshace: el almacén cifrado se está creando y el perfil "
+"se va a quedar cifrado igualmente. Si cierras, lo hará sin que veas el "
 "resultado."
 msgstr ""
-"Att stänga nu ångrar det inte: det krypterade lagret håller på att skapas och"
-" profilen kommer att bli krypterad ändå. Om du stänger sker det utan att du "
-"ser resultatet."
+"Att stänga nu ångrar det inte: det krypterade lagret håller på att skapas "
+"och profilen kommer att bli krypterad ändå. Om du stänger sker det utan att "
+"du ser resultatet."
 
 #: bitgnome/encryption.py
 msgid "Seguir esperando"
@@ -1239,8 +1251,8 @@ msgid ""
 "«{path}» ya contiene un almacén Gocryptfs. Se usará el que ya está, así que "
 "la contraseña tiene que ser la de ese almacén, no una nueva."
 msgstr ""
-"”{path}” innehåller redan ett Gocryptfs-lager. Det som redan finns kommer att"
-" användas, så lösenordet måste vara det lagrets, inte ett nytt."
+"”{path}” innehåller redan ett Gocryptfs-lager. Det som redan finns kommer "
+"att användas, så lösenordet måste vara det lagrets, inte ett nytt."
 
 #: bitgnome/encryption.py
 msgid "Usar ese almacén"
@@ -1286,8 +1298,8 @@ msgstr "Det finns ett problem"
 
 #: bitgnome/prefs.py
 msgid ""
-"El motor no pudo escribir la configuración. El cambio se ve en pantalla pero "
-"no se ha guardado."
+"El motor no pudo escribir la configuración. El cambio se ve en pantalla pero"
+" no se ha guardado."
 msgstr ""
 "Motorn kunde inte skriva konfigurationen. Ändringen syns på skärmen men har "
 "inte sparats."
@@ -1324,7 +1336,8 @@ msgstr "Profiler"
 
 #: bitgnome/prefs.py
 msgid "Cada perfil guarda su propio destino, sus carpetas y su horario."
-msgstr "Varje profil har sitt eget mål, sina egna mappar och sitt eget schema."
+msgstr ""
+"Varje profil har sitt eget mål, sina egna mappar och sitt eget schema."
 
 #: bitgnome/prefs.py
 msgid "Añadir un perfil"
@@ -1531,13 +1544,13 @@ msgstr "söndag"
 #: bitgnome/prefs.py
 #, python-brace-format
 msgid ""
-"Este perfil tiene guardado el día de la semana {weekday}, que cron no admite:"
-" no se programará ninguna copia, de ningún perfil, hasta que elijas un día de"
-" la lista."
+"Este perfil tiene guardado el día de la semana {weekday}, que cron no "
+"admite: no se programará ninguna copia, de ningún perfil, hasta que elijas "
+"un día de la lista."
 msgstr ""
 "Den här profilen har veckodagen {weekday} sparad, vilken cron inte godtar: "
-"ingen säkerhetskopiering, för någon profil, kommer att schemaläggas förrän du"
-" väljer en dag i listan."
+"ingen säkerhetskopiering, för någon profil, kommer att schemaläggas förrän "
+"du väljer en dag i listan."
 
 #: bitgnome/prefs.py
 msgid "Día del mes"
@@ -1547,12 +1560,12 @@ msgstr "Dag i månaden"
 #, python-brace-format
 msgid ""
 "Este perfil tiene guardado el día {day} del mes, que cron no admite: no se "
-"programará ninguna copia, de ningún perfil, hasta que elijas un día del 1 al "
-"28."
+"programará ninguna copia, de ningún perfil, hasta que elijas un día del 1 al"
+" 28."
 msgstr ""
 "Den här profilen har dag {day} i månaden sparad, vilken cron inte godtar: "
-"ingen säkerhetskopiering, för någon profil, kommer att schemaläggas förrän du"
-" väljer en dag från 1 till 28."
+"ingen säkerhetskopiering, för någon profil, kommer att schemaläggas förrän "
+"du väljer en dag från 1 till 28."
 
 #: bitgnome/prefs.py
 msgid "Horas (ej. 8,12,18)"
@@ -1563,8 +1576,8 @@ msgid ""
 "Estas horas no las admite cron: no se programará ninguna copia, de ningún "
 "perfil, hasta que las corrijas."
 msgstr ""
-"cron godtar inte de här timmarna: ingen säkerhetskopiering, för någon profil,"
-" kommer att schemaläggas förrän du rättar dem."
+"cron godtar inte de här timmarna: ingen säkerhetskopiering, för någon "
+"profil, kommer att schemaläggas förrän du rättar dem."
 
 #: bitgnome/prefs.py
 msgid "Repetir cada"
@@ -1577,9 +1590,9 @@ msgstr "Upprepningsintervall"
 #: bitgnome/prefs.py
 #, python-brace-format
 msgid ""
-"Este perfil usa {unit} como unidad de repetición y el motor no sabe programar"
-" copias con ella: no se hará ninguna copia hasta que elijas horas, días, "
-"semanas o meses."
+"Este perfil usa {unit} como unidad de repetición y el motor no sabe "
+"programar copias con ella: no se hará ninguna copia hasta que elijas horas, "
+"días, semanas o meses."
 msgstr ""
 "Den här profilen använder {unit} som upprepningsenhet och motorn kan inte "
 "schemalägga säkerhetskopieringar med den: ingen säkerhetskopia kommer att "
@@ -1604,8 +1617,8 @@ msgstr "EncFS-kryptering"
 #: bitgnome/prefs.py
 msgid ""
 "Este modo necesita un flujo guiado que todavía no está disponible. Usa "
-"Gestionar perfiles con un perfil existente o crea uno nuevo antes de cambiar "
-"el modo."
+"Gestionar perfiles con un perfil existente o crea uno nuevo antes de cambiar"
+" el modo."
 msgstr ""
 "Det här läget kräver ett guidat flöde som ännu inte är tillgängligt. Använd "
 "Hantera profiler med en befintlig profil eller skapa en ny innan du ändrar "
@@ -1618,8 +1631,8 @@ msgstr "Krypteringen är klar, men målet är fortfarande monterat: {reason}"
 
 #: bitgnome/prefs.py
 msgid ""
-"El destino de un perfil cifrado no se cambia desde aquí: crea un perfil nuevo"
-" para conservar las copias anteriores."
+"El destino de un perfil cifrado no se cambia desde aquí: crea un perfil "
+"nuevo para conservar las copias anteriores."
 msgstr ""
 "Målet för en krypterad profil ändras inte härifrån: skapa en ny profil för "
 "att behålla de tidigare säkerhetskopiorna."
@@ -1630,8 +1643,8 @@ msgstr "Kunde inte ändra målet"
 
 #: bitgnome/prefs.py
 msgid ""
-"Este perfil está cifrado. Crea un perfil nuevo para no ocultar las copias que"
-" ya tiene."
+"Este perfil está cifrado. Crea un perfil nuevo para no ocultar las copias "
+"que ya tiene."
 msgstr ""
 "Den här profilen är krypterad. Skapa en ny profil så att säkerhetskopiorna "
 "som den redan har inte döljs."
@@ -1696,7 +1709,8 @@ msgstr "fil"
 #: bitgnome/prefs.py
 msgid "Ya no está en el disco: la copia no incluye esta ruta"
 msgstr ""
-"Finns inte längre på disken: säkerhetskopian innehåller inte den här sökvägen"
+"Finns inte längre på disken: säkerhetskopian innehåller inte den här "
+"sökvägen"
 
 #: bitgnome/prefs.py
 msgid "Es un enlace: la copia no guarda nada de esta carpeta"
@@ -1704,7 +1718,8 @@ msgstr "Det är en länk: säkerhetskopian sparar ingenting från den här mappe
 
 #: bitgnome/prefs.py
 msgid "Es un enlace: la copia guarda el enlace, no el archivo al que apunta"
-msgstr "Det är en länk: säkerhetskopian sparar länken, inte filen den pekar på"
+msgstr ""
+"Det är en länk: säkerhetskopian sparar länken, inte filen den pekar på"
 
 #: bitgnome/prefs.py
 msgid "Quitar de la copia"
@@ -1717,11 +1732,11 @@ msgstr "Ta bort ”{path}” från säkerhetskopieringen"
 
 #: bitgnome/prefs.py bitgnome/settings_sheet.py
 msgid ""
-"No se pudo leer la lista de carpetas: añadir ahora borraría las que no se han"
-" podido leer"
+"No se pudo leer la lista de carpetas: añadir ahora borraría las que no se "
+"han podido leer"
 msgstr ""
-"Kunde inte läsa listan över mappar: att lägga till nu skulle radera de mappar"
-" som inte kunde läsas"
+"Kunde inte läsa listan över mappar: att lägga till nu skulle radera de "
+"mappar som inte kunde läsas"
 
 #: bitgnome/prefs.py bitgnome/settings_sheet.py bitgnome/wizard.py
 msgid "Añadir a la copia"
@@ -1753,7 +1768,8 @@ msgstr "Exkludera filer större än"
 
 #: bitgnome/prefs.py
 msgid ""
-"Este motor no sabe aplicar un límite de tamaño: si lo activas, la copia falla"
+"Este motor no sabe aplicar un límite de tamaño: si lo activas, la copia "
+"falla"
 msgstr ""
 "Den här motorn kan inte tillämpa en storleksgräns: om du aktiverar den "
 "misslyckas säkerhetskopieringen"
@@ -2024,8 +2040,8 @@ msgstr "För alltid"
 msgid ""
 "No se pudo leer si este perfil borra instantáneas al quedarse sin espacio"
 msgstr ""
-"Kunde inte läsa om den här profilen raderar ögonblicksbilder när utrymmet tar"
-" slut"
+"Kunde inte läsa om den här profilen raderar ögonblicksbilder när utrymmet "
+"tar slut"
 
 #: bitgnome/retention.py
 msgid ""
@@ -2038,8 +2054,8 @@ msgstr ""
 #: bitgnome/retention.py
 #, python-brace-format
 msgid ""
-"Borra las instantáneas más antiguas cuando el destino baja de {value} {unit} "
-"libres"
+"Borra las instantáneas más antiguas cuando el destino baja de {value} {unit}"
+" libres"
 msgstr ""
 "Raderar de äldsta ögonblicksbilderna när målet har mindre än {value} {unit} "
 "ledigt"
@@ -2048,8 +2064,8 @@ msgstr ""
 msgid ""
 "No se pudo leer si este perfil borra instantáneas al quedarse sin inodos"
 msgstr ""
-"Kunde inte läsa om den här profilen raderar ögonblicksbilder när inoderna tar"
-" slut"
+"Kunde inte läsa om den här profilen raderar ögonblicksbilder när inoderna "
+"tar slut"
 
 #: bitgnome/retention.py
 msgid ""
@@ -2197,8 +2213,8 @@ msgid ""
 "No se pudo leer la lista de carpetas de este perfil: lo que se muestra aquí "
 "no es tu configuración"
 msgstr ""
-"Kunde inte läsa listan över mappar för den här profilen: det som visas här är"
-" inte din konfiguration"
+"Kunde inte läsa listan över mappar för den här profilen: det som visas här "
+"är inte din konfiguration"
 
 #: bitgnome/settings_sheet.py
 msgid "+ Añadir carpeta"
@@ -2584,12 +2600,12 @@ msgstr "Kan inte kontrollera identiteten för {host}"
 
 #: bitgnome/ui.py
 msgid ""
-"No se ha podido obtener ninguna huella del servidor, así que no hay nada que "
-"comparar. Comprueba que ssh-keygen está instalado y que el servidor responde,"
-" y vuelve a intentarlo."
+"No se ha podido obtener ninguna huella del servidor, así que no hay nada que"
+" comparar. Comprueba que ssh-keygen está instalado y que el servidor "
+"responde, y vuelve a intentarlo."
 msgstr ""
-"Det gick inte att hämta något fingeravtryck från servern, så det finns inget "
-"att jämföra. Kontrollera att ssh-keygen är installerat och att servern "
+"Det gick inte att hämta något fingeravtryck från servern, så det finns inget"
+" att jämföra. Kontrollera att ssh-keygen är installerat och att servern "
 "svarar, och försök igen."
 
 #: bitgnome/ui.py
@@ -2620,10 +2636,10 @@ msgid ""
 "restauración las devolverá dentro de sí mismas. Mejor elige una carpeta "
 "fuera, o en otro disco."
 msgstr ""
-"Du är på väg att lagra säkerhetskopiorna i ”{folder}”, en av mapparna som du "
-"säkerhetskopierar. Kopiorna och originalen hamnar på samma disk, och en "
-"återställning lägger tillbaka kopiorna inuti sig själva. Välj hellre en mapp "
-"utanför, eller på en annan disk."
+"Du är på väg att lagra säkerhetskopiorna i ”{folder}”, en av mapparna som du"
+" säkerhetskopierar. Kopiorna och originalen hamnar på samma disk, och en "
+"återställning lägger tillbaka kopiorna inuti sig själva. Välj hellre en mapp"
+" utanför, eller på en annan disk."
 
 #: bitgnome/window.py
 msgid "No hay cron instalado"
@@ -2742,16 +2758,16 @@ msgid ""
 "No se pudo leer la programación de este perfil: elige una en Preferencias "
 "para dejarla escrita."
 msgstr ""
-"Kunde inte läsa schemat för den här profilen: välj ett i Inställningar så att"
-" det skrivs."
+"Kunde inte läsa schemat för den här profilen: välj ett i Inställningar så "
+"att det skrivs."
 
 #: bitgnome/window.py
 msgid ""
 "El sistema no ha aceptado la entrada de cron: la programación no está "
 "instalada y las copias automáticas no se ejecutarán"
 msgstr ""
-"Systemet godtog inte cron-posten: schemat är inte installerat och automatiska"
-" säkerhetskopieringar kommer inte att köras"
+"Systemet godtog inte cron-posten: schemat är inte installerat och "
+"automatiska säkerhetskopieringar kommer inte att köras"
 
 #: bitgnome/window.py
 msgid ""
@@ -2990,8 +3006,8 @@ msgstr "Det föregående målet är fortfarande monterat: {reason}"
 
 #: bitgnome/window.py
 msgid ""
-"No se pudo leer la configuración de contraseñas de este perfil, así que no se"
-" puede desbloquear. Revísala en Preferencias."
+"No se pudo leer la configuración de contraseñas de este perfil, así que no "
+"se puede desbloquear. Revísala en Preferencias."
 msgstr ""
 "Kunde inte läsa den här profilens lösenordsinställningar, så den kan inte "
 "låsas upp. Kontrollera dem i Inställningar."
@@ -3002,8 +3018,8 @@ msgstr "Inställningar"
 
 #: bitgnome/window.py
 msgid ""
-"El perfil cifrado sigue bloqueado. Vuelve a intentarlo cuando quieras ver las"
-" copias"
+"El perfil cifrado sigue bloqueado. Vuelve a intentarlo cuando quieras ver "
+"las copias"
 msgstr ""
 "Den krypterade profilen är fortfarande låst. Försök igen när du vill se "
 "säkerhetskopiorna"
@@ -3032,8 +3048,8 @@ msgstr "Den här säkerhetskopian är krypterad"
 
 #: bitgnome/window.py
 msgid ""
-"Para usarlo, abre «Gestionar perfiles» en el menú y elige el modo cifrado con"
-" esta carpeta y su contraseña."
+"Para usarlo, abre «Gestionar perfiles» en el menú y elige el modo cifrado "
+"con esta carpeta y su contraseña."
 msgstr ""
 "För att använda den öppnar du ”Hantera profiler” i menyn och väljer det "
 "krypterade läget med den här mappen och dess lösenord."
@@ -3097,8 +3113,8 @@ msgstr "Vänta tills åtgärden är klar för att byta profil eller mål"
 
 #: bitgnome/window.py
 msgid ""
-"No se ha podido leer la lista de carpetas copiadas, así que no se ha buscado "
-"en ninguna."
+"No se ha podido leer la lista de carpetas copiadas, así que no se ha buscado"
+" en ninguna."
 msgstr ""
 "Listan över kopierade mappar kunde inte läsas, så ingen av dem har "
 "genomsökts."
@@ -3106,8 +3122,8 @@ msgstr ""
 #: bitgnome/window.py
 #, python-brace-format
 msgid ""
-"Nada llamado «{text}» en los primeros {depth} niveles de carpetas. Más abajo "
-"no se ha mirado."
+"Nada llamado «{text}» en los primeros {depth} niveles de carpetas. Más abajo"
+" no se ha mirado."
 msgstr ""
 "Inget med namnet ”{text}” i de första {depth} mappnivåerna. Längre ned har "
 "ingen sökning gjorts."
@@ -3120,8 +3136,8 @@ msgstr "Sökning ned till {depth} mappnivåer"
 #: bitgnome/window.py
 #, python-brace-format
 msgid ""
-"Nada llamado «{text}» en lo que se ha podido leer: {count} carpetas no se han"
-" podido abrir."
+"Nada llamado «{text}» en lo que se ha podido leer: {count} carpetas no se "
+"han podido abrir."
 msgstr ""
 "Inget med namnet ”{text}” i det som kunde läsas: {count} mappar kunde inte "
 "öppnas."
@@ -3408,7 +3424,8 @@ msgstr "Visa detaljer"
 #: bitgnome/window.py
 #, python-brace-format
 msgid ""
-"{count} instantánea fuera de retención; no se pudo analizar todo el contenido"
+"{count} instantánea fuera de retención; no se pudo analizar todo el "
+"contenido"
 msgid_plural ""
 "{count} instantáneas fuera de retención; no se pudo analizar todo el "
 "contenido"
@@ -3510,7 +3527,8 @@ msgstr ""
 
 #: bitgnome/window.py
 msgid "Nada que copiar: no ha cambiado nada desde la última copia"
-msgstr "Inget att kopiera: inget har ändrats sedan den senaste säkerhetskopian"
+msgstr ""
+"Inget att kopiera: inget har ändrats sedan den senaste säkerhetskopian"
 
 #: bitgnome/window.py
 msgid "Punto en el tiempo creado"
@@ -3593,7 +3611,8 @@ msgstr "En åtgärd pågår"
 
 #: bitgnome/window.py
 #, python-brace-format
-msgid "Se está ejecutando una {operation}. Si sales ahora se quedará a medias."
+msgid ""
+"Se está ejecutando una {operation}. Si sales ahora se quedará a medias."
 msgstr "En {operation} pågår. Om du avslutar nu blir den halvfärdig."
 
 #: bitgnome/window.py
@@ -3625,7 +3644,8 @@ msgid "Parar la restauración"
 msgstr "Stoppa återställningen"
 
 #: bitgnome/window.py
-msgid "Si la paras, los archivos que ya se hayan escrito se quedan como están."
+msgid ""
+"Si la paras, los archivos que ya se hayan escrito se quedan como están."
 msgstr "Om du stoppar den förblir de filer som redan har skrivits som de är."
 
 #: bitgnome/window.py
@@ -3643,7 +3663,8 @@ msgid "Error al restaurar: {error}"
 msgstr "Fel vid återställning: {error}"
 
 #: bitgnome/window.py
-msgid "Restauración detenida. Los archivos ya restaurados se quedan como están"
+msgid ""
+"Restauración detenida. Los archivos ya restaurados se quedan como están"
 msgstr ""
 "Återställningen stoppades. Filer som redan har återställts förblir som de är"
 
@@ -3671,8 +3692,8 @@ msgstr "sluta säkerhetskopiera en mapp"
 #: bitgnome/window.py
 #, python-brace-format
 msgid ""
-"No se pudo leer la lista de carpetas copiadas: no se puede saber si «{name}» "
-"es una de ellas"
+"No se pudo leer la lista de carpetas copiadas: no se puede saber si «{name}»"
+" es una de ellas"
 msgstr ""
 "Kunde inte läsa listan över kopierade mappar: det går inte att veta om "
 "”{name}” är en av dem"
@@ -3797,8 +3818,8 @@ msgid ""
 "Se eliminará permanentemente la instantánea del {label}. Esta acción no se "
 "puede deshacer."
 msgstr ""
-"Ögonblicksbilden från {label} kommer att raderas permanent. Åtgärden går inte"
-" att ångra."
+"Ögonblicksbilden från {label} kommer att raderas permanent. Åtgärden går "
+"inte att ångra."
 
 #: bitgnome/window.py
 msgid "Eliminar"
@@ -3943,8 +3964,8 @@ msgstr "Var ska vi lagra det?"
 
 #: bitgnome/wizard.py
 msgid ""
-"Un disco externo es la opción más segura. También vale otro equipo de tu red "
-"(se configura en Ajustes)."
+"Un disco externo es la opción más segura. También vale otro equipo de tu red"
+" (se configura en Ajustes)."
 msgstr ""
 "En extern disk är det säkraste alternativet. En annan dator i ditt nätverk "
 "fungerar också (det konfigureras i Inställningar)."
@@ -3960,8 +3981,8 @@ msgstr "Den här profilen använder läget {mode}: målet ändras i Inställning
 
 #: bitgnome/wizard.py
 msgid ""
-"La carpeta elegida ya tiene archivos, así que crearé esta otra dentro para la"
-" copia cifrada. No tocaré lo demás."
+"La carpeta elegida ya tiene archivos, así que crearé esta otra dentro para "
+"la copia cifrada. No tocaré lo demás."
 msgstr ""
 "Den valda mappen innehåller redan filer, så den här mappen skapas inuti den "
 "för den krypterade säkerhetskopian. Resten rörs inte."
@@ -4028,8 +4049,8 @@ msgstr "Välj ett mål för säkerhetskopiorna"
 #: bitgnome/wizard.py
 #, python-brace-format
 msgid ""
-"El destino está dentro de «{folder}», que vas a respaldar. Elige una carpeta "
-"fuera, o vuelve a elegirla para confirmar."
+"El destino está dentro de «{folder}», que vas a respaldar. Elige una carpeta"
+" fuera, o vuelve a elegirla para confirmar."
 msgstr ""
 "Målet ligger i ”{folder}”, som du är på väg att säkerhetskopiera. Välj en "
 "mapp utanför, eller välj den igen för att bekräfta."
@@ -4142,8 +4163,8 @@ msgstr "Om du stänger nu blir säkerhetskopian halvfärdig."
 
 #~ msgid ""
 #~ "Copias automáticas de tus carpetas importantes. Recupera cualquier archivo "
-#~ "tal como estaba ayer, la semana pasada o el año pasado. Sin nubes raras: tus "
-#~ "discos, tus reglas."
+#~ "tal como estaba ayer, la semana pasada o el año pasado. Sin nubes raras: tus"
+#~ " discos, tus reglas."
 #~ msgstr ""
 #~ "Automatiska säkerhetskopior av dina viktiga mappar. Få tillbaka vilken fil "
 #~ "som helst precis som den var i går, förra veckan eller förra året. Inga "
